@@ -797,6 +797,25 @@ function readLog(text, measure, period, asOf) {
   return p;
 }
 
+// The headline, the tool rules, the sources and AAJ's view, added to an analysis. run() calls it,
+// and so does the browser tool, which reads pasted text leniently and so cannot go through run().
+// r.period must be set first.
+function describe(r, info) {
+  info = info || {};
+  var flatPts = r.flatPts;
+  r.headline = r.flattening
+    ? "Retention levels off at about " + fmtPct(r.flattening.level) + " from " + r.period + " " + r.flattening.period
+    : (r.lastReliable >= 3 ? "Retention has not levelled off yet" : "Too little history to tell whether retention levels off");
+  r.compareAsked = info.comparePeriod || null;
+  r.sources = SOURCES;
+  r.rules = RULES;
+  r.view = [];
+  if (r.flattening) r.view.push("In AAJ's view, a curve that levels off is a base to build on: from " + r.period + " " + r.flattening.period + " each " + r.period + " moves less than " + ptsText(flatPts) + " of the starting cohort, so what you acquire adds to a base that keeps.");
+  else if (r.lastReliable >= FLAT_MIN_AFTER + 1 && r.curve[r.lastReliable] < r.curve[r.lastReliable - 1]) r.view.push("In AAJ's view, fix retention before buying more acquisition: while the curve keeps falling, more customers in only fills a leaking bucket faster.");
+  r.view.push("The levelling-off threshold (" + ptsText(flatPts) + " per " + r.period + "), the " + MIN_COHORTS + "-cohort minimum and the " + FLAT_MIN_AFTER + " later " + r.period + "s it is judged over are tool rules, AAJ's choices, not benchmarks.");
+  return r;
+}
+
 function fmtPct(v, d) { return v === null || v === undefined ? "-" : (v * 100).toFixed(d === undefined ? 0 : d) + "%"; }
 
 function run(cfg) {
@@ -842,17 +861,7 @@ function run(cfg) {
   r.source = source;
   if (counted) r.customers = parsed.customers;
   if (source === "events" || source === "log") r.rows = parsed.used;
-  r.headline = r.flattening
-    ? "Retention levels off at about " + fmtPct(r.flattening.level) + " from " + r.period + " " + r.flattening.period
-    : (r.lastReliable >= 3 ? "Retention has not levelled off yet" : "Too little history to tell whether retention levels off");
-  r.compareAsked = opts.comparePeriod || null;
-  r.sources = SOURCES;
-  r.rules = RULES;
-  r.view = [];
-  if (r.flattening) r.view.push("In AAJ's view, a curve that levels off is a base to build on: from " + r.period + " " + r.flattening.period + " each " + r.period + " moves less than " + ptsText(flatPts) + " of the starting cohort, so what you acquire adds to a base that keeps.");
-  else if (r.lastReliable >= FLAT_MIN_AFTER + 1 && r.curve[r.lastReliable] < r.curve[r.lastReliable - 1]) r.view.push("In AAJ's view, fix retention before buying more acquisition: while the curve keeps falling, more customers in only fills a leaking bucket faster.");
-  r.view.push("The levelling-off threshold (" + ptsText(flatPts) + " per " + r.period + "), the " + MIN_COHORTS + "-cohort minimum and the " + FLAT_MIN_AFTER + " later " + r.period + "s it is judged over are tool rules, AAJ's choices, not benchmarks.");
-  return r;
+  return describe(r, { comparePeriod: opts.comparePeriod });
 }
 /* ---------------- the result as plain text: what the command line prints and the page copies ---------------- */
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
@@ -990,5 +999,5 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { run, render, analyse, parseTable, parseCustomers, parseEvents, parseDate, chain, flattening, compareCohorts, sampleTable, sampleLog, mulberry32, fmtPct,
+module.exports = { run, describe, render, analyse, parseTable, parseCustomers, parseEvents, parseDate, chain, flattening, compareCohorts, sampleTable, sampleLog, mulberry32, fmtPct,
   periodIndex, periodLabel, SOURCES, RULES, MIN_COHORTS, FLAT_PTS_DEFAULT, FLAT_MIN_AFTER, MILESTONES, DEMO };
