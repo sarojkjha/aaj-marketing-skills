@@ -854,9 +854,7 @@ function run(cfg) {
   r.view.push("The levelling-off threshold (" + ptsText(flatPts) + " per " + r.period + "), the " + MIN_COHORTS + "-cohort minimum and the " + FLAT_MIN_AFTER + " later " + r.period + "s it is judged over are tool rules, AAJ's choices, not benchmarks.");
   return r;
 }
-/* aaj:core:end */
-
-/* ─────────────────────────── render ─────────────────────────── */
+/* ---------------- the result as plain text: what the command line prints and the page copies ---------------- */
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 // Why a result has no 95% band (the band needs customer counts with cohort sizes).
 function noBandReason(r) {
@@ -926,6 +924,7 @@ function render(r) {
   }
   return L.join('\n');
 }
+/* aaj:core:end */
 
 /* ─────────────────────────── cli ─────────────────────────── */
 // Example Co. is fictional; every number here is invented for the demo. These are the
