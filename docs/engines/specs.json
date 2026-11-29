@@ -3137,12 +3137,12 @@
       "id": "saas-growth-efficiency",
       "slug": "saas-growth-efficiency",
       "title": "Saas Growth Efficiency",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "phase": "Diagnose",
       "category": "Analytics & Experimentation",
-      "decision": "How efficiently is this SaaS company turning spend into growth, by the four numbers investors and boards ask about, and which should we fix first?",
-      "inputs": "One quarter's recurring revenue and the quarter before, last quarter's sales and marketing expense, this quarter's net burn and net new ARR, gross margin, and the last 12 months' revenue growth and profit margin; optionally stage and customer segment",
-      "outputs": "Magic number, burn multiple, Rule of 40 and CAC payback, each with its source's reading and a link; which to fix first; which metrics could not be computed and what they need",
+      "decision": "How efficiently is this SaaS company turning spend into growth, how has that moved over recent quarters, and what should we fix first?",
+      "inputs": "One quarter's recurring revenue and the quarter before, last quarter's sales and marketing expense, net burn, net new ARR or its movements (new, expansion, churned, contraction), cash, gross margin, and the last 12 months' growth and profit margin; or a table of 2 to 12 quarters; optionally stage and customer segment",
+      "outputs": "Magic number, burn multiple, quick ratio, Rule of 40 and CAC payback, each with its source's reading, a link and what it would take to reach the line; runway; the trend across quarters; which to fix first; what could not be computed and what it needs",
       "engine": "skills/saas-growth-efficiency/resources/growth-efficiency.js",
       "setup": {
         "install": "npx skills add sarojkjha/aaj-marketing-skills --skill saas-growth-efficiency",
@@ -3166,7 +3166,7 @@
         "network_calls": false,
         "writes_files": false,
         "starts_processes": false,
-        "reads_a_file_you_name": false,
+        "reads_a_file_you_name": true,
         "agent_writes": null
       },
       "data_flow": [
@@ -3180,10 +3180,10 @@
         }
       ],
       "limitations": [
-        "One quarter can mislead: a big renewal, a price change or a one-off deal moves every number. Read the trend over several quarters before acting on one.",
+        "One quarter can mislead: a big renewal, a price change or a one-off deal moves every number. Give four to eight quarters and read the trend before acting on one.",
         "The readings are the sources' own words, not AAJ thresholds. Each was written for a context (venture-backed SaaS, a stage, a segment); they are reference points, not pass marks.",
-        "Net new ARR defaults to this quarter's revenue change x 4. Enter your own net new ARR when you track it; the engine flags a gap of more than 25% between the two.",
-        "The fix-first order (go-to-market, then burn, then Rule of 40) is AAJ's view, not something the sources prescribe."
+        "Net new ARR comes from the figure entered, else the ARR movements, else revenue change x 4; the engine flags a gap of more than 25%. What it would take holds every other figure still.",
+        "The fix-first order (retention when more is lost than added, then go-to-market, burn and the Rule of 40) is AAJ's view, not something the sources prescribe."
       ],
       "review": "The finance lead confirms each input against the books for the same quarter, that net burn and net new ARR cover the same period, and which profit measure the Rule of 40 used."
     },
