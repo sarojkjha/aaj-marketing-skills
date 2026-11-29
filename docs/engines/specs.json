@@ -1085,12 +1085,12 @@
       "id": "cohort-retention-curves",
       "slug": "cohort-retention-curves",
       "title": "Cohort Retention Curves",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "phase": "Diagnose",
       "category": "Retention & Lifecycle",
-      "decision": "Does our retention level off, at what level, and do newer cohorts retain better or worse than older ones?",
-      "inputs": "A cohort table (one row per cohort, oldest first, customers or revenue retained in each period from period 0, as counts or percent of the start) or one row per customer with a start date and an end date; optionally the levelling-off threshold",
-      "outputs": "The chained average retention curve with a 95% band for customer counts, the period it levels off from and the level, period-1 and last-reliable-period retention, newer against older cohorts with a significance test, and findings on the data",
+      "decision": "Does our retention level off, at what level, what is left at months 3, 6 and 12, and do newer cohorts retain better or worse than older ones?",
+      "inputs": "A cohort table (one row per cohort, oldest first, customers or revenue retained in each period from period 0, as counts or percent of the start), one row per customer with a start date and an end date, or a payment or activity log with one row per customer and date (and an amount for revenue); optionally the levelling-off threshold",
+      "outputs": "The chained average retention curve with a 95% band for customer counts, retention at periods 1, 3, 6 and 12, the period it levels off from and the level, each cohort's retention as a share of its start, newer against older cohorts with a significance test, and findings on the data, including every row a log reader left out and why",
       "engine": "skills/cohort-retention-curves/resources/cohort-curve.js",
       "setup": {
         "install": "npx skills add sarojkjha/aaj-marketing-skills --skill cohort-retention-curves",
@@ -1114,7 +1114,7 @@
         "network_calls": false,
         "writes_files": false,
         "starts_processes": false,
-        "reads_a_file_you_name": false,
+        "reads_a_file_you_name": true,
         "agent_writes": null
       },
       "data_flow": [
@@ -1129,11 +1129,11 @@
       ],
       "limitations": [
         "The curve shows what happened, not why: a cohort that retains worse may come from a different channel, plan or an outage. Split the data and run it again to find out.",
-        "Periods reached by fewer than 3 cohorts are shown but not judged, so the reliable part of the curve is only as long as the third-oldest cohort. A curve that has levelled off in the data may still drift later.",
-        "The 95% band and the significance test need customer counts with cohort sizes; revenue and unweighted percentages get neither.",
+        "Periods reached by fewer than 3 cohorts are shown but not judged, so the reliable part of the curve is only as long as the third-oldest cohort. A curve that has levelled off may still drift later.",
+        "A log gives an activity curve: a month with no row counts as gone, though annual plans and retried payments leave gaps. There is no 95% band for it, for revenue, or for percentages without sizes.",
         "The 3-cohort minimum, the 2-point levelling-off threshold and the 2 later periods it is judged over are AAJ's tool rules, not benchmarks."
       ],
-      "review": "The person who owns the customer data confirms that every cohort uses the same period length and the same definition of an active customer, and that cohorts are listed oldest first."
+      "review": "The person who owns the customer data confirms that every cohort uses the same period length and the same definition of an active customer, that cohorts are listed oldest first, and, for a log, which rows mean a customer paid or was active."
     },
     {
       "id": "community-and-dark-social",
