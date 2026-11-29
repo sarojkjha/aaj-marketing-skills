@@ -3,28 +3,36 @@
  * AAJ SaaS Growth Efficiency - engine
  * Part of the "saas-growth-efficiency" Agent Skill.
  *
- * The four efficiency numbers investors and boards ask about - magic number,
- * burn multiple, Rule of 40 and CAC payback - from figures a founder already
- * has, each read against what its own source wrote, with the source
- * linked. AAJ adds no thresholds of its own; where the popular version of a
- * rule differs from the original (the 0.75 magic number, the five-band burn
- * multiple table), the engine uses the original's text.
+ * The efficiency numbers investors and boards ask about - magic number, burn
+ * multiple, quick ratio, Rule of 40 and CAC payback - from figures a founder
+ * already has, each read against what its own source wrote, with the source
+ * linked, and what it would take to reach each source's line. Give one quarter,
+ * or a table of 2 to 12 quarters for the trend. AAJ adds no thresholds of its
+ * own; where the popular version of a rule differs from the original (the 0.75
+ * magic number, the five-band burn multiple table), the engine uses the
+ * original's text.
  *
  * USAGE
- *   node growth-efficiency.js                    # demo (Example Co., invented numbers)
- *   node growth-efficiency.js '<json-config>'    # your own
+ *   node growth-efficiency.js                    # demo: one quarter (Example Co., invented numbers)
+ *   node growth-efficiency.js --example-quarters # demo: eight quarters (Example Co., invented numbers)
+ *   node growth-efficiency.js '<json-config>'    # your own quarter, or your quarters (see below)
+ *   node growth-efficiency.js --input=quarters.csv [--stage=series-a] [--segment=smb] [--basis=ebitda] [--currency=$]
  *   node growth-efficiency.js --help
  *
- * CONFIG (JSON) - one quarter's figures, plus the annual growth and margin.
- * Money in one currency; rates as fractions (0.75 = 75%). Give what you have:
- * each metric is computed when its inputs are present.
+ * ONE QUARTER (JSON). Money in one currency; rates as fractions (0.75 = 75%).
+ * Give what you have: each metric is computed when its inputs are present.
  *
  *   {
  *     "revenue": 1200000,          // recurring revenue this quarter
  *     "revenuePrior": 1050000,     // recurring revenue last quarter
  *     "smPrior": 700000,           // sales and marketing expense last quarter
- *     "netNewArr": 560000,         // optional: net new ARR this quarter (default: revenue change x 4)
+ *     "netNewArr": 560000,         // optional: net new ARR this quarter
+ *     "newArr": 700000,            // optional: ARR added by new customers this quarter
+ *     "expansionArr": 80000,       // optional: ARR added by existing customers
+ *     "churnedArr": 160000,        // optional: ARR lost to customers who left
+ *     "contractionArr": 60000,     // optional: ARR lost to customers who downgraded
  *     "netBurn": 900000,           // net cash burned this quarter (0 or less = not burning)
+ *     "cash": 6000000,             // optional: cash at the end of the quarter, for runway
  *     "grossMargin": 0.75,         // gross margin on recurring revenue
  *     "growthYoY": 0.6,            // revenue growth over the last 12 months
  *     "profitMargin": -0.25,       // profit margin over the last 12 months (negative = loss)
@@ -34,17 +42,37 @@
  *     "currency": "$"              // optional
  *   }
  *
+ *   Net new ARR is the figure entered; else new + expansion - churned - contraction
+ *   when new and churned are given; else this quarter's revenue change x 4.
+ *
+ * SEVERAL QUARTERS (JSON), oldest first. Each quarter's magic number and CAC
+ * payback use the quarter before's revenue and sales and marketing spend.
+ *
+ *   { "quarters": [ { "quarter": "2026-Q1", "revenue": 1050000, "sm": 700000, "netBurn": 850000, ... }, ... ],
+ *     "stage": "series-a", "segment": "smb", "marginBasis": "ebitda", "currency": "$" }
+ *   { "table": "Quarter,Recurring revenue,Sales and marketing,Net burn\n2026-Q1,1050000,700000,850000\n..." }
+ *
+ *   Quarter fields: quarter, revenue, sm, netBurn, netNewArr, newArr, expansionArr, churnedArr,
+ *   contractionArr, cash, grossMargin, growthYoY, profitMargin. Without growthYoY, a quarter
+ *   with a year of history uses its recurring revenue against the same quarter a year before.
+ *   A table may run quarters down the rows or across the columns; columns are found by their
+ *   headings, MRR or ARR columns are converted to quarterly revenue, and a percentage column is
+ *   read as percentages when any value has a % sign or is above 1.5.
+ *
  * FORMULAS
  *   Magic number   (revenue - revenuePrior) x 4 / smPrior
  *   Burn multiple  netBurn / netNewArr
+ *   Quick ratio    (newArr + expansionArr) / (churnedArr + contractionArr)
  *   Rule of 40     growthYoY + profitMargin, in percentage points
  *   CAC payback    smPrior x 12 / (netNewArr x grossMargin), in months. Bessemer
  *                  defines payback only in words (months to repay S&M spend on a
  *                  gross-margin basis); this construction is AAJ's.
+ *   Runway         cash / (netBurn / 3), in months
  *
  * SOURCES (each metric is read against its source's own words)
  *   Magic number   Rory O'Driscoll, Scale Venture Partners, "Magic Number Math", Apr 20, 2010
  *   Burn multiple  David Sacks, "The Burn Multiple", Apr 23, 2020
+ *   Quick ratio    Mamoon Hamid (Social Capital), SaaStr Annual talk, transcript published by SaaStr, Aug 16, 2017
  *   Rule of 40     Brad Feld, "The Rule of 40% For a Healthy SaaS Company", Feb 3, 2015
  *                  (Feld popularised it; he credits an unnamed late-stage investor)
  *   CAC payback    Bessemer Venture Partners, "10 Laws of Cloud", Jun 19, 2019
@@ -71,6 +99,7 @@ process.argv = process.argv.map((a, i) =>
 var SOURCES = {
   magicNumber: { who: 'Scale Venture Partners (Rory O\'Driscoll)', title: 'Magic Number Math', date: '2010-04-20', url: 'https://www.scalevp.com/blog/magic-number-math' },
   burnMultiple: { who: 'David Sacks', title: 'The Burn Multiple', date: '2020-04-23', url: 'https://sacks.substack.com/p/the-burn-multiple-51a7e43cb200' },
+  quickRatio: { who: 'Mamoon Hamid (Social Capital)', title: 'SaaStr Annual talk, transcript published by SaaStr', date: '2017-08-16', url: 'https://www.saastr.com/mamoon-hamid-social-capital-numbers-actually-matter-founders-video-transcript' },
   ruleOf40: { who: 'Brad Feld', title: 'The Rule of 40% For a Healthy SaaS Company', date: '2015-02-03', url: 'https://feld.com/archives/2015/02/rule-40-healthy-saas-company/' },
   cacPayback: { who: 'Bessemer Venture Partners', title: '10 Laws of Cloud', date: '2019-06-19', url: 'https://www.bvp.com/atlas/10-laws-of-cloud' }
 };
@@ -80,15 +109,23 @@ var MAGIC_HIGH = 1, MAGIC_LOW = 0.5;
 // 3x at seed and 2x after a Series A (examples, not cut-offs); 3x or more needs
 // extraordinary investment; 5x is terrible.
 var BURN_REF = { seed: 3, 'series-a': 2 }, BURN_EARLY = 2, BURN_HIGH = 3, BURN_TERRIBLE = 5;
+// Hamid: a quick ratio of four or above is quite desirable; sliding down close to two is trouble.
+var QUICK_GOOD = 4;
 // Feld: growth plus profit of at least 40%.
 var RULE_OF_40 = 40;
 // Bessemer: SMB about 6-18 months; enterprise as long as 24-36; beyond 36 hard to fund.
 var PAYBACK = { smb: [6, 18], enterprise: [24, 36] }, PAYBACK_MAX = 36;
-var ARR_MISMATCH = 0.25;   // AAJ's rule: flag when the ARR you entered and revenue change x 4 differ by more than 25%
+var ARR_MISMATCH = 0.25;   // AAJ's rule: flag when the ARR you gave and revenue change x 4 differ by more than 25%
+var MAX_QUARTERS = 12;
 
-var FIELDS = ['revenue', 'revenuePrior', 'smPrior', 'netNewArr', 'netBurn', 'grossMargin', 'growthYoY', 'profitMargin',
-  'marginBasis', 'stage', 'segment', 'currency'];
+var FIELDS = ['revenue', 'revenuePrior', 'smPrior', 'netNewArr', 'newArr', 'expansionArr', 'churnedArr', 'contractionArr',
+  'netBurn', 'cash', 'grossMargin', 'growthYoY', 'profitMargin', 'marginBasis', 'stage', 'segment', 'currency'];
+var QFIELDS = ['quarter', 'revenue', 'sm', 'netBurn', 'netNewArr', 'newArr', 'expansionArr', 'churnedArr', 'contractionArr',
+  'cash', 'grossMargin', 'growthYoY', 'profitMargin'];
+var OPTION_FIELDS = ['marginBasis', 'stage', 'segment', 'currency'];
 var STAGES = ['seed', 'series-a', 'series-b-plus'], SEGMENTS = ['smb', 'mid-market', 'enterprise'], BASES = ['ebitda', 'fcf', 'operating'];
+var NAMES = { magicNumber: 'Magic number', burnMultiple: 'Burn multiple', quickRatio: 'Quick ratio', ruleOf40: 'Rule of 40', cacPayback: 'CAC payback' };
+var ORDER = ['magicNumber', 'burnMultiple', 'quickRatio', 'ruleOf40', 'cacPayback'];
 
 function inputError(msg, hint) { var e = new Error(msg); e.hint = hint; e.isInputError = true; return e; }
 // Round off floating-point noise (39.99999999 -> 40) before any comparison with a source's threshold.
@@ -100,16 +137,25 @@ function num(cfg, k, lo, hi, label) {
   if (!isNum(v) || v < lo || v > hi) throw inputError('"' + k + '" must be a number from ' + lo + ' to ' + hi + ' (got ' + JSON.stringify(v) + ').', label);
   return v;
 }
+function moneyFn(cur) { return function (v) { return (v < 0 ? '-' : '') + cur + Math.round(Math.abs(v)).toLocaleString('en-US'); }; }
+// A figure someone must reach is rounded up; a figure they must stay under is rounded down.
+function up(v) { return Math.ceil(tidy(v)); }
+function down(v) { return Math.floor(tidy(v)); }
+function pct1(v) { var r = Math.round(v * 10) / 10; return (r === 0 ? 0 : r) + '%'; }
+function basisName(b) { return b === 'fcf' ? 'free cash flow' : b === 'operating' ? 'operating' : 'EBITDA'; }
 
 function normalise(cfg) {
   if (!cfg || typeof cfg !== 'object' || Array.isArray(cfg)) throw inputError('The config must be a JSON object.');
   Object.keys(cfg).forEach(function (k) {
-    if (FIELDS.indexOf(k) < 0) throw inputError('Unknown field "' + k + '".', 'Allowed: ' + FIELDS.join(', ') + '.');
+    if (FIELDS.indexOf(k) < 0) throw inputError('Unknown field "' + k + '".', 'Allowed: ' + FIELDS.join(', ') + '. For several quarters, use "quarters" or "table".');
   });
   var BIG = 1e13;
   var s = {
     revenue: num(cfg, 'revenue', 0, BIG), revenuePrior: num(cfg, 'revenuePrior', 0, BIG), smPrior: num(cfg, 'smPrior', 0, BIG),
-    netNewArr: num(cfg, 'netNewArr', -BIG, BIG), netBurn: num(cfg, 'netBurn', -BIG, BIG),
+    netNewArr: num(cfg, 'netNewArr', -BIG, BIG),
+    newArr: num(cfg, 'newArr', 0, BIG), expansionArr: num(cfg, 'expansionArr', 0, BIG),
+    churnedArr: num(cfg, 'churnedArr', 0, BIG, 'Write ARR lost as a positive amount.'), contractionArr: num(cfg, 'contractionArr', 0, BIG, 'Write ARR lost as a positive amount.'),
+    netBurn: num(cfg, 'netBurn', -BIG, BIG), cash: num(cfg, 'cash', 0, BIG),
     grossMargin: num(cfg, 'grossMargin', 0, 1, 'Write 75% as 0.75.'), growthYoY: num(cfg, 'growthYoY', -1, 5, 'Write 60% growth as 0.6. Above 5 (500%) is read as a percentage typed in by mistake.'),
     profitMargin: num(cfg, 'profitMargin', -5, 1, 'Write a 25% loss as -0.25.'),
     marginBasis: cfg.marginBasis == null ? 'ebitda' : cfg.marginBasis,
@@ -127,19 +173,27 @@ function normalise(cfg) {
 
 function run(cfg) {
   var s = normalise(cfg);
-  var cur = s.currency, money = function (v) { return (v < 0 ? '-' : '') + cur + Math.round(Math.abs(v)).toLocaleString('en-US'); };
+  var money = moneyFn(s.currency);
   var out = { inputs: s, metrics: {}, missing: [], notes: [], sources: SOURCES,
     rules: { MAGIC_HIGH: MAGIC_HIGH, MAGIC_LOW: MAGIC_LOW, BURN_REF: BURN_REF, BURN_EARLY: BURN_EARLY, BURN_HIGH: BURN_HIGH, BURN_TERRIBLE: BURN_TERRIBLE,
-      RULE_OF_40: RULE_OF_40, PAYBACK: PAYBACK, PAYBACK_MAX: PAYBACK_MAX, ARR_MISMATCH: ARR_MISMATCH } };
+      QUICK_GOOD: QUICK_GOOD, RULE_OF_40: RULE_OF_40, PAYBACK: PAYBACK, PAYBACK_MAX: PAYBACK_MAX, ARR_MISMATCH: ARR_MISMATCH } };
 
-  // Net new ARR: as entered, else this quarter's revenue change annualised.
+  // Net new ARR: as entered; else from the ARR movements; else this quarter's revenue change annualised.
+  var hasMoves = s.newArr !== null && s.churnedArr !== null;
+  var movesArr = hasMoves ? s.newArr + (s.expansionArr || 0) - s.churnedArr - (s.contractionArr || 0) : null;
   var derivedArr = s.revenue !== null && s.revenuePrior !== null ? (s.revenue - s.revenuePrior) * 4 : null;
-  var arr = s.netNewArr !== null ? s.netNewArr : derivedArr;
-  out.netNewArr = arr; out.netNewArrSource = s.netNewArr !== null ? 'entered' : derivedArr !== null ? 'revenue change x 4' : null;
-  if (s.netNewArr !== null && derivedArr !== null && Math.abs(derivedArr) > 0 &&
-      Math.abs(s.netNewArr - derivedArr) / Math.abs(derivedArr) > ARR_MISMATCH) {
-    out.notes.push('The net new ARR you entered (' + money(s.netNewArr) + ') differs from this quarter\'s revenue change x 4 (' + money(derivedArr) +
-      ') by more than ' + Math.round(ARR_MISMATCH * 100) + '%. The magic number uses revenue; burn multiple and CAC payback use your ARR. Check which is right.');
+  var arr = s.netNewArr !== null ? s.netNewArr : movesArr !== null ? movesArr : derivedArr;
+  out.netNewArr = arr;
+  out.netNewArrSource = s.netNewArr !== null ? 'entered' : movesArr !== null ? 'ARR movements' : derivedArr !== null ? 'revenue change x 4' : null;
+  if (s.netNewArr !== null && movesArr !== null && Math.abs(s.netNewArr - movesArr) > 0.5) {
+    out.notes.push('The net new ARR you entered (' + money(s.netNewArr) + ') and your ARR movements (' + money(movesArr) +
+      ': new plus expansion, less churned and contraction) do not agree. The burn multiple and CAC payback use the figure you entered.');
+  }
+  if (out.netNewArrSource !== 'revenue change x 4' && arr !== null && derivedArr !== null && Math.abs(derivedArr) > 0 &&
+      Math.abs(arr - derivedArr) / Math.abs(derivedArr) > ARR_MISMATCH) {
+    out.notes.push((out.netNewArrSource === 'entered' ? 'The net new ARR you entered (' : 'The net new ARR from your ARR movements (') + money(arr) +
+      ') differs from this quarter\'s revenue change x 4 (' + money(derivedArr) + ') by more than ' + Math.round(ARR_MISMATCH * 100) +
+      '%. The magic number uses revenue; burn multiple and CAC payback use your ARR. Check which is right.');
   }
 
   // Magic number
@@ -150,6 +204,13 @@ function run(cfg) {
       reading: mlevel === 'strong' ? 'Above 1x: Scale Venture Partners calls this a compelling business investment.'
         : mlevel === 'weak' ? 'Below 0.5x: Scale Venture Partners says a company here has not yet figured out its model.'
         : 'Between 0.5x and 1x: Scale Venture Partners says a company here will probably reach success and cash-flow break-even, but in a relatively capital-inefficient way.' };
+    if (mlevel !== 'strong') {
+      var grow = (s.revenue - s.revenuePrior) * 4;
+      out.metrics.magicNumber.toPass = 'Above 1x needs recurring revenue this quarter above ' + money(down(s.revenuePrior + s.smPrior / 4)) + ' (' +
+        money(down(s.smPrior / 4)) + ' more than last quarter) at last quarter\'s sales and marketing spend' +
+        (grow > 0 ? ', or that spend below ' + money(down(grow)) + ' for this quarter\'s growth' : '') + '.' +
+        (mlevel === 'weak' ? ' Reaching 0.5x needs at least ' + money(up(s.revenuePrior + s.smPrior / 8)) + '.' : '');
+    }
   } else out.missing.push({ metric: 'magicNumber', needs: ['revenue', 'revenuePrior', 'smPrior'] });
 
   // Burn multiple
@@ -168,8 +229,41 @@ function run(cfg) {
         : bm.level === 'above-example' ? 'Below 3x, but above the ' + stageTxt + ' that Sacks uses as a worked example. His example is not a cut-off.'
         : (s.stage === 'series-b-plus' ? 'Below 3x. Sacks expects efficiency to keep improving after a Series B, toward 0 over time; he gives no Series B number.' : 'Below 3x and at or under the ' + stageTxt + ' that Sacks uses as a worked example.');
     }
+    if (bm.level === 'terrible' || bm.level === 'high') {
+      bm.toPass = 'Under 3x needs net burn below ' + money(down(BURN_HIGH * arr)) + ' at this net new ARR, or net new ARR above ' + money(down(s.netBurn / BURN_HIGH)) + ' at this burn.';
+    } else if (bm.level === 'no-growth') {
+      bm.toPass = 'Under 3x needs net new ARR above ' + money(down(s.netBurn / BURN_HIGH)) + ' at this burn.';
+    } else if (bm.level === 'above-example') {
+      bm.toPass = 'Sacks\'s ' + bm.reference + 'x example needs net burn of at most ' + money(down(bm.reference * arr)) + ' at this net new ARR, or net new ARR of at least ' + money(up(s.netBurn / bm.reference)) + ' at this burn.';
+    }
     out.metrics.burnMultiple = bm;
   } else out.missing.push({ metric: 'burnMultiple', needs: s.netBurn === null ? ['netBurn', 'netNewArr (or revenue and revenuePrior)'] : ['netNewArr (or revenue and revenuePrior)'] });
+
+  // Quick ratio
+  if (hasMoves) {
+    var gains = s.newArr + (s.expansionArr || 0), losses = s.churnedArr + (s.contractionArr || 0);
+    var q = { source: 'quickRatio', gains: gains, losses: losses };
+    if (losses === 0) {
+      q.value = null; q.level = gains > 0 ? 'no-losses' : 'no-movement';
+      q.reading = gains > 0 ? 'No churned or contraction ARR this quarter, so the quick ratio has no finite value: all the recurring revenue added was kept.'
+        : 'No ARR was added or lost this quarter, so the quick ratio has no value.';
+    } else {
+      q.value = tidy(gains / losses);
+      q.level = q.value >= QUICK_GOOD ? 'desirable' : q.value < 1 ? 'shrinking' : 'below-four';
+      q.reading = q.level === 'desirable' ? '4 or above: Hamid calls a quick ratio of four or above quite desirable.'
+        : 'Below the four that Hamid calls quite desirable. He says a ratio sliding down close to two is trouble.' +
+          (q.level === 'shrinking' ? ' Below 1, more recurring revenue was lost than added.' : '');
+      if (q.level !== 'desirable') {
+        q.toPass = 'Reaching 4 needs new and expansion ARR of at least ' + money(up(QUICK_GOOD * losses)) + ' against this quarter\'s losses, or churned and contraction ARR of at most ' +
+          money(down(gains / QUICK_GOOD)) + ' against this quarter\'s gains.';
+      }
+    }
+    var unset = [];
+    if (s.expansionArr === null) unset.push('Expansion');
+    if (s.contractionArr === null) unset.push('contraction');
+    if (unset.length) out.notes.push((unset.length === 2 ? 'Expansion and contraction ARR were' : (unset[0] === 'Expansion' ? 'Expansion ARR was' : 'Contraction ARR was')) + ' not given and read as 0.');
+    out.metrics.quickRatio = q;
+  } else out.missing.push({ metric: 'quickRatio', needs: s.newArr === null && s.churnedArr === null ? ['newArr', 'churnedArr'] : s.newArr === null ? ['newArr'] : ['churnedArr'] });
 
   // Rule of 40
   if (s.growthYoY !== null && s.profitMargin !== null) {
@@ -178,29 +272,51 @@ function run(cfg) {
       level: r40 >= RULE_OF_40 ? 'meets' : 'below', shortfall: tidy(Math.max(0, RULE_OF_40 - r40)),
       reading: r40 >= RULE_OF_40 ? 'At or above 40: meets Feld\'s Rule of 40.' : (Math.round((RULE_OF_40 - r40) * 10) / 10) + ' points short of Feld\'s Rule of 40.' +
         (s.marginBasis !== 'ebitda' ? ' Feld prefers EBITDA as the profit measure; you used ' + (s.marginBasis === 'fcf' ? 'free cash flow' : 'operating') + ' margin.' : '') };
+    if (r40 < RULE_OF_40) {
+      out.metrics.ruleOf40.toPass = 'Reaching 40 needs growth of ' + pct1(RULE_OF_40 - s.profitMargin * 100) + ' at this margin, or ' + (s.marginBasisGiven ? (s.marginBasis === 'ebitda' ? 'an ' : 'a ') + basisName(s.marginBasis) : 'a profit') +
+        ' margin of ' + pct1(RULE_OF_40 - s.growthYoY * 100) + ' at this growth.';
+    }
   } else out.missing.push({ metric: 'ruleOf40', needs: ['growthYoY', 'profitMargin'] });
 
   // CAC payback
   if (s.smPrior !== null && s.grossMargin !== null && arr !== null) {
     var cp = { source: 'cacPayback', segment: s.segment };
+    var band = s.segment ? PAYBACK[s.segment === 'mid-market' ? null : s.segment] : null;
     if (arr <= 0) { cp.value = null; cp.level = 'never'; cp.reading = 'Net new ARR is not positive, so sales and marketing spend is not being paid back.'; }
     else {
       cp.value = tidy(s.smPrior * 12 / (arr * s.grossMargin));
-      var band = s.segment ? PAYBACK[s.segment === 'mid-market' ? null : s.segment] : null;
       if (cp.value > PAYBACK_MAX) { cp.level = 'too-long'; cp.reading = 'Over 36 months: Bessemer says growth is often hard to fund here unless customer lifetime value is exceptionally high.'; }
       else if (band && cp.value > band[1]) { cp.level = 'above-range'; cp.reading = 'Longer than Bessemer\'s ' + band[0] + '-' + band[1] + ' month range for ' + (s.segment === 'smb' ? 'SMB' : 'enterprise') + ' customers.'; }
       else if (band) { cp.level = 'in-range'; cp.reading = 'Within or under Bessemer\'s ' + band[0] + '-' + band[1] + ' month range for ' + (s.segment === 'smb' ? 'SMB' : 'enterprise') + ' customers.'; }
       else { cp.level = 'under-max'; cp.reading = '36 months or under. Bessemer gives about 6-18 months for SMB customers and as long as 24-36 for enterprise' + (s.segment === 'mid-market' ? '; it gives no range for mid-market.' : '.'); }
     }
+    if (cp.level === 'never' || cp.level === 'too-long' || cp.level === 'above-range') {
+      var target = band ? band[1] : PAYBACK_MAX;
+      cp.toPass = 'Payback of ' + target + ' months' + (band ? ' (the top of Bessemer\'s range for ' + (s.segment === 'smb' ? 'SMB' : 'enterprise') + ')' : '') +
+        ' needs net new ARR of at least ' + money(up(s.smPrior * 12 / (target * s.grossMargin))) + ' at last quarter\'s spend and this gross margin' +
+        (arr > 0 ? ', or last quarter\'s sales and marketing spend of at most ' + money(down(target * arr * s.grossMargin / 12)) + ' for this net new ARR.' : '.');
+    }
     out.metrics.cacPayback = cp;
   } else out.missing.push({ metric: 'cacPayback', needs: ['smPrior', 'grossMargin', 'netNewArr (or revenue and revenuePrior)'] });
 
+  // Runway: arithmetic only, no source reading.
+  if (s.cash !== null) {
+    if (s.netBurn === null) out.missing.push({ metric: 'runway', needs: ['netBurn'] });
+    else if (s.netBurn <= 0) out.runway = { months: null, level: 'not-burning', text: 'Not burning cash this quarter, so cash is not running down.' };
+    else {
+      var months = tidy(s.cash / (s.netBurn / 3));
+      out.runway = { months: months, level: 'burning', text: 'About ' + (Math.round(months * 10) / 10) + ' months of cash at this quarter\'s net burn.' };
+    }
+  }
+
   if (!Object.keys(out.metrics).length) throw inputError('Not enough to compute any metric.', 'Give revenue, revenuePrior and smPrior for the magic number, or growthYoY and profitMargin for the Rule of 40. See --help.');
 
-  // AAJ's view of what to fix first: go-to-market efficiency before burn, burn before the Rule of 40,
-  // because spending more on a go-to-market that does not pay back only raises the burn.
+  // AAJ's view of what to fix first: retention when more is lost than added, then go-to-market efficiency,
+  // then burn, then the Rule of 40, because spending more on a go-to-market that does not pay back only raises the burn.
   var M = out.metrics, first = null;
-  if (M.burnMultiple && M.burnMultiple.level === 'not-burning-no-growth') {
+  if (M.quickRatio && M.quickRatio.level === 'shrinking') {
+    first = { area: 'retention', text: 'Fix retention first: more recurring revenue was lost this quarter than added, so new sales and marketing spend is refilling a base that is leaking.' };
+  } else if (M.burnMultiple && M.burnMultiple.level === 'not-burning-no-growth') {
     first = { area: 'growth', text: 'Find out why net new ARR is not positive first: with revenue flat or falling, the efficiency numbers say little until growth returns.' };
   } else if ((M.magicNumber && M.magicNumber.level === 'weak') || (M.cacPayback && (M.cacPayback.level === 'too-long' || M.cacPayback.level === 'never'))) {
     first = { area: 'go-to-market', text: 'Fix go-to-market efficiency first: new revenue is not yet paying back sales and marketing spend, so spending more would raise the burn without fixing it.' };
@@ -210,9 +326,11 @@ function run(cfg) {
       : 'add revenue, revenuePrior, smPrior and grossMargin to check whether go-to-market or other spending is the cause.') };
   } else if (M.ruleOf40 && M.ruleOf40.level === 'below') {
     first = { area: 'balance', text: 'Close the Rule of 40 gap: ' + (M.ruleOf40.margin < 0 && M.ruleOf40.growth >= RULE_OF_40 ? 'growth alone clears 40, so the gap is the loss margin.' : 'look at growth and margin together.') };
-  } else if ((M.cacPayback && M.cacPayback.level === 'above-range') || (M.burnMultiple && M.burnMultiple.level === 'above-example')) {
+  } else if ((M.cacPayback && M.cacPayback.level === 'above-range') || (M.burnMultiple && M.burnMultiple.level === 'above-example') || (M.quickRatio && M.quickRatio.level === 'below-four')) {
     first = { area: 'watch', text: 'Nothing crosses a source\'s hard line, but ' + (M.cacPayback && M.cacPayback.level === 'above-range'
-      ? 'CAC payback is longer than Bessemer\'s range for your segment' : 'the burn multiple is above Sacks\'s worked example for your stage') + '. Watch it over the next quarters.' };
+      ? 'CAC payback is longer than Bessemer\'s range for your segment'
+      : M.burnMultiple && M.burnMultiple.level === 'above-example' ? 'the burn multiple is above Sacks\'s worked example for your stage'
+      : 'the quick ratio is below the four Hamid calls quite desirable') + '. Watch it over the next quarters.' };
   } else {
     first = { area: 'none', text: 'Nothing stands out against the sources\' own readings. Keep tracking these numbers each quarter; a single quarter can mislead.' };
   }
@@ -220,49 +338,317 @@ function run(cfg) {
   out.fixFirst = first;
   return out;
 }
-/* aaj:core:end */
 
-/* ─────────────────────────── render ─────────────────────────── */
+// ---- several quarters ------------------------------------------------------------------------
+function rowNumber(row, k, label) {
+  var v = row[k];
+  if (v == null) return null;
+  if (!isNum(v)) throw inputError(label + ': "' + k + '" must be a number (got ' + JSON.stringify(v) + ').');
+  return v;
+}
+
+function runQuarters(input, opts) {
+  opts = opts || {};
+  if (!Array.isArray(input)) throw inputError('"quarters" must be a list of quarters, oldest first.');
+  if (input.length < 2) throw inputError('Give at least two quarters for a trend.', 'For one quarter, give its figures without "quarters".');
+  if (input.length > MAX_QUARTERS) throw inputError('Give at most ' + MAX_QUARTERS + ' quarters (got ' + input.length + ').', 'AAJ suggests the last four to eight.');
+  var base = {};
+  OPTION_FIELDS.forEach(function (k) { if (opts[k] != null) base[k] = opts[k]; });
+  var rows = input.map(function (row, i) {
+    if (!row || typeof row !== 'object' || Array.isArray(row)) throw inputError('Quarter ' + (i + 1) + ' must be an object.');
+    Object.keys(row).forEach(function (k) {
+      if (QFIELDS.indexOf(k) < 0) throw inputError('Unknown field "' + k + '" in quarter ' + (i + 1) + '.', 'Allowed: ' + QFIELDS.join(', ') + '.');
+    });
+    var label = row.quarter == null ? 'Quarter ' + (i + 1) : String(row.quarter).slice(0, 24);
+    var r = { label: label };
+    QFIELDS.forEach(function (k) { if (k !== 'quarter') r[k] = rowNumber(row, k, label); });
+    return r;
+  });
+  var seen = {};
+  rows.forEach(function (r) { if (seen[r.label]) throw inputError('Two quarters are both called "' + r.label + '".'); seen[r.label] = true; });
+
+  var out = { quarters: [], notes: [], sources: SOURCES, options: base };
+  var yoyUsed = false;
+  rows.forEach(function (row, i) {
+    var cfg = {};
+    Object.keys(base).forEach(function (k) { cfg[k] = base[k]; });
+    var prev = i > 0 ? rows[i - 1] : null;
+    if (row.revenue !== null) cfg.revenue = row.revenue;
+    if (prev && prev.revenue !== null) cfg.revenuePrior = prev.revenue;
+    if (prev && prev.sm !== null && prev.sm > 0) cfg.smPrior = prev.sm;
+    ['netBurn', 'netNewArr', 'newArr', 'expansionArr', 'churnedArr', 'contractionArr', 'cash', 'grossMargin', 'growthYoY', 'profitMargin'].forEach(function (k) {
+      if (row[k] !== null) cfg[k] = row[k];
+    });
+    var yoy = false;
+    if (cfg.growthYoY == null && cfg.profitMargin != null && i >= 4 && row.revenue !== null && rows[i - 4].revenue) {
+      cfg.growthYoY = tidy(row.revenue / rows[i - 4].revenue - 1); yoy = true; yoyUsed = true;
+    }
+    var q = { label: row.label, yoyDerived: yoy };
+    try { q.result = run(cfg); }
+    catch (e) {
+      if (!e.isInputError) throw e;
+      q.result = null; q.error = e.message === 'Not enough to compute any metric.' ? 'Not enough figures for any metric' + (i === 0 ? ' (the first quarter only gives the next one its starting point)' : '') + '.' : e.message;
+    }
+    out.quarters.push(q);
+  });
+  var done = out.quarters.filter(function (q) { return q.result; });
+  if (!done.length) throw inputError('No quarter has enough figures for any metric.', 'Each quarter needs, for example, recurring revenue and sales and marketing spend, with the quarter before.');
+  var latest = done[done.length - 1];
+  out.latest = latest.result; out.latestLabel = latest.label;
+
+  // The trend: first and latest computed value of each metric, and which way it moved.
+  var BETTER_UP = { magicNumber: true, burnMultiple: false, quickRatio: true, ruleOf40: true, cacPayback: false };
+  var SHOWN = { magicNumber: 2, burnMultiple: 2, quickRatio: 1, ruleOf40: 0, cacPayback: 1 };
+  out.trend = {};
+  ORDER.forEach(function (k) {
+    var pts = out.quarters.filter(function (q) { return q.result && q.result.metrics[k] && q.result.metrics[k].value != null; })
+      .map(function (q) { return { label: q.label, value: q.result.metrics[k].value }; });
+    if (pts.length < 2) return;
+    var a = pts[0], b = pts[pts.length - 1], f = Math.pow(10, SHOWN[k]);
+    var d = Math.round(b.value * f) - Math.round(a.value * f);
+    out.trend[k] = { points: pts, first: a, last: b, direction: d === 0 ? 'unchanged' : (d > 0) === BETTER_UP[k] ? 'better' : 'worse' };
+  });
+  if (yoyUsed) out.notes.push('Where no growth figure was given, Rule of 40 growth is the quarter\'s recurring revenue against the same quarter a year before.');
+  if (done.length < 4) out.notes.push('Only ' + done.length + ' quarter' + (done.length === 1 ? '' : 's') + ' could be read. AAJ suggests four to eight before calling anything a trend.');
+  return out;
+}
+
+// ---- reading a table of quarters ------------------------------------------------------------
+function splitLine(line, sep) {
+  var out = [], cur = '', q = false;
+  for (var i = 0; i < line.length; i++) {
+    var c = line.charAt(i);
+    if (q) { if (c === '"') { if (line.charAt(i + 1) === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true;
+    else if (c === sep) { out.push(cur); cur = ''; }
+    else cur += c;
+  }
+  out.push(cur);
+  return out.map(function (x) { return x.trim(); });
+}
+function headKey(h) {
+  var t = String(h).toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9%]+/g, ' ').trim();
+  if (!t) return null;
+  if (/\bnet new\b/.test(t)) return 'netNewArr';
+  if (/expan|upsell|upgrade/.test(t)) return 'expansionArr';
+  if (/contraction|downgrad/.test(t)) return 'contractionArr';
+  if (/churn|\blost\b/.test(t)) return 'churnedArr';
+  if (/^new\b|\bnew (arr|mrr|business|customers?|bookings|logos?)\b/.test(t)) return 'newArr';
+  if (/sales and marketing|\bs and m\b|^sm\b|sales marketing/.test(t)) return 'sm';
+  if (/burn/.test(t)) return 'netBurn';
+  if (/gross margin|^gm\b/.test(t)) return 'grossMargin';
+  if (/growth/.test(t)) return 'growthYoY';
+  if (/margin|ebitda|free cash flow|\bfcf\b|operating (income|profit|margin)/.test(t)) return 'profitMargin';
+  if (/cash/.test(t)) return 'cash';
+  if (/revenue|^rev\b|\bmrr\b|\barr\b|recurring/.test(t)) return 'revenue';
+  if (/quarter|period|date|month|year|^q$/.test(t)) return 'quarter';
+  return null;
+}
+function readMoney(cell) {
+  var t = String(cell).trim();
+  if (t === '' || /^(-|n\/?a|none|null)$/i.test(t)) return null;
+  var neg = false;
+  if (/^\(.*\)$/.test(t)) { neg = true; t = t.slice(1, -1); }
+  t = t.replace(/[\s,$€£¥₹]|usd|eur|gbp|inr/gi, '');
+  if (/^-/.test(t)) { neg = !neg; t = t.slice(1); }
+  var m = /^(\d+(?:\.\d+)?|\.\d+)(k|m|mm|bn|b)?$/i.exec(t);
+  if (!m) return NaN;
+  var v = parseFloat(m[1]), s = (m[2] || '').toLowerCase();
+  v *= s === 'k' ? 1e3 : (s === 'm' || s === 'mm') ? 1e6 : (s === 'bn' || s === 'b') ? 1e9 : 1;
+  return neg ? -v : v;
+}
+function readRate(cell) {
+  var t = String(cell).trim();
+  if (t === '' || /^(-|n\/?a|none|null)$/i.test(t)) return { v: null };
+  var pc = /%$/.test(t);
+  var neg = /^\(.*\)$/.test(t);
+  t = t.replace(/^\(|\)$/g, '').replace(/[%\s]/g, '');
+  if (!/^-?(\d+(\.\d+)?|\.\d+)$/.test(t)) return { v: NaN };
+  var v = parseFloat(t);
+  return { v: neg ? -v : v, pc: pc };
+}
+
+function parseQuarters(text) {
+  if (typeof text !== 'string') throw inputError('The table must be text.');
+  var lines = text.replace(/^﻿/, '').split(/\r\n|\n|\r/).filter(function (l) { return l.trim() !== ''; });
+  if (lines.length < 2) throw inputError('The table needs a heading row and at least two quarters.');
+  var first = lines[0];
+  var sep = first.indexOf('\t') >= 0 ? '\t' : (first.split(';').length > first.split(',').length ? ';' : ',');
+  var grid = lines.map(function (l) { return splitLine(l, sep); });
+  var width = Math.max.apply(null, grid.map(function (r) { return r.length; }));
+  grid = grid.map(function (r) { while (r.length < width) r.push(''); return r; });
+
+  // Quarters can run down the rows (headings across the top) or across the columns (headings down the side).
+  var keysTop = grid[0].map(headKey), keysSide = grid.map(function (r) { return headKey(r[0]); });
+  var count = function (ks) { return ks.filter(function (k) { return k && k !== 'quarter'; }).length; };
+  var transposed = count(keysSide.slice(1)) >= 2 && count(keysSide.slice(1)) > count(keysTop.slice(1));
+  if (transposed) {
+    var t = [];
+    for (var c = 0; c < width; c++) t.push(grid.map(function (r) { return r[c]; }));
+    grid = t;
+  }
+  var heads = grid[0], keys = heads.map(headKey);
+  var labelCol = keys.indexOf('quarter');
+  if (labelCol < 0 && keys[0] === null) labelCol = 0;
+  var cols = {}, ignored = [];
+  keys.forEach(function (k, i) {
+    if (i === labelCol) return;
+    if (k && k !== 'quarter' && cols[k] == null) cols[k] = i;
+    else if (heads[i]) ignored.push(heads[i]);
+  });
+  if (!Object.keys(cols).length) throw inputError('No column could be read. Name each column, for example Quarter, Recurring revenue, Sales and marketing, Net burn.', 'Quarters can run down the rows or across the columns.');
+  var body = grid.slice(1).filter(function (r) { return r.some(function (x, i) { return i !== labelCol && String(x).trim() !== ''; }); });
+  if (body.length < 2) throw inputError('The table needs at least two quarters.');
+  if (body.length > MAX_QUARTERS) throw inputError('The table has ' + body.length + ' quarters; give at most ' + MAX_QUARTERS + '.', 'AAJ suggests the last four to eight.');
+
+  var notes = [];
+  var revHead = cols.revenue != null ? String(heads[cols.revenue]).toLowerCase() : '';
+  var revUnit = /\bmrr\b/.test(revHead) ? 'mrr' : /\barr\b/.test(revHead) ? 'arr' : 'quarter';
+  if (revUnit === 'mrr') notes.push('The revenue column is monthly (MRR), so each quarter\'s recurring revenue is read as MRR x 3.');
+  if (revUnit === 'arr') notes.push('The revenue column is annual (ARR), so each quarter\'s recurring revenue is read as ARR / 4.');
+  var profitHead = cols.profitMargin != null ? String(heads[cols.profitMargin]).toLowerCase() : '';
+  var basis = /free cash flow|\bfcf\b/.test(profitHead) ? 'fcf' : /operating/.test(profitHead) ? 'operating' : /ebitda/.test(profitHead) ? 'ebitda' : null;
+  var profitAmount = cols.profitMargin != null && !/margin|%/.test(profitHead);
+
+  var labelOf = function (r, i) { return labelCol >= 0 && String(r[labelCol]).trim() ? String(r[labelCol]).trim() : 'Quarter ' + (i + 1); };
+  var RATES = { grossMargin: 1, growthYoY: 1, profitMargin: !profitAmount };
+  var pcCols = {};
+  Object.keys(cols).forEach(function (k) {
+    if (!RATES[k]) return;
+    pcCols[k] = body.some(function (r) { var x = readRate(r[cols[k]]); return x.pc || (isNum(x.v) && Math.abs(x.v) > 1.5); });
+  });
+  var flipped = false, monthlyMoves = false;
+  var MOVES = { netNewArr: 1, newArr: 1, expansionArr: 1, churnedArr: 1, contractionArr: 1 };
+  var rows = body.map(function (r, i) {
+    var label = labelOf(r, i), row = { quarter: label };
+    Object.keys(cols).forEach(function (k) {
+      var cell = r[cols[k]], v;
+      if (RATES[k]) {
+        var x = readRate(cell);
+        if (x.v === null) return;
+        if (!isNum(x.v)) throw inputError(label + ', ' + heads[cols[k]] + ': "' + cell + '" is not a percentage.');
+        v = pcCols[k] ? x.v / 100 : x.v;
+      } else {
+        v = readMoney(cell);
+        if (v === null) return;
+        if (!isNum(v)) throw inputError(label + ', ' + heads[cols[k]] + ': "' + cell + '" is not an amount.');
+      }
+      if ((k === 'churnedArr' || k === 'contractionArr') && v < 0) { v = -v; flipped = true; }
+      if (k === 'revenue') v = revUnit === 'mrr' ? v * 3 : revUnit === 'arr' ? v / 4 : v;
+      if (MOVES[k] && /\bmrr\b/.test(String(heads[cols[k]]).toLowerCase())) { v = v * 12; monthlyMoves = true; }
+      row[k] = tidy(v);
+    });
+    if (profitAmount && row.profitMargin != null) {
+      if (!row.revenue) throw inputError(label + ': a profit amount needs recurring revenue in the same quarter to become a margin.');
+      row.profitMargin = tidy(row.profitMargin / row.revenue);
+    }
+    return row;
+  });
+  if (monthlyMoves) notes.push('Columns of new, expansion, churned or contraction MRR are read as ARR: MRR x 12.');
+  if (flipped) notes.push('Churned and contraction ARR written as negative numbers were read as amounts lost.');
+  if (profitAmount) notes.push('The profit column holds amounts, so each quarter\'s margin is that amount over the quarter\'s recurring revenue.');
+  if (ignored.length) notes.push('Not used: ' + ignored.map(function (h) { return '"' + h + '"'; }).join(', ') + '.');
+  return { rows: rows, columns: cols, headings: heads, transposed: transposed, revenueUnit: revUnit, basis: basis, notes: notes };
+}
+
+// Runs a table of quarters: options as for runQuarters; the profit measure comes from the heading when not given.
+function runTable(text, opts) {
+  var p = parseQuarters(text);
+  var o = {};
+  OPTION_FIELDS.forEach(function (k) { if (opts && opts[k] != null) o[k] = opts[k]; });
+  if (o.marginBasis == null && p.basis) o.marginBasis = p.basis;
+  var r = runQuarters(p.rows, o);
+  r.table = { columns: p.columns, transposed: p.transposed, revenueUnit: p.revenueUnit };
+  r.notes = p.notes.concat(r.notes);
+  return r;
+}
+
+// Example Co. is fictional; every number in it is invented.
+function sampleQuarters() {
+  return [
+    'Quarter,Recurring revenue,Sales and marketing,Net burn,New ARR,Expansion ARR,Churned ARR,Contraction ARR,Gross margin,EBITDA margin,Cash',
+    '2025-Q1,800000,380000,500000,300000,40000,60000,20000,74%,-55%,9000000',
+    '2025-Q2,870000,420000,560000,330000,45000,70000,25000,75%,-58%,8500000',
+    '2025-Q3,945000,470000,620000,360000,45000,80000,25000,75%,-60%,7940000',
+    '2025-Q4,1015000,520000,680000,360000,45000,95000,30000,76%,-62%,7320000',
+    '2026-Q1,1080000,560000,720000,360000,40000,110000,30000,76%,-60%,6640000',
+    '2026-Q2,1135000,600000,760000,340000,40000,125000,35000,77%,-61%,5920000',
+    '2026-Q3,1180000,620000,780000,320000,35000,135000,40000,77%,-60%,5160000',
+    '2026-Q4,1215000,630000,790000,300000,30000,145000,45000,77%,-58%,4380000'
+  ].join('\n');
+}
+
+// ---- the printed result -----------------------------------------------------------------------
+function shown(k, m) {
+  if (k === 'magicNumber') return m.value.toFixed(2) + 'x';
+  if (k === 'burnMultiple') return /^not-burning/.test(m.level) ? 'not burning' : m.value == null ? 'no value' : m.value.toFixed(2) + 'x';
+  if (k === 'quickRatio') return m.value == null ? (m.level === 'no-losses' ? 'no losses' : 'no value') : m.value.toFixed(1);
+  if (k === 'ruleOf40') return m.value.toFixed(0);
+  return m.value == null ? 'never' : m.value.toFixed(1) + ' months';
+}
+
 function render(r) {
-  const cur = r.inputs.currency;
-  const money = (v) => (v < 0 ? '-' : '') + cur + Math.round(Math.abs(v)).toLocaleString('en-US');
-  const L = [];
-  L.push('SAAS GROWTH EFFICIENCY');
-  L.push('═'.repeat(58));
-  const M = r.metrics;
-  if (M.magicNumber) {
-    L.push(`Magic number    ${M.magicNumber.value.toFixed(2)}x`);
-    L.push(`  ${M.magicNumber.reading}`);
-  }
-  if (M.burnMultiple) {
-    L.push(`Burn multiple   ${/^not-burning/.test(M.burnMultiple.level) ? 'not burning' : M.burnMultiple.value == null ? 'n/a' : M.burnMultiple.value.toFixed(2) + 'x'}`);
-    L.push(`  ${M.burnMultiple.reading}`);
-  }
-  if (M.ruleOf40) {
-    L.push(`Rule of 40      ${M.ruleOf40.value.toFixed(0)}  (growth ${M.ruleOf40.growth.toFixed(0)}% + ${M.ruleOf40.basisGiven === false ? 'profit' : M.ruleOf40.basis === 'fcf' ? 'FCF' : M.ruleOf40.basis === 'operating' ? 'operating' : 'EBITDA'} margin ${M.ruleOf40.margin.toFixed(0)}%)`);
-  if (M.ruleOf40.basisGiven === false) L.push("  Margin basis not stated; read as EBITDA, Feld's preferred measure.");
-    L.push(`  ${M.ruleOf40.reading}`);
-  }
-  if (M.cacPayback) {
-    L.push(`CAC payback     ${M.cacPayback.value == null ? 'never' : M.cacPayback.value.toFixed(1) + ' months'}`);
-    L.push(`  ${M.cacPayback.reading}`);
-  }
-  if (r.netNewArr != null) L.push(`\nNet new ARR this quarter: ${money(r.netNewArr)} (${r.netNewArrSource})`);
+  var money = moneyFn(r.inputs.currency), M = r.metrics, L = [];
+  L.push('Growth efficiency');
+  ORDER.forEach(function (k) {
+    var m = M[k];
+    if (!m) return;
+    var head = NAMES[k] + ': ' + shown(k, m);
+    if (k === 'ruleOf40') head += ' (growth ' + m.growth.toFixed(0) + '% + ' + (m.basisGiven === false ? 'profit' : m.basis === 'fcf' ? 'FCF' : m.basis === 'operating' ? 'operating' : 'EBITDA') + ' margin ' + m.margin.toFixed(0) + '%)';
+    if (k === 'quickRatio') head += ' (gained ' + money(m.gains) + ', lost ' + money(m.losses) + ')';
+    L.push(head);
+    if (k === 'ruleOf40' && m.basisGiven === false) L.push("  Margin basis not stated; read as EBITDA, Feld's preferred measure.");
+    L.push('  ' + m.reading);
+    if (m.toPass) L.push('  To get there: ' + m.toPass);
+  });
+  if (r.netNewArr != null) L.push('Net new ARR this quarter: ' + money(r.netNewArr) + ' (' + r.netNewArrSource + ')');
+  if (r.runway) L.push('Runway: ' + r.runway.text);
   L.push('');
-  L.push('FIX FIRST (' + r.fixFirst.view + ')');
+  L.push('What to fix first (' + r.fixFirst.view + ')');
   L.push('  ' + r.fixFirst.text);
-  if (r.notes.length) { L.push(''); L.push('CHECK'); r.notes.forEach((n) => L.push('  ! ' + n)); }
+  if (r.notes.length) { L.push(''); L.push('Check'); r.notes.forEach(function (n) { L.push('  - ' + n); }); }
   if (r.missing.length) {
     L.push('');
-    L.push('NOT COMPUTED');
-    const NAMES = { magicNumber: 'Magic number', burnMultiple: 'Burn multiple', ruleOf40: 'Rule of 40', cacPayback: 'CAC payback' };
-    r.missing.forEach((m) => L.push(`  ${NAMES[m.metric]}: add ${m.needs.join(', ')}`));
+    L.push('Not computed');
+    r.missing.forEach(function (m) { L.push('  - ' + (NAMES[m.metric] || 'Runway') + ': add ' + m.needs.join(', ')); });
   }
   L.push('');
-  L.push('SOURCES');
-  Object.keys(M).forEach((k) => { const s = r.sources[M[k].source]; L.push(`  ${s.who}, "${s.title}", ${s.date}: ${s.url}`); });
+  L.push('Sources');
+  ORDER.forEach(function (k) { if (!M[k]) return; var s = r.sources[M[k].source]; L.push('  - ' + s.who + ', "' + s.title + '", ' + s.date + ': ' + s.url); });
   return L.join('\n');
 }
+
+function renderTrend(t) {
+  var L = [], cols = ORDER.filter(function (k) { return t.quarters.some(function (q) { return q.result && q.result.metrics[k]; }); });
+  var SHORT = { magicNumber: 'Magic', burnMultiple: 'Burn', quickRatio: 'Quick', ruleOf40: 'Rule of 40', cacPayback: 'Payback' };
+  var w0 = Math.max(7, Math.max.apply(null, t.quarters.map(function (q) { return q.label.length; }))) + 2;
+  var cell = function (s, w) { s = String(s); while (s.length < w) s = ' ' + s; return s; };
+  var left = function (s, w) { s = String(s); while (s.length < w) s += ' '; return s; };
+  L.push('Growth efficiency over ' + t.quarters.length + ' quarters');
+  L.push(left('Quarter', w0) + cols.map(function (k) { return cell(SHORT[k], 13); }).join(''));
+  t.quarters.forEach(function (q) {
+    if (!q.result) { L.push(left(q.label, w0) + '  ' + q.error); return; }
+    L.push(left(q.label, w0) + cols.map(function (k) {
+      var m = q.result.metrics[k];
+      return cell(!m ? '-' : shown(k, m).replace(' months', ' mo'), 13);
+    }).join(''));
+  });
+  var tk = ORDER.filter(function (k) { return t.trend[k]; });
+  if (tk.length) {
+    L.push('');
+    L.push('Trend, first to latest quarter with a value');
+    tk.forEach(function (k) {
+      var x = t.trend[k], fake = function (v) { return shown(k, { value: v, level: '' }); };
+      L.push('  - ' + NAMES[k] + ': ' + fake(x.first.value) + ' in ' + x.first.label + ' to ' + fake(x.last.value) + ' in ' + x.last.label + ', ' + x.direction + '.');
+    });
+  }
+  if (t.notes.length) { L.push(''); L.push('About these quarters'); t.notes.forEach(function (n) { L.push('  - ' + n); }); }
+  L.push('');
+  L.push('Latest quarter: ' + t.latestLabel);
+  L.push(render(t.latest));
+  return L.join('\n');
+}
+/* aaj:core:end */
 
 /* ─────────────────────────── cli ─────────────────────────── */
 // Example Co. is fictional; every number here is invented for the demo.
@@ -271,22 +657,55 @@ const DEMO = {
   growthYoY: 0.6, profitMargin: -0.3, stage: 'series-a', segment: 'smb',
 };
 
+function runConfig(cfg) {
+  if (cfg && typeof cfg === 'object' && !Array.isArray(cfg) && (cfg.quarters != null || cfg.table != null)) {
+    Object.keys(cfg).forEach((k) => {
+      if (k !== 'quarters' && k !== 'table' && OPTION_FIELDS.indexOf(k) < 0) throw inputError('Unknown field "' + k + '" beside "' + (cfg.quarters != null ? 'quarters' : 'table') + '".', 'Allowed: ' + OPTION_FIELDS.join(', ') + '.');
+    });
+    if (cfg.quarters != null && cfg.table != null) throw inputError('Give "quarters" or "table", not both.');
+    return renderTrend(cfg.table != null ? runTable(cfg.table, cfg) : runQuarters(cfg.quarters, cfg));
+  }
+  return render(run(cfg));
+}
+
 function main() {
   const argv = process.argv.slice(2);
   if (argv.includes('--help') || argv.includes('-h')) {
     console.log(require('fs').readFileSync(__filename, 'utf8').split('*/')[0].replace(/^#!.*\n/, '').replace(/^\/\*/, ''));
     return;
   }
-  let cfg;
-  if (argv.length === 0 || argv.includes('--demo')) {
-    cfg = DEMO;
-    console.log('(no config - demo: Example Co., a fictional company, with invented numbers)\n');
-  } else {
-    try { cfg = JSON.parse(argv[0]); }
-    catch (e) { console.error('error: Invalid JSON. Run --help for the schema.\n       ' + e.message); process.exit(1); }
-  }
-  try { console.log(render(run(cfg))); }
-  catch (e) {
+  const flags = {}, rest = [];
+  argv.forEach((a) => { const m = /^--(input|stage|segment|basis|currency)=(.*)$/s.exec(a); if (m) flags[m[1]] = m[2]; else rest.push(a); });
+  try {
+    let text;
+    if (flags.input != null || rest.includes('--example-quarters')) {
+      const stray = rest.filter((a) => a !== '--example-quarters');
+      if (stray.length) throw inputError('Unrecognised argument "' + stray[0].slice(0, 40) + '".');
+      if (flags.input != null) {
+        try { text = require('fs').readFileSync(flags.input, 'utf8'); }
+        catch (e) { throw inputError('Could not read "' + flags.input + '".'); }
+      } else {
+        text = sampleQuarters();
+        if (!flags.stage) flags.stage = 'series-a';
+        if (!flags.segment) flags.segment = 'smb';
+        console.log('(demo: Example Co., a fictional company, with eight quarters of invented numbers)\n');
+      }
+      const opts = { stage: flags.stage, segment: flags.segment, marginBasis: flags.basis, currency: flags.currency };
+      console.log(renderTrend(runTable(text, opts)));
+      return;
+    }
+    if (Object.keys(flags).length) throw inputError('--' + Object.keys(flags)[0] + ' works only with --input=file or --example-quarters.');
+    let cfg;
+    if (rest.length === 0 || rest.includes('--demo')) {
+      cfg = DEMO;
+      console.log('(no config - demo: Example Co., a fictional company, with invented numbers)\n');
+    } else {
+      if (rest.length > 1) throw inputError('Unrecognised argument "' + rest[1].slice(0, 40) + '".');
+      try { cfg = JSON.parse(rest[0]); }
+      catch (e) { console.error('error: Invalid JSON. Run --help for the schema.\n       ' + e.message); process.exit(1); }
+    }
+    console.log(runConfig(cfg));
+  } catch (e) {
     if (!e.isInputError) throw e;
     console.error('error: ' + e.message);
     if (e.hint) console.error('       ' + e.hint);
@@ -297,4 +716,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { run, render, normalise, SOURCES };
+module.exports = { run, runQuarters, runTable, parseQuarters, render, renderTrend, sampleQuarters, normalise, readMoney, readRate, headKey, SOURCES, QFIELDS, MAX_QUARTERS };
