@@ -7,7 +7,7 @@ description: >-
   whether the markup matches what the page shows. Also use when the user
   mentions schema markup, JSON-LD, structured data, rich results,
   SoftwareApplication, Organization schema, FAQPage, HowTo, Article, VideoObject,
-  Event, LocalBusiness, ProfilePage or BreadcrumbList markup, meta tags, Open Graph tags, llms.txt, or "is our schema
+  Event, LocalBusiness, ProfilePage, JobPosting, Dataset, Course, Recipe or BreadcrumbList markup, meta tags, Open Graph tags, llms.txt, or "is our schema
   right". Produces a page-by-page type map, a sourced check of each page's
   JSON-LD and the exact fixes, or generates the JSON-LD, meta tags and llms.txt
   from the user's own facts and checks them.
@@ -22,7 +22,7 @@ metadata:
   card: >-
     Maps schema types to pages, then checks each page's JSON-LD against Google's
     docs and the visible text.
-  version: 1.2.0
+  version: 1.3.0
   sprint: ai-visibility
   topic: ai-search
   secondary_topics: [content-seo, website-conversion]
@@ -72,6 +72,10 @@ The user is adding schema to a site, fixing markup a validator complained about,
 | Conference, meetup or in-person workshop | `Event` | Required: name, startDate, location with its address. Google: "Virtual experiences that have no real-world component aren't supported", so an online-only webinar gets valid markup but no event result (opened 2026-11-25). |
 | A business customers visit | `LocalBusiness` (or a subtype) | Required: name, address. Recommended: telephone, url, openingHoursSpecification, geo, priceRange (opened 2026-11-25). |
 | Founder, author or team member page | `ProfilePage` | Required: mainEntity, a Person or Organization with a name. Google lists "an employee page on a company website" among valid uses (opened 2026-11-25). |
+| A job opening on the careers page | `JobPosting` | Required: datePosted, description (not the same as the title), hiringOrganization, title, and jobLocation with addressCountry, or for a fully remote job jobLocationType TELECOMMUTE with applicantLocationRequirements. employmentType and baseSalary.unitText take fixed, case-sensitive values. Recommended: baseSalary (the employer's real salary), employmentType, validThrough, identifier, directApply (opened 2026-11-30). |
+| A published dataset, such as a benchmark or sample data | `Dataset` | Required: name, and a description of 50 to 5,000 characters. A download (DataDownload) needs contentUrl. Recommended: creator, license, url, keywords, isAccessibleForFree, distribution with encodingFormat (opened 2026-11-30). |
+| A page of courses (EdTech, an academy) | `Course` in an `ItemList` | Course list: name and description required, and Google's guidelines say "Each course must have valid name and provider properties." "You must mark up at least three courses", with Carousel (ItemList) markup on a summary or all-in-one page and a unique URL per item. Google displays up to 60 characters of a description (opened 2026-11-30). |
+| A recipe | `Recipe` | Required: name, image. Recommended: author, datePublished, description, recipeIngredient, recipeInstructions, prepTime, cookTime (ISO 8601 durations), recipeYield, recipeCategory, recipeCuisine, keywords, nutrition.calories (opened 2026-11-30). |
 | Any page below the home page | `BreadcrumbList` | At least two ListItems; each needs name and position; item (URL) on all but the last. Mirror the visible trail. |
 
 Ratings belong only where real ratings are shown on the page. Never add an `aggregateRating` to qualify for a rich result. Google also notes that reviews an organization controls about itself, on pages using Organization markup, are not eligible for star review snippets.
@@ -96,14 +100,14 @@ node resources/schema-check.js --help
 
 Input a page type and a JSON-LD blob, a JSON string, or HTML containing `<script type="application/ld+json">`. Add `html` or `visibleText` to compare markup with what readers see. The engine parses every block and `@graph`, checks `@context` and `@type`, checks every node of a known type (and that the page's own type is present), and returns findings at four levels (fix, eligibility, improve, info), each with the source URL it relies on and a verdict: *Fix before publishing*, *Valid, not rich-result eligible*, or *Ready to publish*.
 
-**Generate mode (the fix step).** Pass `{"generate": {...}}` instead of a page to check. Give the page type (`home`, `software`, `product`, `article`, `video`, `event`, `localbusiness`, `profile` or `other`), the page's full URL, its title, description, image and site name, the facts for its main entity, optional breadcrumbs, an optional llms.txt outline, and the page's `html` or `visibleText` if you have them. The engine returns:
+**Generate mode (the fix step).** Pass `{"generate": {...}}` instead of a page to check. Give the page type (`home`, `software`, `product`, `article`, `video`, `event`, `localbusiness`, `profile`, `jobposting`, `dataset`, `courselist`, `recipe` or `other`), the page's full URL, its title, description, image and site name, the facts for its main entity, optional breadcrumbs, an optional llms.txt outline, and the page's `html` or `visibleText` if you have them. The engine returns:
 
-- **JSON-LD**, one script block per node: Organization and WebSite for a home page; SoftwareApplication, Product, Article, VideoObject, Event, LocalBusiness or ProfilePage for the others; and BreadcrumbList when two or more crumbs are given.
+- **JSON-LD**, one script block per node: Organization and WebSite for a home page; SoftwareApplication, Product, Article, VideoObject, Event, LocalBusiness, ProfilePage, JobPosting, Dataset, Recipe, or an all-in-one ItemList of three or more Courses for the others; and BreadcrumbList when two or more crumbs are given.
 - **Meta tags:** `<title>`, meta description, an absolute canonical (Google: "Use absolute paths rather than relative paths"), the Open Graph tags (ogp.me lists og:title, og:type, og:image and og:url as required), and a `twitter:card` tag. The `twitter:card` tag is AAJ's addition.
 - **An llms.txt** in the llmstxt.org format: an H1 name (the only required section), a blockquote summary, details, then H2 sections of links.
 - **The checker's findings** on what was generated, compared with the page text when given.
 
-It marks up only what is entered. A rating needs both a value (1 to 5) and a count, or it is left out. A price must be a number and a currency a three-letter code. Dates must be ISO 8601, and a time without a time zone is flagged. Every URL, including llms.txt links, must be a full http(s) address with no user name or password; a #fragment is dropped from the canonical (Google: "Don't specify a URL fragment as canonical"). Where it fills a value you didn't enter (the Organization URL, the WebSite name, the llms.txt H1), it says so in a finding. Any JSON-LD already in the page `html` is left out of the checks and reported on its own line. It does not generate FAQPage or HowTo, because Google no longer shows those rich results. It flags WebSite markup that isn't on the home page of the domain or subdomain (Google: "The WebSite structured data must be on the home page of the site") and vague titles such as "Home" (Google's example).
+It marks up only what is entered. A rating needs both a value (1 to 5) and a count, or it is left out; a single review on a software or product page needs both its author and its rating. A job needs its country, or for a fully remote job the country applicants must be in; a salary needs its currency and unit. A price must be a number and a currency a three-letter code. Dates must be ISO 8601, and a time without a time zone is flagged. Every URL, including llms.txt links, must be a full http(s) address with no user name or password; a #fragment is dropped from the canonical (Google: "Don't specify a URL fragment as canonical"). Where it fills a value you didn't enter (the Organization URL, the WebSite name, the llms.txt H1), it says so in a finding. Any JSON-LD already in the page `html` is left out of the checks and reported on its own line. It does not generate FAQPage or HowTo, because Google no longer shows those rich results. It flags WebSite markup that isn't on the home page of the domain or subdomain (Google: "The WebSite structured data must be on the home page of the site") and vague titles such as "Home" (Google's example).
 
 The engine also says plainly that llms.txt is optional. Google says: "You don't need to create new machine readable files, AI text files, or markup to appear in these features."
 

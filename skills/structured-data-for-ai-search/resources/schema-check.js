@@ -18,7 +18,7 @@
  *
  *   {
  *     "pageType": "software",      // software | product | organization | faq | howto | article | breadcrumb
- *                                  // | video | event | localbusiness | profile
+ *                                  // | video | event | localbusiness | profile | jobposting | dataset | course | recipe
  *                                  // (aliases: saas, app, home, about, blog, post, faqpage, breadcrumblist...)
  *                                  // omit to check every node found
  *     "jsonld": { ... } | [ ... ] | "<json string>" | "<html with ld+json scripts>",
@@ -32,7 +32,8 @@
  *
  *   { "generate": {
  *       "pageType": "home",                  // home | software | product | article | video | event
- *                                            // | localbusiness | profile | other
+ *                                            // | localbusiness | profile | jobposting | dataset
+ *                                            // | courselist | recipe | other
  *       "url": "https://example.com/",       // the page's full address (required)
  *       "title": "...", "description": "...", "image": "https://...", "siteName": "...",
  *       "organization": { "name", "url", "logo", "description", "sameAs": [] },        // home
@@ -53,6 +54,22 @@
  *                  "postalCode", "addressCountry" },                                 // localbusiness
  *       "profile": { "name", "entityType", "jobTitle", "description", "image", "url",
  *                  "sameAs": [], "worksFor", "dateCreated", "dateModified" },          // profile
+ *       "jobPosting": { "title", "description", "datePosted", "validThrough", "employmentType",
+ *                  "organizationName", "organizationUrl", "organizationLogo", "remote": true|false,
+ *                  "applicantCountry", "streetAddress", "addressLocality", "addressRegion",
+ *                  "postalCode", "addressCountry", "salaryMin", "salaryMax", "salaryCurrency",
+ *                  "salaryUnit", "identifier", "directApply": true|false },             // jobposting
+ *       "dataset": { "name", "description", "url", "license", "creatorName", "creatorType",
+ *                  "creatorUrl", "keywords", "isAccessibleForFree": true|false, "temporalCoverage",
+ *                  "version", "identifier", "downloads": [ { "contentUrl", "encodingFormat" } ] }, // dataset
+ *       "courseList": { "providerName", "providerUrl",
+ *                  "courses": [ { "name", "description", "url" } ] },                  // courselist, 3+ courses
+ *       "recipe": { "name", "image", "description", "authorName", "datePublished", "prepTime",
+ *                  "cookTime", "totalTime", "recipeYield", "recipeCategory", "recipeCuisine",
+ *                  "keywords", "calories", "ingredients": [], "instructions": [],
+ *                  "ratingValue", "ratingCount" },                                    // recipe
+ *       software and product also take "reviewAuthor", "reviewRating" (1-5) and "reviewBody"
+ *       for one review shown on the page.
  *       "breadcrumbs": [ { "name", "url" } ],                                          // any page
  *       "llms": { "name", "summary", "details", "sections": [ { "title", "links": [ { "title", "url", "note" } ] } ] },
  *       "html": "..." | "visibleText": "..."  // optional: the page, to check the markup against
@@ -72,7 +89,8 @@
  * docs (software-app, product-snippet, review-snippet, organization, article,
  * breadcrumb, sd-policies, ai-features, documentation changelog) and schema.org type
  * pages. Video, event, local business and profile page checks follow Google's docs for
- * those features, opened on 2026-11-25. Generate mode adds pages opened on 2026-10-29: Google's site-names, title-link,
+ * those features, opened on 2026-11-25. Job posting, dataset, course list and recipe checks
+ * follow Google's docs opened on 2026-11-30 (each last updated 2026-09-08). Generate mode adds pages opened on 2026-10-29: Google's site-names, title-link,
  * snippet and consolidate-duplicate-urls docs, ogp.me and llmstxt.org. The twitter:card
  * tag is AAJ's addition and is labelled so. Google changes these pages; re-check the
  * source URL each finding cites.
@@ -113,6 +131,11 @@ const SRC = {
   event: G + 'structured-data/event',
   localBusiness: G + 'structured-data/local-business',
   profilePage: G + 'structured-data/profile-page',
+  jobPosting: G + 'structured-data/job-posting',
+  dataset: G + 'structured-data/dataset',
+  course: G + 'structured-data/course',
+  recipe: G + 'structured-data/recipe',
+  carousel: G + 'structured-data/carousel',
   policies: G + 'structured-data/sd-policies',
   aiFeatures: G + 'ai-features',
   changelog: 'https://developers.google.com/search/updates',
@@ -143,6 +166,10 @@ const KINDS = {
   event: { label: 'Event', types: ['Event', 'BusinessEvent', 'EducationEvent', 'SocialEvent', 'ExhibitionEvent', 'Festival', 'MusicEvent', 'SportsEvent', 'TheaterEvent'] },
   localbusiness: { label: 'LocalBusiness', types: LOCAL_TYPES },
   profile: { label: 'ProfilePage', types: ['ProfilePage'] },
+  jobposting: { label: 'JobPosting', types: ['JobPosting'] },
+  dataset: { label: 'Dataset', types: ['Dataset'] },
+  course: { label: 'Course', types: ['Course'] },
+  recipe: { label: 'Recipe', types: ['Recipe'] },
 };
 const ALIASES = {
   software: 'software', softwareapplication: 'software', webapplication: 'software', saas: 'software', app: 'software', pricing: 'software',
@@ -156,8 +183,16 @@ const ALIASES = {
   event: 'event', events: 'event',
   localbusiness: 'localbusiness', 'local-business': 'localbusiness', local: 'localbusiness',
   profile: 'profile', profilepage: 'profile', 'profile-page': 'profile',
+  jobposting: 'jobposting', 'job-posting': 'jobposting', job: 'jobposting', jobs: 'jobposting', careers: 'jobposting',
+  dataset: 'dataset', data: 'dataset',
+  course: 'course', courses: 'course', courselist: 'course', 'course-list': 'course',
+  recipe: 'recipe', recipes: 'recipe',
 };
 
+// Google's job posting docs: employmentType and baseSalary.unitText values (case-sensitive).
+const EMPLOYMENT = ['FULL_TIME', 'PART_TIME', 'CONTRACTOR', 'TEMPORARY', 'INTERN', 'VOLUNTEER', 'PER_DIEM', 'OTHER'];
+const SALARY_UNITS = ['HOUR', 'DAY', 'WEEK', 'MONTH', 'YEAR'];
+const isIsoDuration = (v) => /^P(?=\d|T\d)(\d+Y)?(\d+M)?(\d+W)?(\d+D)?(T(?=\d)(\d+H)?(\d+M)?(\d+(\.\d+)?S)?)?$/.test(str(v).toUpperCase());
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const list = (v) => (v === undefined || v === null ? [] : Array.isArray(v) ? v : [v]);
 const str = (v) => (typeof v === 'string' ? v.trim() : typeof v === 'number' ? String(v) : '');
@@ -385,6 +420,93 @@ const CHECKS = {
     if (missing.length) add('improve', 'profile-recommended', `${path}.mainEntity`, `Google recommends ${missing.join(', ')} on the person or organization.`, SRC.profilePage);
   },
 
+  jobposting(n, path, add, textNorm, today) {
+    // Google's required JobPosting properties: datePosted, description, hiringOrganization, jobLocation (or, for a fully
+    // remote job, applicantLocationRequirements with jobLocationType TELECOMMUTE), title.
+    if (!has(n.title)) add('eligibility', 'job-no-title', path, 'No "title". Google requires the job title (the title only, with no codes, dates, salary or company name).', SRC.jobPosting);
+    else if (textNorm !== null && !visibleHas(textNorm, n.title)) add('fix', 'name-not-visible', path, `The job title "${str(n.title)}" does not appear in the page text.`, SRC.policies);
+    if (!has(n.description)) add('eligibility', 'job-no-description', path, 'No "description". Google requires the full job description, in HTML.', SRC.jobPosting);
+    else if (has(n.title) && norm(n.description) === norm(n.title)) add('eligibility', 'job-description-is-title', path, 'The description is the same as the title. Google: the description can\'t be the same as the title.', SRC.jobPosting);
+    const posted = has(n.datePosted) ? parseIsoDate(n.datePosted) : undefined;
+    if (posted === undefined) add('eligibility', 'job-no-date', path, 'No "datePosted". Google requires the date the employer first posted the job, in ISO 8601.', SRC.jobPosting);
+    else if (posted === null) add('fix', 'date-format', path, `datePosted "${str(n.datePosted)}" is not an ISO 8601 date.`, SRC.jobPosting);
+    else if (posted > today) add('fix', 'date-future', path, `datePosted (${str(n.datePosted)}) is in the future.`, SRC.policies);
+    const org = list(n.hiringOrganization)[0];
+    if (!has(org)) add('eligibility', 'job-no-org', path, 'No "hiringOrganization". Google requires the company offering the job (use "confidential" as its name to hire anonymously).', SRC.jobPosting);
+    else if (isObj(org) && !has(org.name)) add('eligibility', 'job-org-no-name', `${path}.hiringOrganization`, 'hiringOrganization has no name.', SRC.jobPosting);
+    const remote = list(n.jobLocationType).some((t) => str(t) === 'TELECOMMUTE');
+    const locs = list(n.jobLocation);
+    if (!locs.length) {
+      if (!remote) add('eligibility', 'job-no-location', path, 'No "jobLocation". Google requires the place the employee reports to, unless the job is fully remote (jobLocationType TELECOMMUTE).', SRC.jobPosting);
+      else if (!has(n.applicantLocationRequirements)) add('eligibility', 'job-remote-no-applicant-location', path, 'A fully remote job with no jobLocation needs applicantLocationRequirements: Google waives jobLocation only for remote jobs that include it.', SRC.jobPosting);
+    }
+    locs.forEach((l, i) => {
+      const a = isObj(l) && isObj(l.address) ? l.address : null;
+      if (!a || !has(a.addressCountry)) add('eligibility', 'job-location-no-country', `${path}.jobLocation${locs.length > 1 ? `[${i}]` : ''}`, 'jobLocation has no address.addressCountry, which Google requires.', SRC.jobPosting);
+    });
+    list(n.employmentType).forEach((t) => { if (!EMPLOYMENT.includes(str(t))) add('fix', 'job-employment-type', path, `employmentType "${str(t)}" is not one of Google's values (${EMPLOYMENT.join(', ')}, case-sensitive).`, SRC.jobPosting); });
+    if (has(n.baseSalary)) {
+      const v = isObj(n.baseSalary) && isObj(n.baseSalary.value) ? n.baseSalary.value : null;
+      if (!v) add('fix', 'job-salary-shape', `${path}.baseSalary`, 'baseSalary needs a value (a QuantitativeValue with value, or minValue and maxValue, and unitText).', SRC.jobPosting);
+      else {
+        if (!SALARY_UNITS.includes(str(v.unitText))) add('fix', 'job-salary-unit', `${path}.baseSalary`, `baseSalary unitText "${str(v.unitText)}" must be one of ${SALARY_UNITS.join(', ')} (case-sensitive).`, SRC.jobPosting);
+        if (!has(v.value) && !(has(v.minValue) && has(v.maxValue))) add('fix', 'job-salary-amount', `${path}.baseSalary`, 'baseSalary has neither value nor both minValue and maxValue.', SRC.jobPosting);
+        if (!has(n.baseSalary.currency)) add('fix', 'job-salary-currency', `${path}.baseSalary`, 'baseSalary has no currency.', SRC.jobPosting);
+        if (textNorm !== null) [v.value, v.minValue, v.maxValue].filter(has).forEach((x) => { if (!priceVisible(textNorm, x)) add('fix', 'job-salary-not-visible', `${path}.baseSalary`, `The salary figure ${str(x)} does not appear in the page text. Google: if you add salary to the structured data, add it to the job posting too.`, SRC.policies); });
+      }
+    }
+    if (has(n.validThrough)) {
+      const vt = parseIsoDate(n.validThrough);
+      if (vt === null) add('fix', 'date-format', path, `validThrough "${str(n.validThrough)}" is not an ISO 8601 date.`, SRC.jobPosting);
+      else if (vt < today) add('fix', 'job-expired', path, `validThrough (${str(n.validThrough)}) has passed. Google asks you to take expired postings down or remove their JobPosting markup.`, SRC.jobPosting);
+    }
+    const missing = ['baseSalary', 'employmentType', 'identifier', 'directApply'].filter((k) => !has(n[k]));
+    if (missing.length) add('improve', 'job-recommended', path, `Google recommends ${missing.join(', ')}${has(n.validThrough) ? '' : ', and validThrough if the posting expires'}.`, SRC.jobPosting);
+  },
+
+  dataset(n, path, add, textNorm) {
+    // Google's required Dataset properties: name, description (50 to 5,000 characters).
+    if (!has(n.name)) add('eligibility', 'dataset-no-name', path, 'No "name". Google requires a descriptive name for the dataset.', SRC.dataset);
+    else if (textNorm !== null && !visibleHas(textNorm, n.name)) add('fix', 'name-not-visible', path, `The name "${str(n.name)}" does not appear in the page text.`, SRC.policies);
+    const d = str(n.description);
+    if (!d) add('eligibility', 'dataset-no-description', path, 'No "description". Google requires a summary of 50 to 5,000 characters.', SRC.dataset);
+    else if (d.length < 50 || d.length > 5000) add('eligibility', 'dataset-description-length', path, `The description is ${d.length} characters. Google requires 50 to 5,000.`, SRC.dataset);
+    list(n.distribution).forEach((dd, i) => {
+      if (!isObj(dd) || !has(dd.contentUrl)) add('eligibility', 'dataset-download-no-url', `${path}.distribution${list(n.distribution).length > 1 ? `[${i}]` : ''}`, 'A distribution (DataDownload) has no contentUrl, the link to the download.', SRC.dataset);
+      else if (!has(dd.encodingFormat)) add('improve', 'dataset-download-format', `${path}.distribution`, 'A distribution has no encodingFormat (the file format, such as text/csv). Google recommends it.', SRC.dataset);
+    });
+    const missing = ['creator', 'license', 'distribution', 'url', 'keywords', 'isAccessibleForFree'].filter((k) => !has(n[k]));
+    if (missing.length) add('improve', 'dataset-recommended', path, `Google recommends ${missing.join(', ')}.`, SRC.dataset);
+  },
+
+  course(n, path, add, textNorm) {
+    // Google's course list: name and description required; its guidelines add "Each course must have valid name and provider properties."
+    if (!has(n.name)) add('eligibility', 'course-no-name', path, 'No "name". Google requires the course title.', SRC.course);
+    else if (textNorm !== null && !visibleHas(textNorm, n.name)) add('fix', 'name-not-visible', path, `The course "${str(n.name)}" does not appear in the page text.`, SRC.policies);
+    const d = str(n.description);
+    if (!d) add('eligibility', 'course-no-description', path, 'No "description". Google requires a course description.', SRC.course);
+    else if (d.length > 60) add('info', 'course-description-long', path, `The description is ${d.length} characters; Google displays up to 60.`, SRC.course);
+    const pv = list(n.provider)[0];
+    if (!has(pv) || (isObj(pv) && !has(pv.name))) add('eligibility', 'course-no-provider', path, 'No provider with a name. Google: "Each course must have valid name and provider properties."', SRC.course);
+  },
+
+  recipe(n, path, add, textNorm, today) {
+    // Google's required Recipe properties: image, name.
+    if (!has(n.name)) add('eligibility', 'recipe-no-name', path, 'No "name". Google requires the name of the dish.', SRC.recipe);
+    else if (textNorm !== null && !visibleHas(textNorm, n.name)) add('fix', 'name-not-visible', path, `The name "${str(n.name)}" does not appear in the page text.`, SRC.policies);
+    if (!has(n.image)) add('eligibility', 'recipe-no-image', path, 'No "image". Google requires an image of the finished dish.', SRC.recipe);
+    ['prepTime', 'cookTime', 'totalTime'].forEach((k) => { if (has(n[k]) && !isIsoDuration(n[k])) add('fix', 'recipe-duration', path, `${k} "${str(n[k])}" is not an ISO 8601 duration such as PT20M.`, SRC.recipe); });
+    if (has(n.datePublished)) {
+      const d = parseIsoDate(n.datePublished);
+      if (d === null) add('fix', 'date-format', path, `datePublished "${str(n.datePublished)}" is not an ISO 8601 date.`, SRC.recipe);
+      else if (d > today) add('fix', 'date-future', path, `datePublished (${str(n.datePublished)}) is in the future.`, SRC.policies);
+    }
+    checkRating(n, path, add, textNorm);
+    const missing = ['author', 'datePublished', 'description', 'recipeIngredient', 'recipeInstructions', 'prepTime', 'cookTime', 'recipeYield', 'recipeCategory', 'recipeCuisine', 'keywords'].filter((k) => !has(n[k]));
+    if (!(isObj(n.nutrition) && has(n.nutrition.calories))) missing.push('nutrition.calories');
+    if (missing.length) add('improve', 'recipe-recommended', path, `Google recommends ${missing.join(', ')}.`, SRC.recipe);
+  },
+
   faq(n, path, add, textNorm) {
     add('info', 'faq-retired', path, 'Google stopped showing FAQ rich results on 7 May 2026 and removed the FAQ documentation on 15 June 2026. The markup is still valid schema.org; keep it only where it mirrors a visible FAQ, and expect no Google appearance from it.', SRC.changelog);
     const qs = list(n.mainEntity);
@@ -479,7 +601,7 @@ function check(cfg) {
   let kind = null;
   if (cfg.pageType !== undefined && cfg.pageType !== null && cfg.pageType !== '') {
     kind = ALIASES[String(cfg.pageType).toLowerCase().replace(/\s+/g, '')];
-    if (!kind) die(`Unknown pageType "${cfg.pageType}".`, 'Use one of: software, product, organization, faq, howto, article, breadcrumb, video, event, localbusiness, profile.');
+    if (!kind) die(`Unknown pageType "${cfg.pageType}".`, 'Use one of: software, product, organization, faq, howto, article, breadcrumb, video, event, localbusiness, profile, jobposting, dataset, course, recipe.');
   }
   let today = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate()));
   if (cfg.today !== undefined) {
@@ -507,6 +629,11 @@ function check(cfg) {
   const findings = [];
   const add = (level, id, path, textMsg, source) => findings.push({ level, id, path, text: textMsg, source });
   const nodes = collectNodes(blocks, findings);
+  // A carousel (ItemList) holds its entities inside ListItems; check those entities too.
+  const lists = nodes.filter((x) => typesOf(x.node).includes('ItemList'));
+  lists.forEach((x) => list(x.node.itemListElement).forEach((it, i) => {
+    if (isObj(it) && isObj(it.item) && typesOf(it.item).length) nodes.push({ node: it.item, path: `${x.path}.itemListElement[${i}].item` });
+  }));
   const textNorm = text === null ? null : norm(text);
 
   // ---- which nodes to check
@@ -521,6 +648,27 @@ function check(cfg) {
     add('fix', 'type-missing', '-', `The page is a ${kind} page but no ${KINDS[kind].label} node was found (found: ${[...new Set(found.flatMap((f) => f.types))].join(', ') || 'none'}).`, SRC.policies);
   }
   targets.forEach((t) => CHECKS[t.kind](t.node, t.path, add, textNorm, today));
+
+  // Course list: Google needs at least three courses, with Carousel (ItemList) markup on a summary or all-in-one page.
+  const courses = targets.filter((t) => t.kind === 'course');
+  if (kind === 'course' || courses.length) {
+    const courseLists = lists.filter((x) => list(x.node.itemListElement).length);
+    if (!courseLists.length) {
+      if (courses.length) add('info', 'course-needs-summary', '-', 'No ItemList on this page. Google: a course details page "must be paired with a summary page that contains the ItemList markup", which lists at least three courses.', SRC.course);
+    } else courseLists.forEach((x) => {
+      const items = list(x.node.itemListElement);
+      if (items.length < 3) add('eligibility', 'course-too-few', x.path, `The ItemList has ${items.length} item${items.length === 1 ? '' : 's'}. Google: "You must mark up at least three courses."`, SRC.course);
+      const urls = [];
+      items.forEach((it, i) => {
+        const ip = `${x.path}.itemListElement[${i}]`;
+        if (!isObj(it) || !Number.isInteger(Number(it.position)) || !has(it.position)) add('eligibility', 'list-no-position', ip, 'A ListItem has no whole-number position, which Google requires.', SRC.carousel);
+        const u = isObj(it) ? str(it.url) || (isObj(it.item) ? str(it.item.url) : '') : '';
+        if (!u) add('eligibility', 'list-no-url', ip, 'A ListItem has no url. Google requires a unique URL for each item.', SRC.carousel);
+        else if (urls.includes(u)) add('eligibility', 'list-duplicate-url', ip, `The URL ${u} is used twice. Google: each item must have a unique URL.`, SRC.carousel);
+        else urls.push(u);
+      });
+    });
+  }
 
   if (textNorm === null) add('info', 'no-visible-text', '-', 'No page text supplied, so nothing was checked against what readers see. Set "html" or "visibleText" to run those checks.', SRC.policies);
   add('info', 'ai-features', '-', 'Google says there is "no special schema.org structured data" needed for AI Overviews or AI Mode, and lists "making sure your structured data matches the visible text on the page" among the fundamentals.', SRC.aiFeatures);
@@ -551,18 +699,23 @@ const GSRC = {
   ogp: 'https://ogp.me/',
   llms: 'https://llmstxt.org/',
 };
-const GEN_TYPES = ['home', 'software', 'product', 'article', 'video', 'event', 'localbusiness', 'profile', 'other'];
-const GEN_FIELDS = ['pageType', 'url', 'title', 'description', 'image', 'siteName', 'organization', 'software', 'product', 'article', 'video', 'event', 'localBusiness', 'profile', 'breadcrumbs', 'llms', 'html', 'visibleText'];
+const GEN_TYPES = ['home', 'software', 'product', 'article', 'video', 'event', 'localbusiness', 'profile', 'jobposting', 'dataset', 'courselist', 'recipe', 'other'];
+const GEN_FIELDS = ['pageType', 'url', 'title', 'description', 'image', 'siteName', 'organization', 'software', 'product', 'article', 'video', 'event', 'localBusiness', 'profile', 'jobPosting', 'dataset', 'courseList', 'recipe', 'breadcrumbs', 'llms', 'html', 'visibleText'];
 const ADDRESS = ['streetAddress', 'addressLocality', 'addressRegion', 'postalCode', 'addressCountry'];
 const GEN_SUB = {
   organization: ['name', 'url', 'logo', 'description', 'sameAs'],
-  software: ['name', 'description', 'applicationCategory', 'operatingSystem', 'price', 'priceCurrency', 'ratingValue', 'ratingCount'],
-  product: ['name', 'description', 'image', 'brand', 'sku', 'price', 'priceCurrency', 'availability', 'ratingValue', 'ratingCount'],
+  software: ['name', 'description', 'applicationCategory', 'operatingSystem', 'price', 'priceCurrency', 'ratingValue', 'ratingCount', 'reviewAuthor', 'reviewRating', 'reviewBody'],
+  product: ['name', 'description', 'image', 'brand', 'sku', 'price', 'priceCurrency', 'availability', 'ratingValue', 'ratingCount', 'reviewAuthor', 'reviewRating', 'reviewBody'],
   article: ['headline', 'authorName', 'authorUrl', 'authorType', 'datePublished', 'dateModified', 'image', 'publisherName'],
   video: ['name', 'description', 'thumbnailUrl', 'uploadDate', 'duration', 'contentUrl', 'embedUrl'],
   event: ['name', 'description', 'startDate', 'endDate', 'venueName'].concat(ADDRESS, ['onlineUrl', 'organizerName', 'organizerUrl', 'image', 'price', 'priceCurrency', 'offerUrl']),
   localBusiness: ['name', 'businessType', 'description', 'telephone', 'url', 'image', 'priceRange'].concat(ADDRESS),
   profile: ['name', 'entityType', 'jobTitle', 'description', 'image', 'url', 'sameAs', 'worksFor', 'dateCreated', 'dateModified'],
+  jobPosting: ['title', 'description', 'datePosted', 'validThrough', 'employmentType', 'organizationName', 'organizationUrl', 'organizationLogo',
+    'remote', 'applicantCountry'].concat(ADDRESS, ['salaryMin', 'salaryMax', 'salaryCurrency', 'salaryUnit', 'identifier', 'directApply']),
+  dataset: ['name', 'description', 'url', 'license', 'creatorName', 'creatorType', 'creatorUrl', 'keywords', 'isAccessibleForFree', 'temporalCoverage', 'version', 'identifier', 'downloads'],
+  courseList: ['providerName', 'providerUrl', 'courses'],
+  recipe: ['name', 'image', 'description', 'authorName', 'datePublished', 'prepTime', 'cookTime', 'totalTime', 'recipeYield', 'recipeCategory', 'recipeCuisine', 'keywords', 'calories', 'ingredients', 'instructions', 'ratingValue', 'ratingCount'],
   llms: ['name', 'summary', 'details', 'sections'],
 };
 // Google's product snippet docs list these availability values.
@@ -585,7 +738,9 @@ function genObj(v, label) {
   if (v === undefined || v === null) return null;
   if (!isObj(v)) die(`"generate.${label}" must be an object.`);
   Object.keys(v).forEach((k) => { if (!GEN_SUB[label].includes(k)) die(`Unknown field "generate.${label}.${k}".`, 'Allowed: ' + GEN_SUB[label].join(', ') + '.'); });
-  Object.keys(v).forEach((k) => { if (k !== 'sameAs' && k !== 'sections') genText(v[k], `generate.${label}.${k}`); });
+  // Lists and true/false fields are checked where they are used; every other field is text.
+  const NOT_TEXT = ['sameAs', 'sections', 'remote', 'directApply', 'isAccessibleForFree', 'employmentType', 'keywords', 'downloads', 'courses', 'ingredients', 'instructions'];
+  Object.keys(v).forEach((k) => { if (!NOT_TEXT.includes(k)) genText(v[k], `generate.${label}.${k}`); });
   return v;
 }
 // A full http(s) address: parsed, no spaces or quotes, no user name or password, a dotted host.
@@ -623,6 +778,32 @@ function genRating(o, path, add, label) {
   add('info', 'rating-visible', path, `A rating of ${v} from ${c} ratings was included because you entered it. Google: "Don't mark up content that is not visible to readers of the page." Show the same rating and count on the page.`, SRC.policies);
   return { '@type': 'AggregateRating', ratingValue: v, ratingCount: c };
 }
+// One review of the thing on the page, only with both an author and a rating (Google's review snippet requires both).
+function genReview(o, path, add, label) {
+  const a = oneLine(str(o.reviewAuthor)), v = str(o.reviewRating), b = oneLine(str(o.reviewBody));
+  if (!a && !v && !b) return null;
+  if (!a || !v) { add('improve', 'review-incomplete', path, 'A review needs both an author and a rating, so it was left out. Google\'s review snippet docs require author and reviewRating.ratingValue.', SRC.review); return null; }
+  if (!/^\d+(\.\d+)?$/.test(v) || +v < 1 || +v > 5) die(`${label}.reviewRating must be a number from 1 to 5 (got "${v}").`);
+  const r = { '@type': 'Review', author: { '@type': 'Person', name: a }, reviewRating: { '@type': 'Rating', ratingValue: v, bestRating: '5' } };
+  if (b) r.reviewBody = b;
+  add('info', 'review-visible', path, `A review by ${a} was included because you entered it. Show the same review on the page; Google's review snippet guidelines ask for reviews readers can see.`, SRC.review);
+  return r;
+}
+// Comma-separated text or a list, as a list of trimmed values.
+function genList(v, label, max) {
+  if (v === undefined || v === null || v === '') return [];
+  const arr = Array.isArray(v) ? v : typeof v === 'string' ? v.split(',') : null;
+  if (!arr) die(`"${label}" must be a list or comma-separated text.`);
+  const out = arr.map((x) => { if (typeof x !== 'string') die(`Each "${label}" entry must be text.`); return oneLine(x); }).filter(Boolean);
+  if (out.length > max) die(`"${label}" has more than ${max} entries.`);
+  return out;
+}
+function genBool(v, label) {
+  if (v === undefined || v === null || v === '') return null;
+  if (typeof v !== 'boolean') die(`"${label}" must be true or false.`);
+  return v;
+}
+
 // YYYY-MM-DD, or a date and time in ISO 8601 (T separator, valid hours and minutes, optional zone).
 function genDate(v, label, path, add, src) {
   const s = str(v);
@@ -713,6 +894,8 @@ function generate(cfg) {
     }
     const r = genRating(s, 'SoftwareApplication', add, 'software');
     if (r) n.aggregateRating = r;
+    const rv = genReview(s, 'SoftwareApplication', add, 'software');
+    if (rv) n.review = rv;
     nodes.push(n);
   } else if (type === 'product') {
     const s = genObj(g.product, 'product') || {};
@@ -737,6 +920,8 @@ function generate(cfg) {
     }
     const r = genRating(s, 'Product', add, 'product');
     if (r) n.aggregateRating = r;
+    const rv = genReview(s, 'Product', add, 'product');
+    if (rv) n.review = rv;
     nodes.push(n);
   } else if (type === 'article') {
     const a = genObj(g.article, 'article') || {};
@@ -825,6 +1010,124 @@ function generate(cfg) {
     if (same.length) me.sameAs = same;
     const n = { '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: me };
     ['dateCreated', 'dateModified'].forEach((k) => { if (has(pr[k])) n[k] = genDate(pr[k], 'profile.' + k, 'ProfilePage', add, SRC.profilePage); });
+    nodes.push(n);
+  } else if (type === 'jobposting') {
+    const j = genObj(g.jobPosting, 'jobPosting') || {};
+    if (!str(j.title)) die('Give the job title ("generate.jobPosting.title").', 'Google: the title only, with no codes, dates, salary or company name.');
+    if (!str(j.description)) die('Give the full job description ("generate.jobPosting.description").', 'Google requires it, and it can\'t be the same as the title.');
+    if (norm(j.description) === norm(j.title)) die('The job description can\'t be the same as the title (Google\'s job posting docs).');
+    if (!has(j.datePosted)) die('Give the date the job was first posted ("generate.jobPosting.datePosted"), such as 2026-11-30.');
+    if (!str(j.organizationName)) die('Give the hiring organization\'s name ("generate.jobPosting.organizationName").', 'Google: use "confidential" to hire anonymously.');
+    genText(j.description, 'jobPosting.description');
+    const n = { '@context': 'https://schema.org', '@type': 'JobPosting', title: oneLine(j.title), description: String(j.description).trim() };
+    n.datePosted = genDate(j.datePosted, 'jobPosting.datePosted', 'JobPosting', add, SRC.jobPosting);
+    if (has(j.validThrough)) n.validThrough = genDate(j.validThrough, 'jobPosting.validThrough', 'JobPosting', add, SRC.jobPosting);
+    const types = genList(j.employmentType, 'jobPosting.employmentType', 8).map((t) => t.toUpperCase().replace(/[\s-]+/g, '_'));
+    types.forEach((t) => { if (!EMPLOYMENT.includes(t)) die(`"jobPosting.employmentType" must be from ${EMPLOYMENT.join(', ')} (got "${t}").`); });
+    if (types.length) n.employmentType = types.length === 1 ? types[0] : types;
+    n.hiringOrganization = { '@type': 'Organization', name: oneLine(j.organizationName) };
+    setIf(n.hiringOrganization, 'sameAs', genUrl(j.organizationUrl, 'the organization URL ("jobPosting.organizationUrl")', false));
+    setIf(n.hiringOrganization, 'logo', genUrl(j.organizationLogo, 'the organization logo URL ("jobPosting.organizationLogo")', false));
+    const remote = genBool(j.remote, 'jobPosting.remote');
+    const addr = genAddress(j);
+    if (addr && !has(addr.addressCountry)) die('A job location needs its country ("generate.jobPosting.addressCountry"); Google requires addressCountry.');
+    const country = oneLine(str(j.applicantCountry));
+    if (remote) {
+      n.jobLocationType = 'TELECOMMUTE';
+      if (country) n.applicantLocationRequirements = { '@type': 'Country', name: country };
+      else if (!addr) die('A fully remote job needs the country applicants must be in ("jobPosting.applicantCountry"), or a job location.', 'Google waives jobLocation only for remote jobs that include applicantLocationRequirements.');
+      add('info', 'job-remote', 'JobPosting', 'Marked as fully remote (TELECOMMUTE). Google: the description must also say the job is 100% remote; don\'t use it for occasional remote work.', SRC.jobPosting);
+    } else {
+      if (country) die('jobPosting.applicantCountry is for fully remote jobs; set "remote": true, or give the job location instead.');
+      if (!addr) die('Give the job location, at least its country ("generate.jobPosting.addressCountry"), or set "remote": true.', 'Google requires jobLocation with addressCountry unless the job is fully remote.');
+    }
+    if (addr) n.jobLocation = { '@type': 'Place', address: addr };
+    const lo = genPrice(j.salaryMin, 'jobPosting.salaryMin'), hi = genPrice(j.salaryMax, 'jobPosting.salaryMax');
+    const scur = genCurrency(j.salaryCurrency, 'jobPosting.salaryCurrency'), unit = str(j.salaryUnit).toUpperCase();
+    if (lo !== null || hi !== null) {
+      if (!scur) die('A salary needs its currency ("jobPosting.salaryCurrency"), such as USD.');
+      if (!SALARY_UNITS.includes(unit)) die(`A salary needs its unit ("jobPosting.salaryUnit"): one of ${SALARY_UNITS.join(', ')}.`);
+      if (lo !== null && hi !== null && +hi < +lo) die('jobPosting.salaryMax is below salaryMin.');
+      const q = { '@type': 'QuantitativeValue', unitText: unit };
+      if (lo !== null && hi !== null && lo !== hi) { q.minValue = +lo; q.maxValue = +hi; } else q.value = +(lo !== null ? lo : hi);
+      n.baseSalary = { '@type': 'MonetaryAmount', currency: scur, value: q };
+      add('info', 'job-salary-visible', 'JobPosting', 'Google asks for the employer\'s actual salary, not an estimate, and for the same figure on the job page.', SRC.jobPosting);
+    } else if (scur || unit) die('jobPosting.salaryCurrency and salaryUnit need salaryMin or salaryMax.');
+    if (has(j.identifier)) n.identifier = { '@type': 'PropertyValue', name: n.hiringOrganization.name, value: oneLine(str(j.identifier)) };
+    const da = genBool(j.directApply, 'jobPosting.directApply');
+    if (da !== null) n.directApply = da;
+    nodes.push(n);
+  } else if (type === 'dataset') {
+    const d = genObj(g.dataset, 'dataset') || {};
+    if (!str(d.name)) die('Give the dataset\'s name ("generate.dataset.name").');
+    const desc = oneLine(str(d.description));
+    if (desc.length < 50 || desc.length > 5000) die(`The dataset description must be 50 to 5,000 characters (got ${desc.length}).`, 'Google requires a summary of that length.');
+    const n = { '@context': 'https://schema.org', '@type': 'Dataset', name: oneLine(d.name), description: desc };
+    n.url = genUrl(d.url, 'the dataset page URL ("dataset.url")', false) || url;
+    setIf(n, 'license', genUrl(d.license, 'the license URL ("dataset.license")', false));
+    if (has(d.creatorName)) {
+      const ct = { person: 'Person', organization: 'Organization' }[str(d.creatorType).toLowerCase() || 'organization'];
+      if (!ct) die('"dataset.creatorType" must be Person or Organization.');
+      n.creator = { '@type': ct, name: oneLine(d.creatorName) };
+      setIf(n.creator, 'url', genUrl(d.creatorUrl, 'the creator URL', false));
+    } else if (has(d.creatorType) || has(d.creatorUrl)) die('dataset.creatorType and creatorUrl need dataset.creatorName.');
+    const kw = genList(d.keywords, 'dataset.keywords', 30);
+    if (kw.length) n.keywords = kw;
+    const free = genBool(d.isAccessibleForFree, 'dataset.isAccessibleForFree');
+    if (free !== null) n.isAccessibleForFree = free;
+    setIf(n, 'temporalCoverage', oneLine(str(d.temporalCoverage)));
+    setIf(n, 'version', oneLine(str(d.version)));
+    setIf(n, 'identifier', oneLine(str(d.identifier)));
+    if (d.downloads !== undefined && d.downloads !== null) {
+      if (!Array.isArray(d.downloads) || d.downloads.length > 10) die('"dataset.downloads" must be a list of up to 10 { "contentUrl", "encodingFormat" } items.');
+      const dl = d.downloads.map((x, i) => {
+        if (!isObj(x) || Object.keys(x).some((k) => k !== 'contentUrl' && k !== 'encodingFormat')) die(`dataset.downloads[${i}] must be { "contentUrl", "encodingFormat" }.`);
+        const o = { '@type': 'DataDownload', contentUrl: genUrl(x.contentUrl, `dataset.downloads[${i}].contentUrl`, true) };
+        setIf(o, 'encodingFormat', oneLine(str(x.encodingFormat)));
+        return o;
+      });
+      if (dl.length) n.distribution = dl.length === 1 ? dl[0] : dl;
+    }
+    nodes.push(n);
+  } else if (type === 'courselist') {
+    const c = genObj(g.courseList, 'courseList') || {};
+    if (!str(c.providerName)) die('Give the course provider\'s name ("generate.courseList.providerName").', 'Google: "Each course must have valid name and provider properties."');
+    if (!Array.isArray(c.courses) || c.courses.length < 3 || c.courses.length > 50) die('Give 3 to 50 courses ("generate.courseList.courses"), each { "name", "description", "url" }.', 'Google: "You must mark up at least three courses."');
+    const provider = { '@type': 'Organization', name: oneLine(c.providerName) };
+    setIf(provider, 'sameAs', genUrl(c.providerUrl, 'the provider URL ("courseList.providerUrl")', false));
+    const seen = [];
+    const items = c.courses.map((x, i) => {
+      if (!isObj(x) || Object.keys(x).some((k) => !['name', 'description', 'url'].includes(k))) die(`courseList.courses[${i}] must be { "name", "description", "url" }.`);
+      if (!str(x.name) || !str(x.description)) die(`courseList.courses[${i}] needs a name and a description (Google requires both).`);
+      const u = genUrl(x.url, `courseList.courses[${i}].url`, true);
+      if (seen.includes(u)) die(`courseList.courses[${i}].url repeats another course's URL; Google requires a unique URL for each.`);
+      seen.push(u);
+      return { '@type': 'ListItem', position: i + 1, item: { '@type': 'Course', url: u, name: oneLine(x.name), description: oneLine(x.description), provider } };
+    });
+    nodes.push({ '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: items });
+    add('info', 'course-all-in-one', 'ItemList', 'Built as an all-in-one course list: every course is described on this page. Google also accepts a summary page that links to a page per course.', SRC.course);
+  } else if (type === 'recipe') {
+    const r = genObj(g.recipe, 'recipe') || {};
+    if (!str(r.name)) die('Give the dish\'s name ("generate.recipe.name").');
+    const img = genUrl(r.image, 'the dish image URL ("recipe.image")', false) || image;
+    if (!img) die('Give an image of the finished dish ("generate.recipe.image"); Google requires one.');
+    const n = { '@context': 'https://schema.org', '@type': 'Recipe', name: oneLine(r.name), image: img };
+    setIf(n, 'description', oneLine(str(r.description)));
+    if (has(r.authorName)) n.author = { '@type': 'Person', name: oneLine(r.authorName) };
+    if (has(r.datePublished)) n.datePublished = genDate(r.datePublished, 'recipe.datePublished', 'Recipe', add, SRC.recipe);
+    ['prepTime', 'cookTime', 'totalTime'].forEach((k) => setIf(n, k, genDuration(r[k], 'recipe.' + k)));
+    setIf(n, 'recipeYield', oneLine(str(r.recipeYield)));
+    setIf(n, 'recipeCategory', oneLine(str(r.recipeCategory)));
+    setIf(n, 'recipeCuisine', oneLine(str(r.recipeCuisine)));
+    const kw = genList(r.keywords, 'recipe.keywords', 30);
+    if (kw.length) n.keywords = kw.join(', ');
+    if (has(r.calories)) n.nutrition = { '@type': 'NutritionInformation', calories: oneLine(str(r.calories)) };
+    const ing = genList(Array.isArray(r.ingredients) ? r.ingredients : r.ingredients === undefined ? undefined : String(r.ingredients).split(/\n/), 'recipe.ingredients', 100);
+    if (ing.length) n.recipeIngredient = ing;
+    const steps = genList(Array.isArray(r.instructions) ? r.instructions : r.instructions === undefined ? undefined : String(r.instructions).split(/\n/), 'recipe.instructions', 100);
+    if (steps.length) n.recipeInstructions = steps.map((t) => ({ '@type': 'HowToStep', text: t }));
+    const rt = genRating(r, 'Recipe', add, 'recipe');
+    if (rt) n.aggregateRating = rt;
     nodes.push(n);
   }
 
@@ -917,7 +1220,7 @@ function generate(cfg) {
     if (cfg.today !== undefined) cc.today = cfg.today;
     if (pageHtml) cc.html = pageHtml.replace(LD_RE, ' ');
     if (typeof g.visibleText === 'string' && g.visibleText.trim()) cc.visibleText = g.visibleText;
-    if (type !== 'other') cc.pageType = type === 'home' ? 'organization' : type;
+    if (type !== 'other') cc.pageType = type === 'home' ? 'organization' : type === 'courselist' ? 'course' : type;
     checked = check(cc);
     // Name each finding by the node it is about ("block 2" -> "BreadcrumbList").
     checked.findings.forEach((f) => {
