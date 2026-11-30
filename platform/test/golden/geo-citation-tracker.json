@@ -83,6 +83,24 @@
         "  content-extractability problem, not an awareness problem.",
         "  → Run geo-content-optimization on the pages that should be the source.",
         "",
+        "",
+        "▸ DEMO 3 — trend mode",
+        "",
+        "GEO citation tracker: trend for Brightlane, 3 runs",
+        "",
+        "  Run          Answers  Presence  Citation  Share of voice   Change in presence",
+        "  2026-05-24        40     20.0%      2.5%           13.3%   first run",
+        "  2026-06-24        40     27.5%      5.0%           18.0%   +7.5 pts, p = 0.431, noise",
+        "  2026-07-24        40     40.0%      7.5%           26.2%   +12.5 pts, p = 0.237, noise  (after the comparison pages)",
+        "",
+        "First to last run: presence 20.0% to 40.0%, +20.0 pts, p = 0.051.",
+        "  Not distinguishable from noise. Do not report this as a result.",
+        "  0 of 2 run-to-run changes are larger than noise.",
+        "  Citation 2.5% to 7.5%, +5.0 pts.",
+        "  Share of voice 13.3% to 26.2%, +12.9 pts. Described, not tested: the names in one answer are not independent.",
+        "",
+        "At 40 answers a run, the smallest change in presence a next run could reliably show is 30.7 pts.",
+        "",
         "(Demo data. Replace with a real logged run.)"
       ],
       "stderr": []
@@ -219,7 +237,7 @@
       "exitCode": 1,
       "stdout": [],
       "stderr": [
-        "error: a JSON config needs \"baselinePresence\" (to design a prompt set) or an \"engines\" object of logged answers (to read out a run), or a \"mode\" field of \"design\" or \"readout\".",
+        "error: a JSON config needs \"baselinePresence\" (to design a prompt set), an \"engines\" object of logged answers (to read out a run) or a \"runs\" array (for a trend), or a \"mode\" field of \"design\", \"readout\" or \"trend\".",
         "",
         "Run with --help for usage, or --demo for a worked example."
       ]
@@ -253,6 +271,331 @@
         "",
         "Run with --help for usage, or --demo for a worked example."
       ]
+    },
+    {
+      "name": "trend: runs given out of order are sorted by date, with a label",
+      "source": "the engine's own --demo",
+      "args": [
+        "trend",
+        "{\"brand\": \"Example Co.\", \"runs\": [{\"date\": \"2026-09-01\", \"prompts\": 48, \"mentioned\": 15, \"cited\": 4, \"rivalMentions\": 40, \"label\": \"after the comparison pages\"}, {\"date\": \"2026-08-01\", \"prompts\": 48, \"mentioned\": 9, \"cited\": 2, \"rivalMentions\": 45}, {\"date\": \"2026-10-01\", \"prompts\": 48, \"mentioned\": 18, \"cited\": 6, \"rivalMentions\": 38}]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "GEO citation tracker: trend for Example Co., 3 runs",
+        "",
+        "  Run          Answers  Presence  Citation  Share of voice   Change in presence",
+        "  2026-08-01        48     18.8%      4.2%           16.7%   first run",
+        "  2026-09-01        48     31.3%      8.3%           27.3%   +12.5 pts, p = 0.157, noise  (after the comparison pages)",
+        "  2026-10-01        48     37.5%     12.5%           32.1%   +6.3 pts, p = 0.519, noise",
+        "",
+        "First to last run: presence 18.8% to 37.5%, +18.8 pts, p = 0.041.",
+        "  Real movement: the change is larger than run-to-run noise (p < 0.05).",
+        "  0 of 2 run-to-run changes are larger than noise.",
+        "  Citation 4.2% to 12.5%, +8.3 pts.",
+        "  Share of voice 16.7% to 32.1%, +15.5 pts. Described, not tested: the names in one answer are not independent.",
+        "",
+        "At 48 answers a run, the smallest change in presence a next run could reliably show is 27.7 pts."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "trend: one JSON argument with runs is read as a trend",
+      "source": "the engine's own --demo",
+      "args": [
+        "{\"brand\": \"Example Co.\", \"runs\": [{\"date\": \"2026-08-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2026-09-01\", \"prompts\": 40, \"mentioned\": 16}]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "GEO citation tracker: trend for Example Co., 2 runs",
+        "",
+        "  Run          Answers  Presence   Change in presence",
+        "  2026-08-01        40     20.0%   first run",
+        "  2026-09-01        40     40.0%   +20.0 pts, p = 0.051, noise",
+        "",
+        "First to last run: presence 20.0% to 40.0%, +20.0 pts, p = 0.051.",
+        "  Not distinguishable from noise. Do not report this as a result.",
+        "  0 of 1 run-to-run changes are larger than noise.",
+        "",
+        "At 40 answers a run, the smallest change in presence a next run could reliably show is 30.7 pts."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "trend: a large change is real movement",
+      "source": "the engine's own --demo",
+      "args": [
+        "trend",
+        "{\"brand\": \"Example Co.\", \"runs\": [{\"date\": \"2026-08-01\", \"prompts\": 100, \"mentioned\": 10, \"cited\": 2, \"rivalMentions\": 90}, {\"date\": \"2026-09-01\", \"prompts\": 100, \"mentioned\": 40, \"cited\": 10, \"rivalMentions\": 60}]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "GEO citation tracker: trend for Example Co., 2 runs",
+        "",
+        "  Run          Answers  Presence  Citation  Share of voice   Change in presence",
+        "  2026-08-01       100     10.0%      2.0%           10.0%   first run",
+        "  2026-09-01       100     40.0%     10.0%           40.0%   +30.0 pts, p < 0.001, real",
+        "",
+        "First to last run: presence 10.0% to 40.0%, +30.0 pts, p < 0.001.",
+        "  Real movement: the change is larger than run-to-run noise (p < 0.05).",
+        "  1 of 1 run-to-run changes are larger than noise.",
+        "  Citation 2.0% to 10.0%, +8.0 pts.",
+        "  Share of voice 10.0% to 40.0%, +30.0 pts. Described, not tested: the names in one answer are not independent.",
+        "",
+        "At 100 answers a run, the smallest change in presence a next run could reliably show is 19.4 pts."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "trend: no citations or rivals leaves those columns out",
+      "source": "the engine's own --demo",
+      "args": [
+        "trend",
+        "{\"runs\": [{\"date\": \"2026-08-01\", \"prompts\": 48, \"mentioned\": 12}, {\"date\": \"2026-09-01\", \"prompts\": 48, \"mentioned\": 14}]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "GEO citation tracker: trend for Brand, 2 runs",
+        "",
+        "  Run          Answers  Presence   Change in presence",
+        "  2026-08-01        48     25.0%   first run",
+        "  2026-09-01        48     29.2%   +4.2 pts, p = 0.646, noise",
+        "",
+        "First to last run: presence 25.0% to 29.2%, +4.2 pts, p = 0.646.",
+        "  Not distinguishable from noise. Do not report this as a result.",
+        "  0 of 1 run-to-run changes are larger than noise.",
+        "",
+        "At 48 answers a run, the smallest change in presence a next run could reliably show is 26.0 pts."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "trend: a change in the number of answers is flagged",
+      "source": "the engine's own --demo",
+      "args": [
+        "trend",
+        "{\"runs\": [{\"date\": \"2026-08-01\", \"prompts\": 40, \"mentioned\": 10}, {\"date\": \"2026-09-01\", \"prompts\": 60, \"mentioned\": 15}]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "GEO citation tracker: trend for Brand, 2 runs",
+        "",
+        "  Run          Answers  Presence   Change in presence",
+        "  2026-08-01        40     25.0%   first run",
+        "  2026-09-01        60     25.0%   +0.0 pts, p = 1.000, noise",
+        "",
+        "First to last run: presence 25.0% to 25.0%, +0.0 pts, p = 1.000.",
+        "  Not distinguishable from noise. Do not report this as a result.",
+        "  0 of 1 run-to-run changes are larger than noise.",
+        "",
+        "At 60 answers a run, the smallest change in presence a next run could reliably show is 22.1 pts.",
+        "The number of answers changed between runs. Hold the prompt set and the engines fixed, so each run measures the same thing."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "trend: too few answers to tell any change from noise",
+      "source": "the engine's own --demo",
+      "args": [
+        "trend",
+        "{\"runs\": [{\"date\": \"2026-08-01\", \"prompts\": 2, \"mentioned\": 1}, {\"date\": \"2026-09-01\", \"prompts\": 2, \"mentioned\": 1}]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "GEO citation tracker: trend for Brand, 2 runs",
+        "",
+        "  Run          Answers  Presence   Change in presence",
+        "  2026-08-01         2     50.0%   first run",
+        "  2026-09-01         2     50.0%   +0.0 pts, p = 1.000, noise",
+        "",
+        "First to last run: presence 50.0% to 50.0%, +0.0 pts, p = 1.000.",
+        "  Not distinguishable from noise. Do not report this as a result.",
+        "  0 of 1 run-to-run changes are larger than noise.",
+        "",
+        "At 2 answers a run, no change in presence can be told apart from noise. Ask more prompts."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "trend: never named and no rivals named shows no share of voice",
+      "source": "the engine's own --demo",
+      "args": [
+        "trend",
+        "{\"runs\": [{\"date\": \"2026-08-01\", \"prompts\": 20, \"mentioned\": 0, \"cited\": 0, \"rivalMentions\": 0}, {\"date\": \"2026-09-01\", \"prompts\": 20, \"mentioned\": 0, \"cited\": 0, \"rivalMentions\": 3}]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "GEO citation tracker: trend for Brand, 2 runs",
+        "",
+        "  Run          Answers  Presence  Citation  Share of voice   Change in presence",
+        "  2026-08-01        20      0.0%      0.0%               -   first run",
+        "  2026-09-01        20      0.0%      0.0%            0.0%   +0.0 pts, p = 1.000, noise",
+        "",
+        "First to last run: presence 0.0% to 0.0%, +0.0 pts, p = 1.000.",
+        "  Not distinguishable from noise. Do not report this as a result.",
+        "  0 of 1 run-to-run changes are larger than noise.",
+        "  Citation 0.0% to 0.0%, +0.0 pts.",
+        "",
+        "At 20 answers a run, the smallest change in presence a next run could reliably show is 8.8 pts."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "trend rejects a single run",
+      "source": "the engine's own --demo",
+      "args": [
+        "trend",
+        "{\"runs\": [{\"date\": \"2026-08-01\", \"prompts\": 40, \"mentioned\": 8}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: trend needs at least 2 runs (got 1)",
+        "",
+        "Run with --help for usage, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "trend rejects two runs on one date",
+      "source": "the engine's own --demo",
+      "args": [
+        "trend",
+        "{\"runs\": [{\"date\": \"2026-08-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2026-08-01\", \"prompts\": 40, \"mentioned\": 9}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: two runs share the date 2026-08-01; merge them or give each its own date",
+        "",
+        "Run with --help for usage, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "trend rejects a date that does not exist",
+      "source": "the engine's own --demo",
+      "args": [
+        "trend",
+        "{\"runs\": [{\"date\": \"2026-02-30\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2026-03-01\", \"prompts\": 40, \"mentioned\": 9}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: runs[0].date must be a real date as YYYY-MM-DD (got \"2026-02-30\")",
+        "",
+        "Run with --help for usage, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "trend rejects more mentions than answers",
+      "source": "the engine's own --demo",
+      "args": [
+        "trend",
+        "{\"runs\": [{\"date\": \"2026-08-01\", \"prompts\": 40, \"mentioned\": 41}, {\"date\": \"2026-09-01\", \"prompts\": 40, \"mentioned\": 9}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: runs[0].mentioned must be a whole number from 0 to 40 (got 41)",
+        "",
+        "Run with --help for usage, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "trend rejects an unknown field",
+      "source": "the engine's own --demo",
+      "args": [
+        "trend",
+        "{\"runs\": [{\"date\": \"2026-08-01\", \"prompts\": 40, \"mentioned\": 8, \"share\": 0.2}, {\"date\": \"2026-09-01\", \"prompts\": 40, \"mentioned\": 9}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: runs[0] has an unrecognised field \"share\"; expected date, prompts, mentioned, cited, rivalMentions, label",
+        "",
+        "Run with --help for usage, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "trend rejects more than 60 runs",
+      "source": "the engine's own --demo",
+      "args": [
+        "trend",
+        "{\"runs\": [{\"date\": \"2020-01-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2020-02-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2020-03-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2020-04-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2020-05-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2020-06-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2020-07-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2020-08-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2020-09-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2020-10-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2020-11-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2020-12-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2021-01-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2021-02-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2021-03-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2021-04-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2021-05-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2021-06-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2021-07-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2021-08-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2021-09-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2021-10-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2021-11-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2021-12-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2022-01-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2022-02-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2022-03-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2022-04-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2022-05-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2022-06-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2022-07-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2022-08-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2022-09-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2022-10-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2022-11-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2022-12-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2023-01-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2023-02-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2023-03-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2023-04-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2023-05-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2023-06-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2023-07-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2023-08-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2023-09-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2023-10-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2023-11-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2023-12-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2024-01-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2024-02-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2024-03-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2024-04-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2024-05-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2024-06-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2024-07-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2024-08-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2024-09-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2024-10-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2024-11-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2024-12-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2025-01-01\", \"prompts\": 40, \"mentioned\": 8}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: trend takes at most 60 runs (got 61); keep the most recent",
+        "",
+        "Run with --help for usage, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "trend rejects negative rival mentions",
+      "source": "the engine's own --demo",
+      "args": [
+        "trend",
+        "{\"runs\": [{\"date\": \"2026-08-01\", \"prompts\": 40, \"mentioned\": 8, \"rivalMentions\": -1}, {\"date\": \"2026-09-01\", \"prompts\": 40, \"mentioned\": 9}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: runs[0].rivalMentions must be a whole number, 0 or more (got -1)",
+        "",
+        "Run with --help for usage, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "trend rejects zero answers",
+      "source": "the engine's own --demo",
+      "args": [
+        "trend",
+        "{\"runs\": [{\"date\": \"2026-08-01\", \"prompts\": 0, \"mentioned\": 0}, {\"date\": \"2026-09-01\", \"prompts\": 40, \"mentioned\": 9}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: runs[0].prompts must be a whole number of answers read, 1 or more (prompts x engines; got 0)",
+        "",
+        "Run with --help for usage, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "trend rejects runs that are not an array",
+      "source": "the engine's own --demo",
+      "args": [
+        "trend",
+        "{\"runs\": {\"date\": \"2026-08-01\"}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: trend needs \"runs\": an array of runs, each { \"date\", \"prompts\", \"mentioned\" }, with \"cited\" and \"rivalMentions\" optional",
+        "",
+        "Run with --help for usage, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "trend: alpha 0.1 counts p = 0.051 as real",
+      "source": "the engine's own --demo",
+      "args": [
+        "trend",
+        "{\"alpha\": 0.1, \"runs\": [{\"date\": \"2026-08-01\", \"prompts\": 40, \"mentioned\": 8}, {\"date\": \"2026-09-01\", \"prompts\": 40, \"mentioned\": 16}]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "GEO citation tracker: trend for Brand, 2 runs",
+        "",
+        "  Run          Answers  Presence   Change in presence",
+        "  2026-08-01        40     20.0%   first run",
+        "  2026-09-01        40     40.0%   +20.0 pts, p = 0.051, real",
+        "",
+        "First to last run: presence 20.0% to 40.0%, +20.0 pts, p = 0.051.",
+        "  Real movement: the change is larger than run-to-run noise (p < 0.1).",
+        "  1 of 1 run-to-run changes are larger than noise.",
+        "",
+        "At 40 answers a run, the smallest change in presence a next run could reliably show is 27.2 pts."
+      ],
+      "stderr": []
     }
   ]
 }
