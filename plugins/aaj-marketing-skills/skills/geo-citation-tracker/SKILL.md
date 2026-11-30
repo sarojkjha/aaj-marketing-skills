@@ -7,8 +7,8 @@ description: >-
   mentions AI share of voice, LLM citation tracking, brand visibility in
   ChatGPT/Perplexity/Claude/AI Overviews, "are we showing up in AI answers",
   answer-engine monitoring, or wants to prove GEO work moved the needle.
-  Designs the prompt set, scores the run, and says whether a change between
-  runs is signal or noise.
+  Designs the prompt set, scores the run, says whether a change between runs
+  is signal or noise, and tracks presence and share of voice across runs.
 license: MIT
 metadata:
   search_description: "Measure whether AI answer engines name and cite your brand over time: design the prompt set, score each run, and see whether a change is signal or noise."
@@ -20,12 +20,12 @@ metadata:
   card: >-
     Measures whether AI engines name and cite you, and refuses to report noise as
     movement.
-  version: 1.0.2
+  version: 1.1.0
   sprint: ai-visibility
   topic: ai-search
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
   inputs: The brand, its category prompts, the engines to track, the competitors to track against — and, for a readout, the logged result of each prompt on each engine
-  outputs: A required prompt-set size, or a scored run giving presence rate, citation rate, rank-weighted visibility, share of voice, framing, and an explicit verdict on whether movement since the last run is real
+  outputs: A required prompt-set size, or a scored run giving presence rate, citation rate, rank-weighted visibility, share of voice, framing, and an explicit verdict on whether movement since the last run is real; or a trend across runs with each change tested
   related_aaj:
     - https://aajconsult.com/tools/seo-geo-readiness-scorer
     - https://aajconsult.com/playbooks/geo-aeo-playbook
@@ -73,6 +73,14 @@ node .agents/skills/geo-citation-tracker/resources/citation-tracker.js readout '
 node .agents/skills/geo-citation-tracker/resources/citation-tracker.js --demo  # worked example, no arguments
 ```
 
+After two or more runs, run **trend mode** on each run's totals. It tests each change in presence against the run before it and the first run against the last. It shows share of voice per run, described but not tested, because the names in one answer are not independent of each other:
+
+```bash
+node .agents/skills/geo-citation-tracker/resources/citation-tracker.js trend '{"brand":"Example Co.","runs":[{"date":"2026-08-01","prompts":40,"mentioned":9,"cited":2,"rivalMentions":41},{"date":"2026-09-01","prompts":40,"mentioned":14,"cited":4,"rivalMentions":38}]}'
+```
+
+`prompts` is the answers read in that run (prompts x engines). `cited` and `rivalMentions` are optional.
+
 ## Metrics
 
 | Metric | What it means | What moves it |
@@ -82,6 +90,7 @@ node .agents/skills/geo-citation-tracker/resources/citation-tracker.js --demo  #
 | **Visibility score** | Rank-weighted presence (first mention counts fully, fourth counts a quarter) | Position within the answer, not just inclusion |
 | **Share of voice** | Brand mentions ÷ all tracked brand mentions | Competitive standing on the same prompts |
 | **Framing** | Recommended / neutral / negative, where mentioned | What the engine says, not just whether it speaks |
+| **Trend** | Presence, citation and share of voice per run, each change in presence tested against noise | Whether the work is moving the number, run after run |
 
 The gap between presence and citation is usually the finding. High presence with near-zero citation means the engines are describing the brand from memory rather than reading its pages — a content-extractability problem that more publishing volume will not solve.
 
@@ -94,6 +103,7 @@ The gap between presence and citation is usually the finding. High presence with
 5. **Report presence and citation separately.** Collapsing them into one "AI visibility" number destroys the only actionable distinction in the data.
 6. **Route the finding** — low citation to `geo-content-optimization`, near-zero presence to `seo-geo-aeo-audit`, unfavourable framing to `positioning-statement`.
 7. **Re-run on the same set, on cadence.** Monthly is usually right; weekly generates noise faster than signal.
+8. **Run trend mode** once there are two or more runs, and report only the changes it marks as real.
 
 ## Present the result
 

@@ -8,6 +8,8 @@
  * Modes:
  *   design   — how many prompts you need before a change is detectable
  *   readout  — score a completed run; compare against the prior run
+ *   trend    — runs over time: presence, citation and share of voice per run,
+ *              and whether each change is larger than run-to-run noise
  *   --demo   — run both modes on sample data, no arguments needed
  *   --help   — usage
  *
@@ -349,6 +351,102 @@ function readout(cfg) {
   return out.join('\n');
 }
 
+/* ─────────────────────────────  trend mode  ───────────────────────────── */
+
+const MAX_RUNS = 60;
+
+function isIsoDate(d) {
+  if (typeof d !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
+  const t = new Date(d + 'T00:00:00Z');
+  return !isNaN(t) && t.toISOString().slice(0, 10) === d;
+}
+const wholeAtLeast = (v, lo) => Number.isInteger(v) && v >= lo;
+
+// Checks the runs and returns them sorted by date. Strict: a bad run is refused, never guessed.
+function checkRuns(runs) {
+  if (!Array.isArray(runs)) die('trend needs "runs": an array of runs, each { "date", "prompts", "mentioned" }, with "cited" and "rivalMentions" optional');
+  if (runs.length < 2) die(`trend needs at least 2 runs (got ${runs.length})`);
+  if (runs.length > MAX_RUNS) die(`trend takes at most ${MAX_RUNS} runs (got ${runs.length}); keep the most recent`);
+  const seen = new Set();
+  runs.forEach((r, i) => {
+    const at = `runs[${i}]`;
+    if (!r || typeof r !== 'object' || Array.isArray(r)) die(`${at} must be an object`);
+    const extra = Object.keys(r).filter((k) => !['date', 'prompts', 'mentioned', 'cited', 'rivalMentions', 'label'].includes(k));
+    if (extra.length) die(`${at} has an unrecognised field ${JSON.stringify(extra[0])}; expected date, prompts, mentioned, cited, rivalMentions, label`);
+    if (!isIsoDate(r.date)) die(`${at}.date must be a real date as YYYY-MM-DD (got ${JSON.stringify(r.date)})`);
+    if (seen.has(r.date)) die(`two runs share the date ${r.date}; merge them or give each its own date`);
+    seen.add(r.date);
+    if (!wholeAtLeast(r.prompts, 1)) die(`${at}.prompts must be a whole number of answers read, 1 or more (prompts x engines; got ${JSON.stringify(r.prompts)})`);
+    if (!wholeAtLeast(r.mentioned, 0) || r.mentioned > r.prompts) die(`${at}.mentioned must be a whole number from 0 to ${r.prompts} (got ${JSON.stringify(r.mentioned)})`);
+    if (r.cited !== undefined && (!wholeAtLeast(r.cited, 0) || r.cited > r.prompts)) die(`${at}.cited must be a whole number from 0 to ${r.prompts} (got ${JSON.stringify(r.cited)})`);
+    if (r.rivalMentions !== undefined && !wholeAtLeast(r.rivalMentions, 0)) die(`${at}.rivalMentions must be a whole number, 0 or more (got ${JSON.stringify(r.rivalMentions)})`);
+    if (r.label !== undefined && (typeof r.label !== 'string' || r.label.length > 80)) die(`${at}.label must be text of 80 characters or fewer`);
+  });
+  return runs.slice().sort((a, b) => (a.date < b.date ? -1 : 1));
+}
+
+// Runs in date order -> one row per run, each change tested against the run before it,
+// and the first run tested against the last. Share of voice is described, not tested:
+// the names in one answer are not independent of each other.
+function trendData(sorted, alpha) {
+  const rows = sorted.map((r, i) => {
+    const presence = r.mentioned / r.prompts;
+    const citation = r.cited === undefined ? null : r.cited / r.prompts;
+    const sov = r.rivalMentions === undefined || r.mentioned + r.rivalMentions === 0 ? null : r.mentioned / (r.mentioned + r.rivalMentions);
+    let change = null;
+    if (i > 0) {
+      const prev = sorted[i - 1];
+      const t = twoProportionTest(prev.mentioned, prev.prompts, r.mentioned, r.prompts);
+      change = { delta: presence - prev.mentioned / prev.prompts, p: t.p, real: t.valid && t.p < alpha };
+    }
+    return { date: r.date, label: r.label || '', prompts: r.prompts, mentioned: r.mentioned, presence, citation, sov, change };
+  });
+  const a = sorted[0], b = sorted[sorted.length - 1];
+  const t = twoProportionTest(a.mentioned, a.prompts, b.mentioned, b.prompts);
+  const first = rows[0], last = rows[rows.length - 1];
+  const overall = { delta: last.presence - first.presence, p: t.p, real: t.valid && t.p < alpha,
+    sovDelta: first.sov !== null && last.sov !== null ? last.sov - first.sov : null,
+    citationDelta: first.citation !== null && last.citation !== null ? last.citation - first.citation : null };
+  const realSteps = rows.filter((r) => r.change && r.change.real).length;
+  const sizeChanged = sorted.some((r) => r.prompts !== a.prompts);
+  return { rows, overall, realSteps, sizeChanged };
+}
+
+const pText = (p) => (p < 0.001 ? 'p < 0.001' : `p = ${p.toFixed(3)}`);
+
+function trend(cfg) {
+  const brand = cfg.brand || 'Brand';
+  const { alpha, power } = readAlphaPower(cfg);
+  const sorted = checkRuns(cfg.runs);
+  const d = trendData(sorted, alpha);
+  const out = [];
+  const hasCite = d.rows.some((r) => r.citation !== null), hasSov = d.rows.some((r) => r.sov !== null);
+  const dash = (x) => (x === null ? '-' : pct(x));
+  out.push(`GEO citation tracker: trend for ${brand}, ${d.rows.length} runs`);
+  out.push('');
+  out.push(`  ${pad('Run', 12)}${padL('Answers', 8)}${padL('Presence', 10)}${hasCite ? padL('Citation', 10) : ''}${hasSov ? padL('Share of voice', 16) : ''}   Change in presence`);
+  for (const r of d.rows) {
+    const ch = r.change ? `${pts(r.change.delta)}, ${pText(r.change.p)}, ${r.change.real ? 'real' : 'noise'}` : 'first run';
+    out.push(`  ${pad(r.date, 12)}${padL(r.prompts, 8)}${padL(pct(r.presence), 10)}${hasCite ? padL(dash(r.citation), 10) : ''}${hasSov ? padL(dash(r.sov), 16) : ''}   ${ch}${r.label ? `  (${r.label})` : ''}`);
+  }
+  out.push('');
+  const first = d.rows[0], last = d.rows[d.rows.length - 1];
+  out.push(`First to last run: presence ${pct(first.presence)} to ${pct(last.presence)}, ${pts(d.overall.delta)}, ${pText(d.overall.p)}.`);
+  out.push(d.overall.real
+    ? `  Real movement: the change is larger than run-to-run noise (p < ${alpha}).`
+    : '  Not distinguishable from noise. Do not report this as a result.');
+  out.push(`  ${d.realSteps} of ${d.rows.length - 1} run-to-run changes are larger than noise.`);
+  if (d.overall.citationDelta !== null) out.push(`  Citation ${pct(first.citation)} to ${pct(last.citation)}, ${pts(d.overall.citationDelta)}.`);
+  if (d.overall.sovDelta !== null) out.push(`  Share of voice ${pct(first.sov)} to ${pct(last.sov)}, ${pts(d.overall.sovDelta)}. Described, not tested: the names in one answer are not independent.`);
+  const mde = minDetectableEffect(Math.min(0.99, Math.max(0.01, last.presence)), last.prompts, alpha, power);
+  out.push('');
+  out.push(mde >= 1
+    ? `At ${last.prompts} answers a run, no change in presence can be told apart from noise. Ask more prompts.`
+    : `At ${last.prompts} answers a run, the smallest change in presence a next run could reliably show is ${(mde * 100).toFixed(1)} pts.`);
+  if (d.sizeChanged) out.push('The number of answers changed between runs. Hold the prompt set and the engines fixed, so each run measures the same thing.');
+  return out.join('\n');
+}
+
 /* ─────────────────────────────  CLI  ───────────────────────────── */
 
 const HELP = `
@@ -356,7 +454,8 @@ AAJ — geo-citation-tracker engine
 
   node citation-tracker.js design  '<json>'
   node citation-tracker.js readout '<json>'
-  node citation-tracker.js '<json>'           # mode from the shape: "baselinePresence" = design, "engines" object = readout
+  node citation-tracker.js trend   '<json>'
+  node citation-tracker.js '<json>'           # mode from the shape: "baselinePresence" = design, "engines" object = readout, "runs" array = trend
   node citation-tracker.js --demo
   node citation-tracker.js --help
 
@@ -387,6 +486,17 @@ READOUT — score a completed run
     },
     "prior": { "mentioned": 10, "cited": 4, "prompts": 40 }   // optional
   }
+
+TREND — runs over time (2 to 60 runs, any order; sorted by date)
+  {
+    "brand": "Example Co.",
+    "runs": [
+      { "date": "2026-08-01", "prompts": 40, "mentioned": 9, "cited": 2, "rivalMentions": 41 },
+      { "date": "2026-09-01", "prompts": 40, "mentioned": 14, "cited": 4, "rivalMentions": 38, "label": "after the comparison pages" }
+    ]
+  }
+  prompts = answers read in that run (prompts x engines). cited and rivalMentions
+  are optional. Each change in presence is tested against the run before it.
 
 Presence and citation are different metrics and the gap between them is the
 finding. Being described from an engine's priors is not the same as having
@@ -460,6 +570,15 @@ const DEMO_READOUT = {
   prior: { mentioned: 11, cited: 2, prompts: 40 },
 };
 
+const DEMO_TREND = {
+  brand: 'Brightlane',
+  runs: [
+    { date: '2026-05-24', prompts: 40, mentioned: 8, cited: 1, rivalMentions: 52 },
+    { date: '2026-06-24', prompts: 40, mentioned: 11, cited: 2, rivalMentions: 50 },
+    { date: '2026-07-24', prompts: 40, mentioned: 16, cited: 3, rivalMentions: 45, label: 'after the comparison pages' },
+  ],
+};
+
 function main() {
   const argv = process.argv.slice(2);
 
@@ -473,6 +592,8 @@ function main() {
     console.log(design(DEMO_DESIGN));
     console.log('\n\n▸ DEMO 2 — readout mode\n');
     console.log(readout(DEMO_READOUT));
+    console.log('\n\n▸ DEMO 3 — trend mode\n');
+    console.log(trend(DEMO_TREND));
     console.log('\n(Demo data. Replace with a real logged run.)');
     return;
   }
@@ -491,8 +612,9 @@ function main() {
     mode = typeof cfg.mode === 'string' ? cfg.mode
       : cfg.baselinePresence !== undefined ? 'design'
       : cfg.engines && typeof cfg.engines === 'object' && !Array.isArray(cfg.engines) ? 'readout'
+      : Array.isArray(cfg.runs) ? 'trend'
       : null;
-    if (!mode) die('a JSON config needs "baselinePresence" (to design a prompt set) or an "engines" object of logged answers (to read out a run), or a "mode" field of "design" or "readout".');
+    if (!mode) die('a JSON config needs "baselinePresence" (to design a prompt set), an "engines" object of logged answers (to read out a run) or a "runs" array (for a trend), or a "mode" field of "design", "readout" or "trend".');
   }
 
   if (!raw) die(`mode "${mode}" needs a JSON argument. Try --demo to see the shape.`);
@@ -507,13 +629,14 @@ function main() {
 
   if (mode === 'design') console.log(design(cfg));
   else if (mode === 'readout') console.log(readout(cfg));
-  else die(`unknown mode "${mode}". Use design, readout, --demo, or --help.`);
+  else if (mode === 'trend') console.log(trend(cfg));
+  else die(`unknown mode "${mode}". Use design, readout, trend, --demo, or --help.`);
 }
 
 if (require.main === module) main();
 
 module.exports = {
-  design, readout, scoreEngine, verdictFor,
+  design, readout, trend, trendData, checkRuns, isIsoDate, MAX_RUNS, scoreEngine, verdictFor,
   twoProportionTest, sampleSizePerArm, minDetectableEffect,
   normalCdf, normalQuantile,
 };
