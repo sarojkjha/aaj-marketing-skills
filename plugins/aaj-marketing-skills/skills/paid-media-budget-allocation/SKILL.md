@@ -19,12 +19,12 @@ metadata:
   card: >-
     Splits spend across channels to hit a CAC target, with diminishing returns
     modelled.
-  version: 1.2.0
+  version: 1.3.0
   sprint: unit-economics-retention
   topic: paid-media
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
   inputs: Business model, monthly budget OR CAC target OR customer goal, LTV, and per channel either CPC / click-to-lead % / lead-to-customer % (cost-per-lead for directories) or a past period's spend, clicks, leads and customers
-  outputs: A per-channel budget split with projected customers, blended CAC, LTV:CAC, ROAS, payback, weekly and daily pacing, and a what-if range on costs
+  outputs: A per-channel budget split with projected customers, CAC and ROAS per channel, blended CAC, LTV:CAC, ROAS, payback, weekly and daily pacing, and a what-if range on costs
   related_aaj:
     - https://aajconsult.com/tools/paid-media-budget-allocator
     - https://aajconsult.com/playbooks/paid-media-budget-allocation-playbook
@@ -82,6 +82,10 @@ Base CAC, fitted         = (cap / (customers · DR)) · ln(1 + DR · spend / cap
 ```
 
 Results are an average at the spend that was run, so they already include some diminishing returns. The engine therefore fits Base CAC so the curve passes through them: at that monthly spend it gives exactly those customers, and Base CAC comes out below spend ÷ customers. Rates typed in directly are read as the cost at low spend, as before. Set `"months"` inside `results` when the figures cover more than one month; they are averaged to a month, because budgets and caps are monthly. If a channel's results are above its scale cap the engine says so: the fit then leans heavily on the cap, so check it.
+
+If the results include `"revenue"` (what those customers paid in the period, such as an ad platform's conversion value), the engine also reports the period as it was, per channel: reported ROAS (revenue / spend), cost per customer (spend / customers) and value per customer (revenue / customers), and with two or more channels the total revenue / total spend. Revenue does not change the plan. Say that platform-reported revenue counts each platform's own conversions, so the channels' sum can count one sale twice.
+
+When an ACV is given or set by the business model, each channel in the plan also gets a ROAS: customers x ACV / spend, the same rule as the blended ROAS. For ecommerce the ACV is the average order value, so this is first-order ROAS. If the reported value per customer differs from the ACV, say which one the plan uses.
 
 Pacing and range:
 

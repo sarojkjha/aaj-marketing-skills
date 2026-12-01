@@ -55,6 +55,15 @@
  *   No "leads"? Then cvr = customers / clicks and l2c = 100 (each converting click is a customer).
  *   No "customers" yet? Give "leads" in results and "l2c" beside them: customers = leads x l2c.
  *   Pay-per-lead channels take { "spend", "leads", "customers" }: cpl = spend / leads.
+ *   "revenue" (optional, 0 or more) is what those customers paid in the period, such as an ad
+ *   platform's conversion value. It does not change the plan; it reports the period as it was:
+ *     reported ROAS = revenue / spend, cost per customer = spend / customers,
+ *     value per customer = revenue / customers
+ *   and, across the channels that give it, total revenue / total spend.
+ *
+ * ROAS per channel in the plan (when an acv is given or set by the model):
+ *   customers x acv / spend, the same rule as the blended ROAS. For SaaS the acv is a year's
+ *   contract value; for ecommerce it is the average order value, so it is first-order ROAS.
  *
  * Pacing: per day = month / 30.4 and per week = per day x 7. 30.4 is the average number
  * of days in a month (365 / 12), the factor Google Ads uses to turn an average daily
@@ -124,6 +133,7 @@ function withRates(o, model) {
   eff.obsSpend = r.spend / months;
   eff.obsCustomers = customers / months;
   eff.obsMonths = months;
+  if (r.revenue != null) eff.obsRevenue = r.revenue / months;
   delete eff.results;
   return eff;
 }
@@ -308,8 +318,9 @@ function validate(c) {
     if (!r || typeof r !== 'object' || Array.isArray(r)) { errs.push(at + ' is ' + shape + ' for one period.'); rated[i] = null; return; }
     const allowed = model === 'cpl' ? ['spend', 'leads', 'customers'] : ['spend', 'clicks', 'leads', 'customers'];
     const before = errs.length - (r.months !== undefined && !(Number.isInteger(r.months) && r.months >= 1 && r.months <= 36) ? 1 : 0);
-    const extra = Object.keys(r).filter(k => !allowed.includes(k) && k !== 'months');
-    if (extra.length) errs.push(at + ': unrecognised field ' + extra.map(k => '"' + k + '"').join(', ') + '. ' + (model === 'cpl' ? LABEL[o.key] + ' is paid per lead, so results are ' : 'Expected: ') + shape + '.');
+    const extra = Object.keys(r).filter(k => !allowed.includes(k) && k !== 'months' && k !== 'revenue');
+    if (extra.length) errs.push(at + ': unrecognised field ' + extra.map(k => '"' + k + '"').join(', ') + '. ' + (model === 'cpl' ? LABEL[o.key] + ' is paid per lead, so results are ' : 'Expected: ') + shape + ', and "revenue" if you have it.');
+    if (r.revenue !== undefined && !(typeof r.revenue === 'number' && Number.isFinite(r.revenue) && r.revenue >= 0)) errs.push(at + '.revenue must be a number, 0 or more.');
     for (const k of allowed) if (r[k] !== undefined && !(typeof r[k] === 'number' && Number.isFinite(r[k]) && r[k] > 0)) errs.push(at + '.' + k + ' must be a number above 0.');
     const clash = ['cpc', 'cvr', 'cpl'].filter(k => o[k] !== undefined);
     if (clash.length) errs.push(o.key + ': give "results" or ' + clash.join(', ') + ', not both.');
@@ -445,13 +456,17 @@ function run(cfg) {
       weekly: Math.round(pace.weekly * 100) / 100,
       customers: Math.round(customers * 10) / 10,
       cac: customers > 0 ? Math.round(spend / customers) : null,
+      roas: acv == null || !(spend > 0) ? null : Math.round((customers * acv / spend) * 100) / 100,
       marginalCAC: Math.round(marginalCAC(spend, c.baseCAC, c.cap, DR)),
       baseCAC: Math.round(c.baseCAC),
       clicks: c.model === 'cpl' ? null : Math.round(spend / c.cpc),
       leads: Math.round(leads),
       inputs: c.model === 'cpl' ? { cpl: c.cpl, l2c: c.l2c, cap: c.cap } : { cpc: c.cpc, cvr: c.cvr, l2c: c.l2c, cap: c.cap },
       fromResults: !!c.fromResults,
-      observed: c.fitted ? { monthlySpend: Math.round(c.obsSpend * 100) / 100, monthlyCustomers: Math.round(c.obsCustomers * 100) / 100, cac: Math.round(c.obsSpend / c.obsCustomers), months: c.obsMonths } : null,
+      observed: c.fitted ? Object.assign(
+        { monthlySpend: Math.round(c.obsSpend * 100) / 100, monthlyCustomers: Math.round(c.obsCustomers * 100) / 100, cac: Math.round(c.obsSpend / c.obsCustomers), months: c.obsMonths },
+        c.obsRevenue == null ? {} : { monthlyRevenue: Math.round(c.obsRevenue * 100) / 100, roas: Math.round(c.obsRevenue / c.obsSpend * 100) / 100, valuePerCustomer: Math.round(c.obsRevenue / c.obsCustomers) }
+      ) : null,
       placeholderInputs: !!c.placeholder,
       placeholderFields: !c.placeholder ? [] : (c.placeholderFields || (c.model === 'cpl' ? ['cpl', 'l2c', 'cap'] : ['cpc', 'cvr', 'l2c', 'cap']))
     };
@@ -499,14 +514,16 @@ function run(cfg) {
   // A value as wide as its column still gets a space in front, so two figures never run together.
   const pad = (s, n) => { s = String(s); return s.length >= n ? s + ' ' : s.padEnd(n); };
   const padl = (s, n) => { s = String(s); return s.length >= n ? ' ' + s : s.padStart(n); };
-  out.push(pad('Channel', 14) + padl('Spend', 10) + padl('%', 6) + padl('Per day', 9) + padl('Customers', 11) + padl('CAC', 9) + padl('Marg.CAC', 10) + padl('BaseCAC', 9));
-  out.push('-'.repeat(78));
+  const showRoas = acv != null;
+  const rule = '-'.repeat(showRoas ? 85 : 78);
+  out.push(pad('Channel', 14) + padl('Spend', 10) + padl('%', 6) + padl('Per day', 9) + padl('Customers', 11) + padl('CAC', 9) + padl('Marg.CAC', 10) + padl('BaseCAC', 9) + (showRoas ? padl('ROAS', 7) : ''));
+  out.push(rule);
   rows.forEach(r => {
     const pc = totSpend > 0 ? Math.round(100 * r.spend / totSpend) : 0;
-    out.push(pad(r.channel, 14) + padl(money(r.spend), 10) + padl(pc + '%', 6) + padl(money(r.daily), 9) + padl(one(r.customers), 11) + padl(r.cac != null ? money(r.cac) : '—', 9) + padl(money(r.marginalCAC), 10) + padl(money(r.baseCAC), 9));
+    out.push(pad(r.channel, 14) + padl(money(r.spend), 10) + padl(pc + '%', 6) + padl(money(r.daily), 9) + padl(one(r.customers), 11) + padl(r.cac != null ? money(r.cac) : '—', 9) + padl(money(r.marginalCAC), 10) + padl(money(r.baseCAC), 9) + (showRoas ? padl(r.roas != null ? two(r.roas) + 'x' : '—', 7) : ''));
   });
-  out.push('-'.repeat(78));
-  out.push(pad('BLENDED', 14) + padl(money(totSpend), 10) + padl('100%', 6) + padl(money(totalPace.daily), 9) + padl(one(totCust), 11) + padl(money(blendedCAC), 9));
+  out.push(rule);
+  out.push(pad('BLENDED', 14) + padl(money(totSpend), 10) + padl('100%', 6) + padl(money(totalPace.daily), 9) + padl(one(totCust), 11) + padl(money(blendedCAC), 9) + (showRoas ? ' '.repeat(19) + padl(two(roas) + 'x', 7) : ''));
   out.push('');
   const derived = chs.filter(c => c.fromResults);
   if (derived.length) {
@@ -515,6 +532,12 @@ function run(cfg) {
       const rates = c.model === 'cpl' ? `Cost per lead ${money2(c.cpl)}, lead-to-customer ${num(c.l2c)}%` : c.clickToCustomer ? `CPC ${money2(c.cpc)}, click-to-customer ${num(c.cvr)}% (no lead stage given)` : `CPC ${money2(c.cpc)}, click-to-lead ${num(c.cvr)}%, lead-to-customer ${num(c.l2c)}%`;
       out.push(`  ${LABEL[c.key]}: ${money(c.obsSpend)} a month for ${two(c.obsCustomers)} customers (${money(c.obsSpend / c.obsCustomers)} each${c.obsMonths > 1 ? `, ${c.obsMonths} months averaged` : ''}). Base CAC at low spend ${money(c.baseCAC)}. ${rates}.`);
     });
+    const withRev = derived.filter(c => c.obsRevenue != null);
+    withRev.forEach(c => out.push(`  ${LABEL[c.key]} as reported: ${money(c.obsRevenue)} revenue a month, ROAS ${two(c.obsRevenue / c.obsSpend)}x, ${money(c.obsSpend / c.obsCustomers)} cost per customer, ${money(c.obsRevenue / c.obsCustomers)} value per customer.`));
+    if (withRev.length >= 2) {
+      const S = withRev.reduce((a, c) => a + c.obsSpend, 0), V = withRev.reduce((a, c) => a + c.obsRevenue, 0);
+      out.push(`  Reported ROAS across the ${withRev.length} channels with revenue: ${money(V)} ÷ ${money(S)} = ${two(V / S)}x. As the platforms reported it: each counts its own conversions, so the sum can count one sale twice.`);
+    }
     derived.filter(c => c.obsSpend > c.cap).forEach(c => out.push(`\u26a0 ${LABEL[c.key]} spent ${money(c.obsSpend)} a month, above its ${money(c.cap)} scale cap, so the fit leans heavily on the cap. Check it before budgeting from this.`));
     out.push('');
   }
@@ -561,6 +584,12 @@ function run(cfg) {
       pct: range.pct, isDefault: range.isDefault,
       ifCostsLower: rangeJson(range.ifCostsLower, mode), ifCostsHigher: rangeJson(range.ifCostsHigher, mode)
     },
+    reported: (() => {
+      const w = chs.filter(c => c.fitted && c.obsRevenue != null);
+      if (!w.length) return null;
+      const S = w.reduce((a, c) => a + c.obsSpend, 0), V = w.reduce((a, c) => a + c.obsRevenue, 0);
+      return { channels: w.map(c => LABEL[c.key]), monthlySpend: Math.round(S * 100) / 100, monthlyRevenue: Math.round(V * 100) / 100, roas: Math.round(V / S * 100) / 100 };
+    })(),
     placeholderChannels: rows.filter(r => r.placeholderInputs).map(r => r.channel),
     ltvCacReference: { figure: 'LTV:CAC above 3:1', source: 'David Skok, SaaS Metrics 2.0', url: 'https://www.forentrepreneurs.com/saas-metrics-2/' },
     allocation: rows
