@@ -6,8 +6,8 @@ description: >-
   when the user mentions sales forecast, pipeline coverage, weighted pipeline,
   quota attainment, pipeline gap, commit vs best case, coverage ratio, or "will
   we hit our number." Produces a weighted forecast (commit vs best case), a
-  pipeline coverage ratio against the target, the gap, and how much new pipeline
-  is needed.
+  pipeline coverage ratio against the target, the gap, how much new pipeline
+  is needed, and the SQLs, MQLs and leads it takes.
 license: MIT
 metadata:
   search_description: "Forecast sales and check pipeline health: a weighted forecast, coverage against your target, the gap, and how much new pipeline you need."
@@ -18,13 +18,13 @@ metadata:
   difficulty: Intermediate
   card: >-
     Weights pipeline by stage and says whether coverage is real.
-  version: 1.1.0
+  version: 1.2.0
   sprint: unit-economics-retention
   topic: sales-pipeline
   secondary_topics: [analytics-budget]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
   inputs: The target or quota, the open deals (amount, stage or probability, and close date if you have it) or a total per stage, the stage-to-probability mapping, and the win rate. Revenue closed won so far, the period end, today's date, a slip rate and an average deal size are optional.
-  outputs: A weighted forecast (commit vs best case), coverage of what is left to close, gap to target, new pipeline, wins and deals needed, the chance of reaching the target, the deals the forecast leans on, and the recommended lever.
+  outputs: A weighted forecast (commit vs best case), coverage of what is left to close, gap to target, new pipeline, wins and deals needed, the chance of reaching the target, the deals the forecast leans on, the SQLs, MQLs and leads it takes, and the recommended lever.
   related_aaj:
     - https://aajconsult.com/tools/pipeline-forecast-calculator
     - https://aajconsult.com/resources/sales-pipeline-forecast-tracker
@@ -60,7 +60,8 @@ A weighted forecast is an average, and a pipeline of a few large deals rarely la
 4. **Compute the gap** and the new pipeline needed = gap ÷ win rate.
 5. **Separate commit from best case.**
 6. **Read the flags:** deals after the period, deals with no close date, and deals whose close date has passed.
-7. **Name the lever** and present the result.
+7. **Work back to the leads** when the user has conversion rates: give `funnel` and report the SQLs, MQLs and leads the deals to add need, and which rate saves the most.
+8. **Name the lever** and present the result.
 
 ## The framework
 
@@ -73,6 +74,7 @@ new pipeline need = gap ÷ win rate
 commit            = closed won + Σ amount for deals at probability ≥ 0.75
 best case         = closed won + Σ amount (all open)
 wins needed       = gap ÷ average deal size, rounded up
+SQLs needed       = deals to add ÷ SQL-to-opportunity rate   (then MQLs, then leads, the same way)
 chance of target  = P(closed won + Σ amount of the deals that close ≥ target)
 ```
 
@@ -100,6 +102,7 @@ Optional inputs, all added in 1.1.0. Leave them out and the output is the same a
 | `stageTotals` | `{ stage: amount }`, in place of `deals`, when all you have is a total per stage | The outputs that need deals (dates, the chance, the largest deals) are left out |
 | `slipRate` | The share of the open forecast you expect to slip past the period, 0 to 1 | A what-if line. Nothing else moves |
 | `averageDealSize` | The size of a typical won deal | Wins needed and deals to add. With deals and no value here, the engine uses the average of the open deals and says so |
+| `funnel` | Your conversion rates: `{ "sqlToOpportunity": 0.5, "mqlToSql": 0.3, "leadToMql": 0.4 }`, fractions above 0 and up to 1 | The SQLs, MQLs and leads the deals to add need, each rounded up from the exact figure, and for the win rate and each rate, how many fewer 5 more points would need. A rate needs the ones below it |
 
 It prints the weighted forecast, commit vs best case, the early-stage share, coverage ratio with a healthy/thin flag, the gap, the new pipeline needed, wins needed and deals to add, the chance of reaching the target, the largest deals by weight with the forecast without each, and the recommended lever, then the same figures as a `--- JSON ---` block. Use these exact numbers; don't restate them from memory.
 
@@ -113,6 +116,7 @@ The forecast engine and its input shape live in `resources/forecast.js`. Stage p
 - **Weighted forecast**, with **commit vs best case.**
 - **Coverage ratio** against what is left to close, with a healthy/thin flag.
 - **Gap to target**, **new pipeline needed** at the current win rate, and the **wins needed** at the average deal size.
+- With a `funnel`: the **SQLs, MQLs and leads** the deals to add need, and the **rate that saves the most** at the top. Say that new leads take a full sales cycle to close, so for this period a rate usually moves the number sooner than more leads.
 - The **chance of reaching the target**, with its assumption in the same sentence: each deal closes on its own.
 - The **flags**: deals after the period, deals with no close date, deals whose close date has passed. The engine names up to ten deals behind each, largest first; report them as printed and do not work out from the dates which deals are meant.
 - The **largest deals by weight**, and what the forecast is without each.

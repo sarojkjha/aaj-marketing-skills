@@ -51,6 +51,19 @@
  *                    that slips past the period. Printed as a what-if; nothing else moves.
  *     "averageDealSize": 55000    for wins and deals needed. With deals and no value
  *                    here, the engine uses the average of the open deals and says so.
+ *
+ *   Optional (added in 1.2.0):
+ *     "funnel": { "sqlToOpportunity": 0.5, "mqlToSql": 0.3, "leadToMql": 0.4 }
+ *                    your own conversion rates, each a fraction above 0 and up to 1.
+ *                    The engine works back from the deals to add (new opportunities)
+ *                    to the SQLs, MQLs and leads it takes:
+ *                      SQLs = opportunities ÷ sqlToOpportunity
+ *                      MQLs = SQLs ÷ mqlToSql,  leads = MQLs ÷ leadToMql
+ *                    each rounded up from the exact figure, never from a rounded one.
+ *                    It starts at the opportunities, so a rate needs the ones below
+ *                    it: mqlToSql needs sqlToOpportunity, leadToMql needs both. It
+ *                    also shows, for the win rate and each rate given, how many fewer
+ *                    at the top of the funnel 5 more points on that one rate would need.
  *   Dates are YYYY-MM-DD. A longer ISO timestamp is read by its first ten characters.
  *
  * Recommended lever (first match wins):
@@ -223,7 +236,18 @@ function chanceOfReaching(items, needed) {
 }
 
 const KNOWN = ["target", "winRate", "wonDeals", "lostDeals", "stageProbabilities", "deals", "stageTotals",
-  "closedWon", "closedWonDeals", "periodEnd", "asOf", "slipRate", "averageDealSize"];
+  "closedWon", "closedWonDeals", "periodEnd", "asOf", "slipRate", "averageDealSize", "funnel"];
+
+/** The funnel, from the opportunities up: the rate into the stage below, and the stage's names. */
+const FUNNEL = [
+  { key: "sqlToOpportunity", stage: "SQLs", one: "SQL", rate: "SQL to opportunity" },
+  { key: "mqlToSql", stage: "MQLs", one: "MQL", rate: "MQL to SQL" },
+  { key: "leadToMql", stage: "Leads", one: "lead", rate: "Lead to MQL" },
+];
+/** A stage's name inside a sentence: "leads", but "SQLs" and "MQLs" keep their capitals. */
+const low = (stage) => (stage === "Leads" ? "leads" : stage);
+/** How much one rate moves in the what-if: 5 points. */
+const LEVER_STEP = 0.05;
 
 /**
  * Checks the input in a fixed order and returns { error: [lines] } on the first problem, or
@@ -368,14 +392,64 @@ function prepare(cfg) {
   if (cfg.averageDealSize !== undefined && (typeof cfg.averageDealSize !== "number" || !Number.isFinite(cfg.averageDealSize) || !(cfg.averageDealSize > 0))) {
     return fail('"averageDealSize" is the size of a typical won deal, a number above 0.');
   }
+  let funnel = null;
+  if (cfg.funnel !== undefined) {
+    const f = cfg.funnel;
+    if (!f || typeof f !== "object" || Array.isArray(f)) return fail('"funnel" is your conversion rates: { "sqlToOpportunity": 0.5, "mqlToSql": 0.3, "leadToMql": 0.4 }.');
+    const extra = Object.keys(f).filter((k) => !FUNNEL.some((x) => x.key === k));
+    if (extra.length) return fail(`"funnel" has an unrecognised rate ${JSON.stringify(extra[0])}. It takes "sqlToOpportunity", "mqlToSql" and "leadToMql".`);
+    for (const x of FUNNEL) {
+      if (f[x.key] === undefined) continue;
+      if (typeof f[x.key] !== "number" || !(f[x.key] > 0 && f[x.key] <= 1)) return fail(`"funnel.${x.key}" is a fraction above 0 and up to 1 (for example 0.3, not 30).`);
+    }
+    for (let i = 1; i < FUNNEL.length; i++) {
+      if (f[FUNNEL[i].key] !== undefined && f[FUNNEL[i - 1].key] === undefined) {
+        return fail(`"funnel.${FUNNEL[i].key}" needs "funnel.${FUNNEL[i - 1].key}": the funnel is worked back from the opportunities, one stage at a time.`);
+      }
+    }
+    funnel = FUNNEL.filter((x) => f[x.key] !== undefined).map((x) => ({ ...x, value: f[x.key] }));
+    if (!funnel.length) return fail('"funnel" needs at least "sqlToOpportunity", the share of SQLs that become opportunities.');
+  }
   return {
     input: {
       mode: hasDeals ? "deals" : "stageTotals", target, winRate, winFrom, stageProbabilities, deals,
       closedWon, closedGiven, closedWonCount, periodEnd, asOf,
       slipRate: cfg.slipRate === undefined ? null : cfg.slipRate,
       averageDealSize: cfg.averageDealSize === undefined ? null : cfg.averageDealSize,
+      funnel,
     },
   };
+}
+
+/**
+ * The funnel worked back from the new opportunities: each stage's count, rounded up from the
+ * exact figure, and for the win rate and each rate given, the count at the top of the funnel
+ * with that one rate 5 points higher. Ordered by most saved; ties keep the funnel's order.
+ */
+function workBack(gap, winRate, avg, rates) {
+  const up = (wr, rs) => {
+    const counts = [];
+    let x = gap / wr / avg;
+    counts.push(x);
+    for (const r of rs) { x = x / r.value; counts.push(x); }
+    return counts;
+  };
+  const ceil = (x) => Math.ceil(x - 1e-9);
+  const now = up(winRate, rates);
+  const stages = [{ stage: "Opportunities", count: ceil(now[0]), rate: null }].concat(
+    rates.map((r, i) => ({ stage: r.stage, count: ceil(now[i + 1]), rate: { name: r.rate, value: r.value } })));
+  const top = stages[stages.length - 1];
+  const levers = [];
+  const options = [{ name: "Win rate", value: winRate, apply: (v) => up(v, rates) }].concat(
+    rates.map((r, i) => ({ name: r.rate, value: r.value, apply: (v) => up(winRate, rates.map((q, j) => (j === i ? { ...q, value: v } : q))) })));
+  options.forEach((o, order) => {
+    if (o.value >= 1) return;
+    const to = Math.min(1, o.value + LEVER_STEP);
+    const n = ceil(o.apply(to).pop());
+    levers.push({ name: o.name, from: o.value, to, top: n, saved: top.count - n, order });
+  });
+  levers.sort((a, b) => b.saved - a.saved || a.order - b.order);
+  return { stages, topStage: top.stage, levers };
 }
 
 /** The forecast for a prepared input. Every figure the engine prints comes from here. */
@@ -490,6 +564,12 @@ function compute(inp) {
       }));
   }
 
+  // The funnel, worked back from the deals to add.
+  const funnel = inp.funnel === null ? null
+    : onTarget ? { state: "on target" }
+    : !needed ? { state: "no deal size" }
+    : { state: "worked", ...workBack(gap, winRate, needed.averageDealSize, inp.funnel) };
+
   const slip = inp.slipRate === null ? null : (() => {
     const f = closedWon + weightedOpen * (1 - inp.slipRate);
     return { rate: inp.slipRate, forecast: f, gap: target - f, short: !atLeast(f, target) };
@@ -506,7 +586,7 @@ function compute(inp) {
     afterPeriod: group(later),
     noCloseDate: group(undated),
     pastDue: group(pastDue),
-    byMonth, needed, chance, topDeals, slip,
+    byMonth, needed, chance, topDeals, slip, funnel,
   };
 }
 
@@ -571,6 +651,25 @@ function render(r, source) {
   } else {
     out.push("Gap to target:         none — weighted forecast covers the target");
   }
+  if (r.funnel) {
+    out.push("");
+    if (r.funnel.state === "on target") out.push("Work back to the leads: none needed. The weighted forecast covers the target.");
+    else if (r.funnel.state === "no deal size") out.push('Work back to the leads: give "averageDealSize", the size of a typical won deal, to turn the gap into deals.');
+    else {
+      const f = r.funnel, w = Math.max(...f.stages.map((x) => x.count.toLocaleString("en-US").length));
+      out.push("Work back to the leads (the deals to add, up your funnel):");
+      for (const x of f.stages) {
+        out.push("  " + x.stage.padEnd(15) + x.count.toLocaleString("en-US").padStart(w) + (x.rate ? "   (÷ " + pct(x.rate.value) + " " + x.rate.name.replace(/^Lead/, "lead") + ")" : "   (new pipeline ÷ average deal)"));
+      }
+      if (f.levers.length) {
+        out.push("  Five more points on one rate, " + low(f.topStage) + " needed:");
+        for (const l of f.levers) {
+          out.push("    " + l.name + " " + pct(l.from) + " to " + pct(l.to) + ": " + l.top.toLocaleString("en-US") + (l.saved > 0 ? ", " + l.saved.toLocaleString("en-US") + " fewer" : ", no fewer"));
+        }
+      }
+      out.push("  In AAJ's view, move a rate before adding " + low(f.topStage) + ": new " + low(f.topStage) + " take a full sales cycle to close, so most land after the period.");
+    }
+  }
   if (r.chance) {
     out.push("");
     out.push("Chance of reaching the target: " + chanceText(r.chance));
@@ -628,6 +727,11 @@ function render(r, source) {
     chance: g(r.chance, (x) => ({ low: r4(x.low), high: r4(x.high), exact: x.exact })),
     topDeals: g(r.topDeals, (rows) => rows.map((t) => ({ name: t.name, amount: r2(t.amount), probability: r4(t.probability), weighted: r2(t.weighted), shareOfOpenForecast: r4(t.shareOfOpenForecast), forecastWithout: r2(t.forecastWithout) }))),
     slip: g(r.slip, (x) => ({ rate: x.rate, forecast: r2(x.forecast), gap: r2(x.gap) })),
+    funnel: g(r.funnel, (x) => (x.state !== "worked" ? { state: x.state } : {
+      state: x.state,
+      stages: x.stages.map((s) => ({ stage: s.stage, count: s.count, rate: s.rate ? r4(s.rate.value) : null })),
+      levers: x.levers.map((l) => ({ rate: l.name, from: r4(l.from), to: r4(l.to), count: l.top, fewer: l.saved })),
+    })),
   }, null, 2));
   return out.join("\n");
 }
