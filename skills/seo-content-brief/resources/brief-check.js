@@ -40,7 +40,8 @@
  *     "schema":   "Article" | "Product" | "SoftwareApplication" | "FAQPage" | "HowTo",
  *     "success":  "the outcome that makes the page worth having written",
  *     "notes":    "anything else the writer needs: tone, what to leave out",
- *     "drafts":   ["a line above, exactly as written, that an AI proposed and nobody has checked"]
+ *     "drafts":   ["a line above, exactly as written, that an AI proposed and nobody has checked"],
+ *     "pageText": "the page as written, to check against this brief: Markdown, plain text or HTML"
  *   }
  *
  * RULES (the same ones the page applies)
@@ -67,6 +68,27 @@
  *   - The verdict is "Not ready for a writer" with any blocker, "Ready, with
  *     gaps" with only smaller gaps, and "Ready for a writer" with none.
  *
+ * PAGE TEXT CHECK (when "pageText" is given)
+ *   The written page is read for headings (Markdown #, HTML h1-h6, or, with
+ *   neither, short lines that stand alone) and paragraphs, then checked against
+ *   the brief, item by item. Words are compared in lower case without common
+ *   short words (the, how, what...) and without a plural s.
+ *   - The query in the title (the first heading, or the first line) and in the
+ *     first 100 words: all its words covers it, 60% or more partly covers it.
+ *   - The answer block: a paragraph of 40 to 60 words among the first three,
+ *     sharing half or more of the brief's answer words. Outside the window, or
+ *     with fewer shared words, it partly covers it.
+ *   - Each heading in the brief: a heading of the page, after its title, with
+ *     60% or more of its words covers it; the words only in the text partly
+ *     cover it.
+ *   - Each entity: all its words in the page covers it; half or more of a
+ *     several-word entity partly covers it.
+ *   - Each named source (not a draft): its link's site, or 60% of its name's
+ *     words, in the page covers it.
+ *   The score is covered items plus half the partly covered ones, over all
+ *   items. These are AAJ's rules for matching words, not a measure of quality:
+ *   a page can cover every item and still read badly.
+ *
  * The signal words are pattern rules, not a model of the search engine: read
  * the titles yourself when the tally is close.
  */
@@ -86,10 +108,10 @@ process.argv = process.argv.map((a, i) =>
 'use strict';
 
 /* aaj:core:begin */
-var TEXT_FIELDS = ["query", "action", "audience", "intent", "format", "answer", "pagesFor", "updates", "schema", "success", "notes"];
+var TEXT_FIELDS = ["query", "action", "audience", "intent", "format", "answer", "pagesFor", "updates", "schema", "success", "notes", "pageText"];
 var LIST_FIELDS = ["serp", "existing", "entities", "headings", "sources", "linksIn", "drafts"];
 var FIELDS = ["query", "action", "audience", "serp", "intent", "format", "answer", "existing", "pages", "pagesFor", "updates",
-  "entities", "headings", "sources", "linksIn", "schema", "success", "notes", "drafts"];
+  "entities", "headings", "sources", "linksIn", "schema", "success", "notes", "drafts", "pageText"];
 var DRAFT_FIELDS = ["serp", "entities", "headings", "sources"];  // the lists an AI may have filled in
 var PAGE_FIELDS = ["page", "clicks", "impressions", "ctr", "position"];
 var ANSWER_MIN = 40, ANSWER_MAX = 60;  // the answer-block window the page and the skill both brief for
@@ -99,6 +121,11 @@ var HOLD_SHARE_PCT = 20;  // a page with this share of the query's impressions, 
 var PAGE_ONE = 10;        // an average position of 10 or better is page one
 var MAX_PAGES = 1000;     // Search Console exports at most 1,000 rows
 var LIST_ROWS = 10;       // rows of the Search Console table written into the brief
+var PAGE_TEXT_MAX = 100000;  // characters of page text read; a long article is about 60,000
+var OPENING_WORDS = 100;     // the query should appear in the first 100 words
+var ANSWER_PARAS = 3;        // the answer block should be among the first three paragraphs
+var MATCH_SHARE = 0.6;       // a heading, a query or a source name matches with 60% of its words
+var PARTLY_SHARE = 0.5;      // half the words of an answer or a several-word entity partly cover it
 
 function inputError(msg, hint) {
   var e = new Error(msg);
@@ -212,6 +239,7 @@ function normalise(input) {
   if (n.format && !FORMAT_OPTION.hasOwnProperty(n.format)) throw inputError("\"format\" must be one of: " + Object.keys(FORMAT_OPTION).join(", ") + ".");
   if (n.schema && SCHEMAS.indexOf(n.schema) < 0) throw inputError("\"schema\" must be one of: " + SCHEMAS.join(", ") + ".");
   if (n.updates && !isPage(n.updates)) throw inputError("\"updates\" must be a path such as /blog/page, or a full link starting with http.");
+  if (n.pageText.length > PAGE_TEXT_MAX) throw inputError("\"pageText\" has " + fmtInt(n.pageText.length) + " characters; the most is " + fmtInt(PAGE_TEXT_MAX) + ".", "Check one page at a time.");
 
   // Search Console rows: strict, because a wrong column read as impressions gives a wrong blocker.
   n.pages = null;
@@ -257,6 +285,163 @@ function normalise(input) {
     if (!draftable.hasOwnProperty("$" + l)) throw inputError("\"drafts\"[" + i + "] matches no line in " + listOf(DRAFT_FIELDS) + ".", "List each draft exactly as it is written there: " + JSON.stringify(l));
   });
   return n;
+}
+
+// ---- The written page, checked against the brief ----
+
+// Words that carry no topic of their own. A rule of this engine, not a list from a source.
+var STOP = {};
+("a an the and or but nor of to in on at by for with from into onto about over under than then this that these those it its " +
+ "is are was were be been being am do does did done can could should would will shall may might must " +
+ "how what which why when where who whom whose vs versus i you your we our us they their them he she his her " +
+ "my me as so if not no yes up out also just more most very any each every all some such there here one").split(" ").forEach(function (w) { STOP[w] = true; });
+function stem(w) {
+  w = w.replace(/['\u2019]s$/, "");
+  if (w.length > 4 && /ies$/.test(w)) return w.slice(0, -3) + "y";
+  if (w.length > 3 && /s$/.test(w) && !/(ss|us|is)$/.test(w)) return w.slice(0, -1);
+  return w;
+}
+/** The topic words of a text: lower case, no short common words, no plural s. */
+function topicWords(s) {
+  return String(s || "").toLowerCase().replace(/[\u2019']/g, "'").split(/[^\p{L}\p{N}']+/u)
+    .map(function (w) { return w.replace(/^'+|'+$/g, ""); }).filter(function (w) { return w && !STOP[w]; }).map(stem);
+}
+function wordSet(s) { var o = {}; topicWords(s).forEach(function (w) { o[w] = true; }); return o; }
+/** The share of `of`'s topic words found in `inSet`, and how many there are. */
+function shareIn(of, inSet) {
+  var ws = topicWords(of), seen = {}, u = [];
+  ws.forEach(function (w) { if (!seen[w]) { seen[w] = true; u.push(w); } });
+  if (!u.length) return { share: 0, found: 0, of: 0 };
+  var found = u.filter(function (w) { return inSet[w]; }).length;
+  return { share: found / u.length, found: found, of: u.length };
+}
+function decode(s) {
+  return s.replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
+    .replace(/&#(\d+);/g, function (m, d) { return String.fromCharCode(+d); });
+}
+/**
+ * The page as written: headings and paragraphs, in order. HTML h1-h6 or Markdown # mark headings;
+ * with neither, a short line (12 words or fewer, not ending in . ! ? or :) that stands alone is read
+ * as one, and the result says so.
+ */
+function readPageText(raw) {
+  var src = String(raw || "").replace(/\r\n?/g, "\n");
+  var blocks = [], from = "none";
+  if (/<\s*(h[1-6]|p|div|li|br|article|section)\b/i.test(src)) {
+    from = "html";
+    src = src.replace(/<\s*(script|style)\b[\s\S]*?<\/\s*\1\s*>/gi, " ");
+    var re = /<\s*h([1-6])\b[^>]*>([\s\S]*?)<\/\s*h\1\s*>|<\s*(?:p|li|div|td|blockquote)\b[^>]*>([\s\S]*?)<\/\s*(?:p|li|div|td|blockquote)\s*>/gi, m;
+    while ((m = re.exec(src))) {
+      var inner = decode((m[2] != null ? m[2] : m[3]).replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
+      if (inner) blocks.push({ heading: m[2] != null, text: inner });
+    }
+    if (!blocks.length) { from = "none"; src = decode(src.replace(/<[^>]+>/g, "\n")); }
+  }
+  if (!blocks.length) {
+    var lines = src.split("\n"), para = [];
+    var flush = function () { if (para.length) { blocks.push({ heading: false, text: para.join(" ").replace(/\s+/g, " ").trim() }); para = []; } };
+    var md = lines.some(function (l) { return /^\s{0,3}#{1,6}\s+\S/.test(l); });
+    if (md) from = "markdown";
+    lines.forEach(function (l, i) {
+      var t = l.trim();
+      if (!t) { flush(); return; }
+      var h = /^#{1,6}\s+(.*?)\s*#*\s*$/.exec(t);
+      if (md && h) { flush(); blocks.push({ heading: true, text: h[1] }); return; }
+      var alone = (i === 0 || !lines[i - 1].trim()) && (i === lines.length - 1 || !lines[i + 1].trim());
+      if (!md && alone && words(t) <= 12 && !/[.!?:;,]$/.test(t)) { flush(); from = "short lines"; blocks.push({ heading: true, text: t.replace(/^[*_]+|[*_]+$/g, "") }); return; }
+      para.push(t.replace(/^[-*+]\s+|^\d+[.)]\s+/, ""));
+    });
+    flush();
+  }
+  var all = blocks.map(function (b) { return b.text; }).join(" ");
+  return { blocks: blocks, headings: blocks.filter(function (b) { return b.heading; }).map(function (b) { return b.text; }),
+           paragraphs: blocks.filter(function (b) { return !b.heading; }).map(function (b) { return b.text; }),
+           text: all, words: words(all), from: from };
+}
+
+/** The page text checked against the brief, item by item. Null without page text. */
+function checkPageText(n) {
+  if (!n.pageText) return null;
+  var page = readPageText(n.pageText);
+  var all = wordSet(page.text), items = [];
+  var add = function (group, label, state, detail) { items.push({ group: group, label: label, state: state, detail: detail }); };
+  var level = function (share, full) { return share >= full ? "covered" : share >= MATCH_SHARE ? "partly" : "missing"; };
+
+  if (n.query) {
+    var title = page.headings.length && page.blocks[0].heading ? page.headings[0] : (page.blocks[0] ? page.blocks[0].text : "");
+    var t = shareIn(n.query, wordSet(title));
+    add("query", "in the title", level(t.share, 1), t.found + " of " + t.of + " query words in \"" + clip(title, 80) + "\"");
+    var opening = page.text.split(/\s+/).slice(0, OPENING_WORDS).join(" ");
+    var o = shareIn(n.query, wordSet(opening));
+    add("query", "in the first " + OPENING_WORDS + " words", level(o.share, 1), o.found + " of " + o.of + " query words");
+  }
+
+  var first = page.paragraphs.slice(0, ANSWER_PARAS);
+  var best = null;
+  first.forEach(function (p, i) {
+    var w = words(p), inWin = w >= ANSWER_MIN && w <= ANSWER_MAX;
+    var sh = n.answer ? shareIn(n.answer, wordSet(p)).share : (inWin ? 1 : 0);
+    var score = (inWin ? 1 : 0) + (sh >= PARTLY_SHARE ? 2 : 0);
+    if (!best || score > best.score) best = { score: score, i: i, w: w, inWin: inWin, share: sh };
+  });
+  if (!best || best.score === 0) {
+    add("answer", "near the top", "missing", first.length ? "no paragraph of " + ANSWER_MIN + " to " + ANSWER_MAX + " words" + (n.answer ? " or with the answer's words" : "") + (first.length === 1 ? " in the one paragraph" : " among the first " + first.length + " paragraphs") : "no paragraphs read");
+  } else {
+    var ok = best.inWin && (best.share >= PARTLY_SHARE || !n.answer);
+    add("answer", "near the top", ok ? "covered" : "partly",
+      "paragraph " + (best.i + 1) + ": " + plural(best.w, "word", "words") + (best.inWin ? "" : ", outside " + ANSWER_MIN + " to " + ANSWER_MAX) +
+      (n.answer ? ", " + Math.round(best.share * 100) + "% of the brief's answer words" : ""));
+  }
+
+  // The page's title is not a section: a brief's heading is matched against the headings after it.
+  var sections = page.blocks[0] && page.blocks[0].heading ? page.headings.slice(1) : page.headings;
+  var headSets = sections.map(function (h) { return { text: h, set: wordSet(h) }; });
+  n.headings.forEach(function (h) {
+    var top = null;
+    headSets.forEach(function (x) { var r = shareIn(h, x.set); if (!top || r.share > top.share) top = { share: r.share, text: x.text }; });
+    if (top && top.share >= MATCH_SHARE) add("headings", h, "covered", "as \"" + clip(top.text, 80) + "\"");
+    else if (shareIn(h, all).share >= MATCH_SHARE) add("headings", h, "partly", "in the text, not as a heading");
+    else add("headings", h, "missing", "");
+  });
+
+  n.entities.forEach(function (e) {
+    var r = shareIn(e, all);
+    add("entities", e, r.share >= 1 ? "covered" : r.of > 1 && r.share >= PARTLY_SHARE ? "partly" : "missing", r.of > 1 && r.share < 1 ? r.found + " of " + r.of + " words" : "");
+  });
+
+  var draft = {};
+  n.drafts.forEach(function (l) { draft["$" + l] = true; });
+  var low = page.text.toLowerCase();
+  n.sources.filter(function (l) { return !draft["$" + l]; }).forEach(function (l) {
+    var link = linkOf(l), name = titleOf(l), site = "";
+    if (link) site = link.replace(/^https?:\/\//i, "").replace(/^www\./i, "").split(/[\/?#]/)[0].toLowerCase();
+    var bySite = !!site && low.indexOf(site) >= 0;
+    var byName = name ? shareIn(name, all).share >= MATCH_SHARE : false;
+    add("sources", name || site || l, bySite || byName ? "covered" : "missing", bySite ? "its site " + site + " is named" : byName ? "its name is in the text" : "");
+  });
+
+  var covered = items.filter(function (x) { return x.state === "covered"; }).length;
+  var partly = items.filter(function (x) { return x.state === "partly"; }).length;
+  var points = covered + partly / 2;
+  return { read: { words: page.words, headings: page.headings.length, paragraphs: page.paragraphs.length, from: page.from,
+                   questionHeadings: page.headings.filter(function (h) { return /\?\s*$/.test(h); }).length },
+           items: items, covered: covered, partly: partly, missing: items.length - covered - partly,
+           points: points, total: items.length, pct: items.length ? Math.round(points / items.length * 100) : 0 };
+}
+function clip(s, n) { s = String(s); return s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, "") + "..." : s; }
+var STATE_LABEL = { covered: "Covered", partly: "Partly", missing: "Missing" };
+var GROUP_LABEL = { query: "Query", answer: "Answer block", headings: "Heading", entities: "Entity", sources: "Source" };
+/** The page text check as lines of plain text, the same on the page and in the skill. */
+function pageTextLines(c) {
+  if (!c) return [];
+  var from = { markdown: "Markdown # headings", html: "HTML headings", "short lines": "short lines that stand alone; mark headings with # to be exact", none: "no headings found" }[c.read.from];
+  var L = ["Page text against the brief: " + (c.points % 1 ? c.points.toFixed(1) : c.points) + " of " + c.total + " (" + c.pct + "%), " + c.covered + " covered, " + c.partly + " partly, " + c.missing + " missing",
+           "  Read " + plural(c.read.words, "word", "words") + ", " + plural(c.read.headings, "heading", "headings") + " (" + from + ") and " + plural(c.read.paragraphs, "paragraph", "paragraphs") + "."];
+  c.items.forEach(function (x) {
+    L.push("  " + (STATE_LABEL[x.state] + ":").padEnd(9) + GROUP_LABEL[x.group] + (x.group === "query" || x.group === "answer" ? " " : ": ") + x.label + (x.detail ? " (" + x.detail + ")" : ""));
+  });
+  L.push("  AAJ's rules for matching words, not a measure of quality: a page can cover every item and still read badly.");
+  return L;
 }
 
 function readSerp(lines) {
@@ -488,7 +673,8 @@ function build(input) {
            answerInWindow: aw >= ANSWER_MIN && aw <= ANSWER_MAX,
            verdict: blockers ? "Not ready for a writer" : (issues.length ? "Ready, with gaps" : "Ready for a writer"),
            gaps: gaps, drafts: drafts, schemaNote: SCHEMA_NOTE[n.schema] || null,
-           counts: { ents: ents.length, heads: heads.length, srcs: srcs.length, titles: serp ? serp.titles : 0 } };
+           counts: { ents: ents.length, heads: heads.length, srcs: srcs.length, titles: serp ? serp.titles : 0 },
+           pageText: checkPageText(n) };
 }
 
 function briefText(input) {
@@ -592,6 +778,7 @@ function render(input) {
   if (!b.issues.length) L.push('  Nothing missing.');
   b.issues.forEach((i) => L.push(`  ${i.bad === 'block' ? '!  Blocker: ' : '-  '}${i.label}. ${i.why}`));
   L.push('');
+  if (b.pageText) { pageTextLines(b.pageText).forEach((l) => L.push(l)); L.push(''); }
   L.push('The brief');
   L.push('---------');
   L.push(briefText(input));
@@ -659,6 +846,6 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { build, briefText, normalise, readSerp, tallyText, readPages, pagesSummary, pagesLines, titleOf, linkOf, samePage, sameQuery, words,
+module.exports = { build, briefText, normalise, readSerp, readPageText, checkPageText, pageTextLines, topicWords, PAGE_TEXT_MAX, tallyText, readPages, pagesSummary, pagesLines, titleOf, linkOf, samePage, sameQuery, words,
   FIELDS, TEXT_FIELDS, LIST_FIELDS, DRAFT_FIELDS, PAGE_FIELDS, FORMAT_LABEL, FORMAT_OPTION, INTENT_FOR, INTENT_LABEL, SCHEMAS, SCHEMA_NOTE,
   ANSWER_MIN, ANSWER_MAX, HOLD_SHARE_PCT, PAGE_ONE, MAX_PAGES, LIST_ROWS };

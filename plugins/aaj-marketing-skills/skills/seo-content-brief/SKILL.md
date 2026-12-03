@@ -7,7 +7,8 @@ description: >-
   targeting, search intent, SERP analysis, outlining an article, or "what should
   this post cover". Produces a writer-ready brief: intent classification, the
   answer block, heading structure, entities to cover, citation and internal-link
-  targets, and the cannibalisation check.
+  targets, and the cannibalisation check. Once the page is written, it checks
+  the draft against the brief and scores how much it covers.
 license: MIT
 metadata:
   search_description: "Plan a piece of content before writing it: search intent, an answer block, headings, entities, sources to cite, internal links and a cannibalisation check."
@@ -18,7 +19,7 @@ metadata:
   difficulty: Starter
   card: >-
     Produces a writer-ready brief: intent, answer block, entities, internal links.
-  version: 1.2.0
+  version: 1.3.0
   sprint: ai-visibility
   topic: content-seo
   secondary_topics: [ai-search]
@@ -75,6 +76,7 @@ See `resources/brief-template.md` for the full template, the intent-to-format ma
 7. **Assign internal links** — which existing pages link in, and which page or offer this one routes to.
 8. **Name the schema type** (Article, FAQPage, HowTo, Product) and any required fields.
 9. **Set success criteria** — the ranking, citation, or conversion outcome that would make this page worth having written.
+10. **Check the draft against the brief** once it is written: run the engine again with `pageText` and fix what is missing before the page ships.
 
 ## Run the tool
 
@@ -103,6 +105,14 @@ The 20% share and the position of 10 are rules of this engine, drawn at the same
 A link after a title is kept for the brief and never read for signals. A year at the start of a title is not a list count, and "best practices" reads as a guide.
 
 `schema` takes `Article`, `Product`, `SoftwareApplication`, `FAQPage` or `HowTo`. The last two are still valid schema.org, but Google has not shown FAQ rich results since 7 May 2026 (Search Central documentation updates, 8 May 2026) or How-to rich results since 13 September 2023 (Search Central blog, 8 August 2023, updated 14 September 2023). The brief prints that note beside either one.
+
+Optional input, added in 1.3.0:
+
+| Input | What it is | What the engine does with it |
+|---|---|---|
+| `pageText` | The page as written, in Markdown, plain text or HTML, up to 100,000 characters | Checks it against the brief, item by item: the query in the title and the first 100 words, the answer block (40 to 60 words among the first three paragraphs, with half or more of the brief's answer words), each heading (as a heading of the page after its title), each entity and each named source. Each is covered, partly covered or missing, and the score is covered plus half of partly covered, over all items. |
+
+Use `pageText` when the user has a draft and asks whether it follows the brief. Report the score and the missing items first. Say the matching rules are AAJ's and match words, not quality: a page can cover every item and still read badly. Mark headings with `#` for an exact reading; without them, short lines that stand alone are read as headings, and the engine says so.
 
 If you are the AI filling in the titles, headings, entities or sources, and no person has checked them against the live pages, say so: put each of those lines in `drafts`. Do not clear a draft mark yourself.
 
