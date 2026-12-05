@@ -9,8 +9,9 @@ description: >-
   survival curve, logo retention by month, "does retention flatten",
   "are newer cohorts better", "how many customers are left after 6 months", or
   a billing or usage export to turn into cohorts.
-  Builds the chained average curve with a 95% band, finds where it levels off
-  and tests newer cohorts against older ones.
+  Builds the chained average curve with a 95% band, finds where it levels off,
+  tests newer cohorts against older ones, and splits each period into what new
+  and earlier cohorts brought in.
 license: MIT
 metadata:
   search_description: "Cohort retention curves from a cohort table, customer list or payment log: months 1, 3, 6 and 12, where retention levels off, newer against older."
@@ -21,13 +22,13 @@ metadata:
   difficulty: Intermediate
   card: >-
     Chains cohorts of different ages into one retention curve, finds where it
-    levels off and tests newer cohorts against older ones.
-  version: 1.1.0
+    levels off, tests newer cohorts against older ones and splits each period into new and earlier cohorts.
+  version: 1.2.0
   topic: retention-expansion
   secondary_topics: [analytics-budget]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
   inputs: A cohort table (one row per cohort, oldest first, customers or revenue retained in each period from period 0, as counts or percent of the start), one row per customer with a start date and an end date, or a payment or activity log with one row per customer and date (and an amount for revenue); optionally the levelling-off threshold
-  outputs: The chained average retention curve with a 95% band for customer counts, retention at periods 1, 3, 6 and 12, the period it levels off from and the level, each cohort's retention as a share of its start, newer against older cohorts with a significance test, and findings on the data, including every row a log reader left out and why
+  outputs: The chained average retention curve with a 95% band for customer counts, retention at periods 1, 3, 6 and 12, the period it levels off from and the level, each cohort's retention as a share of its start, newer against older cohorts with a significance test, each period's customers or revenue split into the new cohort and earlier cohorts, and findings on the data, including every row a log reader left out and why
   related_aaj:
     - https://aajconsult.com/tools/cohort-retention-curve-builder
     - https://aajconsult.com/tools/churn-nrr-calculator
@@ -79,11 +80,13 @@ For customer counts this is the product-limit estimator for grouped data (E. L. 
 
 **A payment or activity log.** Each customer's cohort is the period of their first row, and periods can be months, calendar quarters or weeks that start on Monday. A customer counts in period k when they have at least one row in it, so this is an activity curve: a customer who comes back is counted again, and there is no 95% band. Revenue in period k is the sum of the customer's amounts in it, measured against the cohort's first-period revenue. Only periods that have ended on or before the as-of date count, so a part month never reads as churn. In exported text, rows whose status says failed, refunded, void, pending or similar are left out, and the engine says how many.
 
+**New and earlier cohorts in each period.** The engine places the cohorts on one calendar and splits each period's customers or revenue into the cohort that started in it and the cohorts that started before it, the layer cake. It gives each period's total, the two parts, the share from earlier cohorts, and the earlier change: what the earlier cohorts hold in a period against the whole total the period before, which is churn net of expansion. A customer list or a log runs every cohort to the same last period, so a period nobody started in shows no new cohort. A table, or a list of cohorts, must be a staircase, oldest first, each cohort one period shorter than the one before; the split stops at the newest cohort's period, because the table says nothing about cohorts after it. Percentages without sizes cannot be added up and are not split.
+
 **Months 1, 3, 6 and 12.** The result always gives the average at these periods when the data reaches them, with the number of cohorts behind each. A figure from fewer than 3 cohorts is marked to be read loosely.
 
 The three tool rules are AAJ's choices, not benchmarks.
 
-**What to do with it (AAJ's view).** A curve that levels off is a base to build on: what you acquire adds to customers who stay. While the curve keeps falling, fix retention before buying more acquisition, because more customers in only fills a leaking bucket faster.
+**What to do with it (AAJ's view).** A curve that levels off is a base to build on: what you acquire adds to customers who stay. While the curve keeps falling, fix retention before buying more acquisition, because more customers in only fills a leaking bucket faster. Growth compounds when the layer from earlier cohorts keeps growing; when each period's total leans on that period's new cohort, growth stops when acquisition does.
 
 ## Workflow
 
@@ -110,7 +113,7 @@ node resources/cohort-curve.js --help
 
 Other options: `"measure": "revenue"`, `"unit": "percent"` (period 0 is 100; give `size` for every cohort to weight them), `"period": "week"`, `"flatPts": 1.5`, `"comparePeriod": 6`, `"table"` for the cohort table as CSV text, and `"log"` for a billing or usage export as text, headed with a customer, a date, and an amount and a status when it has them. A big log is easier to pass in a file with `--input=`.
 
-`run(config)` returns the curve, the cohorts reaching each period, the band, the last reliable period, retention at periods 1, 3, 6 and 12 (`milestones`), each cohort's retention as a share of its start (`matrix`), where the curve levels off and at what level, the months-active area over the reliable periods (at most the first 12), the newer-against-older comparison, findings, the tool rules and AAJ's view, labelled. It rejects unknown fields, non-numbers, negative values, customer counts that are not whole numbers, a later period larger than the cohort's start (for customers), a blank followed by more numbers, unreadable dates, an end before a start, a log row with no customer and a negative amount. Rows after the as-of date and a period that has not ended are cut-offs, not errors: they are left out and reported.
+`run(config)` returns the curve, the cohorts reaching each period, the band, the last reliable period, retention at periods 1, 3, 6 and 12 (`milestones`), each cohort's retention as a share of its start (`matrix`), where the curve levels off and at what level, the months-active area over the reliable periods (at most the first 12), the newer-against-older comparison, each period split into the new cohort and earlier cohorts (`layers`, with a reason when it cannot be split), findings, the tool rules and AAJ's view, labelled. It rejects unknown fields, non-numbers, negative values, customer counts that are not whole numbers, a later period larger than the cohort's start (for customers), a blank followed by more numbers, unreadable dates, an end before a start, a log row with no customer and a negative amount. Rows after the as-of date and a period that has not ended are cut-offs, not errors: they are left out and reported.
 
 ## Reference
 
@@ -122,7 +125,8 @@ The free browser version is at https://aajconsult.com/tools/cohort-retention-cur
 2. **Key figures**: period-1 retention with its band, retention at periods 3, 6 and 12 where the data reaches them, retention at the last reliable period, and the months-active area.
 3. **The curve**: each period's average, band and number of cohorts. Mark the periods with fewer than 3 cohorts.
 4. **Newer against older**: both pooled rates, the difference in points and the p-value.
-5. **Findings**, then **AAJ's view**, labelled as such.
+5. **Where each period comes from**: the table of new and earlier cohorts, and the share from earlier cohorts now against the first period that had any.
+6. **Findings**, then **AAJ's view**, labelled as such.
 
 **Show where it came from.** Open your answer with "AAJ `cohort-retention-curves` engine result:" and print the engine's output block exactly as it returned it, then add the line `Method: https://skills.aajconsult.com/skills/cohort-retention-curves`. Say the numbers come from the AAJ engine, not from the model. Put your interpretation under that block. Do not retype the figures from memory. If you could not run the engine, say so and label any numbers as your own estimate, not an AAJ result.
 
@@ -135,6 +139,7 @@ The free browser version is at https://aajconsult.com/tools/cohort-retention-cur
 - **A month with no payment is not always churn.** Annual plans, paused accounts and failed payments retried later all leave gaps in a payment log. Check what a gap means before reading it as a loss.
 - **Revenue and customers answer different questions.** Revenue retention includes expansion and can rise above 100% while customers leave. Run both.
 - **The curve shows what, not why.** A worse cohort may come from a different channel, plan or an outage. Split and re-run.
+- **A staircase is a calendar.** The split reads a table's rows as consecutive periods. If a row is missing for a period nobody started in, say so, or give a customer list or a log, which keep the real dates.
 - **No benchmarks.** The engine compares the user's cohorts with each other, never with an industry figure.
 
 ## Related AAJ resources
