@@ -872,31 +872,31 @@ function fmtAmt(v) {
   var neg = v < 0, x = Math.round(Math.abs(v) * 100) / 100, whole = Math.floor(x + 1e-9), cents = Math.round((x - whole) * 100);
   return (neg && x > 0 ? "-" : "") + String(whole).replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (cents ? "." + (cents < 10 ? "0" : "") + cents : "");
 }
-// The sentences under the layer cake: where the latest period comes from, how that has moved,
-// and what earlier cohorts and new ones each did to the total. Every figure is from r.layers.
+// The sentences under the layer cake, as r.layerReadout: where the latest period comes from, how
+// that has moved, and what earlier cohorts and new ones each did to the total. Every figure is
+// from r.layers, which this leaves as analyse() returned it.
 function layerReadout(r) {
-  var L = r.layers, w = r.period, what = r.measure === "revenue" ? "revenue" : "customers";
-  L.readout = [];
-  if (!L.ok) { L.readout.push("Not split into new and earlier cohorts: " + LAYER_WHY[L.reason] + "."); return; }
+  var L = r.layers, w = r.period, what = r.measure === "revenue" ? "revenue" : "customers", out = r.layerReadout = [];
+  if (!L.ok) { out.push("Not split into new and earlier cohorts: " + LAYER_WHY[L.reason] + "."); return; }
   var P = L.periods, n = P.length, z = P[n - 1];
-  if (n < 2) { L.readout.push("Only one " + w + ", so no earlier cohort to split it from."); return; }
+  if (n < 2) { out.push("Only one " + w + ", so no earlier cohort to split it from."); return; }
   var of = r.measure === "revenue" ? " of " + fmtAmt(z.total) + " in revenue" : " of " + fmtAmt(z.total) + " customers";
-  L.readout.push("In " + z.label + ", " + fmtAmt(z.fromEarlier) + of + " (" + fmtPct(z.earlierShare) + ") come from cohorts that started before it" +
+  out.push("In " + z.label + ", " + fmtAmt(z.fromEarlier) + of + " (" + fmtPct(z.earlierShare) + ") come from cohorts that started before it" +
     (z.newCohort ? "; the " + z.label + " cohort brings the other " + fmtAmt(z.fromNew) + "." : ". No new cohort started in it."));
   var a = P[1];
   if (a.earlierShare !== null && z.earlierShare !== null && n > 2) {
     var d = Math.round((z.earlierShare - a.earlierShare) * 100);
-    L.readout.push("The share from earlier cohorts " + (d > 0 ? "rose from " : d < 0 ? "fell from " : "stayed at about ") + fmtPct(a.earlierShare) + (d ? " in " + a.label + " to " + fmtPct(z.earlierShare) + " in " + z.label : " from " + a.label + " to " + z.label) + ".");
+    out.push("The share from earlier cohorts " + (d > 0 ? "rose from " : d < 0 ? "fell from " : "stayed at about ") + fmtPct(a.earlierShare) + (d ? " in " + a.label + " to " + fmtPct(z.earlierShare) + " in " + z.label : " from " + a.label + " to " + z.label) + ".");
   }
   var span = P.slice(1), net = 0, added = 0, a0 = P[0];
   span.forEach(function (x) { net += x.earlierChange; added += x.fromNew; });
   // Customers a period on average: whole numbers from 10 up, one decimal below, so a small model still reads.
   var avg = function (v) { var x = Math.abs(v) / span.length; return what !== "customers" ? fmtAmt(x) : x >= 10 ? fmtAmt(Math.round(x)) : String(Math.round(x * 10) / 10); };
-  L.readout.push("From " + a0.label + " to " + z.label + " the total " + (z.total > a0.total ? "grew from " + fmtAmt(a0.total) + " to " : z.total < a0.total ? "shrank from " + fmtAmt(a0.total) + " to " : "held at ") + fmtAmt(z.total) +
+  out.push("From " + a0.label + " to " + z.label + " the total " + (z.total > a0.total ? "grew from " + fmtAmt(a0.total) + " to " : z.total < a0.total ? "shrank from " + fmtAmt(a0.total) + " to " : "held at ") + fmtAmt(z.total) +
     ": new cohorts added " + fmtAmt(added) + " and earlier cohorts " + (net < 0 ? "lost a net " : "gained a net ") + fmtAmt(Math.abs(net)) + ". That is " + (what === "customers" ? "about " : "") +
     avg(added) + " a " + w + " in and " + avg(net) + " a " + w + " " + (net < 0 ? "out" : "added by earlier cohorts") + ", on average.");
-  if (L.cut) L.readout.push("The table goes on past " + z.label + ", but it has no cohort after it, so the split stops at " + z.label + ": what new cohorts brought in later is not in the table.");
-  L.readout.push("In AAJ's view, growth compounds when the layer from earlier cohorts keeps growing. When each " + w + "'s total leans on that " + w + "'s new cohort, growth stops when acquisition does.");
+  if (L.cut) out.push("The table goes on past " + z.label + ", but it has no cohort after it, so the split stops at " + z.label + ": what new cohorts brought in later is not in the table.");
+  out.push("In AAJ's view, growth compounds when the layer from earlier cohorts keeps growing. When each " + w + "'s total leans on that " + w + "'s new cohort, growth stops when acquisition does.");
 }
 
 function fmtPct(v, d) { return v === null || v === undefined ? "-" : (v * 100).toFixed(d === undefined ? 0 : d) + "%"; }
@@ -1007,11 +1007,11 @@ function render(r) {
     L.push(fmtRow(head));
     rows.forEach((x) => L.push(fmtRow(x)));
     L.push('  Earlier change: what the cohorts before a ' + w + ' hold in it, against the whole total the ' + w + ' before.');
-    lc.readout.forEach((x) => L.push('  - ' + x));
+    r.layerReadout.forEach((x) => L.push('  - ' + x));
     L.push('');
-  } else if (lc && lc.readout && lc.readout.length) {
+  } else if (lc && r.layerReadout && r.layerReadout.length) {
     L.push('Where each ' + w + "'s " + (r.measure === 'revenue' ? 'revenue' : 'customers') + ' come' + (r.measure === 'revenue' ? 's' : '') + ' from');
-    lc.readout.forEach((x) => L.push('  ' + x));
+    r.layerReadout.forEach((x) => L.push('  ' + x));
     L.push('');
   }
   L.push('Findings');
