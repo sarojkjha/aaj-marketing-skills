@@ -17,12 +17,19 @@
  *   what if         MRR, ARR and ARPU before and after a change you describe, and for
  *                   each price change how many customers the tier can lose (or must
  *                   gain) to earn what it earns today
+ *   models compared flat, per-seat, usage and tiered pricing side by side for the same
+ *                   customers: revenue per customer, MRR, ARR, gross profit, margin, the
+ *                   margin target and the change against today
+ *   price increase  an increase rolled through renewals over 12 months: MRR, ARR, cash and
+ *                   gross profit against today's prices, month by month, with the break-even
+ *                   extra churn and cases at half and one and a half times yours
+ *   spreadsheet     --csv prints a CSV with the formulas in it, for Excel or Google Sheets
  *
  * Usage:
  *   node price-packaging.js --demo                 # worked example (Example Co. is fictional)
  *   node price-packaging.js '<json>'               # your input as one JSON argument
  *   node price-packaging.js --input=tiers.json     # or from a file
- *   add --json for the result as JSON; --help prints this text
+ *   add --json for the result as JSON, or --csv for the spreadsheet; --help prints this text
  *
  * Input JSON:
  *   {
@@ -52,8 +59,37 @@
  *                                      who leave, plus for customers who join), or both
  *       "moves": [ { "from": "Starter", "to": "Growth", "customers": 30 } ]
  *                                      customers who change tier
- *     }
+ *     },
+ *     "compare": {                     optional: other pricing models for the same customers
+ *       "flat": { "price": 79 },                          one price a customer
+ *       "perSeat": { "price": 15, "seats": 5 },           a price a seat, average seats a customer
+ *       "usage": { "unitPrice": 0.02, "units": 3000, "platformFee": 20 },
+ *                                      a price a unit, units a customer a month, an optional fee
+ *       "tiered": { "tiers": [ { "name": "Basic", "price": 39, "share": 60 } ] },
+ *                                      prices and the share of customers on each (any total)
+ *       "customers": 1000,             optional: default, today's paying customers
+ *       "cost": 8,                     optional: cost to serve a customer a month; default, the
+ *                                      average of today's paying tiers when each has a cost
+ *       "annualShare": 30,             optional: default, today's share paying yearly
+ *       "annualDiscount": 17           optional: default, the top-level one
+ *     },
+ *     "increase": {                    optional: a price increase rolled through renewals
+ *       "percent": 10,                 required, above 0 and up to 100: on the plan price, not usage
+ *       "tiers": ["Growth"],           optional: the tiers it applies to; default every paid tier
+ *       "eligible": 100,               optional: percent of those customers offered it
+ *       "start": 1,                    optional, 1 to 12: the month the rollout starts
+ *       "grandfather": 0,              optional, 0 to 12: months after the start before repricing
+ *       "churn": 2,                    optional: monthly logo churn, at any price
+ *       "extraChurn": 5 }              optional: percent of customers offered it who leave
  *   }
+ *
+ * How the price increase is read:
+ *   Monthly payers move to the new price in the repricing month (start + grandfather). Annual
+ *   payers renew evenly across the year, a twelfth a month, and move at their first renewal on or
+ *   after it; they pay a year at renewal, so cash moves in steps. Baseline churn hits both cases
+ *   alike; annual payers take a year of it at renewal. Extra churn hits only the customers offered
+ *   the new price, once. Counts are expected values. The break-even is the share of the customers
+ *   offered the increase who can leave before it earns less than they earn today.
  *
  * How each tier is read:
  *   list price per customer = price x seats (seats is 1 when not given)
@@ -99,7 +135,7 @@ const MANY_TIERS = 5;     // more tiers than this: flagged as harder to read
 const MAX_TIERS = 20;
 const MAX_FIGURE = 1e12;  // a result with a figure at or past this is refused: cents would no longer be exact
 const TIER_FIELDS = ["name", "price", "customers", "seats", "usage", "annualShare", "annualDiscount", "cost"];
-const TOP_FIELDS = ["tiers", "annualDiscount", "targetMargin", "scenario"];
+const TOP_FIELDS = ["tiers", "annualDiscount", "targetMargin", "scenario", "compare", "increase"];
 const EPS = 1e-9;         // slack when comparing two figures that should be equal
 
 // Rounds to d places, the half away from zero, as a person would. A figure that is exactly on the
@@ -332,6 +368,8 @@ function analyze(cfg) {
     scenario: null
   };
   if (cfg.scenario) result.scenario = whatIf(cfg, result);
+  if (cfg.compare) result.compare = compareModels(cfg, result);
+  if (cfg.increase) result.increase = priceIncrease(cfg, result);
   return result;
 }
 
@@ -375,7 +413,7 @@ function mustGain(n, r0, r1) {     // the fewest extra customers for the tier to
 function whatIf(cfg, before) {
   const sc = scenarioTiers(cfg);
   const rest = {};
-  TOP_FIELDS.forEach((k) => { if (k !== "scenario" && k !== "tiers" && cfg[k] !== undefined) rest[k] = cfg[k]; });
+  TOP_FIELDS.forEach((k) => { if (["scenario", "tiers", "compare", "increase"].indexOf(k) < 0 && cfg[k] !== undefined) rest[k] = cfg[k]; });
   const after = analyze(Object.assign({}, rest, { tiers: sc.tiers }));
   const b = before.summary, a = after.summary;
   const side = (r) => ({
@@ -440,6 +478,282 @@ function whatIf(cfg, before) {
     afterTiers: after.tiers, afterLadder: after.ladder, afterFlags: after.flags,
     readout: readout
   };
+}
+
+// ---- pricing models side by side, for the same customers
+// Each model is read the way a tier is: a list price for one customer a month, less the annual
+// discount on the share who pay yearly, plus usage (which the discount does not touch).
+const MODEL_FIELDS = { flat: ["price"], perSeat: ["price", "seats"], usage: ["unitPrice", "units", "platformFee"], tiered: ["tiers"] };
+const MODEL_ORDER = ["flat", "perSeat", "usage", "tiered"];
+const COMPARE_FIELDS = ["customers", "cost", "annualShare", "annualDiscount"].concat(MODEL_ORDER);
+function modelOf(key, m) {
+  if (key === "flat") return { label: "Flat price", list: m.price, usage: 0, detail: usd(m.price) + " a customer" };
+  if (key === "perSeat") return { label: "Per seat", list: m.price * m.seats, usage: 0, detail: usd(m.price) + " a seat x " + fmtPlain(m.seats) + (m.seats === 1 ? " seat" : " seats") };
+  if (key === "usage") {
+    const fee = isNum(m.platformFee) ? m.platformFee : 0;
+    return { label: "Usage", list: fee, usage: m.unitPrice * m.units,
+      detail: (fee > 0 ? usd(fee) + " platform fee + " : "") + fmtPlain(m.units) + " units at " + (round(m.unitPrice, 2) === m.unitPrice ? usd(m.unitPrice) : "$" + String(m.unitPrice)) + " a unit" };
+  }
+  const total = m.tiers.reduce((s, t) => s + t.share, 0);
+  const list = m.tiers.reduce((s, t) => s + t.share * t.price, 0) / total;
+  return { label: "Tiered", list: list, usage: 0, detail: m.tiers.map((t) => t.name + " " + usd(t.price) + " (" + fmtPlain(round(t.share / total * 100, 1)) + "%)").join(", ") };
+}
+function compareModels(cfg, r) {
+  const c = cfg.compare, s = r.summary, target = isNum(cfg.targetMargin) ? cfg.targetMargin : null;
+  const tiers = (cfg.tiers || []).map((t) => readTier(t, cfg)).filter((t) => t.perCustomer > 0);
+  const paying = s.payingCustomers;
+  const customers = isNum(c.customers) ? c.customers : paying;
+  // Defaults come from today's paying tiers: their average cost to serve (when every one with
+  // customers has a cost) and the share of their customers who pay yearly.
+  const costKnown = tiers.every((t) => t.cost !== null || t.customers === 0) && tiers.some((t) => t.cost !== null);
+  const todayCost = costKnown && paying > 0 ? tiers.reduce((x, t) => x + t.customers * (t.cost || 0), 0) / paying : null;
+  const cost = isNum(c.cost) ? c.cost : (todayCost === null ? null : round(todayCost, 2));
+  const annualShare = isNum(c.annualShare) ? c.annualShare : (paying > 0 ? round(tiers.reduce((x, t) => x + t.annualCustomers, 0) / paying * 100, 2) : 0);
+  const annualDiscount = isNum(c.annualDiscount) ? c.annualDiscount : (isNum(cfg.annualDiscount) ? cfg.annualDiscount : 0);
+  const off = annualShare * annualDiscount / 10000;
+  const floor = cost !== null && target !== null ? cost / (1 - target / 100) : null;
+  const todayARPA = paying > 0 ? s.totalRevenue / paying : 0;
+  const row = (arpa, list) => {
+    const mrr = arpa * customers;
+    return {
+      listPerCustomer: list === null ? null : round(list, 2), revenuePerCustomer: round(arpa, 2), mrr: round(mrr, 2), arr: round(mrr * 12, 2),
+      grossProfit: cost === null ? null : round(mrr - cost * customers, 2),
+      marginPct: cost === null || arpa <= 0 ? null : round((1 - cost / arpa) * 100, 1),
+      clearsFloor: floor === null ? null : arpa >= floor - EPS,
+      vsToday: todayARPA > 0 ? round((arpa / todayARPA - 1) * 100, 1) : null
+    };
+  };
+  const today = paying > 0 ? Object.assign({ model: "today", label: "Today", detail: "your tiers, across paying customers" }, row(todayARPA, null)) : null;
+  if (today) today.vsToday = null;
+  const models = MODEL_ORDER.filter((k) => c[k] !== undefined).map((k) => {
+    const m = modelOf(k, c[k]);
+    return Object.assign({ model: k, label: m.label, detail: m.detail }, row(m.list * (1 - off) + m.usage, m.list));
+  });
+  const best = models.slice().sort((a, b) => b.mrr - a.mrr)[0];
+  const readout = [];
+  const who = plural(customers, "customer", "customers");
+  if (!customers) readout.push("With no customers there is nothing to compare yet: give a customer count.");
+  else {
+    const tie = models.filter((m) => Math.abs(m.mrr - best.mrr) < 0.005);
+    readout.push("For the same " + who + ", " + (models.length === 1 ? best.label.toLowerCase() + " brings in " : (tie.length > 1 ? tie.map((m) => m.label.toLowerCase()).join(" and ") + " bring in the most, " : best.label.toLowerCase() + " brings in the most, ")) +
+      usd(best.mrr) + " a month" + (today ? (Math.abs(best.mrr - today.mrr) < 0.005 ? ", the same as today." : ", " + (best.mrr > today.mrr ? "up " : "down ") + usd(Math.abs(best.mrr - today.mrr)) + " from your " + usd(today.mrr) + " today.") : "."));
+    if (floor !== null) {
+      const under = models.filter((m) => m.clearsFloor === false), todayUnder = !!today && today.clearsFloor === false;
+      readout.push("Your " + fmtPlain(target) + "% margin target needs " + usd(floor) + " a customer at a cost of " + usd(cost) + ". " +
+        (under.length ? listWords(under.map((m, n) => (n ? m.label.toLowerCase() : m.label))) + (under.length === 1 ? " falls" : " fall") + " under it" + (todayUnder ? ", and so does today's pricing." : ".")
+          : "Every model here clears it" + (todayUnder ? ", though today's pricing does not." : ".")));
+    } else if (cost === null) readout.push("Give a cost to serve to see gross profit and margin for each model.");
+    if (!isNum(c.customers) && s.freeCustomers > 0) readout.push(plural(s.freeCustomers, "account", "accounts") + " on a free tier " + (s.freeCustomers === 1 ? "is" : "are") + " left out: each model is read for the " + plural(customers, "paying customer", "paying customers") + ". Give \"customers\" to read it for another count.");
+    if (off > 0) readout.push(fmtPlain(annualShare) + "% of customers pay yearly at " + fmtPlain(annualDiscount) + "% off, so each plan price is read " + fmtPlain(round(off * 100, 2)) + "% lower. Usage is not discounted.");
+    readout.push("Every model keeps the same customers and the same usage. In AAJ's view, the model that wins on paper is a hypothesis: a model buyers dislike changes who buys and how much they use, which this does not show.");
+  }
+  return { customers: customers, cost: cost === null ? null : round(cost, 2), annualShare: annualShare, annualDiscount: annualDiscount, target: target,
+    floor: floor === null ? null : round(floor, 2), today: today, models: models, best: customers ? best.model : null, readout: readout };
+}
+
+// ---- a price increase rolled through renewals over 12 months
+// Monthly payers move to the new price in the repricing month (the start month plus any
+// grandfather months). Annual payers renew evenly across the year, one twelfth a month, and move
+// at their first renewal on or after it. Baseline churn hits both cases alike; extra churn hits
+// only the customers who are offered the new price, once, when they are offered it. The increase
+// is on the plan price, not on usage. Counts are expected values, so they can be fractions.
+const INCREASE_FIELDS = ["percent", "tiers", "eligible", "start", "grandfather", "churn", "extraChurn"];
+const MONTHS = 12;
+function rollout(cfg, extra) {
+  const inc = cfg.increase, i = inc.percent / 100, x = extra / 100;
+  const s = 1 - (isNum(inc.churn) ? inc.churn : 0) / 100;
+  const e = (isNum(inc.eligible) ? inc.eligible : 100) / 100;
+  const R = (isNum(inc.start) ? inc.start : 1) + (isNum(inc.grandfather) ? inc.grandfather : 0);
+  const named = Array.isArray(inc.tiers) && inc.tiers.length ? inc.tiers.map(nameKey) : null;
+  const tiers = (cfg.tiers || []).map((t) => readTier(t, cfg));
+  const m = [];
+  for (let t = 1; t <= MONTHS; t++) m.push({ month: t, onNew: 0, mrrBase: 0, mrr: 0, cashBase: 0, cash: 0, costBase: 0, cost: 0 });
+  let offered = 0, lost = 0, lostRevenue = 0, waiting = 0, r0sum = 0, r1sum = 0;
+  tiers.forEach((tier) => {
+    const n = tier.customers, a = tier.annualShare / 100, d = tier.annualDiscount / 100, u = tier.usage, k = tier.cost || 0;
+    const inScope = tier.list > 0 && (named === null || named.indexOf(nameKey(tier.name)) >= 0);
+    // Four groups: monthly or annual, offered the increase or not.
+    [[1 - a, false], [a, true]].forEach(([share, yearly]) => {
+      const plan = yearly ? tier.list * (1 - d) : tier.list;
+      [[inScope ? e : 0, true], [inScope ? 1 - e : 1, false]].forEach(([part, eligible]) => {
+        const g = n * share * part;
+        if (g <= 0) return;
+        if (eligible) { r0sum += g * (plan + u); r1sum += g * (plan * (1 + i) + u); }
+        if (!yearly) {
+          for (let t = 1; t <= MONTHS; t++) {
+            const base = g * Math.pow(s, t - 1);
+            const moved = eligible && t >= R;
+            const live = moved ? base * (1 - x) : base;
+            const rate = moved ? plan * (1 + i) + u : plan + u;
+            const row = m[t - 1];
+            row.mrrBase += base * (plan + u); row.cashBase += base * (plan + u); row.costBase += base * k;
+            row.mrr += live * rate; row.cash += live * rate; row.cost += live * k;
+            if (moved) row.onNew += live;
+          }
+          if (eligible && R <= MONTHS) { const at = g * Math.pow(s, R - 1); offered += at; lost += at * x; lostRevenue += at * x * (plan + u); }
+        } else {
+          for (let j = 1; j <= MONTHS; j++) {          // the twelfth who renew in month j
+            const c0 = g / MONTHS, kept = c0 * Math.pow(s, MONTHS), moved = eligible && j >= R;
+            const after = moved ? kept * (1 - x) : kept, planAfter = moved ? plan * (1 + i) : plan;
+            if (eligible && !moved) waiting += kept;
+            if (moved) { offered += kept; lost += kept * x; lostRevenue += kept * x * (plan + u); }
+            for (let t = 1; t <= MONTHS; t++) {
+              const row = m[t - 1], renewed = t >= j;
+              const nb = renewed ? kept : c0, nn = renewed ? after : c0, pn = renewed ? planAfter : plan;
+              row.mrrBase += nb * (plan + u); row.mrr += nn * (pn + u);
+              row.cashBase += nb * u + (t === j ? kept * plan * MONTHS : 0);
+              row.cash += nn * u + (t === j ? after * planAfter * MONTHS : 0);
+              row.costBase += nb * k; row.cost += nn * k;
+              if (moved && renewed) row.onNew += after;
+            }
+          }
+        }
+      });
+    });
+  });
+  return { m: m, offered: offered, lost: lost, lostRevenue: lostRevenue, waiting: waiting, r0: r0sum, r1: r1sum, R: R };
+}
+function priceIncrease(cfg, r) {
+  const inc = cfg.increase, base = rollout(cfg, isNum(inc.extraChurn) ? inc.extraChurn : 0);
+  const extra = isNum(inc.extraChurn) ? inc.extraChurn : 0;
+  const costed = !!r.margin && r.margin.complete;
+  // Each change is the difference of the two figures as shown, so the rows add up to the cent.
+  const diff = (a, b) => round(round(a, 2) - round(b, 2), 2);
+  const months = base.m.map((row) => ({
+    month: row.month, onNewPrice: round(row.onNew, 2),
+    mrrBase: round(row.mrrBase, 2), mrr: round(row.mrr, 2), mrrChange: diff(row.mrr, row.mrrBase),
+    cashBase: round(row.cashBase, 2), cash: round(row.cash, 2), cashChange: diff(row.cash, row.cashBase),
+    grossProfitChange: costed ? diff(row.mrr - row.cost, row.mrrBase - row.costBase) : null
+  }));
+  const last = base.m[MONTHS - 1];
+  const sum = (key, rows) => rows.reduce((s, row) => s + row[key], 0);
+  const breakEven = base.r1 > 0 ? (1 - base.r0 / base.r1) * 100 : null;
+  // Half and one and a half times your extra churn, capped at 100%: none when you assume none.
+  const cases = extra > 0 ? [0.5, 1, 1.5].map((f) => {
+    const ex = Math.min(100, extra * f), run = f === 1 ? base : rollout(cfg, ex), l = run.m[MONTHS - 1];
+    return { factor: f, extraChurn: round(ex, 2), mrr12Change: diff(l.mrr, l.mrrBase), cashChange: diff(sum("cash", run.m), sum("cashBase", run.m)) };
+  }).filter((k, n, all) => n === 0 || k.extraChurn !== all[n - 1].extraChurn) : [];
+  const out = {
+    percent: inc.percent, tiers: Array.isArray(inc.tiers) && inc.tiers.length ? inc.tiers.map((n) => String(n).trim()) : null,
+    eligible: isNum(inc.eligible) ? inc.eligible : 100, start: isNum(inc.start) ? inc.start : 1, grandfather: isNum(inc.grandfather) ? inc.grandfather : 0,
+    repriceMonth: base.R, churn: isNum(inc.churn) ? inc.churn : 0, extraChurn: extra,
+    mrrToday: r.summary.mrr, mrr12Base: round(last.mrrBase, 2), mrr12: round(last.mrr, 2), mrr12Change: diff(last.mrr, last.mrrBase),
+    arr12Base: round(last.mrrBase * 12, 2), arr12: round(last.mrr * 12, 2), arr12Change: diff(last.mrr * 12, last.mrrBase * 12),
+    cash12Base: round(sum("cashBase", base.m), 2), cash12: round(sum("cash", base.m), 2), cashChange: diff(sum("cash", base.m), sum("cashBase", base.m)),
+    grossProfit12Change: costed ? months[MONTHS - 1].grossProfitChange : null,
+    breakEvenExtraChurn: breakEven === null ? null : round(breakEven, 1),
+    offered: round(base.offered, 2), lost: round(base.lost, 2), arrLost: round(base.lostRevenue * 12, 2), stillOnOldPrice: round(base.waiting, 2),
+    months: months, cases: cases, readout: []
+  };
+  const L = out.readout, scope = out.tiers ? listWords(out.tiers.map((n) => '"' + n + '"')) : "every paid tier";
+  L.push("A " + fmtPlain(inc.percent) + "% increase on the plan price of " + scope + (out.eligible < 100 ? ", for " + fmtPlain(out.eligible) + "% of their customers" : "") +
+    (base.R > MONTHS ? ", repriced from month " + base.R + ": after these 12 months, so nothing changes in them." : ", repriced from month " + base.R + (out.grandfather ? " (month " + out.start + " plus " + plural(out.grandfather, "month", "months") + " grandfathered)" : "") + "."));
+  if (base.R <= MONTHS) {
+    L.push("By month 12, MRR is " + usd(out.mrr12) + " against " + usd(out.mrr12Base) + " at today's prices (" + (out.mrr12Change >= 0 ? "up " : "down ") + usd(Math.abs(out.mrr12Change)) + "), so ARR is " + usd(out.arr12) + "." + (out.churn > 0 ? " Both include " + fmtPlain(out.churn) + "% monthly churn." : " Neither includes churn: give a monthly churn to count it."));
+    L.push("Cash over the 12 months is " + (out.cashChange >= 0 ? "up " : "down ") + usd(Math.abs(out.cashChange)) + ". Annual payers pay the new price for a year at their renewal, so cash moves in steps, not smoothly.");
+    if (costed) L.push("Gross profit in month 12 is " + (out.grossProfit12Change >= 0 ? "up " : "down ") + usd(Math.abs(out.grossProfit12Change)) + " a month, from your costs to serve.");
+    else L.push("Give a cost to serve for every tier with customers to see the change in gross profit.");
+    if (breakEven !== null) L.push("The break-even is about " + out.breakEvenExtraChurn + "%: the increase pays as long as fewer than that share of the customers offered it leave because of it." +
+      (extra > 0 ? " You assumed " + fmtPlain(extra) + "%" + (extra > breakEven + EPS ? ", over the break-even, so it loses revenue." : ", under it.") : ""));
+    if (out.lost > 0) L.push("About " + plural(Math.round(out.lost), "customer leaves", "customers leave") + " because of it, " + usd(out.arrLost) + " of ARR at the old price.");
+    if (out.stillOnOldPrice > 0.5) L.push("About " + plural(Math.round(out.stillOnOldPrice), "annual customer is", "annual customers are") + " still on the old price in month 12, waiting for a renewal after the repricing month.");
+    if (extra > 0) L.push("The extra churn is your assumption, not a forecast. The cases at half and one and a half times it (capped at 100%) are AAJ's way to show how much the answer leans on it.");
+    else L.push("This assumes no customer leaves because of the increase. Give an extra churn to test that: the break-even above is the most it can be.");
+  }
+  return out;
+}
+function listWords(a) { return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; }
+
+// ---- a spreadsheet with the formulas in it: CSV that Excel and Google Sheets open as a live model
+// The inputs are numbers; every other figure is a formula over them, so a change follows through.
+// Text that a spreadsheet would run as a formula (a tier named "=1+1") is written with a leading
+// apostrophe, so only this engine's own formulas run. The price increase, when given, is added
+// as the engine's figures, labelled as values: it is not rebuilt in formulas.
+const SHEET_METHOD = "https://skills.aajconsult.com/skills/pricing-and-packaging";
+function sheetCell(v) {
+  if (v === null || v === undefined) return "";
+  if (typeof v === "number") return String(v);
+  let s = typeof v === "object" ? v.f : String(v);
+  if (typeof v !== "object" && /^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function spreadsheet(cfg) {
+  const rows = [], add = (row) => { rows.push(row || []); return rows.length; };
+  const F = (f) => ({ f: "=" + f }), opt = (v) => (isNum(v) ? v : "");
+  const tiers = cfg.tiers || [], c = cfg.compare || {}, r = analyze(cfg);
+  add(["AAJ pricing-and-packaging spreadsheet", SHEET_METHOD]);
+  add(["Change the numbers in the input columns. Every other figure is a formula, so it follows."]);
+  add();
+  const D = add(["Annual discount %", isNum(cfg.annualDiscount) ? cfg.annualDiscount : 0]);
+  const T = add(["Gross margin target %", opt(cfg.targetMargin)]);
+  add();
+  add(["Tier", "Price a month", "Customers", "Seats a customer", "Usage a customer", "Paying yearly %", "Annual discount %", "Cost to serve",
+    "List price a customer", "Revenue a customer", "MRR", "Gross profit", "Gross margin %", "Floor for the target"]);
+  const first = rows.length + 1;
+  tiers.forEach((t) => {
+    const k = rows.length + 1;
+    add([String(t.name).trim(), t.price, t.customers, opt(t.seats), opt(t.usage), opt(t.annualShare), isNum(t.annualDiscount) ? t.annualDiscount : F("$B$" + D), opt(t.cost),
+      F("B" + k + '*IF(D' + k + '="",1,D' + k + ")"),
+      F("I" + k + "*(1-F" + k + "/100*G" + k + "/100)+E" + k),
+      F("C" + k + "*J" + k),
+      F('IF(H' + k + '="","",K' + k + "-C" + k + "*H" + k + ")"),
+      F('IF(OR(H' + k + '="",J' + k + '<=0),"",(1-H' + k + "/J" + k + ")*100)"),
+      F('IF(OR(H' + k + '="",$B$' + T + '="",J' + k + '<=0),"",H' + k + "/(1-$B$" + T + "/100))")]);
+  });
+  const last = rows.length, col = (x) => x + first + ":" + x + last;
+  add();
+  const MRR = add(["MRR", F("SUM(" + col("K") + ")")]);
+  add(["ARR", F("B" + MRR + "*12")]);
+  const CUS = add(["Customers", F("SUM(" + col("C") + ")")]);
+  const PAY = add(["Paying customers", F("SUMIF(" + col("J") + ',">0",' + col("C") + ")")]);
+  add(["Blended ARPU", F("IF(B" + CUS + "=0,0,B" + MRR + "/B" + CUS + ")")]);
+  const PARPU = add(["ARPU across paying customers", F("IF(B" + PAY + "=0,0,B" + MRR + "/B" + PAY + ")")]);
+  const GP = add(["Gross profit a month", F("IF(OR(COUNT(" + col("H") + ")=0,SUMPRODUCT((" + col("H") + '="")*(' + col("C") + '>0))>0),"",SUM(' + col("L") + "))")]);
+  add(["Gross margin %", F('IF(OR(B' + GP + '="",B' + MRR + '<=0),"",B' + GP + "/B" + MRR + "*100)")]);
+
+  // Pricing models for the same customers. Blank inputs leave a model's row blank.
+  const cmp = cfg.compare ? r.compare : null;
+  add();
+  add(["Pricing models for the same customers"]);
+  const CC = add(["Customers", cmp ? cmp.customers : F("B" + PAY)]);
+  const CK = add(["Cost to serve a customer", cmp ? (cmp.cost === null ? "" : cmp.cost) : ""]);
+  const CS = add(["Paying yearly %", cmp ? cmp.annualShare : 0]);
+  const CD = add(["Annual discount %", cmp ? cmp.annualDiscount : F("B" + D)]);
+  add(["Model", "Price", "Seats a customer", "Price a unit", "Units a customer", "Platform fee", "List price a customer", "Revenue a customer", "MRR", "ARR", "Gross profit", "Gross margin %", "Clears the target", "Against today %"]);
+  const tierRows = c.tiered ? c.tiered.tiers : [];
+  const tStart = rows.length + 8, tEnd = tStart + Math.max(3, tierRows.length) - 1;   // the tiered model's own table, below
+  const outCols = (k, usage) => [
+    F('IF(G' + k + '="","",G' + k + "*(1-$B$" + CS + "/100*$B$" + CD + "/100)" + (usage ? "+D" + k + "*E" + k : "") + ")"),
+    F('IF(H' + k + '="","",H' + k + "*$B$" + CC + ")"),
+    F('IF(I' + k + '="","",I' + k + "*12)"),
+    F('IF(OR(I' + k + '="",$B$' + CK + '=""),"",I' + k + "-$B$" + CK + "*$B$" + CC + ")"),
+    F('IF(OR(H' + k + '="",$B$' + CK + '=""),"",IF(H' + k + '<=0,"",(1-$B$' + CK + "/H" + k + ")*100))"),
+    F('IF(OR(H' + k + '="",$B$' + CK + '="",$B$' + T + '=""),"",IF(H' + k + ">=$B$" + CK + "/(1-$B$" + T + '/100)-0.000001,"Yes","No"))'),
+    F('IF(OR(H' + k + '="",$B$' + PARPU + '=0),"",(H' + k + "/$B$" + PARPU + "-1)*100)")];
+  let k = rows.length + 1;
+  add(["Today", "", "", "", "", "", "", F("B" + PARPU)].concat(outCols(k).slice(1, 6)));
+  k = rows.length + 1;
+  add(["Flat price", opt(c.flat && c.flat.price), "", "", "", "", F('IF(B' + k + '="","",B' + k + ")")].concat(outCols(k)));
+  k = rows.length + 1;
+  add(["Per seat", opt(c.perSeat && c.perSeat.price), opt(c.perSeat && c.perSeat.seats), "", "", "", F('IF(OR(B' + k + '="",C' + k + '=""),"",B' + k + "*C" + k + ")")].concat(outCols(k)));
+  k = rows.length + 1;
+  add(["Usage", "", "", opt(c.usage && c.usage.unitPrice), opt(c.usage && c.usage.units), opt(c.usage && c.usage.platformFee), F('IF(AND(D' + k + '="",F' + k + '=""),"",F' + k + "+0)")].concat(outCols(k, true)));
+  k = rows.length + 1;
+  add(["Tiered", "", "", "", "", "", F("IF(SUM(C" + tStart + ":C" + tEnd + ')=0,"",SUMPRODUCT(B' + tStart + ":B" + tEnd + ",C" + tStart + ":C" + tEnd + ")/SUM(C" + tStart + ":C" + tEnd + "))")].concat(outCols(k)));
+  add();
+  add(["Tiered model: tier", "Price a month", "Share of customers %"]);
+  if (rows.length + 1 !== tStart) throw new Error("spreadsheet layout");
+  for (let i = 0; i < Math.max(3, tierRows.length); i++) { const t = tierRows[i]; add(t ? [String(t.name).trim(), t.price, t.share] : ["", "", ""]); }
+
+  if (r.increase) {
+    const inc = r.increase;
+    add();
+    add(["Price increase over 12 months: the AAJ engine's figures, as values, not formulas"]);
+    add(["Increase %", inc.percent, "Repriced from month", inc.repriceMonth, "Monthly churn %", inc.churn, "Extra churn when offered %", inc.extraChurn]);
+    add(["Month", "On the new price", "MRR at today's prices", "MRR with the increase", "MRR change", "Cash at today's prices", "Cash with the increase", "Cash change", "Gross profit change"]);
+    inc.months.forEach((m) => add([m.month, m.onNewPrice, m.mrrBase, m.mrr, m.mrrChange, m.cashBase, m.cash, m.cashChange, m.grossProfitChange]));
+  }
+  return rows.map((row) => row.map(sheetCell).join(",")).join("\r\n") + "\r\n";
 }
 
 // The older entry point: a list of tiers, and optionally the rest of the input.
@@ -541,6 +855,91 @@ function validate(cfg) {
       });
     }
   }
+  const obj = (v) => v && typeof v === "object" && !Array.isArray(v);
+  const whole = (v, where, lo, hi, what) => {
+    if (!isNum(v) || Math.floor(v) !== v || v < lo || v > hi) errs.push(where + " must be a whole number from " + lo + " to " + hi + (what ? ": " + what : "") + ".");
+  };
+  const fields = (o, where, allowed) => {
+    const bad = Object.keys(o).filter((k) => allowed.indexOf(k) < 0);
+    if (bad.length) errs.push(where + ": unrecognised field " + list(bad) + ". Expected: " + allowed.join(", ") + ".");
+  };
+  const cmp = cfg.compare;
+  if (cmp !== undefined) {
+    if (!obj(cmp)) errs.push('"compare" must be {"flat": {...}, "perSeat": {...}, "usage": {...}, "tiered": {...}}, with at least one model.');
+    else {
+      fields(cmp, "compare", COMPARE_FIELDS);
+      if (!MODEL_ORDER.some((k) => cmp[k] !== undefined)) errs.push('compare: give at least one model: "flat", "perSeat", "usage" or "tiered".');
+      if (cmp.customers !== undefined && (!isNum(cmp.customers) || cmp.customers < 0 || Math.floor(cmp.customers) !== cmp.customers)) errs.push('compare: "customers" must be a whole number, 0 or more.');
+      if (cmp.cost !== undefined) dollars(cmp.cost, 'compare: "cost"');
+      if (cmp.annualShare !== undefined) percent(cmp.annualShare, 'compare: "annualShare"', 100, true);
+      if (cmp.annualDiscount !== undefined) percent(cmp.annualDiscount, 'compare: "annualDiscount"', 100, false);
+      const shapes = { flat: '{"price": 79}', perSeat: '{"price": 15, "seats": 5}', usage: '{"unitPrice": 0.02, "units": 3000, "platformFee": 20}', tiered: '{"tiers": [{"name": "Basic", "price": 39, "share": 60}, ...]}' };
+      MODEL_ORDER.forEach((k) => {
+        const m = cmp[k], at = "compare: " + q(k);
+        if (m === undefined) return;
+        if (!obj(m)) { errs.push(at + " must be " + shapes[k] + "."); return; }
+        fields(m, at, MODEL_FIELDS[k]);
+        if (k === "flat" || k === "perSeat") {
+          if (m.price === undefined) errs.push(at + ': "price" is required.'); else dollars(m.price, at + ': "price"');
+        }
+        if (k === "perSeat" && (!isNum(m.seats) || m.seats < 1)) errs.push(at + ': "seats" must be a number, 1 or more: the average seats a customer pays for.');
+        if (k === "usage") {
+          if (!isNum(m.unitPrice) || m.unitPrice <= 0) errs.push(at + ': "unitPrice" must be a number above 0: the price of one unit, in dollars.');
+          if (!isNum(m.units) || m.units < 0) errs.push(at + ': "units" must be a number, 0 or more: the units one customer uses in a month.');
+          if (m.platformFee !== undefined) dollars(m.platformFee, at + ': "platformFee"');
+        }
+        if (k === "tiered") {
+          if (!Array.isArray(m.tiers) || !m.tiers.length) { errs.push(at + ': "tiers" must be a list such as [{"name": "Basic", "price": 39, "share": 60}].'); return; }
+          if (m.tiers.length > MAX_TIERS) errs.push(at + ' has ' + m.tiers.length + " tiers. This engine reads up to " + MAX_TIERS + ".");
+          const names = {};
+          let total = 0, sound = true;
+          m.tiers.forEach((t, i) => {
+            const lab = at + " tier " + (i + 1);
+            if (!obj(t)) { errs.push(lab + ' must be {"name", "price", "share"}.'); sound = false; return; }
+            fields(t, lab, ["name", "price", "share"]);
+            if (typeof t.name !== "string" || !t.name.trim()) errs.push(lab + ': "name" is required.');
+            else if (names["$" + nameKey(t.name)]) errs.push(at + ": two tiers are named " + q(t.name.trim()) + ".");
+            else names["$" + nameKey(t.name)] = true;
+            dollars(t.price, lab + ': "price"');
+            if (!isNum(t.share) || t.share < 0) { errs.push(lab + ': "share" must be a number, 0 or more: its share of customers.'); sound = false; }
+            else total += t.share;
+          });
+          if (sound && !(total > 0)) errs.push(at + ': the shares add up to 0. Give each tier its share of customers, such as 60, 30 and 10.');
+        }
+      });
+    }
+  }
+  const inc = cfg.increase;
+  if (inc !== undefined) {
+    if (!obj(inc)) errs.push('"increase" must be {"percent": 10, ...}: the increase to roll through renewals.');
+    else {
+      fields(inc, "increase", INCREASE_FIELDS);
+      if (!isNum(inc.percent) || inc.percent <= 0 || inc.percent > 100) errs.push('increase: "percent" must be a number above 0 and up to 100: the increase in the plan price.');
+      else if (inc.percent < 1) errs.push('increase: "percent" is ' + inc.percent + ". Give a percentage: 10 for 10%, not 0.1.");
+      if (inc.eligible !== undefined) {
+        if (!isNum(inc.eligible) || inc.eligible <= 0 || inc.eligible > 100) errs.push('increase: "eligible" must be a percentage above 0 and up to 100: the share of customers who get the new price.');
+        else if (inc.eligible < 1) errs.push('increase: "eligible" is ' + inc.eligible + ". Give a percentage: 80 for 80%, not 0.8.");
+      }
+      if (inc.start !== undefined) whole(inc.start, 'increase: "start"', 1, MONTHS, "the month the rollout starts");
+      if (inc.grandfather !== undefined) whole(inc.grandfather, 'increase: "grandfather"', 0, MONTHS, "the months after the start before a customer is repriced");
+      if (inc.churn !== undefined && (!isNum(inc.churn) || inc.churn < 0 || inc.churn >= 100)) errs.push('increase: "churn" must be a percentage from 0 to under 100: the share of customers lost each month at any price.');
+      if (inc.extraChurn !== undefined && (!isNum(inc.extraChurn) || inc.extraChurn < 0 || inc.extraChurn > 100)) errs.push('increase: "extraChurn" must be a percentage from 0 to 100: the share of customers offered the new price who leave because of it.');
+      if (inc.tiers !== undefined) {
+        if (!Array.isArray(inc.tiers) || !inc.tiers.length) errs.push('increase: "tiers" must be a list of tier names, such as ["Growth", "Scale"]. Leave it out to raise every paid tier.');
+        else {
+          const seenInc = {};
+          inc.tiers.forEach((n) => {
+            if (typeof n !== "string" || !n.trim()) { errs.push('increase: "tiers" must list tier names.'); return; }
+            const key = "$" + nameKey(n);
+            if (!known.hasOwnProperty(key)) errs.push("increase: no tier is named " + q(n.trim()) + ".");
+            else if (seenInc[key]) errs.push("increase: " + q(n.trim()) + " is listed twice.");
+            else if (!(readTier(known[key], cfg).list > 0)) errs.push("increase: " + q(n.trim()) + " has no price to raise.");
+            seenInc[key] = true;
+          });
+        }
+      } else if (!cfg.tiers.some((t) => obj(t) && readTier(t, cfg).list > 0)) errs.push("increase: no tier has a price to raise.");
+    }
+  }
   // Last, with everything else in order: figures too large to show to the cent are refused, not printed.
   if (!errs.length && outOfRange(analyze(cfg))) {
     errs.push("These numbers come to a figure of " + fmtInt(MAX_FIGURE) + " or more, which this engine does not show exactly. Check the prices, customer counts and percentages.");
@@ -637,6 +1036,46 @@ function render(r, source) {
     L.push("");
     sc.readout.forEach((i) => L.push("  - " + i));
   }
+  const sign = (n) => (n > 0 ? "+" : n < 0 ? "-" : "") + usd(Math.abs(n));
+  if (r.compare) {
+    const c = r.compare, costed = c.cost !== null, rowsOut = (c.today ? [c.today] : []).concat(c.models);
+    L.push("");
+    L.push("Pricing models for the same " + plural(c.customers, "customer", "customers"));
+    const head = ["Model", "Per customer", "MRR", "ARR"].concat(costed ? ["Gross profit", "Margin"] : []).concat(c.floor !== null ? ["Target"] : []).concat(c.today ? ["Against today"] : []);
+    table(head, rowsOut.map((m) => [m.label, usd(m.revenuePerCustomer), usd(m.mrr), usd(m.arr)]
+      .concat(costed ? [usd(m.grossProfit), m.marginPct === null ? "-" : m.marginPct + "%"] : [])
+      .concat(c.floor !== null ? [m.clearsFloor ? "clears" : "under"] : [])
+      .concat(c.today ? [m.vsToday === null ? "-" : (m.vsToday > 0 ? "+" : "") + m.vsToday + "%"] : [])),
+      head.map((h, i) => i > 0)).forEach((l) => L.push(l));
+    L.push("");
+    L.push("How each model charges");
+    c.models.forEach((m) => L.push("  " + m.label + ": " + m.detail));
+    L.push("");
+    c.readout.forEach((i) => L.push("  - " + i));
+  }
+  if (r.increase) {
+    const x = r.increase, gp = x.grossProfit12Change !== null;
+    L.push("");
+    L.push("Price increase over 12 months");
+    if (x.repriceMonth <= MONTHS) {
+      table(["", "Today's prices", "With the increase", "Change"], [
+        ["MRR in month 12", usd(x.mrr12Base), usd(x.mrr12), sign(x.mrr12Change)],
+        ["ARR in month 12", usd(x.arr12Base), usd(x.arr12), sign(x.arr12Change)],
+        ["Cash over 12 months", usd(x.cash12Base), usd(x.cash12), sign(x.cashChange)]
+      ].concat(gp ? [["Gross profit in month 12", "", "", sign(x.grossProfit12Change)]] : []), [false, true, true, true]).forEach((l) => L.push(l));
+      if (x.cases.length) {
+        L.push("");
+        table(["Extra churn", "MRR change in month 12", "Cash change over 12 months"],
+          x.cases.map((k) => [fmtPlain(k.extraChurn) + "%" + (k.factor === 1 ? " (yours)" : ""), sign(k.mrr12Change), sign(k.cashChange)]), [false, true, true]).forEach((l) => L.push(l));
+      }
+      L.push("");
+      table(["Month", "On new price", "MRR change", "Cash change"].concat(gp ? ["Gross profit change"] : []),
+        x.months.map((m) => [String(m.month), fmtInt(m.onNewPrice), sign(m.mrrChange), sign(m.cashChange)].concat(gp ? [sign(m.grossProfitChange)] : [])),
+        [true, true, true, true, true]).forEach((l) => L.push(l));
+      L.push("");
+    }
+    x.readout.forEach((i) => L.push("  - " + i));
+  }
   L.push("");
   L.push("Note: customer counts drive the mix. For a product with no customers yet, enter an");
   L.push("estimated mix (counts per 100) and treat every figure here as an assumption.");
@@ -646,16 +1085,24 @@ function render(r, source) {
 // Example Co. is fictional. Its tiers, mix and scenario are invented to show the model at work.
 const DEMO = {
   tiers: [
-    { name: "Starter",    price: 29,  customers: 600, annualShare: 20 },
-    { name: "Growth",     price: 99,  customers: 300, annualShare: 40 },
-    { name: "Scale",      price: 299, customers: 80,  annualShare: 50 },
-    { name: "Enterprise", price: 999, customers: 20,  annualShare: 100 }
+    { name: "Starter",    price: 29,  customers: 600, annualShare: 20,  cost: 4 },
+    { name: "Growth",     price: 99,  customers: 300, annualShare: 40,  cost: 9 },
+    { name: "Scale",      price: 299, customers: 80,  annualShare: 50,  cost: 22 },
+    { name: "Enterprise", price: 999, customers: 20,  annualShare: 100, cost: 60 }
   ],
   annualDiscount: 17,
+  targetMargin: 80,
   scenario: {
     tiers: [{ name: "Growth", price: 119, customerChange: -20 }],
     moves: [{ from: "Starter", to: "Growth", customers: 30 }]
-  }
+  },
+  compare: {
+    flat: { price: 79 },
+    perSeat: { price: 15, seats: 5 },
+    usage: { unitPrice: 0.02, units: 3000, platformFee: 20 },
+    tiered: { tiers: [{ name: "Basic", price: 39, share: 60 }, { name: "Pro", price: 119, share: 30 }, { name: "Team", price: 349, share: 10 }] }
+  },
+  increase: { percent: 10, start: 2, grandfather: 1, churn: 2, extraChurn: 5 }
 };
 /* aaj:core:end */
 
@@ -663,8 +1110,8 @@ const DEMO = {
 
 function main() {
   const argv = process.argv.slice(2);
-  const jsonOut = argv.indexOf("--json") >= 0;
-  const rest = argv.filter((a) => a !== "--json");
+  const jsonOut = argv.indexOf("--json") >= 0, csvOut = argv.indexOf("--csv") >= 0;
+  const rest = argv.filter((a) => a !== "--json" && a !== "--csv");
   if (rest.indexOf("--help") >= 0 || rest.indexOf("-h") >= 0) {
     console.log(require("fs").readFileSync(__filename, "utf8").split("*/")[0].replace(/^#!.*\n/, "").replace(/^\/\*\*?/, ""));
     process.exit(0);
@@ -701,10 +1148,13 @@ function main() {
     process.exit(1);
   }
   const result = analyze(cfg);
-  console.log(jsonOut ? JSON.stringify(result, null, 2) : render(result, source));
+  if (jsonOut && csvOut) { console.error("Give --json or --csv, not both."); process.exit(1); }
+  if (csvOut) process.stdout.write(spreadsheet(cfg));
+  else console.log(jsonOut ? JSON.stringify(result, null, 2) : render(result, source));
 }
 
 if (require.main === module) main();
 
 module.exports = { DEMO, analyze, analyzePricing, validate, validateTiers, readTier, scenarioTiers, render, chargedHow, usd, fmtInt, fmtNum, fmtPlain, times, round,
-  ANCHOR_MIN, ARPU_LIFT, FEW_TIERS, MANY_TIERS, MAX_TIERS, MAX_FIGURE, TIER_FIELDS, TOP_FIELDS };
+  compareModels, priceIncrease, spreadsheet, sheetCell,
+  ANCHOR_MIN, ARPU_LIFT, FEW_TIERS, MANY_TIERS, MAX_TIERS, MAX_FIGURE, TIER_FIELDS, TOP_FIELDS, COMPARE_FIELDS, INCREASE_FIELDS, MODEL_ORDER, MONTHS };
