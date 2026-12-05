@@ -57,6 +57,11 @@
  *
  * OUTPUT also gives the average at months 1, 3, 6 and 12 when the data reaches them
  * ("milestones"), and each cohort's retention as a share of its start ("matrix").
+ * It also splits each period into the cohort that started in it and the cohorts before it
+ * ("layers"): the total, the two parts, the share from earlier cohorts and their change against
+ * the period before. A customer list or a log is placed on its calendar; a table must be a
+ * staircase (each cohort one period shorter than the one before), and is split up to its
+ * newest cohort's period. Percentages without sizes are not split.
  *
  * STRICT INPUTS
  *   Unknown fields, non-numbers, negative values, a later period larger than
@@ -314,6 +319,9 @@ function parseCustomers(text, opts) {
     out.cohorts.push({ label: monthLabel(mi), size: g.length, values: vals, weighted: true });
   });
   out.weighted = true;
+  // Every cohort runs to the as-of month, so the cohorts sit on one calendar, from the first one's month.
+  out.endAligned = true;
+  if (out.cohorts.length) { var mi0 = monthIndex(parseDate(out.cohorts[0].label)), T = out.cohorts[0].values.length; out.calendar = []; for (var ci = 0; ci < T; ci++) out.calendar.push(monthLabel(mi0 + ci)); }
   return out;
 }
 
@@ -425,8 +433,11 @@ function parseEvents(text, opts) {
       vals.push(revenue ? Math.round(v * 100) / 100 : v);
     }
     if (!(vals[0] > 0)) { out.zeroStart++; return; }
-    out.cohorts.push({ label: periodLabel(p, period), size: vals[0], values: vals, weighted: true, customers: g.length });
+    out.cohorts.push({ label: periodLabel(p, period), size: vals[0], values: vals, weighted: true, customers: g.length, start: p });
   });
+  // Every cohort runs to the last ended period, so the cohorts sit on one calendar.
+  out.endAligned = true;
+  if (out.cohorts.length) { out.calendar = []; for (var q = out.cohorts[0].start; q <= lastDone; q++) out.calendar.push(periodLabel(q, period)); out.cohorts.forEach(function (c) { delete c.start; }); }
   return out;
 }
 
@@ -569,15 +580,54 @@ function analyse(parsed, opts) {
 
   // Each cohort's retention as a share of its start, and the average at the periods people quote.
   var matrix = cohorts.map(function (c) { return c.values.map(function (v) { return v / c.size; }); });
+  var layers = layerCake(parsed, cohorts);
   var milestones = MILESTONES.filter(function (k) { return k < S.length; }).map(function (k) {
     return { period: k, value: S[k], cohorts: ch.n[k], reliable: ch.n[k] >= MIN_COHORTS, band: band && band[k] ? band[k] : null };
   });
   return {
     ok: true, measure: measure, weighted: weighted, flatPts: flatPts,
     cohorts: cohorts, curve: S, cohortsAt: ch.n, band: band, lastReliable: last, matrix: matrix, milestones: milestones,
-    flattening: flat, area: { periods: K, value: area }, compare: cmp,
+    flattening: flat, area: { periods: K, value: area }, compare: cmp, layers: layers,
     findings: findings, asOf: parsed.asOf || null
   };
+}
+
+// Each period's customers or revenue split into the cohort that started in it and the cohorts
+// before it, the "layer cake". The cohorts must sit on one calendar: a customer list or a log
+// runs every cohort to the same last period; a table or a list of cohorts must be a staircase,
+// oldest first, each cohort one period shorter than the one before, so every row ends in the
+// same period. A table says nothing about cohorts after its newest row, so it is split up to
+// that row's period only. Cohorts in percent with no sizes cannot be added up.
+var LAYER_WHY = {
+  "no-sizes": "the cohorts are percentages with no sizes, so they cannot be added up. Give each cohort's size to split each period",
+  "not-staircase": "the rows do not end in the same period. Each cohort, oldest first, should be one period shorter than the one before"
+};
+function layerCake(parsed, cohorts) {
+  if (parsed.weighted === false) return { ok: false, reason: "no-sizes" };
+  var T = 0, starts;
+  cohorts.forEach(function (c) { T = Math.max(T, c.values.length); });
+  if (parsed.endAligned) starts = cohorts.map(function (c) { return T - c.values.length; });
+  else {
+    var stair = cohorts.every(function (c, i) { return c.values.length === cohorts[0].values.length - i; });
+    if (!stair) return { ok: false, reason: "not-staircase" };
+    starts = cohorts.map(function (c, i) { return i; });
+    var cut = T > cohorts.length;
+    T = cohorts.length;
+  }
+  var labels = parsed.endAligned ? parsed.calendar : cohorts.map(function (c) { return c.label; });
+  var periods = [];
+  for (var t = 0; t < T; t++) {
+    var fromNew = 0, fromEarlier = 0, earlier = 0, isNew = false;
+    cohorts.forEach(function (c, i) {
+      var k = t - starts[i];
+      if (k < 0 || k >= c.values.length) return;
+      if (k === 0) { fromNew += c.values[0]; isNew = true; } else { fromEarlier += c.values[k]; earlier++; }
+    });
+    var total = fromNew + fromEarlier, prev = t ? periods[t - 1].total : null;
+    periods.push({ label: labels[t], total: total, fromNew: fromNew, fromEarlier: fromEarlier, earlierShare: total > 0 ? fromEarlier / total : null,
+      earlierCohorts: earlier, newCohort: isNew, earlierChange: prev === null ? null : fromEarlier - prev });
+  }
+  return { ok: true, periods: periods, cut: !!cut };
 }
 
 // What the log reader left out, and why, as findings. Nothing is dropped without a line here.
@@ -812,8 +862,41 @@ function describe(r, info) {
   r.view = [];
   if (r.flattening) r.view.push("In AAJ's view, a curve that levels off is a base to build on: from " + r.period + " " + r.flattening.period + " each " + r.period + " moves less than " + ptsText(flatPts) + " of the starting cohort, so what you acquire adds to a base that keeps.");
   else if (r.lastReliable >= FLAT_MIN_AFTER + 1 && r.curve[r.lastReliable] < r.curve[r.lastReliable - 1]) r.view.push("In AAJ's view, fix retention before buying more acquisition: while the curve keeps falling, more customers in only fills a leaking bucket faster.");
+  if (r.layers) layerReadout(r);
   r.view.push("The levelling-off threshold (" + ptsText(flatPts) + " per " + r.period + "), the " + MIN_COHORTS + "-cohort minimum and the " + FLAT_MIN_AFTER + " later " + r.period + "s it is judged over are tool rules, AAJ's choices, not benchmarks.");
   return r;
+}
+
+// A count or an amount as people write it: thousands commas, up to two decimals.
+function fmtAmt(v) {
+  var neg = v < 0, x = Math.round(Math.abs(v) * 100) / 100, whole = Math.floor(x + 1e-9), cents = Math.round((x - whole) * 100);
+  return (neg && x > 0 ? "-" : "") + String(whole).replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (cents ? "." + (cents < 10 ? "0" : "") + cents : "");
+}
+// The sentences under the layer cake: where the latest period comes from, how that has moved,
+// and what earlier cohorts and new ones each did to the total. Every figure is from r.layers.
+function layerReadout(r) {
+  var L = r.layers, w = r.period, what = r.measure === "revenue" ? "revenue" : "customers";
+  L.readout = [];
+  if (!L.ok) { L.readout.push("Not split into new and earlier cohorts: " + LAYER_WHY[L.reason] + "."); return; }
+  var P = L.periods, n = P.length, z = P[n - 1];
+  if (n < 2) { L.readout.push("Only one " + w + ", so no earlier cohort to split it from."); return; }
+  var of = r.measure === "revenue" ? " of " + fmtAmt(z.total) + " in revenue" : " of " + fmtAmt(z.total) + " customers";
+  L.readout.push("In " + z.label + ", " + fmtAmt(z.fromEarlier) + of + " (" + fmtPct(z.earlierShare) + ") come from cohorts that started before it" +
+    (z.newCohort ? "; the " + z.label + " cohort brings the other " + fmtAmt(z.fromNew) + "." : ". No new cohort started in it."));
+  var a = P[1];
+  if (a.earlierShare !== null && z.earlierShare !== null && n > 2) {
+    var d = Math.round((z.earlierShare - a.earlierShare) * 100);
+    L.readout.push("The share from earlier cohorts " + (d > 0 ? "rose from " : d < 0 ? "fell from " : "stayed at about ") + fmtPct(a.earlierShare) + (d ? " in " + a.label + " to " + fmtPct(z.earlierShare) + " in " + z.label : " from " + a.label + " to " + z.label) + ".");
+  }
+  var span = P.slice(1), net = 0, added = 0, a0 = P[0];
+  span.forEach(function (x) { net += x.earlierChange; added += x.fromNew; });
+  // Customers a period on average: whole numbers from 10 up, one decimal below, so a small model still reads.
+  var avg = function (v) { var x = Math.abs(v) / span.length; return what !== "customers" ? fmtAmt(x) : x >= 10 ? fmtAmt(Math.round(x)) : String(Math.round(x * 10) / 10); };
+  L.readout.push("From " + a0.label + " to " + z.label + " the total " + (z.total > a0.total ? "grew from " + fmtAmt(a0.total) + " to " : z.total < a0.total ? "shrank from " + fmtAmt(a0.total) + " to " : "held at ") + fmtAmt(z.total) +
+    ": new cohorts added " + fmtAmt(added) + " and earlier cohorts " + (net < 0 ? "lost a net " : "gained a net ") + fmtAmt(Math.abs(net)) + ". That is " + (what === "customers" ? "about " : "") +
+    avg(added) + " a " + w + " in and " + avg(net) + " a " + w + " " + (net < 0 ? "out" : "added by earlier cohorts") + ", on average.");
+  if (L.cut) L.readout.push("The table goes on past " + z.label + ", but it has no cohort after it, so the split stops at " + z.label + ": what new cohorts brought in later is not in the table.");
+  L.readout.push("In AAJ's view, growth compounds when the layer from earlier cohorts keeps growing. When each " + w + "'s total leans on that " + w + "'s new cohort, growth stops when acquisition does.");
 }
 
 function fmtPct(v, d) { return v === null || v === undefined ? "-" : (v * 100).toFixed(d === undefined ? 0 : d) + "%"; }
@@ -914,7 +997,23 @@ function render(r) {
     L.push('Newer against older cohorts');
     L.push('  Not compared: ' + (r.compareAsked ? 'fewer than 4 cohorts reach ' + w + ' ' + r.compareAsked + '.' : 'too few cohorts reach the same ' + w + ' (the comparison needs at least 4).'));
   }
-  L.push('');
+  const lc = r.layers;
+  if (lc && lc.ok && lc.periods.length > 1) {
+    L.push('Where each ' + w + "'s " + (r.measure === 'revenue' ? 'revenue' : 'customers') + ' come' + (r.measure === 'revenue' ? 's' : '') + ' from');
+    const rows = lc.periods.map((x) => [x.label, fmtAmt(x.total), x.newCohort ? fmtAmt(x.fromNew) : '-', fmtAmt(x.fromEarlier), x.earlierShare === null ? '-' : fmtPct(x.earlierShare), x.earlierChange === null ? '-' : (x.earlierChange > 0 ? '+' : '') + fmtAmt(x.earlierChange)]);
+    const head = [W, 'Total', 'New cohort', 'Earlier cohorts', 'Earlier share', 'Earlier change'];
+    const wd = head.map((h, i) => Math.max(h.length, ...rows.map((x) => x[i].length)));
+    const fmtRow = (x) => '  ' + x.map((c, i) => (i ? c.padStart(wd[i]) : c.padEnd(wd[i]))).join('  ');
+    L.push(fmtRow(head));
+    rows.forEach((x) => L.push(fmtRow(x)));
+    L.push('  Earlier change: what the cohorts before a ' + w + ' hold in it, against the whole total the ' + w + ' before.');
+    lc.readout.forEach((x) => L.push('  - ' + x));
+    L.push('');
+  } else if (lc && lc.readout && lc.readout.length) {
+    L.push('Where each ' + w + "'s " + (r.measure === 'revenue' ? 'revenue' : 'customers') + ' come' + (r.measure === 'revenue' ? 's' : '') + ' from');
+    lc.readout.forEach((x) => L.push('  ' + x));
+    L.push('');
+  }
   L.push('Findings');
   const CH = { fix: 'Fix', warn: 'Check', info: 'Note' };
   if (r.findings.length) r.findings.forEach((f) => L.push('  [' + CH[f.level] + '] ' + f.text));
@@ -1000,4 +1099,4 @@ function main() {
 if (require.main === module) main();
 
 module.exports = { run, describe, render, analyse, parseTable, parseCustomers, parseEvents, parseDate, chain, flattening, compareCohorts, sampleTable, sampleLog, mulberry32, fmtPct,
-  periodIndex, periodLabel, SOURCES, RULES, MIN_COHORTS, FLAT_PTS_DEFAULT, FLAT_MIN_AFTER, MILESTONES, DEMO };
+  periodIndex, periodLabel, layerCake, fmtAmt, SOURCES, RULES, MIN_COHORTS, FLAT_PTS_DEFAULT, FLAT_MIN_AFTER, MILESTONES, DEMO };
