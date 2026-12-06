@@ -37,6 +37,11 @@
  *                                      // are worked out
  *   }
  *
+ * Inputs are strict. Money and counts run from 0.0001 to 1,000,000,000,000; a percentage
+ * (cvr, l2c, margin) runs from 0.0001 to 100. A channel is listed once, is "funnel" or "cpl",
+ * and takes the figures of its own kind (cpc and cvr, or cpl). Anything else stops the run
+ * and says why; nothing is guessed or dropped.
+ *
  * Channel model:
  *   funnel (default): baseCAC = (cpc / (cvr/100)) / (l2c/100)
  *   cpl  (Capterra/G2, pay-per-lead): baseCAC = cpl / (l2c/100)
@@ -102,6 +107,29 @@ const DAYS_PER_MONTH = 30.4;
 // AAJ's default what-if range on every channel's cost per customer. Not a benchmark.
 const RANGE_DEFAULT_PCT = 20;
 const r4 = n => Math.round(n * 1e4) / 1e4;
+
+// Own keys only: "constructor" or "toString" is not a channel, a business model or a curve.
+const has = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
+// A wrong value as a message shows it back: as it was typed, cut short if it is long.
+function shown(v) {
+  if (typeof v === 'number' && !Number.isFinite(v)) return 'a number too large to read';
+  const s = JSON.stringify(v);
+  return s.length > 60 ? s.slice(0, 57) + '...' : s;
+}
+// The widest figures the engine plans with. Past them the arithmetic overflows, and nobody
+// budgets a trillion dollars a month or pays a ten-thousandth of a cent a click.
+const MAX_FIGURE = 1e12, MIN_FIGURE = 0.0001;
+const ABOVE_ZERO = 'must be a number above 0.';
+// What is wrong with a figure that must be above 0, in words, or '' when it is fine.
+// A percentage cannot pass 100.
+function figureFault(v, percent) {
+  if (!(typeof v === 'number' && v > 0)) return ABOVE_ZERO;
+  if (percent && v > 100) return 'is a percentage, so it cannot be more than 100 (got ' + shown(v) + ').';
+  if (!(v <= MAX_FIGURE)) return 'is too large to plan with: the most is ' + MAX_FIGURE.toLocaleString('en-US') + ' (got ' + shown(v) + ').';
+  if (v < MIN_FIGURE) return 'is too small to plan with: the least is ' + MIN_FIGURE + ' (got ' + shown(v) + ').';
+  return '';
+}
+const PERCENT_FIELDS = ['cvr', 'l2c', 'margin'];
 
 // Last period's results -> the channel's rates, rounded to four decimals.
 function fromResults(model, r) {
@@ -262,6 +290,16 @@ function allocateGoal(chs, G, DR) {
   return chs.map(c => spendForMarginal(lam, c.baseCAC, c.cap, DR));
 }
 
+// Can the goal be reached at all? At the search limit, do the channels deliver it?
+// A goal the search can reach is never a shortfall. Comparing customers found with the goal
+// alone called a reachable goal "out of reach" when the spend it needs is so small beside a
+// channel's cap that the curve cannot be read that finely (Dec 6, 2026).
+function goalReachable(chs, G, DR) {
+  if (!chs.length) return false;
+  const limit = Math.max(...chs.map(c => c.baseCAC)) * GOAL_SEARCH_LIMIT;
+  return chs.reduce((s, c) => s + custFromSpend(spendForMarginal(limit, c.baseCAC, c.cap, DR), c.baseCAC, c.cap, DR), 0) >= G;
+}
+
 // ---------------------------------------------------------------------------
 // Runner
 // ---------------------------------------------------------------------------
@@ -290,28 +328,42 @@ function buildChannels(cfg, DR) {
 
 // Unknown fields, a missing budget and mistyped channel keys used to run on
 // placeholder channels (or add a NaN row). They now stop the run and say why.
+// Dec 6, 2026: so do an entry that is not a channel, a key that is not a name, a channel
+// model that is not "funnel" or "cpl", a channel listed twice, a figure of the other kind of
+// channel (it used to be dropped), a percentage above 100 and a figure too large or too small
+// to plan with. Names are matched on own keys, so "constructor" is not a channel or a model.
 function validate(c) {
   if (!c || typeof c !== 'object' || Array.isArray(c)) return ['The input must be a JSON object.'];
   const errs = [];
   const known = ['model', 'mode', 'budget', 'cacTarget', 'customerGoal', 'diminishingReturns', 'ltv', 'acv', 'margin', 'channels', 'onlyListedChannels', 'rangePct', 'showMath'];
   const unknown = Object.keys(c).filter(k => !known.includes(k));
   if (unknown.length) errs.push('Unrecognised field' + (unknown.length > 1 ? 's' : '') + ': ' + unknown.map(k => '"' + k + '"').join(', ') + '. Expected: ' + known.join(', ') + '.');
-  if (c.model !== undefined && !PRESETS[c.model]) errs.push('"model" is one of: ' + Object.keys(PRESETS).join(', ') + '.');
+  if (c.model !== undefined && !has(PRESETS, c.model)) errs.push('"model" is one of: ' + Object.keys(PRESETS).join(', ') + '.');
   if (c.mode !== undefined && !['budget', 'cac', 'goal'].includes(c.mode)) errs.push('"mode" is "budget", "cac" or "goal".');
-  if (c.diminishingReturns !== undefined && !(c.diminishingReturns in DR_MAP)) errs.push('"diminishingReturns" is one of: ' + Object.keys(DR_MAP).join(', ') + '.');
-  const need = { budget: 'budget', cac: 'cacTarget', goal: 'customerGoal' }[c.mode || 'budget'];
-  if (need && !(typeof c[need] === 'number' && c[need] > 0)) errs.push('Mode "' + (c.mode || 'budget') + '" needs "' + need + '" as a number above 0.');
-  for (const k of ['ltv', 'acv', 'margin']) if (c[k] !== undefined && !(typeof c[k] === 'number' && c[k] > 0)) errs.push('"' + k + '" must be a number above 0.');
+  if (c.diminishingReturns !== undefined && !has(DR_MAP, c.diminishingReturns)) errs.push('"diminishingReturns" is one of: ' + Object.keys(DR_MAP).join(', ') + '.');
+  const NEED = { budget: 'budget', cac: 'cacTarget', goal: 'customerGoal' };
+  const mode = c.mode === undefined ? 'budget' : c.mode;
+  const need = has(NEED, mode) ? NEED[mode] : null;
+  if (need) {
+    const fault = figureFault(c[need]);
+    if (fault === ABOVE_ZERO) errs.push('Mode "' + mode + '" needs "' + need + '" as a number above 0.');
+    else if (fault) errs.push('"' + need + '" ' + fault);
+  }
+  for (const k of ['ltv', 'acv', 'margin']) if (c[k] !== undefined) { const fault = figureFault(c[k], PERCENT_FIELDS.includes(k)); if (fault) errs.push('"' + k + '" ' + fault); }
   if (c.onlyListedChannels !== undefined && typeof c.onlyListedChannels !== 'boolean') errs.push('"onlyListedChannels" is true or false.');
   if (c.rangePct !== undefined && !(typeof c.rangePct === 'number' && c.rangePct >= 1 && c.rangePct <= 90)) errs.push('"rangePct" is a number from 1 to 90.');
   if (c.showMath !== undefined && typeof c.showMath !== 'boolean') errs.push('"showMath" is true or false.');
+  // What an entry of "channels" is: a channel (an object), one with a known key, and its model.
+  const preset = has(PRESETS, c.model) ? PRESETS[c.model] : PRESETS.saas;
+  const isChannel = o => !!o && typeof o === 'object' && !Array.isArray(o);
+  const badModel = o => o.model !== undefined && o.model !== 'funnel' && o.model !== 'cpl';
+  const modelOf = o => o.model || (c.onlyListedChannels ? undefined : (preset.ch[o.key] || {}).model) || 'funnel';
   // A channel given as results is checked first, so the checks below see the rates it gives.
-  const preset = PRESETS[c.model] || PRESETS.saas;
   const rated = [];
   if (Array.isArray(c.channels)) c.channels.forEach((o, i) => {
     rated[i] = o;
-    if (!o || typeof o !== 'object' || o.results === undefined || !LABEL[o.key]) return;
-    const model = o.model || (c.onlyListedChannels ? undefined : (preset.ch[o.key] || {}).model) || 'funnel';
+    if (!isChannel(o) || o.results === undefined || !has(LABEL, o.key) || badModel(o)) return;
+    const model = modelOf(o);
     const r = o.results, at = o.key + '.results';
     const shape = model === 'cpl' ? '{spend, leads, customers}' : '{spend, clicks, leads, customers}';
     if (r && typeof r === 'object' && r.months !== undefined && !(Number.isInteger(r.months) && r.months >= 1 && r.months <= 36)) errs.push(at + '.months is a whole number of months from 1 to 36.');
@@ -320,8 +372,11 @@ function validate(c) {
     const before = errs.length - (r.months !== undefined && !(Number.isInteger(r.months) && r.months >= 1 && r.months <= 36) ? 1 : 0);
     const extra = Object.keys(r).filter(k => !allowed.includes(k) && k !== 'months' && k !== 'revenue');
     if (extra.length) errs.push(at + ': unrecognised field ' + extra.map(k => '"' + k + '"').join(', ') + '. ' + (model === 'cpl' ? LABEL[o.key] + ' is paid per lead, so results are ' : 'Expected: ') + shape + ', and "revenue" if you have it.');
-    if (r.revenue !== undefined && !(typeof r.revenue === 'number' && Number.isFinite(r.revenue) && r.revenue >= 0)) errs.push(at + '.revenue must be a number, 0 or more.');
-    for (const k of allowed) if (r[k] !== undefined && !(typeof r[k] === 'number' && Number.isFinite(r[k]) && r[k] > 0)) errs.push(at + '.' + k + ' must be a number above 0.');
+    if (r.revenue !== undefined) {
+      if (!(typeof r.revenue === 'number' && Number.isFinite(r.revenue) && r.revenue >= 0)) errs.push(at + '.revenue must be a number, 0 or more.');
+      else if (r.revenue > MAX_FIGURE) errs.push(at + '.revenue ' + figureFault(r.revenue));
+    }
+    for (const k of allowed) if (r[k] !== undefined) { const fault = figureFault(r[k]); if (fault) errs.push(at + '.' + k + ' ' + fault); }
     const clash = ['cpc', 'cvr', 'cpl'].filter(k => o[k] !== undefined);
     if (clash.length) errs.push(o.key + ': give "results" or ' + clash.join(', ') + ', not both.');
     const req = model === 'cpl' ? ['spend', 'leads'] : ['spend', 'clicks'];
@@ -335,7 +390,8 @@ function validate(c) {
       const from = r.leads !== undefined ? ['leads', r.leads] : ['clicks', r.clicks];
       if (r.customers !== undefined && r.customers > from[1]) errs.push(at + ': customers (' + r.customers + ') cannot be more than ' + from[0] + ' (' + from[1] + ').');
     }
-    if (errs.length > before) { rated[i] = null; return; }
+    // The rates are worked out only from sound figures: a wrong l2c or cap beside the results is named below.
+    if (errs.length > before || ['l2c', 'cap'].some(k => o[k] !== undefined && figureFault(o[k], k === 'l2c'))) { rated[i] = null; return; }
     const eff = withRates(o, model);
     const zero = ['cpc', 'cvr', 'l2c', 'cpl'].filter(k => eff[k] !== undefined && !(eff[k] > 0));
     if (zero.length) { errs.push(at + ' gives a ' + zero.join(', ') + ' that rounds to 0. Check the figures.'); rated[i] = null; return; }
@@ -344,7 +400,8 @@ function validate(c) {
   if (c.onlyListedChannels === true) {
     if (!Array.isArray(c.channels) || !c.channels.length) errs.push('"onlyListedChannels" needs at least one channel in "channels".');
     else rated.forEach((o, i) => {
-      if (!o || typeof o !== 'object') return;
+      // An entry that is not a channel, or has no name or model to go by, is named once, below.
+      if (!isChannel(o) || typeof o.key !== 'string' || badModel(o)) return;
       const need = o.model === 'cpl' ? ['cpl', 'l2c', 'cap'] : ['cpc', 'cvr', 'l2c', 'cap'];
       const miss = need.filter(f => o[f] == null);
       if (miss.length) errs.push('channels[' + i + '] (' + o.key + ') needs ' + miss.join(', ') + ' with "onlyListedChannels": every input must be your own.');
@@ -352,14 +409,46 @@ function validate(c) {
   }
   if (c.channels !== undefined) {
     if (!Array.isArray(c.channels)) errs.push('"channels" is a list of {key, cpc, cvr, l2c, cap}.');
-    else c.channels.forEach((o, i) => {
-      if (!o || typeof o !== 'object' || !LABEL[o.key]) { errs.push('channels[' + i + '].key "' + (o && o.key) + '" is not a known channel. Known: ' + Object.keys(LABEL).join(', ') + '.'); return; }
-      const fields = ['model', 'key', 'cpc', 'cvr', 'l2c', 'cap', 'cpl', 'results'];
-      const bad = Object.keys(o).filter(k => !fields.includes(k));
-      if (bad.length) errs.push(o.key + ': unrecognised field ' + bad.map(k => '"' + k + '"').join(', ') + '. Expected: ' + fields.join(', ') + '.');
-      for (const k of ['cpc', 'cvr', 'l2c', 'cap', 'cpl']) if (o[k] !== undefined && !(typeof o[k] === 'number' && o[k] > 0)) errs.push(o.key + '.' + k + ' must be a number above 0.');
-    });
+    else {
+      const names = 'Known: ' + Object.keys(LABEL).join(', ') + '.';
+      const listedAt = {};
+      c.channels.forEach((o, i) => {
+        if (!isChannel(o)) { errs.push('channels[' + i + '] must be a channel, such as {"key": "google", "cpc": 6, "cvr": 8, "l2c": 12, "cap": 30000} (got ' + shown(o) + ').'); return; }
+        if (o.key === undefined) { errs.push('channels[' + i + '] needs a "key", the channel\'s name. ' + names); return; }
+        if (typeof o.key !== 'string') { errs.push('channels[' + i + '].key must be a channel\'s name in quotes (got ' + shown(o.key) + '). ' + names); return; }
+        if (!has(LABEL, o.key)) { errs.push('channels[' + i + '].key "' + o.key + '" is not a known channel. ' + names); return; }
+        if (has(listedAt, o.key)) errs.push('channels[' + i + ']: "' + o.key + '" is already listed at channels[' + listedAt[o.key] + ']. List each channel once.');
+        else listedAt[o.key] = i;
+        const fields = ['model', 'key', 'cpc', 'cvr', 'l2c', 'cap', 'cpl', 'results'];
+        const bad = Object.keys(o).filter(k => !fields.includes(k));
+        if (bad.length) errs.push(o.key + ': unrecognised field ' + bad.map(k => '"' + k + '"').join(', ') + '. Expected: ' + fields.join(', ') + '.');
+        if (badModel(o)) { errs.push(o.key + '.model is "funnel" (paid per click) or "cpl" (paid per lead) (got ' + shown(o.model) + ').'); return; }
+        // A figure of the other kind of channel used to be dropped without a word.
+        if (o.results === undefined) {
+          const perLead = modelOf(o) === 'cpl';
+          const stray = (perLead ? ['cpc', 'cvr'] : ['cpl']).filter(k => o[k] !== undefined);
+          if (stray.length) errs.push(perLead
+            ? o.key + ' is paid per lead here, so it takes "cpl", not ' + stray.map(k => '"' + k + '"').join(' or ') + '.'
+            : o.key + ' is paid per click here, so it takes "cpc" and "cvr", not "cpl". For a channel paid per lead, add "model": "cpl".');
+        }
+        for (const k of ['cpc', 'cvr', 'l2c', 'cap', 'cpl']) if (o[k] !== undefined) { const fault = figureFault(o[k], PERCENT_FIELDS.includes(k)); if (fault) errs.push(o.key + '.' + k + ' ' + fault); }
+        // Inputs left out fall back on the model's placeholder numbers. Where it has none for this
+        // channel, or only for the other way of paying, the channel used to run as a row of NaN.
+        if (c.onlyListedChannels !== true && rated[i]) {
+          const perLead = modelOf(o) === 'cpl';
+          const given = Object.assign({}, preset.ch[o.key], rated[i]);
+          const miss = (perLead ? ['cpl', 'l2c', 'cap'] : ['cpc', 'cvr', 'l2c', 'cap']).filter(f => given[f] == null);
+          if (miss.length) errs.push(o.key + ' needs ' + miss.join(', ') + ': the ' + preset.label + ' model has no placeholder numbers for ' + LABEL[o.key] + ' paid per ' + (perLead ? 'lead' : 'click') + '.');
+        }
+      });
+    }
   }
+  // Sound inputs can still fail to give a cost per customer: results whose spend is so small
+  // beside the scale cap that no curve can be fitted through them.
+  if (!errs.length) buildChannels(c, DR_MAP[c.diminishingReturns || 'moderate']).forEach(ch => {
+    if (!ch.fitted || (Number.isFinite(ch.baseCAC) && ch.baseCAC > 0)) return;
+    errs.push(ch.key + '.results: ' + (ch.obsSpend >= 0.01 ? money2(ch.obsSpend) : '$' + Number(ch.obsSpend.toPrecision(2))) + ' a month is too small beside the ' + money(ch.cap) + ' scale cap to fit a curve through. Check the spend and the cap.');
+  });
   return errs;
 }
 
@@ -471,9 +560,10 @@ function run(cfg) {
       placeholderFields: !c.placeholder ? [] : (c.placeholderFields || (c.model === 'cpl' ? ['cpl', 'l2c', 'cap'] : ['cpc', 'cvr', 'l2c', 'cap']))
     };
   });
-  const goalShortfall = mode === 'goal' && totCust < cfg.customerGoal * (1 - 1e-6) ? cfg.customerGoal - totCust : 0;
+  const shortOf = (list, found) => (mode === 'goal' && found < cfg.customerGoal * (1 - 1e-6) && !goalReachable(list, cfg.customerGoal, DR) ? cfg.customerGoal - found : 0);
+  const goalShortfall = shortOf(chs, totCust);
   if (goalShortfall) {
-    const lastCost = Math.max(...rows.filter(r => r.spend > 0).map(r => r.marginalCAC));
+    const lastCost = rows.filter(r => r.spend > 0).reduce((a, r) => Math.max(a, r.marginalCAC), 0);
     note = `Goal out of reach with these channels: returns diminish as spend grows, and even at the most this engine will spend they deliver about ${one(totCust)} of the ${one(cfg.customerGoal)} customers, the last ones at ${money(lastCost)} each. Lower the goal, add channels, or raise their caps.`;
   }
   const blendedCAC = totCust > 0 ? totSpend / totCust : 0;
@@ -498,7 +588,7 @@ function run(cfg) {
       ltvCac: ltv == null ? null : (cac > 0 ? ltv / cac : 0),
       roas: acv == null ? null : (S > 0 ? (C * acv) / S : 0),
       cacPaybackMonths: contrib == null ? null : (contrib > 0 ? cac / contrib : 0),
-      goalShortfall: mode === 'goal' && C < cfg.customerGoal * (1 - 1e-6) ? cfg.customerGoal - C : 0
+      goalShortfall: shortOf(sc, C)
     };
   };
   const range = { pct: rangePct, isDefault: cfg.rangePct == null, ifCostsLower: planAt(1 - rangePct / 100), ifCostsHigher: planAt(1 + rangePct / 100) };

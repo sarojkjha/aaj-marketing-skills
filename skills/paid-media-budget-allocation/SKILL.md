@@ -19,7 +19,7 @@ metadata:
   card: >-
     Splits spend across channels to hit a CAC target, with diminishing returns
     modelled.
-  version: 1.3.0
+  version: 1.3.1
   sprint: unit-economics-retention
   topic: paid-media
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -117,6 +117,8 @@ node .agents/skills/paid-media-budget-allocation/resources/allocation-engine.js 
 ```
 
 The engine prints a per-channel table with a per-day budget for each channel, the weekly and daily pacing, a range, and a JSON block you can parse. The range re-runs the plan with every channel's cost per customer 20% lower and higher (set `rangePct` for another share): a budget buys more or fewer customers, a CAC target supports more or less spend, a customer goal needs a smaller or larger budget. Add `"showMath": true` to print how each funded channel's numbers are worked out. Always seed the per-channel inputs with the user's own account data; the defaults exist so the engine runs.
+
+The engine is strict about its inputs and stops with the reason instead of guessing. A channel is listed once, with a known `key`; its `model` is `funnel` (paid per click, takes `cpc` and `cvr`) or `cpl` (paid per lead, takes `cpl`), and a figure of the other kind is refused, not dropped. Percentages (`cvr`, `l2c`, `margin`) run from 0.0001 to 100; money and counts run from 0.0001 to 1,000,000,000,000. Each business model has placeholder numbers for some channels only: a channel it has none for, such as Pinterest under `saas`, needs all of its own inputs.
 
 ## Channel defaults
 
