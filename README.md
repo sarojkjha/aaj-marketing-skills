@@ -320,7 +320,7 @@ Every engine accepts `--demo` (a worked example, no config), `--help` (the input
 
 | | Skill | What it does | Phase |
 |---|---|---|---|
-| **E** | [`cohort-retention-curves`](skills/cohort-retention-curves) | Chains cohorts of different ages into one retention curve, finds where it levels off and tests newer cohorts against older ones. | Diagnose |
+| **E** | [`cohort-retention-curves`](skills/cohort-retention-curves) | Chains cohorts of different ages into one retention curve, finds where it levels off, tests newer cohorts against older ones and splits each period into new and earlier cohorts. | Diagnose |
 | **E** | [`email-lifecycle-sequence`](skills/email-lifecycle-sequence) | Maps which lifecycle sequences exist, checks send load, writes the missing ones. | Execute |
 | **E** | [`lifecycle-and-retention`](skills/lifecycle-and-retention) | Computes churn, NRR, GRR and quick ratio, then diagnoses which one to fix. | Design |
 |  | [`onboarding-activation`](skills/onboarding-activation) | Defines the activation moment from data and finds where new users stall. | Execute |
