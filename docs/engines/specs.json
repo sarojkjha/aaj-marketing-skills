@@ -1787,7 +1787,7 @@
       "id": "geo-citation-tracker",
       "slug": "geo-citation-tracker",
       "title": "GEO Citation Tracker",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "phase": "Execute",
       "category": "SEO, GEO & AEO",
       "decision": "Are AI answer engines actually naming and citing our brand, and is the change since the last run real or noise?",

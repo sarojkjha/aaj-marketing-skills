@@ -120,6 +120,9 @@ function bar(value, width = 24) {
 function pad(s, n) { s = String(s); return s + ' '.repeat(Math.max(0, n - s.length)); }
 function padL(s, n) { s = String(s); return ' '.repeat(Math.max(0, n - s.length)) + s; }
 
+// A value as the message shows it: a field that was left out reads "nothing", not a programmer's word.
+const shown = (v) => (v === undefined ? 'nothing' : JSON.stringify(v));
+
 function die(msg) {
   console.error(`error: ${msg}\n\nRun with --help for usage, or --demo for a worked example.`);
   process.exit(1);
@@ -129,12 +132,15 @@ function die(msg) {
 function readAlphaPower(cfg) {
   const alpha = cfg.alpha ?? 0.05;
   const power = cfg.power ?? 0.8;
-  if (typeof alpha !== 'number' || !(alpha > 0 && alpha < 0.5)) die(`alpha must be a number above 0 and below 0.5, such as 0.05 (got ${JSON.stringify(cfg.alpha)})`);
-  if (typeof power !== 'number' || !(power > 0.5 && power < 1)) die(`power must be a number above 0.5 and below 1, such as 0.8 (got ${JSON.stringify(cfg.power)})`);
+  if (typeof alpha !== 'number' || !(alpha > 0 && alpha < 0.5)) die(`alpha must be a number above 0 and below 0.5, such as 0.05 (got ${shown(cfg.alpha)})`);
+  if (typeof power !== 'number' || !(power > 0.5 && power < 1)) die(`power must be a number above 0.5 and below 1, such as 0.8 (got ${shown(cfg.power)})`);
   return { alpha, power };
 }
 
 /* ─────────────────────────────  design mode  ───────────────────────────── */
+
+// More engines than this is a typing slip, not a plan: the total would be read by nobody.
+const MAX_ENGINES = 50;
 
 function design(cfg) {
   const p1 = cfg.baselinePresence;
@@ -142,10 +148,10 @@ function design(cfg) {
   const { alpha, power } = readAlphaPower(cfg);
   const engines = cfg.engines ?? 4;
   const cadence = cfg.cadence ?? 'monthly';
-  if (!Number.isInteger(engines) || engines < 1) die(`engines must be a whole number of engines tracked, 1 or more (got ${JSON.stringify(cfg.engines)})`);
+  if (!Number.isInteger(engines) || engines < 1 || engines > MAX_ENGINES) die(`engines must be a whole number of engines tracked, from 1 to ${MAX_ENGINES} (got ${shown(cfg.engines)})`);
 
   if (typeof p1 !== 'number' || p1 <= 0 || p1 >= 1) die('baselinePresence must be a proportion between 0 and 1');
-  if (typeof lift !== 'number' || lift <= 0) die('detectAbsoluteLift must be a positive proportion (e.g. 0.15 for 15 points)');
+  if (typeof lift !== 'number' || !(lift > 0 && lift < 1)) die(`detectAbsoluteLift must be a proportion above 0 and below 1: 0.15 for 15 points, not 15 (got ${shown(lift)})`);
   const p2 = Math.min(0.999, p1 + lift);
 
   const perArm = sampleSizePerArm(p1, p2, alpha, power);
@@ -192,6 +198,20 @@ function design(cfg) {
 
 /* ─────────────────────────────  readout mode  ───────────────────────────── */
 
+// One answer's row, checked before it is scored. Strict: a value of the wrong kind is refused,
+// never guessed. "mentioned" and "cited" are read as yes or no; "rank" may be left out, null or 0
+// for an answer that names the brand without a place in a list.
+function checkRow(r, at) {
+  if (!r || typeof r !== 'object' || Array.isArray(r)) die(`${at} must be an object such as { "prompt", "mentioned", "rank", "cited", "framing", "competitors" }`);
+  if (r.rank !== undefined && r.rank !== null && (typeof r.rank !== 'number' || !Number.isFinite(r.rank) || r.rank < 0)) die(`${at}.rank must be a number, 1 or more, or left out (got ${shown(r.rank)})`);
+  if (r.framing !== undefined && r.framing !== null && typeof r.framing !== 'string') die(`${at}.framing must be "recommended", "neutral" or "negative" (got ${shown(r.framing)})`);
+  if (r.prompt !== undefined && r.prompt !== null && typeof r.prompt !== 'string') die(`${at}.prompt must be text (got ${shown(r.prompt)})`);
+  if (r.competitors !== undefined && r.competitors !== null) {
+    if (!Array.isArray(r.competitors)) die(`${at}.competitors must be a list of names, such as ["Rival A", "Rival B"] (got ${shown(r.competitors)})`);
+    r.competitors.forEach((c, i) => { if (typeof c !== 'string' || !c.trim()) die(`${at}.competitors[${i}] must be a name (got ${shown(c)})`); });
+  }
+}
+
 function scoreEngine(rows) {
   const n = rows.length;
   let mentioned = 0, cited = 0, visibility = 0;
@@ -228,9 +248,11 @@ function verdictFor(presence) {
 }
 
 function readout(cfg) {
+  if (cfg.brand !== undefined && cfg.brand !== null && typeof cfg.brand !== 'string') die(`brand must be text (got ${shown(cfg.brand)})`);
+  if (cfg.runDate !== undefined && cfg.runDate !== null && typeof cfg.runDate !== 'string') die(`runDate must be text, such as "2026-10-20" (got ${shown(cfg.runDate)})`);
   const brand = cfg.brand || 'Brand';
   const enginesIn = cfg.engines;
-  if (!enginesIn || typeof enginesIn !== 'object') die('readout needs an "engines" object mapping engine name → array of prompt results');
+  if (!enginesIn || typeof enginesIn !== 'object' || Array.isArray(enginesIn)) die('readout needs an "engines" object mapping engine name → array of prompt results');
 
   const { alpha, power } = readAlphaPower(cfg);
   const perEngine = {};
@@ -240,6 +262,7 @@ function readout(cfg) {
 
   for (const [name, rows] of Object.entries(enginesIn)) {
     if (!Array.isArray(rows)) die(`engines.${name} must be an array of prompt results`);
+    rows.forEach((r, i) => checkRow(r, `engines.${name}[${i}]`));
     const s = scoreEngine(rows);
     perEngine[name] = s;
     totalN += s.n; totalMentioned += s.mentioned; totalCited += s.cited;
@@ -373,13 +396,13 @@ function checkRuns(runs) {
     if (!r || typeof r !== 'object' || Array.isArray(r)) die(`${at} must be an object`);
     const extra = Object.keys(r).filter((k) => !['date', 'prompts', 'mentioned', 'cited', 'rivalMentions', 'label'].includes(k));
     if (extra.length) die(`${at} has an unrecognised field ${JSON.stringify(extra[0])}; expected date, prompts, mentioned, cited, rivalMentions, label`);
-    if (!isIsoDate(r.date)) die(`${at}.date must be a real date as YYYY-MM-DD (got ${JSON.stringify(r.date)})`);
+    if (!isIsoDate(r.date)) die(`${at}.date must be a real date as YYYY-MM-DD (got ${shown(r.date)})`);
     if (seen.has(r.date)) die(`two runs share the date ${r.date}; merge them or give each its own date`);
     seen.add(r.date);
-    if (!wholeAtLeast(r.prompts, 1)) die(`${at}.prompts must be a whole number of answers read, 1 or more (prompts x engines; got ${JSON.stringify(r.prompts)})`);
-    if (!wholeAtLeast(r.mentioned, 0) || r.mentioned > r.prompts) die(`${at}.mentioned must be a whole number from 0 to ${r.prompts} (got ${JSON.stringify(r.mentioned)})`);
-    if (r.cited !== undefined && (!wholeAtLeast(r.cited, 0) || r.cited > r.prompts)) die(`${at}.cited must be a whole number from 0 to ${r.prompts} (got ${JSON.stringify(r.cited)})`);
-    if (r.rivalMentions !== undefined && !wholeAtLeast(r.rivalMentions, 0)) die(`${at}.rivalMentions must be a whole number, 0 or more (got ${JSON.stringify(r.rivalMentions)})`);
+    if (!wholeAtLeast(r.prompts, 1)) die(`${at}.prompts must be a whole number of answers read, 1 or more (prompts x engines; got ${shown(r.prompts)})`);
+    if (!wholeAtLeast(r.mentioned, 0) || r.mentioned > r.prompts) die(`${at}.mentioned must be a whole number from 0 to ${r.prompts} (got ${shown(r.mentioned)})`);
+    if (r.cited !== undefined && (!wholeAtLeast(r.cited, 0) || r.cited > r.prompts)) die(`${at}.cited must be a whole number from 0 to ${r.prompts} (got ${shown(r.cited)})`);
+    if (r.rivalMentions !== undefined && !wholeAtLeast(r.rivalMentions, 0)) die(`${at}.rivalMentions must be a whole number, 0 or more (got ${shown(r.rivalMentions)})`);
     if (r.label !== undefined && (typeof r.label !== 'string' || r.label.length > 80)) die(`${at}.label must be text of 80 characters or fewer`);
   });
   return runs.slice().sort((a, b) => (a.date < b.date ? -1 : 1));
