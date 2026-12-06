@@ -20,7 +20,7 @@ metadata:
   card: >-
     Measures whether AI engines name and cite you, and refuses to report noise as
     movement.
-  version: 1.1.0
+  version: 1.1.1
   sprint: ai-visibility
   topic: ai-search
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -98,7 +98,7 @@ The gap between presence and citation is usually the finding. High presence with
 
 1. **Build the prompt set** from real buyer questions; freeze it.
 2. **Run design mode** and set expectations about what this set can and cannot detect.
-3. **Run every prompt on every engine**, logging: mentioned, rank among named brands, own domain cited as a source, framing, and which competitors appeared.
+3. **Run every prompt on every engine**, logging: mentioned, rank among named brands, own domain cited as a source, framing, and which competitors appeared. The engine is strict about each logged answer: `rank` is a number or left out, `framing` is `recommended`, `neutral` or `negative`, and `competitors` is a list of names. Anything else is refused by name, not guessed.
 4. **Run readout mode** to score the run.
 5. **Report presence and citation separately.** Collapsing them into one "AI visibility" number destroys the only actionable distinction in the data.
 6. **Route the finding** — low citation to `geo-content-optimization`, near-zero presence to `seo-geo-aeo-audit`, unfavourable framing to `positioning-statement`.

@@ -267,7 +267,7 @@
       "exitCode": 1,
       "stdout": [],
       "stderr": [
-        "error: engines must be a whole number of engines tracked, 1 or more (got \"four\")",
+        "error: engines must be a whole number of engines tracked, from 1 to 50 (got \"four\")",
         "",
         "Run with --help for usage, or --demo for a worked example."
       ]
@@ -596,6 +596,239 @@
         "At 40 answers a run, the smallest change in presence a next run could reliably show is 27.2 pts."
       ],
       "stderr": []
+    },
+    {
+      "name": "readout: a rank that is not a number is refused, not scored as NaN",
+      "source": "hand-written: Dec 6 error review (rows of the wrong kind crashed or scored NaN)",
+      "args": [
+        "{\"brand\":\"Example Co.\",\"runDate\":\"2026-10-20\",\"engines\":{\"chatgpt\":[{\"prompt\":\"best x\",\"mentioned\":true,\"rank\":\"-\"}]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: engines.chatgpt[0].rank must be a number, 1 or more, or left out (got \"-\")",
+        "",
+        "Run with --help for usage, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "readout: framing that is not text is refused, not a crash",
+      "source": "hand-written: Dec 6 error review (rows of the wrong kind crashed or scored NaN)",
+      "args": [
+        "{\"brand\":\"Example Co.\",\"runDate\":\"2026-10-20\",\"engines\":{\"chatgpt\":[{\"mentioned\":true,\"rank\":1,\"framing\":1}]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: engines.chatgpt[0].framing must be \"recommended\", \"neutral\" or \"negative\" (got 1)",
+        "",
+        "Run with --help for usage, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "readout: competitors that are not a list are refused, not a crash",
+      "source": "hand-written: Dec 6 error review (rows of the wrong kind crashed or scored NaN)",
+      "args": [
+        "{\"brand\":\"Example Co.\",\"runDate\":\"2026-10-20\",\"engines\":{\"chatgpt\":[{\"mentioned\":true,\"competitors\":100}]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: engines.chatgpt[0].competitors must be a list of names, such as [\"Rival A\", \"Rival B\"] (got 100)",
+        "",
+        "Run with --help for usage, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "readout: one competitor given as text is refused, not counted letter by letter",
+      "source": "hand-written: Dec 6 error review (rows of the wrong kind crashed or scored NaN)",
+      "args": [
+        "{\"brand\":\"Example Co.\",\"runDate\":\"2026-10-20\",\"engines\":{\"chatgpt\":[{\"mentioned\":true,\"competitors\":\"Rival A\"}]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: engines.chatgpt[0].competitors must be a list of names, such as [\"Rival A\", \"Rival B\"] (got \"Rival A\")",
+        "",
+        "Run with --help for usage, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "readout: a competitor that is not a name is refused",
+      "source": "hand-written: Dec 6 error review (rows of the wrong kind crashed or scored NaN)",
+      "args": [
+        "{\"brand\":\"Example Co.\",\"runDate\":\"2026-10-20\",\"engines\":{\"chatgpt\":[{\"mentioned\":true,\"competitors\":[\"Rival A\",{}]}]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: engines.chatgpt[0].competitors[1] must be a name (got {})",
+        "",
+        "Run with --help for usage, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "readout: a row that is not an object is refused",
+      "source": "hand-written: Dec 6 error review (rows of the wrong kind crashed or scored NaN)",
+      "args": [
+        "{\"brand\":\"Example Co.\",\"runDate\":\"2026-10-20\",\"engines\":{\"chatgpt\":[{\"mentioned\":true},null]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: engines.chatgpt[1] must be an object such as { \"prompt\", \"mentioned\", \"rank\", \"cited\", \"framing\", \"competitors\" }",
+        "",
+        "Run with --help for usage, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "readout: a brand that is not text is refused",
+      "source": "hand-written: Dec 6 error review (rows of the wrong kind crashed or scored NaN)",
+      "args": [
+        "{\"brand\":{},\"engines\":{\"chatgpt\":[]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: brand must be text (got {})",
+        "",
+        "Run with --help for usage, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "readout: engines given as a list is refused",
+      "source": "hand-written: Dec 6 error review (rows of the wrong kind crashed or scored NaN)",
+      "args": [
+        "{\"brand\":\"Example Co.\",\"runDate\":\"2026-10-20\",\"engines\":[[{\"mentioned\":true}]]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: a JSON config needs \"baselinePresence\" (to design a prompt set), an \"engines\" object of logged answers (to read out a run) or a \"runs\" array (for a trend), or a \"mode\" field of \"design\", \"readout\" or \"trend\".",
+        "",
+        "Run with --help for usage, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "readout: rank left out, null or 0 counts as first place, as before",
+      "source": "hand-written: Dec 6 error review (rows of the wrong kind crashed or scored NaN)",
+      "args": [
+        "{\"brand\":\"Example Co.\",\"runDate\":\"2026-10-20\",\"engines\":{\"chatgpt\":[{\"mentioned\":true,\"rank\":0},{\"mentioned\":true,\"rank\":null,\"framing\":null,\"competitors\":null},{\"mentioned\":true},{\"mentioned\":false,\"cited\":true,\"competitors\":[\"Rival A\"]}]}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "GEO CITATION TRACKER — READOUT · Example Co. · 2026-10-20",
+        "════════════════════════════════════════════════════════════",
+        "",
+        "VERDICT   DOMINANT",
+        "",
+        "  Presence rate       75.0%  ██████████████████······   named in 3/4 answers",
+        "  Citation rate       25.0%  ██████··················   own domain sourced in 1/4",
+        "  Visibility score     75.0  ██████████████████······   rank-weighted",
+        "  Share of voice      75.0%  ██████████████████······   vs 1 tracked competitors",
+        "",
+        "BY ENGINE",
+        "  engine            n   presence   citation  visibility",
+        "  chatgpt           4      75.0%      25.0%        75.0",
+        "",
+        "SHARE OF VOICE",
+        "  ▸ Example Co.              75.0%  ██████████████····",
+        "    Rival A                  25.0%  █████·············",
+        "",
+        "FRAMING (of answers where mentioned)",
+        "  recommended 0   neutral 3   negative 0",
+        "",
+        "MOVEMENT",
+        "  No prior run supplied — this run is the baseline.",
+        "  At n = 4, the smallest change a future run could reliably detect",
+        "  is 85.8 pts. Anything smaller than that is noise.",
+        "",
+        "WHAT THIS MEANS",
+        "  Position is holding. Keep the prompt set fixed and re-run on cadence."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "design: more than 50 engines is refused",
+      "source": "hand-written: Dec 6 error review (rows of the wrong kind crashed or scored NaN)",
+      "args": [
+        "{\"mode\":\"design\",\"baselinePresence\":0.2,\"detectAbsoluteLift\":0.15,\"engines\":51}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: engines must be a whole number of engines tracked, from 1 to 50 (got 51)",
+        "",
+        "Run with --help for usage, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "design: 50 engines is the most",
+      "source": "hand-written: Dec 6 error review (rows of the wrong kind crashed or scored NaN)",
+      "args": [
+        "{\"mode\":\"design\",\"baselinePresence\":0.2,\"detectAbsoluteLift\":0.15,\"engines\":50}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "GEO CITATION TRACKER — PROMPT SET DESIGN",
+        "════════════════════════════════════════════════════════════",
+        "",
+        "Baseline presence rate      20.0%",
+        "Change worth detecting      +15.0 pts  (→ 35.0%)",
+        "Confidence / power          95.0% / 80.0%",
+        "Engines tracked             50",
+        "",
+        "────────────────────────────────────────────────────────────",
+        "PROMPTS PER ENGINE, PER RUN    136",
+        "TOTAL QUERIES PER RUN          6800   (136 × 50 engines)",
+        "────────────────────────────────────────────────────────────",
+        "",
+        "What you could detect at other prompt-set sizes:",
+        "",
+        "  prompts   smallest detectable change    ",
+        "  20        35.4 pts                      ",
+        "  30        28.9 pts                      ",
+        "  50        22.4 pts                      ",
+        "  75        18.3 pts                      ",
+        "  100       15.8 pts                      ",
+        "",
+        "⚠  VIABILITY WARNING",
+        "   136 prompts per engine is a heavy manual run. Either accept a",
+        "   larger detectable change, track fewer engines, or treat this as",
+        "   directional monitoring rather than measurement — and say so in the report.",
+        "",
+        "Cadence: monthly. Hold the prompt set FIXED between runs — changing",
+        "prompts changes the measurement, and the delta becomes uninterpretable."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "trend: a run with no prompts says nothing was given",
+      "source": "hand-written: Dec 6 error review (rows of the wrong kind crashed or scored NaN)",
+      "args": [
+        "{\"brand\":\"Example Co.\",\"runs\":[{\"date\":\"2026-08-01\",\"mentioned\":8},{\"date\":\"2026-09-01\",\"prompts\":40,\"mentioned\":16}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: runs[0].prompts must be a whole number of answers read, 1 or more (prompts x engines; got nothing)",
+        "",
+        "Run with --help for usage, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "design: a change typed as 15 instead of 0.15 is refused, not capped at 99.9%",
+      "source": "hand-written: Dec 6 error review (rows of the wrong kind crashed or scored NaN)",
+      "args": [
+        "{\"mode\":\"design\",\"baselinePresence\":0.2,\"detectAbsoluteLift\":15}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: detectAbsoluteLift must be a proportion above 0 and below 1: 0.15 for 15 points, not 15 (got 15)",
+        "",
+        "Run with --help for usage, or --demo for a worked example."
+      ]
     }
   ]
 }
