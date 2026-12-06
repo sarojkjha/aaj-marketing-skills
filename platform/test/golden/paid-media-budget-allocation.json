@@ -4584,6 +4584,933 @@
         "google.results.revenue must be a number, 0 or more.",
         "Run --help for the input shape."
       ]
+    },
+    {
+      "name": "an entry of channels that is a number is named, not read as a channel with no key",
+      "source": "Dec 6 review: the message said channels[0].key \"undefined\"",
+      "args": [
+        "{\"model\":\"saas\",\"budget\":30000,\"channels\":[2.5]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "channels[0] must be a channel, such as {\"key\": \"google\", \"cpc\": 6, \"cvr\": 8, \"l2c\": 12, \"cap\": 30000} (got 2.5).",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "entries that are empty, a bare name, a list and an object with no key are each named",
+      "source": "Dec 6 review: entries that are not channels",
+      "args": [
+        "{\"budget\":1000,\"channels\":[null,\"google\",[],{}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "channels[0] must be a channel, such as {\"key\": \"google\", \"cpc\": 6, \"cvr\": 8, \"l2c\": 12, \"cap\": 30000} (got null).",
+        "channels[1] must be a channel, such as {\"key\": \"google\", \"cpc\": 6, \"cvr\": 8, \"l2c\": 12, \"cap\": 30000} (got \"google\").",
+        "channels[2] must be a channel, such as {\"key\": \"google\", \"cpc\": 6, \"cvr\": 8, \"l2c\": 12, \"cap\": 30000} (got []).",
+        "channels[3] needs a \"key\", the channel's name. Known: google, microsoft, linkedin, meta, youtube, tiktok, amazon, capterra, reddit, quora, x, pinterest, snapchat, nextdoor, yelp, applesearch.",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "a key that is not a name is shown as given, once",
+      "source": "Dec 6 review: the message said ([object Object])",
+      "args": [
+        "{\"mode\":\"budget\",\"budget\":12000,\"onlyListedChannels\":true,\"channels\":[{\"key\":{},\"results\":{\"spend\":12000,\"clicks\":2100,\"leads\":170,\"customers\":21},\"cap\":30000}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "channels[0].key must be a channel's name in quotes (got {}). Known: google, microsoft, linkedin, meta, youtube, tiktok, amazon, capterra, reddit, quora, x, pinterest, snapchat, nextdoor, yelp, applesearch.",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "a channel model that is not funnel or cpl stops the run",
+      "source": "Dec 6 review: an unknown channel model printed a row of $NaN",
+      "args": [
+        "{\"model\":\"saas\",\"mode\":\"budget\",\"budget\":30000,\"diminishingReturns\":\"moderate\",\"channels\":[{\"key\":\"google\",\"cpc\":6,\"cvr\":8,\"l2c\":12,\"cap\":30000},{\"key\":\"capterra\",\"model\":1e-09,\"cpl\":90,\"l2c\":22,\"cap\":8000}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "capterra.model is \"funnel\" (paid per click) or \"cpl\" (paid per lead) (got 1e-9).",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "a channel model left empty or in capitals is refused, not read as pay per click",
+      "source": "Dec 6 review: a model of null fell back without a word",
+      "args": [
+        "{\"budget\":30000,\"channels\":[{\"key\":\"google\",\"model\":null},{\"key\":\"meta\",\"model\":\"CPL\"}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "google.model is \"funnel\" (paid per click) or \"cpl\" (paid per lead) (got null).",
+        "meta.model is \"funnel\" (paid per click) or \"cpl\" (paid per lead) (got \"CPL\").",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "constructor is not a channel",
+      "source": "Dec 6 review: names are matched on own keys",
+      "args": [
+        "{\"budget\":30000,\"channels\":[{\"key\":\"constructor\",\"cpc\":6,\"cvr\":8,\"l2c\":12,\"cap\":30000}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "channels[0].key \"constructor\" is not a known channel. Known: google, microsoft, linkedin, meta, youtube, tiktok, amazon, capterra, reddit, quora, x, pinterest, snapchat, nextdoor, yelp, applesearch.",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "constructor is not a business model",
+      "source": "Dec 6 review: the run crashed on a model named constructor",
+      "args": [
+        "{\"model\":\"constructor\",\"budget\":30000,\"channels\":[{\"key\":\"google\",\"cpc\":5}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "\"model\" is one of: saas, ecom, local, market.",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "toString is not a diminishing-returns setting",
+      "source": "Dec 6 review: the plan was worked out from a function",
+      "args": [
+        "{\"diminishingReturns\":\"toString\",\"budget\":30000}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "\"diminishingReturns\" is one of: gentle, moderate, aggressive.",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "constructor is not a mode",
+      "source": "Dec 6 review: the message asked for \"function Object()\"",
+      "args": [
+        "{\"mode\":\"constructor\",\"budget\":30000}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "\"mode\" is \"budget\", \"cac\" or \"goal\".",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "a business model given as a list is refused",
+      "source": "Dec 6 review: [\"saas\"] passed as saas",
+      "args": [
+        "{\"model\":[\"saas\"],\"budget\":30000}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "\"model\" is one of: saas, ecom, local, market.",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "a budget too large to read is refused",
+      "source": "Dec 6 review: 1e999 reads as infinity and printed $∞",
+      "args": [
+        "{\"budget\":1e999}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "\"budget\" is too large to plan with: the most is 1,000,000,000,000 (got a number too large to read).",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "a budget above a trillion is refused",
+      "source": "Dec 6 review: figures past the range overflow",
+      "args": [
+        "{\"budget\":1e+300}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "\"budget\" is too large to plan with: the most is 1,000,000,000,000 (got 1e+300).",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "a CAC target below a ten-thousandth of a dollar is refused",
+      "source": "Dec 6 review: figures past the range overflow",
+      "args": [
+        "{\"mode\":\"cac\",\"cacTarget\":1e-09}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "\"cacTarget\" is too small to plan with: the least is 0.0001 (got 1e-9).",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "a customer goal above a trillion is refused",
+      "source": "Dec 6 review: figures past the range overflow",
+      "args": [
+        "{\"mode\":\"goal\",\"customerGoal\":10000000000000.0}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "\"customerGoal\" is too large to plan with: the most is 1,000,000,000,000 (got 10000000000000).",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "an LTV too small and a margin above 100 are each named",
+      "source": "Dec 6 review: a percentage cannot pass 100",
+      "args": [
+        "{\"budget\":30000,\"ltv\":1e-09,\"margin\":150}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "\"ltv\" is too small to plan with: the least is 0.0001 (got 1e-9).",
+        "\"margin\" is a percentage, so it cannot be more than 100 (got 150).",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "a conversion rate above 100 and a channel listed twice are each named",
+      "source": "Dec 6 review: the second listing replaced the first without a word",
+      "args": [
+        "{\"budget\":30000,\"channels\":[{\"key\":\"google\",\"cpc\":6,\"cvr\":800,\"l2c\":12,\"cap\":30000},{\"key\":\"google\",\"cpc\":5}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "google.cvr is a percentage, so it cannot be more than 100 (got 800).",
+        "channels[1]: \"google\" is already listed at channels[0]. List each channel once.",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "a figure of the other kind of channel is named, not dropped",
+      "source": "Dec 6 review: cpl on a pay-per-click channel was ignored",
+      "args": [
+        "{\"budget\":30000,\"channels\":[{\"key\":\"google\",\"cpl\":90},{\"key\":\"capterra\",\"cpc\":5,\"cvr\":3}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "google is paid per click here, so it takes \"cpc\" and \"cvr\", not \"cpl\". For a channel paid per lead, add \"model\": \"cpl\".",
+        "capterra is paid per lead here, so it takes \"cpl\", not \"cpc\" or \"cvr\".",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "a pay-per-lead channel in own-channels mode is told to add its model",
+      "source": "Dec 6 review: the message only asked for cpc and cvr",
+      "args": [
+        "{\"budget\":30000,\"onlyListedChannels\":true,\"channels\":[{\"key\":\"capterra\",\"cpl\":90,\"l2c\":22,\"cap\":8000}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "channels[0] (capterra) needs cpc, cvr with \"onlyListedChannels\": every input must be your own.",
+        "capterra is paid per click here, so it takes \"cpc\" and \"cvr\", not \"cpl\". For a channel paid per lead, add \"model\": \"cpl\".",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "a channel the model has no placeholder numbers for needs all of its own",
+      "source": "Dec 6 review: Pinterest with only a CPC under B2B SaaS printed a whole table of $NaN",
+      "args": [
+        "{\"model\":\"saas\",\"budget\":30000,\"channels\":[{\"key\":\"pinterest\",\"cpc\":1}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "pinterest needs cvr, l2c, cap: the B2B SaaS model has no placeholder numbers for Pinterest paid per click.",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "that channel given in full is planned",
+      "source": "Dec 6 review: the refusal is only for missing inputs",
+      "args": [
+        "{\"model\":\"saas\",\"budget\":30000,\"channels\":[{\"key\":\"pinterest\",\"cpc\":0.6,\"cvr\":4,\"l2c\":20,\"cap\":40000}]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "",
+        "AAJ Paid Media Budget Allocator — B2B SaaS",
+        "Mode: budget  ·  Diminishing returns: moderate (0.8, AAJ's default)",
+        "",
+        "Channel            Spend     %  Per day  Customers      CAC  Marg.CAC  BaseCAC   ROAS",
+        "-------------------------------------------------------------------------------------",
+        "Google                $0    0%       $0          0        —      $625     $625      —",
+        "LinkedIn              $0    0%       $0          0        —      $500     $500      —",
+        "Microsoft             $0    0%       $0          0        —      $469     $469      —",
+        "Meta                  $0    0%       $0          0        —      $556     $556      —",
+        "YouTube               $0    0%       $0          0        —      $938     $938      —",
+        "Pinterest        $30,000  100%     $987      313.3      $96      $120      $75 62.67x",
+        "-------------------------------------------------------------------------------------",
+        "BLENDED          $30,000  100%     $987      313.3      $96                    62.67x",
+        "",
+        "LTV:CAC 156.7:1   ·   ROAS 62.7x   ·   CAC payback 0.2 mo",
+        "✓ LTV:CAC is above 3:1, David Skok's SaaS reference point (paid-media CAC only).",
+        "⚠ Placeholder inputs: Google, LinkedIn, Microsoft, Meta, YouTube use AAJ's illustrative defaults, not benchmarks. Replace with account data before budgeting from this.",
+        "• Excluded at this budget (base CAC too high to compete): Google, LinkedIn, Microsoft, Meta, YouTube.",
+        "",
+        "Pacing: $6,908 a week and $987 a day in total (month ÷ 30.4, the average days in a month, as Google Ads counts a monthly limit).",
+        "Range: every channel's cost per customer 20% lower or higher than entered (AAJ's default; a what-if, not a forecast).",
+        "  This budget buys 391.7 to 261.1 customers, at a blended CAC of $77 to $115.",
+        "  LTV:CAC runs 195.8:1 to 130.6:1.",
+        "",
+        "--- JSON ---",
+        "{",
+        "  \"model\": \"saas\",",
+        "  \"onlyListedChannels\": false,",
+        "  \"mode\": \"budget\",",
+        "  \"diminishingReturns\": \"moderate\",",
+        "  \"totalSpend\": 30000,",
+        "  \"customers\": 313.3,",
+        "  \"lastCustomerCost\": 120,",
+        "  \"lastCustomerAboveLtv\": false,",
+        "  \"blendedCAC\": 96,",
+        "  \"ltvCac\": 156.67,",
+        "  \"roas\": 62.67,",
+        "  \"cacPaybackMonths\": 0.2,",
+        "  \"pacing\": {",
+        "    \"daysPerMonth\": 30.4,",
+        "    \"weekly\": 6907.89,",
+        "    \"daily\": 986.84",
+        "  },",
+        "  \"range\": {",
+        "    \"pct\": 20,",
+        "    \"isDefault\": true,",
+        "    \"ifCostsLower\": {",
+        "      \"totalSpend\": 30000,",
+        "      \"customers\": 391.7,",
+        "      \"blendedCAC\": 77,",
+        "      \"ltvCac\": 195.83,",
+        "      \"roas\": 78.33,",
+        "      \"cacPaybackMonths\": 0.2",
+        "    },",
+        "    \"ifCostsHigher\": {",
+        "      \"totalSpend\": 30000,",
+        "      \"customers\": 261.1,",
+        "      \"blendedCAC\": 115,",
+        "      \"ltvCac\": 130.56,",
+        "      \"roas\": 52.22,",
+        "      \"cacPaybackMonths\": 0.3",
+        "    }",
+        "  },",
+        "  \"reported\": null,",
+        "  \"placeholderChannels\": [",
+        "    \"Google\",",
+        "    \"LinkedIn\",",
+        "    \"Microsoft\",",
+        "    \"Meta\",",
+        "    \"YouTube\"",
+        "  ],",
+        "  \"ltvCacReference\": {",
+        "    \"figure\": \"LTV:CAC above 3:1\",",
+        "    \"source\": \"David Skok, SaaS Metrics 2.0\",",
+        "    \"url\": \"https://www.forentrepreneurs.com/saas-metrics-2/\"",
+        "  },",
+        "  \"allocation\": [",
+        "    {",
+        "      \"channel\": \"Google\",",
+        "      \"spend\": 0,",
+        "      \"daily\": 0,",
+        "      \"weekly\": 0,",
+        "      \"customers\": 0,",
+        "      \"cac\": null,",
+        "      \"roas\": null,",
+        "      \"marginalCAC\": 625,",
+        "      \"baseCAC\": 625,",
+        "      \"clicks\": 0,",
+        "      \"leads\": 0,",
+        "      \"inputs\": {",
+        "        \"cpc\": 6,",
+        "        \"cvr\": 8,",
+        "        \"l2c\": 12,",
+        "        \"cap\": 30000",
+        "      },",
+        "      \"fromResults\": false,",
+        "      \"observed\": null,",
+        "      \"placeholderInputs\": true,",
+        "      \"placeholderFields\": [",
+        "        \"cpc\",",
+        "        \"cvr\",",
+        "        \"l2c\",",
+        "        \"cap\"",
+        "      ]",
+        "    },",
+        "    {",
+        "      \"channel\": \"LinkedIn\",",
+        "      \"spend\": 0,",
+        "      \"daily\": 0,",
+        "      \"weekly\": 0,",
+        "      \"customers\": 0,",
+        "      \"cac\": null,",
+        "      \"roas\": null,",
+        "      \"marginalCAC\": 500,",
+        "      \"baseCAC\": 500,",
+        "      \"clicks\": 0,",
+        "      \"leads\": 0,",
+        "      \"inputs\": {",
+        "        \"cpc\": 11,",
+        "        \"cvr\": 11,",
+        "        \"l2c\": 20,",
+        "        \"cap\": 15000",
+        "      },",
+        "      \"fromResults\": false,",
+        "      \"observed\": null,",
+        "      \"placeholderInputs\": true,",
+        "      \"placeholderFields\": [",
+        "        \"cpc\",",
+        "        \"cvr\",",
+        "        \"l2c\",",
+        "        \"cap\"",
+        "      ]",
+        "    },",
+        "    {",
+        "      \"channel\": \"Microsoft\",",
+        "      \"spend\": 0,",
+        "      \"daily\": 0,",
+        "      \"weekly\": 0,",
+        "      \"customers\": 0,",
+        "      \"cac\": null,",
+        "      \"roas\": null,",
+        "      \"marginalCAC\": 469,",
+        "      \"baseCAC\": 469,",
+        "      \"clicks\": 0,",
+        "      \"leads\": 0,",
+        "      \"inputs\": {",
+        "        \"cpc\": 4.5,",
+        "        \"cvr\": 8,",
+        "        \"l2c\": 12,",
+        "        \"cap\": 12000",
+        "      },",
+        "      \"fromResults\": false,",
+        "      \"observed\": null,",
+        "      \"placeholderInputs\": true,",
+        "      \"placeholderFields\": [",
+        "        \"cpc\",",
+        "        \"cvr\",",
+        "        \"l2c\",",
+        "        \"cap\"",
+        "      ]",
+        "    },",
+        "    {",
+        "      \"channel\": \"Meta\",",
+        "      \"spend\": 0,",
+        "      \"daily\": 0,",
+        "      \"weekly\": 0,",
+        "      \"customers\": 0,",
+        "      \"cac\": null,",
+        "      \"roas\": null,",
+        "      \"marginalCAC\": 556,",
+        "      \"baseCAC\": 556,",
+        "      \"clicks\": 0,",
+        "      \"leads\": 0,",
+        "      \"inputs\": {",
+        "        \"cpc\": 2.5,",
+        "        \"cvr\": 5,",
+        "        \"l2c\": 9,",
+        "        \"cap\": 45000",
+        "      },",
+        "      \"fromResults\": false,",
+        "      \"observed\": null,",
+        "      \"placeholderInputs\": true,",
+        "      \"placeholderFields\": [",
+        "        \"cpc\",",
+        "        \"cvr\",",
+        "        \"l2c\",",
+        "        \"cap\"",
+        "      ]",
+        "    },",
+        "    {",
+        "      \"channel\": \"YouTube\",",
+        "      \"spend\": 0,",
+        "      \"daily\": 0,",
+        "      \"weekly\": 0,",
+        "      \"customers\": 0,",
+        "      \"cac\": null,",
+        "      \"roas\": null,",
+        "      \"marginalCAC\": 938,",
+        "      \"baseCAC\": 938,",
+        "      \"clicks\": 0,",
+        "      \"leads\": 0,",
+        "      \"inputs\": {",
+        "        \"cpc\": 3,",
+        "        \"cvr\": 4,",
+        "        \"l2c\": 8,",
+        "        \"cap\": 25000",
+        "      },",
+        "      \"fromResults\": false,",
+        "      \"observed\": null,",
+        "      \"placeholderInputs\": true,",
+        "      \"placeholderFields\": [",
+        "        \"cpc\",",
+        "        \"cvr\",",
+        "        \"l2c\",",
+        "        \"cap\"",
+        "      ]",
+        "    },",
+        "    {",
+        "      \"channel\": \"Pinterest\",",
+        "      \"spend\": 30000,",
+        "      \"daily\": 986.84,",
+        "      \"weekly\": 6907.89,",
+        "      \"customers\": 313.3,",
+        "      \"cac\": 96,",
+        "      \"roas\": 62.67,",
+        "      \"marginalCAC\": 120,",
+        "      \"baseCAC\": 75,",
+        "      \"clicks\": 50000,",
+        "      \"leads\": 2000,",
+        "      \"inputs\": {",
+        "        \"cpc\": 0.6,",
+        "        \"cvr\": 4,",
+        "        \"l2c\": 20,",
+        "        \"cap\": 40000",
+        "      },",
+        "      \"fromResults\": false,",
+        "      \"observed\": null,",
+        "      \"placeholderInputs\": false,",
+        "      \"placeholderFields\": []",
+        "    }",
+        "  ]",
+        "}"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "a channel switched to the other way of paying needs that way's inputs",
+      "source": "Dec 6 review: Capterra as pay per click with only a CPC printed $NaN",
+      "args": [
+        "{\"budget\":30000,\"channels\":[{\"key\":\"capterra\",\"model\":\"funnel\",\"cpc\":5},{\"key\":\"google\",\"model\":\"cpl\",\"l2c\":10}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "capterra needs cvr: the B2B SaaS model has no placeholder numbers for Capterra/G2 paid per click.",
+        "google needs cpl: the B2B SaaS model has no placeholder numbers for Google paid per lead.",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "results for a channel the model has no placeholder cap for need a cap",
+      "source": "Dec 6 review: the cap was missing and the fit printed $NaN",
+      "args": [
+        "{\"model\":\"saas\",\"budget\":30000,\"channels\":[{\"key\":\"pinterest\",\"results\":{\"spend\":1500,\"clicks\":900,\"leads\":40,\"customers\":4}}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "pinterest needs cap: the B2B SaaS model has no placeholder numbers for Pinterest paid per click.",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "results too small beside the scale cap to fit a curve are refused",
+      "source": "Dec 6 review: the fitted base CAC came out as 0",
+      "args": [
+        "{\"budget\":30000,\"channels\":[{\"key\":\"google\",\"results\":{\"spend\":0.0001,\"clicks\":1,\"customers\":1,\"months\":36},\"cap\":1000000000000.0}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "google.results: $0.0000028 a month is too small beside the $1,000,000,000,000 scale cap to fit a curve through. Check the spend and the cap.",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "results with figures past the range are each named",
+      "source": "Dec 6 review: figures past the range overflow",
+      "args": [
+        "{\"budget\":30000,\"channels\":[{\"key\":\"google\",\"results\":{\"spend\":1e13,\"clicks\":1e999,\"leads\":5,\"customers\":1,\"revenue\":1e15},\"cap\":1000}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "google.results.revenue is too large to plan with: the most is 1,000,000,000,000 (got 1000000000000000).",
+        "google.results.spend is too large to plan with: the most is 1,000,000,000,000 (got 10000000000000).",
+        "google.results.clicks is too large to plan with: the most is 1,000,000,000,000 (got a number too large to read).",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "a lead-to-customer rate above 100 beside results is named once",
+      "source": "Dec 6 review: a percentage cannot pass 100",
+      "args": [
+        "{\"budget\":30000,\"channels\":[{\"key\":\"google\",\"results\":{\"spend\":5000,\"clicks\":900,\"leads\":80},\"l2c\":150}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "google.l2c is a percentage, so it cannot be more than 100 (got 150).",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "a goal of one customer on a channel with a very large cap is planned, not called out of reach",
+      "source": "Dec 6 review: a reachable goal was reported out of reach",
+      "args": [
+        "{\"mode\":\"goal\",\"customerGoal\":1,\"onlyListedChannels\":true,\"channels\":[{\"key\":\"google\",\"cpc\":1,\"cvr\":10,\"l2c\":10,\"cap\":1000000000000}]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "",
+        "AAJ Paid Media Budget Allocator — your channels only",
+        "Mode: goal  ·  Diminishing returns: moderate (0.8, AAJ's default)",
+        "",
+        "Channel            Spend     %  Per day  Customers      CAC  Marg.CAC  BaseCAC",
+        "------------------------------------------------------------------------------",
+        "Google              $100  100%       $3          1     $100      $100     $100",
+        "------------------------------------------------------------------------------",
+        "BLENDED             $100  100%       $3          1     $100",
+        "",
+        "Not computed, because the input was not given: LTV:CAC (give ltv), ROAS (give acv), CAC payback (give acv and margin).",
+        "",
+        "Pacing: $23 a week and $3 a day in total (month ÷ 30.4, the average days in a month, as Google Ads counts a monthly limit).",
+        "Range: every channel's cost per customer 20% lower or higher than entered (AAJ's default; a what-if, not a forecast).",
+        "  1 customers need $80 to $120 a month.",
+        "",
+        "--- JSON ---",
+        "{",
+        "  \"model\": null,",
+        "  \"onlyListedChannels\": true,",
+        "  \"mode\": \"goal\",",
+        "  \"diminishingReturns\": \"moderate\",",
+        "  \"totalSpend\": 100,",
+        "  \"customers\": 1,",
+        "  \"goalShortfall\": 0,",
+        "  \"lastCustomerCost\": 100,",
+        "  \"lastCustomerAboveLtv\": null,",
+        "  \"blendedCAC\": 100,",
+        "  \"ltvCac\": null,",
+        "  \"roas\": null,",
+        "  \"cacPaybackMonths\": null,",
+        "  \"pacing\": {",
+        "    \"daysPerMonth\": 30.4,",
+        "    \"weekly\": 23.03,",
+        "    \"daily\": 3.29",
+        "  },",
+        "  \"range\": {",
+        "    \"pct\": 20,",
+        "    \"isDefault\": true,",
+        "    \"ifCostsLower\": {",
+        "      \"totalSpend\": 80,",
+        "      \"customers\": 1,",
+        "      \"blendedCAC\": 80,",
+        "      \"ltvCac\": null,",
+        "      \"roas\": null,",
+        "      \"cacPaybackMonths\": null,",
+        "      \"goalShortfall\": 0",
+        "    },",
+        "    \"ifCostsHigher\": {",
+        "      \"totalSpend\": 120,",
+        "      \"customers\": 1,",
+        "      \"blendedCAC\": 120,",
+        "      \"ltvCac\": null,",
+        "      \"roas\": null,",
+        "      \"cacPaybackMonths\": null,",
+        "      \"goalShortfall\": 0",
+        "    }",
+        "  },",
+        "  \"reported\": null,",
+        "  \"placeholderChannels\": [],",
+        "  \"ltvCacReference\": {",
+        "    \"figure\": \"LTV:CAC above 3:1\",",
+        "    \"source\": \"David Skok, SaaS Metrics 2.0\",",
+        "    \"url\": \"https://www.forentrepreneurs.com/saas-metrics-2/\"",
+        "  },",
+        "  \"allocation\": [",
+        "    {",
+        "      \"channel\": \"Google\",",
+        "      \"spend\": 100,",
+        "      \"daily\": 3.29,",
+        "      \"weekly\": 23.03,",
+        "      \"customers\": 1,",
+        "      \"cac\": 100,",
+        "      \"roas\": null,",
+        "      \"marginalCAC\": 100,",
+        "      \"baseCAC\": 100,",
+        "      \"clicks\": 100,",
+        "      \"leads\": 10,",
+        "      \"inputs\": {",
+        "        \"cpc\": 1,",
+        "        \"cvr\": 10,",
+        "        \"l2c\": 10,",
+        "        \"cap\": 1000000000000",
+        "      },",
+        "      \"fromResults\": false,",
+        "      \"observed\": null,",
+        "      \"placeholderInputs\": false,",
+        "      \"placeholderFields\": []",
+        "    }",
+        "  ]",
+        "}"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "the largest figures the engine accepts give finite numbers",
+      "source": "Dec 6 review: the edges of the range",
+      "args": [
+        "{\"mode\":\"budget\",\"budget\":1000000000000,\"onlyListedChannels\":true,\"channels\":[{\"key\":\"google\",\"cpc\":0.0001,\"cvr\":100,\"l2c\":100,\"cap\":1000000000000}]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "",
+        "AAJ Paid Media Budget Allocator — your channels only",
+        "Mode: budget  ·  Diminishing returns: moderate (0.8, AAJ's default)",
+        "",
+        "Channel            Spend     %  Per day  Customers      CAC  Marg.CAC  BaseCAC",
+        "------------------------------------------------------------------------------",
+        "Google         $1,000,000,000,000  100% $32,894,736,842 7,347,333,311,276,488       $0        $0       $0",
+        "------------------------------------------------------------------------------",
+        "BLENDED        $1,000,000,000,000  100% $32,894,736,842 7,347,333,311,276,488       $0",
+        "",
+        "Not computed, because the input was not given: LTV:CAC (give ltv), ROAS (give acv), CAC payback (give acv and margin).",
+        "",
+        "Pacing: $230,263,157,895 a week and $32,894,736,842 a day in total (month ÷ 30.4, the average days in a month, as Google Ads counts a monthly limit).",
+        "Range: every channel's cost per customer 20% lower or higher than entered (AAJ's default; a what-if, not a forecast).",
+        "  This budget buys 9,184,166,639,095,610 to 6,122,777,759,397,074 customers, at a blended CAC of $0 to $0.",
+        "",
+        "--- JSON ---",
+        "{",
+        "  \"model\": null,",
+        "  \"onlyListedChannels\": true,",
+        "  \"mode\": \"budget\",",
+        "  \"diminishingReturns\": \"moderate\",",
+        "  \"totalSpend\": 1000000000000,",
+        "  \"customers\": 7347333311276488,",
+        "  \"lastCustomerCost\": 0,",
+        "  \"lastCustomerAboveLtv\": null,",
+        "  \"blendedCAC\": 0,",
+        "  \"ltvCac\": null,",
+        "  \"roas\": null,",
+        "  \"cacPaybackMonths\": null,",
+        "  \"pacing\": {",
+        "    \"daysPerMonth\": 30.4,",
+        "    \"weekly\": 230263157894.74,",
+        "    \"daily\": 32894736842.11",
+        "  },",
+        "  \"range\": {",
+        "    \"pct\": 20,",
+        "    \"isDefault\": true,",
+        "    \"ifCostsLower\": {",
+        "      \"totalSpend\": 1000000000000,",
+        "      \"customers\": 9184166639095610,",
+        "      \"blendedCAC\": 0,",
+        "      \"ltvCac\": null,",
+        "      \"roas\": null,",
+        "      \"cacPaybackMonths\": null",
+        "    },",
+        "    \"ifCostsHigher\": {",
+        "      \"totalSpend\": 1000000000000,",
+        "      \"customers\": 6122777759397074,",
+        "      \"blendedCAC\": 0,",
+        "      \"ltvCac\": null,",
+        "      \"roas\": null,",
+        "      \"cacPaybackMonths\": null",
+        "    }",
+        "  },",
+        "  \"reported\": null,",
+        "  \"placeholderChannels\": [],",
+        "  \"ltvCacReference\": {",
+        "    \"figure\": \"LTV:CAC above 3:1\",",
+        "    \"source\": \"David Skok, SaaS Metrics 2.0\",",
+        "    \"url\": \"https://www.forentrepreneurs.com/saas-metrics-2/\"",
+        "  },",
+        "  \"allocation\": [",
+        "    {",
+        "      \"channel\": \"Google\",",
+        "      \"spend\": 1000000000000,",
+        "      \"daily\": 32894736842.11,",
+        "      \"weekly\": 230263157894.74,",
+        "      \"customers\": 7347333311276488,",
+        "      \"cac\": 0,",
+        "      \"roas\": null,",
+        "      \"marginalCAC\": 0,",
+        "      \"baseCAC\": 0,",
+        "      \"clicks\": 10000000000000004,",
+        "      \"leads\": 10000000000000004,",
+        "      \"inputs\": {",
+        "        \"cpc\": 0.0001,",
+        "        \"cvr\": 100,",
+        "        \"l2c\": 100,",
+        "        \"cap\": 1000000000000",
+        "      },",
+        "      \"fromResults\": false,",
+        "      \"observed\": null,",
+        "      \"placeholderInputs\": false,",
+        "      \"placeholderFields\": []",
+        "    }",
+        "  ]",
+        "}"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "rates of exactly 100 and a margin of 100 are accepted",
+      "source": "Dec 6 review: the edges of the range",
+      "args": [
+        "{\"mode\":\"cac\",\"cacTarget\":700,\"acv\":6000,\"margin\":100,\"onlyListedChannels\":true,\"channels\":[{\"key\":\"linkedin\",\"cpc\":11,\"cvr\":100,\"l2c\":100,\"cap\":15000},{\"key\":\"capterra\",\"model\":\"cpl\",\"cpl\":90,\"l2c\":22,\"cap\":8000}]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "",
+        "AAJ Paid Media Budget Allocator — your channels only",
+        "Mode: cac  ·  Diminishing returns: moderate (0.8, AAJ's default)",
+        "",
+        "Channel            Spend     %  Per day  Customers      CAC  Marg.CAC  BaseCAC   ROAS",
+        "-------------------------------------------------------------------------------------",
+        "LinkedIn       $1,174,432   99%  $38,633    7,079.3     $166      $700      $11 36.17x",
+        "Capterra/G2       $7,111    1%     $234       13.1     $542      $700     $409 11.08x",
+        "-------------------------------------------------------------------------------------",
+        "BLENDED        $1,181,543  100%  $38,867    7,092.4     $167                    36.02x",
+        "",
+        "ROAS 36x   ·   CAC payback 0.3 mo",
+        "Not computed, because the input was not given: LTV:CAC (give ltv).",
+        "",
+        "Pacing: $272,066 a week and $38,867 a day in total (month ÷ 30.4, the average days in a month, as Google Ads counts a monthly limit).",
+        "Range: every channel's cost per customer 20% lower or higher than entered (AAJ's default; a what-if, not a forecast).",
+        "  The $700 target supports $1,484,116 to $979,827 of spend, for 9,347.8 to 5,647.7 customers.",
+        "",
+        "--- JSON ---",
+        "{",
+        "  \"model\": null,",
+        "  \"onlyListedChannels\": true,",
+        "  \"mode\": \"cac\",",
+        "  \"diminishingReturns\": \"moderate\",",
+        "  \"totalSpend\": 1181543,",
+        "  \"customers\": 7092.4,",
+        "  \"lastCustomerCost\": 700,",
+        "  \"lastCustomerAboveLtv\": null,",
+        "  \"blendedCAC\": 167,",
+        "  \"ltvCac\": null,",
+        "  \"roas\": 36.02,",
+        "  \"cacPaybackMonths\": 0.3,",
+        "  \"pacing\": {",
+        "    \"daysPerMonth\": 30.4,",
+        "    \"weekly\": 272065.81,",
+        "    \"daily\": 38866.54",
+        "  },",
+        "  \"range\": {",
+        "    \"pct\": 20,",
+        "    \"isDefault\": true,",
+        "    \"ifCostsLower\": {",
+        "      \"totalSpend\": 1484116,",
+        "      \"customers\": 9347.8,",
+        "      \"blendedCAC\": 159,",
+        "      \"ltvCac\": null,",
+        "      \"roas\": 37.79,",
+        "      \"cacPaybackMonths\": 0.3",
+        "    },",
+        "    \"ifCostsHigher\": {",
+        "      \"totalSpend\": 979827,",
+        "      \"customers\": 5647.7,",
+        "      \"blendedCAC\": 173,",
+        "      \"ltvCac\": null,",
+        "      \"roas\": 34.58,",
+        "      \"cacPaybackMonths\": 0.3",
+        "    }",
+        "  },",
+        "  \"reported\": null,",
+        "  \"placeholderChannels\": [],",
+        "  \"ltvCacReference\": {",
+        "    \"figure\": \"LTV:CAC above 3:1\",",
+        "    \"source\": \"David Skok, SaaS Metrics 2.0\",",
+        "    \"url\": \"https://www.forentrepreneurs.com/saas-metrics-2/\"",
+        "  },",
+        "  \"allocation\": [",
+        "    {",
+        "      \"channel\": \"LinkedIn\",",
+        "      \"spend\": 1174432,",
+        "      \"daily\": 38632.63,",
+        "      \"weekly\": 270428.38,",
+        "      \"customers\": 7079.3,",
+        "      \"cac\": 166,",
+        "      \"roas\": 36.17,",
+        "      \"marginalCAC\": 700,",
+        "      \"baseCAC\": 11,",
+        "      \"clicks\": 106767,",
+        "      \"leads\": 106767,",
+        "      \"inputs\": {",
+        "        \"cpc\": 11,",
+        "        \"cvr\": 100,",
+        "        \"l2c\": 100,",
+        "        \"cap\": 15000",
+        "      },",
+        "      \"fromResults\": false,",
+        "      \"observed\": null,",
+        "      \"placeholderInputs\": false,",
+        "      \"placeholderFields\": []",
+        "    },",
+        "    {",
+        "      \"channel\": \"Capterra/G2\",",
+        "      \"spend\": 7111,",
+        "      \"daily\": 233.92,",
+        "      \"weekly\": 1637.43,",
+        "      \"customers\": 13.1,",
+        "      \"cac\": 542,",
+        "      \"roas\": 11.08,",
+        "      \"marginalCAC\": 700,",
+        "      \"baseCAC\": 409,",
+        "      \"clicks\": null,",
+        "      \"leads\": 79,",
+        "      \"inputs\": {",
+        "        \"cpl\": 90,",
+        "        \"l2c\": 22,",
+        "        \"cap\": 8000",
+        "      },",
+        "      \"fromResults\": false,",
+        "      \"observed\": null,",
+        "      \"placeholderInputs\": false,",
+        "      \"placeholderFields\": []",
+        "    }",
+        "  ]",
+        "}"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "a rate of 0 beside results is named once, not twice",
+      "source": "Dec 6 review: the run also said the results give an l2c that rounds to 0",
+      "args": [
+        "{\"budget\":30000,\"channels\":[{\"key\":\"google\",\"results\":{\"spend\":5000,\"clicks\":900,\"leads\":80},\"l2c\":0}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "google.l2c must be a number above 0.",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "a long wrong entry is shown cut short",
+      "source": "Dec 6 review: a wrong value is shown back, not dumped",
+      "args": [
+        "{\"budget\":1000,\"channels\":[[\"google\",\"meta\",\"linkedin\",\"microsoft\",\"youtube\",\"tiktok\",\"amazon\",\"capterra\"]]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "channels[0] must be a channel, such as {\"key\": \"google\", \"cpc\": 6, \"cvr\": 8, \"l2c\": 12, \"cap\": 30000} (got [\"google\",\"meta\",\"linkedin\",\"microsoft\",\"youtube\",\"tiktok...).",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }
