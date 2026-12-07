@@ -1,7 +1,7 @@
 ---
 name: pipeline-and-forecast
 description: >-
-  Use when the user wants to forecast sales or check pipeline health — whether
+  Use when the user wants to forecast sales or check pipeline health: whether
   there's enough pipeline to hit the number and what's likely to close. Also use
   when the user mentions sales forecast, pipeline coverage, weighted pipeline,
   quota attainment, pipeline gap, commit vs best case, coverage ratio, or "will
@@ -18,7 +18,7 @@ metadata:
   difficulty: Intermediate
   card: >-
     Weights pipeline by stage and says whether coverage is real.
-  version: 1.2.1
+  version: 1.3.0
   sprint: unit-economics-retention
   topic: sales-pipeline
   secondary_topics: [analytics-budget]
@@ -34,7 +34,7 @@ metadata:
 
 # Pipeline & Forecast
 
-See whether the pipeline can actually hit the target — weighted forecast, coverage, the gap, and how much new pipeline to build.
+See whether the pipeline can actually hit the target: weighted forecast, coverage, the gap, and how much new pipeline to build.
 
 ## When to use
 
@@ -50,7 +50,7 @@ When forecasts are sandbagged or wishful and you want a grounded number, when yo
 
 Start from what has already closed won, and weight the open pipeline by real stage probabilities to get an expected forecast. Then compare open pipeline to what is left to close as a coverage ratio against what your own win rate requires (1 ÷ win rate: arithmetic, not a borrowed benchmark). With close dates and a period end, a deal dated after the period is left out and reported on its own line, and a deal whose date has passed is counted and flagged. Separate commit (near-certain) from best case (everything open) so the number is honest, and name the lever. If half or more of the pipeline sits in early stages, advance existing deals first, because new pipeline enters at the first stage and mostly closes next quarter; build pipeline if coverage is thin and the pipeline isn't top-heavy; improve conversion if coverage is fine but the forecast is short. A weighted forecast that clears the target with little commit is on track only on average, not committed.
 
-A weighted forecast is an average, and a pipeline of a few large deals rarely lands on its average. So with one row per deal the engine also works out the chance of reaching the target: the probability that the deals that close add up to what is left, with each deal closing on its own at its probability. It is worked out from the combinations of outcomes, not simulated, so the same input always gives the same answer. Up to 20 uncertain deals give an exact figure. A larger pipeline gives an exact figure when its amounts fit a 100,000-step table of their common unit, and otherwise a range that contains the exact figure; the output says which. Deals that depend on the same budget or the same champion move together, which makes the real spread wider than the figure suggests; say so when you report it.
+A weighted forecast is an average, and a pipeline of a few large deals rarely lands on its average. So with one row per deal the engine also works out the chance of reaching the target: the probability that the deals that close add up to what is left, with each deal closing on its own at its probability. It is worked out from the combinations of outcomes, not simulated, so the same input always gives the same answer. Up to 20 uncertain deals give an exact figure. A larger pipeline gives an exact figure when its amounts fit a table of their common unit, and otherwise a range that contains the exact figure; the output says which. The range is the tightest of three proved bounds: the table with every amount rounded down and then up, Hoeffding's inequality (W. Hoeffding, 1963), and the Berry-Esseen inequality with a constant of 0.56 (I. G. Shevtsova, 2013, proves 0.5583). The work is capped, so thousands of deals are answered at once. When the range would be wider than 20 points, the engine prints "not worked out" in place of a figure. It prints "0%" or "100%" only when that is certain; otherwise the ends read "under 1%" and "over 99%". Deals that depend on the same budget or the same champion move together, which makes the real spread wider than the figure suggests; say so when you report it.
 
 ## Workflow
 
@@ -87,7 +87,10 @@ With no closed won figure, closed won is 0 and every line is the same as before 
 ```bash
 node .agents/skills/pipeline-and-forecast/resources/forecast.js --input=pipeline.json
 node .agents/skills/pipeline-and-forecast/resources/forecast.js  # built-in demo
+node .agents/skills/pipeline-and-forecast/resources/forecast.js --help
 ```
+Anything else on the command line stops with a message. The engine never answers a mistyped command with the demo's figures.
+
 Input JSON: `{ "target": 500000, "winRate": 0.25, "stageProbabilities": { "Proposal": 0.5, ... }, "deals": [ { "name": "Prospect A", "amount": 60000, "stage": "Proposal", "closeDate": "2026-12-18" } ] }`. In place of `winRate`, you can give `wonDeals` and `lostDeals`, the deals closed won and closed lost over the same past period, and the engine works out the win rate; use this when the counts come from a CRM.
 
 Optional inputs, all added in 1.1.0. Leave them out and the output is the same as before, with new lines after the gap.
@@ -106,6 +109,16 @@ Optional inputs, all added in 1.1.0. Leave them out and the output is the same a
 
 It prints the weighted forecast, commit vs best case, the early-stage share, coverage ratio with a healthy/thin flag, the gap, the new pipeline needed, wins needed and deals to add, the chance of reaching the target, the largest deals by weight with the forecast without each, and the recommended lever, then the same figures as a `--- JSON ---` block. Use these exact numbers; don't restate them from memory.
 
+Limits, added in 1.3.0:
+
+- **Money is read to the cent and compared to the cent.** A forecast within half a cent of the target is on target. A figure a few cents off the target is printed to the cent, so it never reads as the target itself.
+- **`target` and `averageDealSize`** are from 1 to 1,000,000,000,000. Amounts and `closedWon` are from 0 to the same ceiling.
+- **The win rate and each funnel rate** are 0.0001 (0.01%) or more.
+- **Every deal is an object with a stage or its own probability.** A row that is not a deal is refused by its place in the list. A deal with no stage is refused by name.
+- **Stage names** match whatever their capitals and spacing. Two stages that differ only in that are refused.
+- **A deal's name is printed on one line.** Line breaks and runs of spaces become one space, and a name longer than 80 characters is cut.
+- **A share that sits just off a threshold** is printed with the decimals that show which side it is on: an early-stage share of 49.96% never reads 50%, and thin coverage never reads the same as the coverage needed.
+
 ## Reference
 
 The forecast engine and its input shape live in `resources/forecast.js`. Stage probabilities should come from `sales-process-design` or historical conversion data.
@@ -117,7 +130,7 @@ The forecast engine and its input shape live in `resources/forecast.js`. Stage p
 - **Coverage ratio** against what is left to close, with a healthy/thin flag.
 - **Gap to target**, **new pipeline needed** at the current win rate, and the **wins needed** at the average deal size.
 - With a `funnel`: the **SQLs, MQLs and leads** the deals to add need, and the **rate that saves the most** at the top. Say that new leads take a full sales cycle to close, so for this period a rate usually moves the number sooner than more leads.
-- The **chance of reaching the target**, with its assumption in the same sentence: each deal closes on its own.
+- The **chance of reaching the target**, with its assumption in the same sentence: each deal closes on its own. It is one figure, a range, or "not worked out"; report it as printed and do not narrow a range yourself.
 - The **flags**: deals after the period, deals with no close date, deals whose close date has passed. The engine names up to ten deals behind each, largest first; report them as printed and do not work out from the dates which deals are meant.
 - The **largest deals by weight**, and what the forecast is without each.
 - The **recommended lever**: advance deals, build pipeline or improve conversion.
@@ -126,7 +139,7 @@ The forecast engine and its input shape live in `resources/forecast.js`. Stage p
 
 ## Guardrails & common mistakes
 
-- **Probabilities must come from real conversion history.** Flag clearly when they're assumed — an optimistic forecast is just a wish.
+- **Probabilities must come from real conversion history.** Flag clearly when they're assumed: an optimistic forecast is just a wish.
 - **Keep commit and best case separate.** Reporting only the upside is how forecasts miss.
 - **Fit the coverage to the win rate.** The common 3× rule of thumb assumes about a one-in-three win rate; at a 10% win rate you need about 10×.
 - **Mark assumed inputs as assumptions** so no one mistakes the model for a promise.
@@ -137,7 +150,7 @@ The forecast engine and its input shape live in `resources/forecast.js`. Stage p
 
 ## Related AAJ resources
 
-- AAJ tools — https://aajconsult.com/tools.
+- AAJ tools: https://aajconsult.com/tools.
 
 ## Related skills
 

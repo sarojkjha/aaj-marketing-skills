@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * forecast.js — AAJ · pipeline-and-forecast
+ * forecast.js: the AAJ pipeline-and-forecast engine
  *
  * Weighted sales forecast + pipeline health.
  *   weighted forecast = closed won + Σ amount × stageProbability
@@ -17,9 +17,12 @@
  *                       exactly, not simulated, so it is the same on every run.
  *
  * Usage:
- *   node forecast.js                  # built-in demo
+ *   node forecast.js                  # built-in demo (also: --demo)
  *   node forecast.js --input=pipeline.json
  *   node forecast.js '<json>'
+ *   node forecast.js --help
+ *   Anything else on the command line stops with a message: the engine never
+ *   answers a mistyped command with the demo's figures.
  *
  * Input JSON shape:
  *   {
@@ -65,6 +68,16 @@
  *                    also shows, for the win rate and each rate given, how many fewer
  *                    at the top of the funnel 5 more points on that one rate would need.
  *   Dates are YYYY-MM-DD. A longer ISO timestamp is read by its first ten characters.
+ *
+ *   Limits (added in 1.3.0). Money is read to the cent and compared to the cent, so a
+ *   forecast within half a cent of the target is on target. "target" and
+ *   "averageDealSize" are from 1 to 1,000,000,000,000; amounts and "closedWon" are from
+ *   0 to the same ceiling. The win rate and each funnel rate are 0.0001 (0.01%) or more.
+ *   A deal's name is printed on one line: line breaks and runs of spaces become one
+ *   space, and a name longer than 80 characters is cut.
+ *   The chance is exact for up to 20 uncertain deals, and for more when the amounts fit
+ *   a table. Past that it is a range. The work is capped, so with thousands of deals the
+ *   range can be wide; past 20 points wide it is not printed.
  *
  * Recommended lever (first match wins):
  *   weighted ≥ target, commit ≥ target  -> ON TRACK
@@ -126,6 +139,23 @@ const FLAG_DEALS = 10;
 const CHANCE_EXACT_DEALS = 20;
 /** Past that, the chance is a table of at most this many steps: exact when the amounts fit, a range when they do not. */
 const CHANCE_STEPS = 100000;
+/** The table's work, deals times steps, is capped so the answer comes back in well under a second. */
+const CHANCE_WORK = 4e7;
+/** The Berry-Esseen constant for terms that are not alike: at most 0.5583 (Shevtsova, 2013). */
+const BERRY_ESSEEN = 0.56;
+/** The most formula 26.2.17 of Abramowitz and Stegun can be off by. */
+const NORMAL_ERROR = 7.5e-8;
+/** A range wider than this many points says nothing useful, so it is not printed. */
+const CHANCE_MAX_SPREAD = 0.2;
+/** Money: the ceiling for any one figure given, and the floor for the target and the average deal. */
+const MAX_AMOUNT = 1e12;
+const MIN_TARGET = 1;
+/** The win rate and each funnel rate: 0.01% or more. Below that a count runs to more digits than a float holds. */
+const MIN_RATE = 0.0001;
+/** A count past this is not printed digit by digit. */
+const MAX_COUNT = 1e15;
+/** A deal's name is cut at this many characters. */
+const NAME_MAX = 80;
 
 function parseArgs(argv) {
   const out = {};
@@ -136,19 +166,73 @@ function parseArgs(argv) {
   return out;
 }
 
+const EN = "en-US";
+/** Whole cents. Every money comparison is made on these, so $499,999.996 and $500,000 are the same figure. */
+const cents = (n) => Math.round(n * 100);
+/** a covers b, to the cent. */
+const covers = (a, b) => cents(a) >= cents(b);
+/** Whole dollars, or dollars and cents under a dollar, so a real amount never reads "$0". */
 function money(n) {
-  return "$" + Math.round(n).toLocaleString("en-US");
+  const c = cents(n);
+  if (c === 0) return n > 0 ? "under $0.01" : "$0";
+  const sign = c < 0 ? "-" : "", a = Math.abs(c);
+  return sign + "$" + (a < 100 ? (a / 100).toFixed(2) : Math.round(a / 100).toLocaleString(EN));
 }
-const pct = (x) => Math.round(x * 100) + "%";
+/** To the cent, always: for a figure set beside another that reads the same in whole dollars. */
+const moneyExact = (n) => (cents(n) < 0 ? "-" : "") + "$" + (Math.abs(cents(n)) / 100).toLocaleString(EN, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+/** A figure said to differ from `ref`: to the cent when the two would read the same in whole dollars. */
+const moneyBeside = (n, ref) => (cents(n) !== cents(ref) && money(n) === money(ref) ? moneyExact(n) : money(n));
+/**
+ * A share as a whole percent. When rounding would land it on one of `marks` (percent values
+ * that mean something: 0, 100, a threshold) although it is not there, it gets the decimals
+ * that show which side it is on. 0.4996 with a mark at 50 reads "49.96%", never "50%".
+ * Closer than four decimals can show, it reads "just under 50%" or "just over 50%".
+ * `tol` is the allowance of the comparison the caller makes at the mark (atLeast's, for a
+ * ratio of sums), so the text and the verdict always fall on the same side. Left out, the
+ * share is at the mark only when it equals it.
+ */
+function pct(x, marks, tol) {
+  const v = x * 100, whole = Math.round(v);
+  for (const m of marks || [0, 100]) {
+    if (whole !== m) continue;
+    const at = m / 100;
+    if (Math.abs(x - at) <= (tol || 0) * Math.max(1, Math.abs(x), at)) continue;
+    const gap = Math.abs(v - m), digits = gap > 0 ? Math.ceil(-Math.log10(gap)) + 1 : 99;
+    if (digits > 4) return (x < at ? "just under " : "just over ") + m + "%";
+    return v.toLocaleString(EN, { maximumFractionDigits: digits }) + "%";
+  }
+  return (whole === 0 ? 0 : whole).toLocaleString(EN) + "%";
+}
+/** The allowance in atLeast, for a share that is a ratio of two sums. */
+const RATIO_TOL = 1e-12;
+/** Two figures that differ, each with `unit`, with enough decimals (from `start`) to show that they do. */
+function pair(a, b, start, unit, same) {
+  let d = start;
+  const f = (n) => n.toLocaleString(EN, { minimumFractionDigits: d, maximumFractionDigits: d });
+  while (!same && d < 12 && f(a) === f(b)) d++;
+  return [f(a) + unit, f(b) + unit];
+}
+const count = (n) => n.toLocaleString(EN);
 const r2 = (n) => Math.round(n * 100) / 100;
 const r4 = (n) => Math.round(n * 1e4) / 1e4;
-const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+const plural = (n, word) => count(n) + " " + word + (n === 1 ? "" : "s");
+/** "1 deal has" / "3 deals have". */
+const have = (n, word) => plural(n, word) + (n === 1 ? " has" : " have");
+/** A deal's name as it is printed: one line, single spaces, cut at NAME_MAX. Anything that is not text or a number is unnamed. */
+function label(name) {
+  const t = typeof name === "number" && Number.isFinite(name) ? String(name)
+    : typeof name === "string" ? name.replace(/[\u0000-\u001f\u007f\u2028\u2029\s]+/g, " ").trim() : "";
+  if (!t) return "(unnamed)";
+  return t.length > NAME_MAX ? t.slice(0, NAME_MAX - 1) + "\u2026" : t;
+}
+/** Up to ten names from a list of deals, quoted, for a message. */
+const names = (list) => list.slice(0, 10).map((d) => JSON.stringify(label(d && d.name))).join(", ") + (list.length > 10 ? ", \u2026" : "");
 /**
  * a ≥ b, within one part in a trillion. Sums of amounts with cents pick up noise in the last
  * digit, and without this a figure that equals its threshold on paper could be marked short of
  * it. The allowance is far below a cent on any pipeline, so it never hides a real shortfall.
  */
-const atLeast = (a, b) => a >= b - 1e-12 * Math.max(1, Math.abs(a), Math.abs(b));
+const atLeast = (a, b) => a >= b - RATIO_TOL * Math.max(1, Math.abs(a), Math.abs(b));
 
 /** "2026-12-18" or a longer ISO timestamp -> "2026-12-18"; anything else, or a date that does not exist, -> null. */
 function dateOf(v) {
@@ -161,6 +245,14 @@ function dateOf(v) {
   return m[1] + "-" + m[2] + "-" + m[3];
 }
 const dayNumber = (iso) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) / 86400000;
+
+/** The normal curve's share at or below z. Abramowitz and Stegun 26.2.17: off by less than NORMAL_ERROR. */
+function normalCdf(z) {
+  const x = Math.abs(z), t = 1 / (1 + 0.2316419 * x);
+  const poly = t * (0.319381530 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+  const upper = Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI) * poly;
+  return z >= 0 ? 1 - upper : upper;
+}
 
 function gcd(a, b) {
   while (b) { const t = a % b; a = b; b = t; }
@@ -176,20 +268,39 @@ function gcd(a, b) {
  *    while the table fits in CHANCE_STEPS steps (low = high). With too many distinct
  *    amounts for that, amounts are rounded down for `low` and up for `high` on a coarser
  *    grid, so the true chance lies between the two.
+ *  - The table's work (deals times steps) is capped at CHANCE_WORK, so the answer is quick
+ *    however many deals there are. With thousands of deals the grid is coarser and the
+ *    range wider, so the range is also held inside two proved bounds for deals that
+ *    close on their own, and the tightest of the three is kept:
+ *      Hoeffding's inequality (W. Hoeffding, "Probability inequalities for sums of bounded
+ *      random variables", J. Amer. Statist. Assoc. 58, 1963): the chance of landing t or
+ *      more above the weighted total, or t or more below it, is at most
+ *      exp(-2 t^2 / sum of amounts squared).
+ *      The Berry-Esseen inequality: the chance differs from the normal curve's by at most
+ *      C x (sum of each deal's third absolute central moment) / (standard deviation)^3.
+ *      C does not exceed 0.5583 for terms that are not alike (I. G. Shevtsova, Informatika
+ *      i Ee Primeneniya 7:1, 2013); the engine uses 0.56. The normal curve is formula
+ *      26.2.17 of Abramowitz and Stegun (1964), whose error of under 0.000000075 is added
+ *      to the bound.
+ *    So thousands of deals still get a narrow range.
+ * 0 and 1 are returned only when they are certain: no uncertain deal is needed, or every deal
+ * together falls short. Otherwise every uncertain deal can close and every one can fail, so the
+ * chance lies strictly between the two, and sums that drift to 0 or past 1 are pulled back inside.
  */
 function chanceOfReaching(items, needed) {
   if (!(needed > 0)) return { low: 1, high: 1, exact: true };
   let sure = 0;
   const open = [];
   for (const it of items) {
-    const cents = Math.round(it.amount * 100);
-    if (!(cents > 0) || !(it.p > 0)) continue;
-    if (it.p >= 1) sure += cents; else open.push({ cents, p: it.p });
+    const c = cents(it.amount);
+    if (!(c > 0) || !(it.p > 0)) continue;
+    if (it.p >= 1) sure += c; else open.push({ cents: c, p: it.p });
   }
-  const need = Math.ceil(needed * 100 - 1e-6) - sure;
+  const need = cents(needed) - sure;
   if (need <= 0) return { low: 1, high: 1, exact: true };
   const total = open.reduce((a, d) => a + d.cents, 0);
   if (total < need) return { low: 0, high: 0, exact: true };
+  const inside = (p) => Math.min(1 - Number.EPSILON / 2, Math.max(Number.MIN_VALUE, p));
 
   if (open.length <= CHANCE_EXACT_DEALS) {
     // Largest first, so a branch is settled early: once the sum is there every later outcome
@@ -202,7 +313,7 @@ function chanceOfReaching(items, needed) {
       if (sum + rest[i] < need) return 0;
       return walk(i + 1, sum + d[i].cents, prob * d[i].p) + walk(i + 1, sum, prob * (1 - d[i].p));
     };
-    const p = walk(0, 0, 1);
+    const p = inside(walk(0, 0, 1));
     return { low: p, high: p, exact: true };
   }
 
@@ -224,14 +335,31 @@ function chanceOfReaching(items, needed) {
     }
     return dp[threshold];
   };
+  const steps = Math.max(1, Math.min(CHANCE_STEPS, Math.floor(CHANCE_WORK / open.length)));
   const g = open.reduce((a, d) => gcd(a, d.cents), 0);
-  if (Math.ceil(need / g) <= CHANCE_STEPS) {
-    const p = tail(open.map((d) => d.cents / g), Math.ceil(need / g));
+  if (Math.ceil(need / g) <= steps) {
+    const p = inside(tail(open.map((d) => d.cents / g), Math.ceil(need / g)));
     return { low: p, high: p, exact: true };
   }
-  const step = Math.ceil(need / CHANCE_STEPS);
-  const low = tail(open.map((d) => Math.floor(d.cents / step)), Math.ceil(need / step));
-  const high = tail(open.map((d) => Math.ceil(d.cents / step)), Math.max(1, Math.floor(need / step)));
+  const step = Math.ceil(need / steps);
+  let low = tail(open.map((d) => Math.floor(d.cents / step)), Math.ceil(need / step));
+  let high = tail(open.map((d) => Math.ceil(d.cents / step)), Math.max(1, Math.floor(need / step)));
+  // Hoeffding's inequality bounds the same chance from the other direction.
+  let mean = 0, squares = 0, variance = 0, third = 0;
+  for (const d of open) {
+    const q = d.p * (1 - d.p);
+    mean += d.cents * d.p;
+    squares += d.cents * d.cents;
+    variance += d.cents * d.cents * q;
+    third += d.cents * d.cents * d.cents * q * (d.p * d.p + (1 - d.p) * (1 - d.p));
+  }
+  const bound = Math.exp(-2 * (need - mean) * (need - mean) / squares);
+  if (need > mean) high = Math.min(high, bound); else if (need < mean) low = Math.max(low, 1 - bound);
+  // Berry-Esseen: how far the chance can sit from the normal curve's.
+  const sd = Math.sqrt(variance), off = BERRY_ESSEEN * third / (variance * sd) + NORMAL_ERROR;
+  const normal = 1 - normalCdf((need - mean) / sd);
+  low = Math.max(low, normal - off); high = Math.min(high, normal + off);
+  low = inside(low); high = inside(high);
   return { low: Math.min(low, high), high: Math.max(low, high), exact: false };
 }
 
@@ -248,6 +376,10 @@ const FUNNEL = [
 const low = (stage) => (stage === "Leads" ? "leads" : stage);
 /** How much one rate moves in the what-if: 5 points. */
 const LEVER_STEP = 0.05;
+/** Percent values a share must not be rounded onto: none, the early-stage threshold, all. */
+const SHARE_MARKS = [0, EARLY_SHARE_ADVANCE * 100, 100];
+/** The same for a deal's probability: the early and commit thresholds. */
+const PROB_MARKS = [0, EARLY_PROB * 100, COMMIT_PROB * 100, 100];
 
 /**
  * Checks the input in a fixed order and returns { error: [lines] } on the first problem, or
@@ -256,21 +388,35 @@ const LEVER_STEP = 0.05;
 function prepare(cfg) {
   const fail = (...lines) => ({ error: lines });
   const blank = (v) => v === undefined || v === null || v === "";
+  const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
   // CRM APIs (HubSpot among them) return amounts as text: "60000" is accepted.
   const asNumber = (v) => (typeof v === "string" && v.trim() !== "" && Number.isFinite(Number(v)) ? Number(v) : v);
-  const hasCounts = cfg && (cfg.wonDeals !== undefined || cfg.lostDeals !== undefined);
-  const hasDeals = cfg && Array.isArray(cfg.deals);
-  const hasTotals = cfg && cfg.stageTotals && typeof cfg.stageTotals === "object" && !Array.isArray(cfg.stageTotals);
+  const SHAPE = 'Give "target" (number), "winRate" (0-1) or "wonDeals" and "lostDeals" (counts), "stageProbabilities" ({stage: 0-1}) and "deals" ([{name, amount, stage}]) or "stageTotals" ({stage: amount}).';
+  if (!isObj(cfg)) return fail(SHAPE);
+  const hasCounts = cfg.wonDeals !== undefined || cfg.lostDeals !== undefined;
+  const hasDeals = Array.isArray(cfg.deals);
+  const hasTotals = isObj(cfg.stageTotals);
+  // A row that is not a deal (a blank line in an export, a bare number) is named by its place in the list.
+  if (hasDeals) {
+    const notDeals = cfg.deals.map((d, i) => (isObj(d) ? 0 : i + 1)).filter(Boolean);
+    if (notDeals.length) {
+      return fail(`${plural(notDeals.length, "row")} in "deals" ${notDeals.length === 1 ? "is not a deal: row" : "are not deals: rows"} ${notDeals.slice(0, 10).join(", ")}${notDeals.length > 10 ? ", \u2026" : ""}.`,
+        'Each deal is { "name", "amount", "stage" }. Take the row out, or fill it in.');
+    }
+  }
   // Stage probabilities can be left out only when every deal carries its own.
-  const allOwn = hasDeals && cfg.deals.length > 0 && cfg.deals.every((d) => d && typeof d === "object" && !blank(d.probability));
-  if (hasDeals && !cfg.stageProbabilities && !allOwn && cfg.deals.some((d) => d && typeof d === "object" && !blank(d.probability))) {
-    const without = cfg.deals.filter((d) => !(d && typeof d === "object" && !blank(d.probability)));
+  const allOwn = hasDeals && cfg.deals.length > 0 && cfg.deals.every((d) => !blank(d.probability));
+  if (hasDeals && !cfg.stageProbabilities && !allOwn && cfg.deals.some((d) => !blank(d.probability))) {
+    const without = cfg.deals.filter((d) => blank(d.probability));
     return fail(
-      `${without.length} deal(s) have no "probability" of their own: ${without.slice(0, 10).map((d) => JSON.stringify((d && d.name) || "(unnamed)")).join(", ")}${without.length > 10 ? ", …" : ""}.`,
+      `${have(without.length, "deal")} no "probability" of ${without.length === 1 ? "its" : "their"} own: ${names(without)}.`,
       'Give each one a "probability" (0-1), or give "stageProbabilities" for their stages.');
   }
-  if (!cfg || (!hasDeals && !hasTotals) || (!cfg.stageProbabilities && !allOwn) || typeof cfg.target !== "number" || (typeof cfg.winRate !== "number" && !hasCounts)) {
-    return fail('Give "target" (number), "winRate" (0-1) or "wonDeals" and "lostDeals" (counts), "stageProbabilities" ({stage: 0-1}) and "deals" ([{name, amount, stage}]) or "stageTotals" ({stage: amount}).');
+  if ((!hasDeals && !hasTotals) || (!cfg.stageProbabilities && !allOwn) || typeof cfg.target !== "number" || (typeof cfg.winRate !== "number" && !hasCounts)) {
+    return fail(SHAPE);
+  }
+  if (cfg.stageProbabilities !== undefined && cfg.stageProbabilities !== null && !isObj(cfg.stageProbabilities)) {
+    return fail('"stageProbabilities" is each stage with its probability: { "Proposal": 0.5, "Negotiation": 0.75 }.');
   }
   const unknownKeys = Object.keys(cfg).filter((k) => !KNOWN.includes(k));
   if (unknownKeys.length) {
@@ -290,24 +436,40 @@ function prepare(cfg) {
     if (cfg.wonDeals === 0) return fail("No deals were won in that period, so there is no win rate to plan with. Use a longer period.");
     winRate = cfg.wonDeals / (cfg.wonDeals + cfg.lostDeals);
     winFrom = { won: cfg.wonDeals, closed: cfg.wonDeals + cfg.lostDeals };
+    if (winRate < MIN_RATE) return fail(`${count(winFrom.won)} won of ${count(winFrom.closed)} closed is a win rate under 0.01%. Check the counts.`);
   }
-  const target = cfg.target;
   const stageProbabilities = cfg.stageProbabilities || {};
   // Match stage names ignoring case and surrounding spaces; stop on any that still
-  // don't match rather than counting those deals at 0%.
-  const stageKey = {};
-  for (const k of Object.keys(stageProbabilities)) stageKey[String(k).trim().toLowerCase()] = k;
+  // don't match rather than counting those deals at 0%. A Map, so a stage called
+  // "constructor" is a stage and not a property of every object.
+  const stageKey = new Map();
+  for (const k of Object.keys(stageProbabilities)) {
+    const key = String(k).trim().toLowerCase();
+    if (stageKey.has(key)) {
+      return fail(`Two stages have the same name once capitals and spaces are set aside: ${JSON.stringify(stageKey.get(key))} and ${JSON.stringify(k)}.`,
+        "Keep one, so every deal in that stage gets one probability.");
+    }
+    stageKey.set(key, k);
+  }
   // One row per deal, or one row per stage total: the arithmetic below is the same.
   const deals = hasDeals
     ? cfg.deals.map((d) => Object.assign({}, d))
     : Object.keys(cfg.stageTotals).map((k) => ({ name: k, amount: cfg.stageTotals[k], stage: k }));
-  const rows = hasDeals ? "deal(s)" : "stage total(s)";
+  const row = hasDeals ? "deal" : "stage total";
   // A deal's own probability takes the place of its stage's, so its stage need not be a known one.
   for (const d of deals) d.probability = hasDeals && !blank(d.probability) ? asNumber(d.probability) : null;
-  const unmatched = new Set();
+  // A stage is text, or a number as some exports write it. Anything else is no stage.
+  const stageText = (v) => (typeof v === "string" ? v.trim() : typeof v === "number" && Number.isFinite(v) ? String(v) : "");
+  const unmatched = new Set(), noStage = [];
   for (const d of deals) {
-    const k = stageKey[String(d.stage).trim().toLowerCase()];
-    if (k !== undefined) d.stage = k; else if (d.probability === null) unmatched.add(String(d.stage));
+    const text = stageText(d.stage);
+    if (hasDeals && text === "") { d.stage = null; if (d.probability === null) noStage.push(d); continue; }
+    const k = stageKey.get(text.toLowerCase());
+    if (k !== undefined) d.stage = k; else if (d.probability === null) unmatched.add(text);
+  }
+  if (noStage.length) {
+    return fail(`${have(noStage.length, "deal")} no stage: ${names(noStage)}.`,
+      'Give each one a "stage" from stageProbabilities, or its own "probability" (0-1).');
   }
   if (unmatched.size) {
     return fail(
@@ -320,16 +482,26 @@ function prepare(cfg) {
   const noAmount = deals.filter((d) => typeof d.amount !== "number" || !Number.isFinite(d.amount));
   if (noAmount.length) {
     return fail(
-      `${noAmount.length} ${rows} have no numeric amount: ${noAmount.slice(0, 10).map((d) => JSON.stringify(d.name || "(unnamed)")).join(", ")}${noAmount.length > 10 ? ", …" : ""}.`,
+      `${have(noAmount.length, row)} no numeric amount: ${names(noAmount)}.`,
       hasDeals ? "Give each one an amount, or leave them out and report them separately." : "Give each stage a total, or leave the stage out.");
   }
   // A negative amount would shrink the pipeline instead of being a typo to fix.
   const negative = deals.filter((d) => d.amount < 0);
   if (negative.length) {
-    return fail(`${negative.length} ${rows} have a negative amount: ${negative.slice(0, 10).map((d) => JSON.stringify(d.name || "(unnamed)")).join(", ")}${negative.length > 10 ? ", …" : ""}. Amounts are 0 or more.`);
+    return fail(`${have(negative.length, row)} a negative amount: ${names(negative)}. Amounts are 0 or more.`);
   }
+  const tooLarge = deals.filter((d) => d.amount > MAX_AMOUNT);
+  if (tooLarge.length) {
+    return fail(`${have(tooLarge.length, row)} an amount above ${count(MAX_AMOUNT)}: ${names(tooLarge)}. Check for a typo.`);
+  }
+  // Money is read to the cent, so every sum and every comparison below is on whole cents.
+  for (const d of deals) d.amount = cents(d.amount) / 100;
   if (!(winRate > 0 && winRate <= 1)) return fail('"winRate" is a fraction between 0 and 1 (for example 0.25, not 25).');
-  if (!(Number.isFinite(target) && target > 0)) return fail('"target" is the revenue to close this period, a number above 0.');
+  if (winRate < MIN_RATE) return fail('"winRate" is 0.0001 (0.01%) or more. A smaller one is almost always a typo.');
+  if (!(Number.isFinite(cfg.target) && cfg.target >= MIN_TARGET && cfg.target <= MAX_AMOUNT)) {
+    return fail(`"target" is the revenue to close this period, a number from ${MIN_TARGET} to ${count(MAX_AMOUNT)}.`);
+  }
+  const target = cents(cfg.target) / 100;
   // Each stage's probability multiplies amounts, so a word or a value outside 0 to 1 would print $NaN
   // or a forecast larger than the pipeline.
   const badStages = Object.keys(stageProbabilities).filter((k) => {
@@ -343,24 +515,26 @@ function prepare(cfg) {
   // ---- added in 1.1.0 ----
   const badProb = deals.filter((d) => d.probability !== null && (typeof d.probability !== "number" || !(d.probability >= 0 && d.probability <= 1)));
   if (badProb.length) {
-    return fail(`${badProb.length} deal(s) have a probability that is not a fraction from 0 to 1 (for example 0.25, not 25): ${badProb.slice(0, 10).map((d) => JSON.stringify(d.name || "(unnamed)") + " = " + JSON.stringify(d.probability)).join(", ")}${badProb.length > 10 ? ", …" : ""}.`);
+    return fail(`${have(badProb.length, "deal")} a probability that is not a fraction from 0 to 1 (for example 0.25, not 25): ${badProb.slice(0, 10).map((d) => JSON.stringify(label(d.name)) + " = " + JSON.stringify(d.probability)).join(", ")}${badProb.length > 10 ? ", \u2026" : ""}.`);
   }
   // Closed won so far: a figure, or the deals themselves (the engine adds, the caller never has to).
   let closedWon = 0, closedWonCount = null;
   const closedGiven = cfg.closedWon !== undefined || cfg.closedWonDeals !== undefined;
   if (cfg.closedWon !== undefined && cfg.closedWonDeals !== undefined) return fail('Give "closedWon" (a figure) or "closedWonDeals" (the deals), not both.');
   if (cfg.closedWon !== undefined) {
-    if (typeof cfg.closedWon !== "number" || !Number.isFinite(cfg.closedWon) || cfg.closedWon < 0) return fail('"closedWon" is the revenue already closed won this period, a number 0 or more.');
-    closedWon = cfg.closedWon;
+    if (typeof cfg.closedWon !== "number" || !Number.isFinite(cfg.closedWon) || cfg.closedWon < 0 || cfg.closedWon > MAX_AMOUNT) {
+      return fail(`"closedWon" is the revenue already closed won this period, a number from 0 to ${count(MAX_AMOUNT)}.`);
+    }
+    closedWon = cents(cfg.closedWon) / 100;
   }
   if (cfg.closedWonDeals !== undefined) {
     if (!Array.isArray(cfg.closedWonDeals)) return fail('"closedWonDeals" is a list of the deals closed won this period: [{name, amount}].');
     const amounts = cfg.closedWonDeals.map((d) => asNumber(d && typeof d === "object" ? d.amount : d));
-    const bad = cfg.closedWonDeals.filter((d, i) => typeof amounts[i] !== "number" || !Number.isFinite(amounts[i]) || amounts[i] < 0);
+    const bad = cfg.closedWonDeals.filter((d, i) => typeof amounts[i] !== "number" || !Number.isFinite(amounts[i]) || amounts[i] < 0 || amounts[i] > MAX_AMOUNT);
     if (bad.length) {
-      return fail(`${bad.length} closed-won deal(s) have no amount of 0 or more: ${bad.slice(0, 10).map((d) => JSON.stringify((d && d.name) || "(unnamed)")).join(", ")}${bad.length > 10 ? ", …" : ""}.`);
+      return fail(`${have(bad.length, "closed-won deal")} no amount from 0 to ${count(MAX_AMOUNT)}: ${names(bad)}.`);
     }
-    closedWon = amounts.reduce((a, b) => a + b, 0);
+    closedWon = amounts.reduce((a, b) => a + cents(b), 0) / 100;
     closedWonCount = amounts.length;
   }
   // Dates. The engine is given today's date; it never reads the clock.
@@ -383,14 +557,14 @@ function prepare(cfg) {
       if (!iso) badDates.push(d); else d.closeDate = iso;
     }
     if (badDates.length) {
-      return fail(`${badDates.length} deal(s) have a close date that is not YYYY-MM-DD: ${badDates.slice(0, 10).map((d) => JSON.stringify(d.name || "(unnamed)") + " = " + JSON.stringify(d.closeDate)).join(", ")}${badDates.length > 10 ? ", …" : ""}.`);
+      return fail(`${have(badDates.length, "deal")} a close date that is not YYYY-MM-DD: ${badDates.slice(0, 10).map((d) => JSON.stringify(label(d.name)) + " = " + JSON.stringify(d.closeDate)).join(", ")}${badDates.length > 10 ? ", \u2026" : ""}.`);
     }
   }
   if (cfg.slipRate !== undefined && (typeof cfg.slipRate !== "number" || !(cfg.slipRate >= 0 && cfg.slipRate <= 1))) {
     return fail('"slipRate" is the share of the open forecast you expect to slip past the period, a fraction from 0 to 1 (for example 0.2, not 20).');
   }
-  if (cfg.averageDealSize !== undefined && (typeof cfg.averageDealSize !== "number" || !Number.isFinite(cfg.averageDealSize) || !(cfg.averageDealSize > 0))) {
-    return fail('"averageDealSize" is the size of a typical won deal, a number above 0.');
+  if (cfg.averageDealSize !== undefined && (typeof cfg.averageDealSize !== "number" || !(cfg.averageDealSize >= MIN_TARGET && cfg.averageDealSize <= MAX_AMOUNT))) {
+    return fail(`"averageDealSize" is the size of a typical won deal, a number from ${MIN_TARGET} to ${count(MAX_AMOUNT)}.`);
   }
   let funnel = null;
   if (cfg.funnel !== undefined) {
@@ -401,6 +575,7 @@ function prepare(cfg) {
     for (const x of FUNNEL) {
       if (f[x.key] === undefined) continue;
       if (typeof f[x.key] !== "number" || !(f[x.key] > 0 && f[x.key] <= 1)) return fail(`"funnel.${x.key}" is a fraction above 0 and up to 1 (for example 0.3, not 30).`);
+      if (f[x.key] < MIN_RATE) return fail(`"funnel.${x.key}" is 0.0001 (0.01%) or more. A smaller one is almost always a typo.`);
     }
     for (let i = 1; i < FUNNEL.length; i++) {
       if (f[FUNNEL[i].key] !== undefined && f[FUNNEL[i - 1].key] === undefined) {
@@ -415,7 +590,7 @@ function prepare(cfg) {
       mode: hasDeals ? "deals" : "stageTotals", target, winRate, winFrom, stageProbabilities, deals,
       closedWon, closedGiven, closedWonCount, periodEnd, asOf,
       slipRate: cfg.slipRate === undefined ? null : cfg.slipRate,
-      averageDealSize: cfg.averageDealSize === undefined ? null : cfg.averageDealSize,
+      averageDealSize: cfg.averageDealSize === undefined ? null : cents(cfg.averageDealSize) / 100,
       funnel,
     },
   };
@@ -434,7 +609,8 @@ function workBack(gap, winRate, avg, rates) {
     for (const r of rs) { x = x / r.value; counts.push(x); }
     return counts;
   };
-  const ceil = (x) => Math.ceil(x - 1e-9);
+  // There is a gap, so each stage needs at least one.
+  const ceil = (x) => Math.max(1, Math.ceil(x - 1e-9));
   const now = up(winRate, rates);
   const stages = [{ stage: "Opportunities", count: ceil(now[0]), rate: null }].concat(
     rates.map((r, i) => ({ stage: r.stage, count: ceil(now[i + 1]), rate: { name: r.rate, value: r.value } })));
@@ -456,7 +632,8 @@ function workBack(gap, winRate, avg, rates) {
 function compute(inp) {
   const { mode, target, winRate, stageProbabilities, deals, closedWon, periodEnd, asOf } = inp;
   const byDeal = mode === "deals";
-  const prob = (d) => (d.probability !== null && d.probability !== undefined ? d.probability : stageProbabilities[d.stage] || 0);
+  const prob = (d) => (d.probability !== null && d.probability !== undefined ? d.probability
+    : Object.prototype.hasOwnProperty.call(stageProbabilities, d.stage) ? stageProbabilities[d.stage] : 0);
   // With a period end, a deal dated after it is not this period's: it is reported and left out.
   const later = byDeal && periodEnd ? deals.filter((d) => d.closeDate && d.closeDate > periodEnd) : [];
   const open = later.length ? deals.filter((d) => !(d.closeDate && d.closeDate > periodEnd)) : deals;
@@ -475,25 +652,25 @@ function compute(inp) {
   const commit = closedWon + commitOpen;
   const bestCase = closedWon + openPipeline;
   const leftToClose = target - closedWon;
-  const closedCovers = atLeast(closedWon, target);
+  const closedCovers = covers(closedWon, target);
   const coverage = closedCovers ? null : openPipeline / leftToClose;
   const requiredCoverage = winRate > 0 ? 1 / winRate : 0;
   const gap = target - forecast;
-  const onTarget = atLeast(forecast, target);
+  const onTarget = covers(forecast, target);
   const newPipelineNeeded = !onTarget && winRate > 0 ? gap / winRate : 0;
   const coverageHealthy = coverage === null ? true : atLeast(coverage, requiredCoverage);
 
   let lever, leverText;
-  if (onTarget && atLeast(commit, target)) {
+  if (onTarget && covers(commit, target)) {
     lever = "on-track";
     leverText = "ON TRACK. Commit and the weighted forecast both clear the target.";
   } else if (onTarget) {
     lever = "not-committed";
-    leverText = "ON TRACK ON AVERAGE, NOT COMMITTED. The weighted forecast clears the target, but commit is " + money(commit) +
-      " (" + pct(target > 0 ? commit / target : 0) + " of target). Move late-stage deals to near-certain stages before relying on this quarter.";
+    leverText = "ON TRACK ON AVERAGE, NOT COMMITTED. The weighted forecast clears the target, but commit is " + moneyBeside(commit, target) +
+      " (" + pct(commit / target, [100]) + " of target). Move late-stage deals to near-certain stages before relying on this quarter.";
   } else if (atLeast(earlyShare, EARLY_SHARE_ADVANCE)) {
     lever = "advance";
-    leverText = "ADVANCE DEALS. " + pct(earlyShare) + " of open pipeline sits in early stages (below 25% probability). " +
+    leverText = "ADVANCE DEALS. " + pct(earlyShare, SHARE_MARKS, RATIO_TOL) + " of open pipeline sits in early stages (below 25% probability). " +
       "Moving existing deals forward raises this quarter's forecast faster than new pipeline, which enters at the first stage." +
       (coverageHealthy ? "" : " Coverage is also thin, so build pipeline in parallel; most of it will close next quarter.");
   } else if (!coverageHealthy) {
@@ -509,7 +686,7 @@ function compute(inp) {
   const group = (list) => {
     if (!list.length) return null;
     const named = list.map((d, i) => ({ d, i })).sort((a, b) => b.d.amount - a.d.amount || a.i - b.i).slice(0, FLAG_DEALS)
-      .map((x) => ({ name: x.d.name || "(unnamed)", amount: x.d.amount, closeDate: x.d.closeDate || null }));
+      .map((x) => ({ name: label(x.d.name), amount: x.d.amount, closeDate: x.d.closeDate || null }));
     return { deals: list.length, amount: sum(list, (d) => d.amount), weighted: sum(list, (d) => d.amount * prob(d)), list: named, more: list.length - named.length };
   };
   const anyDate = byDeal && deals.some((d) => d.closeDate);
@@ -541,8 +718,9 @@ function compute(inp) {
       from: inp.averageDealSize !== null ? "given" : "open deals",
       sample: inp.averageDealSize !== null ? null : sized.length,
       sampleOf: deals.length,
-      wins: Math.ceil(gap / avg - 1e-9),
-      dealsToAdd: Math.ceil(newPipelineNeeded / avg - 1e-9),
+      // There is a gap, so at least one more win and one more deal, however large the average deal.
+      wins: Math.max(1, Math.ceil(gap / avg - 1e-9)),
+      dealsToAdd: Math.max(1, Math.ceil(newPipelineNeeded / avg - 1e-9)),
     };
   }
 
@@ -550,6 +728,13 @@ function compute(inp) {
   let chance = null, topDeals = null;
   if (byDeal && !closedCovers) {
     chance = chanceOfReaching(open.map((d) => ({ amount: d.amount, p: prob(d) })), leftToClose);
+    chance.tooWide = !chance.exact && chance.high - chance.low > CHANCE_MAX_SPREAD;
+    // When it cannot be reached: how far short the deals that can close are, and whether some cannot.
+    if (chance.high <= 0) {
+      const live = open.filter((d) => prob(d) > 0);
+      chance.shortBy = leftToClose - sum(live, (d) => d.amount);
+      chance.deadDeals = open.filter((d) => !(prob(d) > 0) && d.amount > 0).length;
+    }
   }
   if (byDeal && weightedOpen > 0) {
     topDeals = open
@@ -558,21 +743,23 @@ function compute(inp) {
       .sort((a, b) => b.w - a.w || a.i - b.i)
       .slice(0, TOP_DEALS)
       .map((x) => ({
-        name: x.d.name || "(unnamed)", amount: x.d.amount, probability: prob(x.d), weighted: x.w,
+        name: label(x.d.name), amount: x.d.amount, probability: prob(x.d), weighted: x.w,
         shareOfOpenForecast: x.w / weightedOpen, forecastWithout: forecast - x.w,
-        dropsBelowTarget: onTarget && !atLeast(forecast - x.w, target),
+        dropsBelowTarget: onTarget && !covers(forecast - x.w, target),
       }));
   }
 
   // The funnel, worked back from the deals to add.
-  const funnel = inp.funnel === null ? null
+  let funnel = inp.funnel === null ? null
     : onTarget ? { state: "on target" }
     : !needed ? { state: "no deal size" }
     : { state: "worked", ...workBack(gap, winRate, needed.averageDealSize, inp.funnel) };
+  // Past MAX_COUNT a float no longer holds every whole number, so the counts are not printed as if exact.
+  if (funnel && funnel.state === "worked" && funnel.stages.some((x) => x.count > MAX_COUNT)) funnel = { state: "too large" };
 
   const slip = inp.slipRate === null ? null : (() => {
     const f = closedWon + weightedOpen * (1 - inp.slipRate);
-    return { rate: inp.slipRate, forecast: f, gap: target - f, short: !atLeast(f, target) };
+    return { rate: inp.slipRate, forecast: f, gap: target - f, short: !covers(f, target) };
   })();
 
   return {
@@ -597,16 +784,51 @@ function chanceText(c) {
   return lo === hi ? lo : lo + " to " + hi;
 }
 
+/**
+ * The figures and verdict words as they are printed. render() takes each one from here, and
+ * so does the website's calculator, so the page and the engine cannot say different things.
+ */
+const show = {
+  forecast: (r) => moneyBeside(r.forecast, r.target),
+  commit: (r) => moneyBeside(r.commit, r.target),
+  bestCase: (r) => moneyBeside(r.bestCase, r.target),
+  leftToClose: (r) => (r.closedWon > 0 ? moneyBeside(r.leftToClose, r.target) : money(r.leftToClose)),
+  winRate: (r) => pct(r.winRate),
+  earlyShare: (r) => pct(r.earlyShare, SHARE_MARKS, RATIO_TOL),
+  /** [coverage, coverage needed]. Thin coverage never reads the same as the coverage needed. */
+  coverage: (r) => pair(r.coverage, r.requiredCoverage, 1, "x", r.coverageHealthy),
+  chance: (c) => (c.tooWide ? "not worked out" : chanceText(c)),
+  /** How the chance was reached: exact, a range whose two ends read the same, or a range. */
+  chanceHow: (c) => (c.exact ? "Worked out exactly, not simulated"
+    : chanceText({ low: c.low, high: c.low }) === chanceText({ low: c.high, high: c.high }) ? "Worked out as a narrow range, not simulated"
+    : "A range, because the amounts are too varied for one exact figure"),
+  /** Why no figure is given for a range that is too wide. */
+  chanceWide: (r) => plural(r.openCount, "open deal") + " with amounts too varied for a useful figure: the range would be wider than " + Math.round(CHANCE_MAX_SPREAD * 100) + " points.",
+  /** Why the target cannot be reached. */
+  chanceShort: (c) => (c.deadDeals
+    ? "Even with every deal that can close won, the total is " + money(c.shortBy) + " short of the target. " + plural(c.deadDeals, "deal") + " at 0% " + (c.deadDeals === 1 ? "is" : "are") + " left out."
+    : "Even with every open deal won, the total is " + money(c.shortBy) + " short of the target."),
+  probability: (t) => pct(t.probability, PROB_MARKS),
+  share: (t) => pct(t.shareOfOpenForecast),
+  without: (t, r) => (t.dropsBelowTarget ? moneyBeside(t.forecastWithout, r.target) : money(t.forecastWithout)),
+  slipForecast: (r) => (r.slip.short ? moneyBeside(r.slip.forecast, r.target) : money(r.slip.forecast)),
+  /** A lever's two ends with the same decimals, so 0.4% plus five points reads 5.4%, not 5%. */
+  step: (l) => {
+    const from = pct(l.from), places = (/\.(\d+)%$/.exec(from) || ["", ""])[1].length;
+    return [from, places && l.to < 1 ? (l.to * 100).toLocaleString(EN, { maximumFractionDigits: places }) + "%" : pct(l.to)];
+  },
+};
+
 function render(r, source) {
   const out = [];
-  const wr = (r.winRate * 100).toFixed(0) + "%";
+  const wr = show.winRate(r);
   out.push("AAJ Pipeline & Forecast");
   out.push("Source: " + source);
   out.push("");
   out.push("Target (quota):        " + money(r.target));
   if (r.closedGiven) {
     out.push("Closed won so far:     " + money(r.closedWon) + (r.closedWonCount !== null ? "   (" + plural(r.closedWonCount, "deal") + " added up)" : ""));
-    out.push("Left to close:         " + (r.closedCovers ? "none (closed won covers the target)" : money(r.leftToClose)));
+    out.push("Left to close:         " + (r.closedCovers ? "none (closed won covers the target)" : show.leftToClose(r)));
   }
   if (r.period) {
     out.push("Period ends:           " + r.period.end + (r.period.asOf ? (r.period.daysLeft === 0 ? "   (the as-of date)" : "   (" + plural(r.period.daysLeft, "day") + " after " + r.period.asOf + ")") : ""));
@@ -615,7 +837,7 @@ function render(r, source) {
   out.push("Open pipeline:         " + money(r.openPipeline) + "  (" + plural(r.openCount, r.mode === "deals" ? "deal" : "stage total") + ")");
   const named = (g) => {
     for (const d of g.list) out.push("    " + d.name + "  " + money(d.amount) + (d.closeDate ? "  " + d.closeDate : ""));
-    if (g.more) out.push("    … and " + g.more.toLocaleString("en-US") + " more");
+    if (g.more) out.push("    … and " + count(g.more) + " more");
   };
   if (r.afterPeriod) { out.push("  After the period:    " + money(r.afterPeriod.amount) + " in " + plural(r.afterPeriod.deals, "deal") + ", left out of everything below"); named(r.afterPeriod); }
   if (r.noCloseDate) { out.push("  No close date:       " + money(r.noCloseDate.amount) + " in " + plural(r.noCloseDate.deals, "deal") + (r.period ? ", counted in the period" : ", counted")); named(r.noCloseDate); }
@@ -623,30 +845,33 @@ function render(r, source) {
   if (r.ownProbability) {
     out.push("  Probabilities:       " + (r.ownProbability === r.dealCount
       ? (r.dealCount === 1 ? "the deal carries its own" : "every deal carries its own")
-      : r.ownProbability + " of " + plural(r.dealCount, "deal") + (r.ownProbability === 1 ? " carries its own" : " carry their own") + "; the rest use their stage's"));
+      : count(r.ownProbability) + " of " + plural(r.dealCount, "deal") + (r.ownProbability === 1 ? " carries its own" : " carry their own") + "; the rest use their stage's"));
   }
   out.push("");
   const each = r.ownProbability ? "Σ amount × probability" : "Σ amount × stage probability";
-  out.push("Weighted forecast:     " + money(r.forecast) + "   <- expected (" + (r.closedWon > 0 ? "closed won + " : "") + each + ")");
-  out.push("  Commit (>=75%):      " + money(r.commit));
-  out.push("  Best case (all open):" + money(r.bestCase));
-  out.push("Early-stage share:     " + pct(r.earlyShare) + " of open pipeline below 25% probability");
+  // A figure a few cents off the target is shown to the cent, so it never reads as the target itself.
+  out.push("Weighted forecast:     " + show.forecast(r) + "   <- expected (" + (r.closedWon > 0 ? "closed won + " : "") + each + ")");
+  out.push("  Commit (>=75%):      " + show.commit(r));
+  out.push("  Best case (all open):" + show.bestCase(r));
+  out.push("Early-stage share:     " + show.earlyShare(r) + " of open pipeline below 25% probability");
   out.push("");
   if (r.coverage === null) {
     out.push("Coverage:              not needed (closed won covers the target)");
   } else {
-    out.push("Coverage:              " + r.coverage.toFixed(1) + "x   (need ~" + r.requiredCoverage.toFixed(1) + "x at a " + wr + " win rate)  ->  " + (r.coverageHealthy ? "HEALTHY" : "THIN") +
+    // Thin coverage never reads the same as the coverage needed: it gets the decimals that show the difference.
+    const [have1, need1] = show.coverage(r);
+    out.push("Coverage:              " + have1 + "   (need ~" + need1 + " at a " + wr + " win rate)  ->  " + (r.coverageHealthy ? "HEALTHY" : "THIN") +
       (r.closedWon > 0 ? "   (open pipeline ÷ what is left to close)" : ""));
   }
   if (!r.onTarget) {
     out.push("Gap to target:         " + money(r.gap));
     out.push("New pipeline needed:   " + money(r.newPipelineNeeded) + "   (gap ÷ win rate)");
     if (r.needed) {
-      out.push("Wins needed:           " + r.needed.wins.toLocaleString("en-US") + " more at an average deal of " + money(r.needed.averageDealSize) +
+      out.push("Wins needed:           " + count(r.needed.wins) + " more at an average deal of " + money(r.needed.averageDealSize) +
         (r.needed.from === "given" ? "" : "   (the average of " + (r.needed.sample < r.needed.sampleOf
           ? "the " + plural(r.needed.sample, "open deal") + " that " + (r.needed.sample === 1 ? "has" : "have") + " an amount"
           : (r.afterPeriod ? "all " : "your ") + plural(r.needed.sample, "open deal")) + (r.afterPeriod ? ", later ones included" : "") + ")"));
-      out.push("Deals to add:          " + r.needed.dealsToAdd.toLocaleString("en-US") + "   (new pipeline ÷ average deal)");
+      out.push("Deals to add:          " + count(r.needed.dealsToAdd) + "   (new pipeline ÷ average deal)");
     }
   } else {
     out.push("Gap to target:         none (weighted forecast covers the target)");
@@ -655,16 +880,18 @@ function render(r, source) {
     out.push("");
     if (r.funnel.state === "on target") out.push("Work back to the leads: none needed. The weighted forecast covers the target.");
     else if (r.funnel.state === "no deal size") out.push('Work back to the leads: give "averageDealSize", the size of a typical won deal, to turn the gap into deals.');
+    else if (r.funnel.state === "too large") out.push("Work back to the leads: not shown. At these rates a count passes " + count(MAX_COUNT) + ". Check the rates and the average deal size.");
     else {
-      const f = r.funnel, w = Math.max(...f.stages.map((x) => x.count.toLocaleString("en-US").length));
+      const f = r.funnel, w = Math.max(...f.stages.map((x) => count(x.count).length));
       out.push("Work back to the leads (the deals to add, up your funnel):");
       for (const x of f.stages) {
-        out.push("  " + x.stage.padEnd(15) + x.count.toLocaleString("en-US").padStart(w) + (x.rate ? "   (÷ " + pct(x.rate.value) + " " + x.rate.name.replace(/^Lead/, "lead") + ")" : "   (new pipeline ÷ average deal)"));
+        out.push("  " + x.stage.padEnd(15) + count(x.count).padStart(w) + (x.rate ? "   (÷ " + pct(x.rate.value) + " " + x.rate.name.replace(/^Lead/, "lead") + ")" : "   (new pipeline ÷ average deal)"));
       }
       if (f.levers.length) {
         out.push("  Five more points on one rate, " + low(f.topStage) + " needed:");
         for (const l of f.levers) {
-          out.push("    " + l.name + " " + pct(l.from) + " to " + pct(l.to) + ": " + l.top.toLocaleString("en-US") + (l.saved > 0 ? ", " + l.saved.toLocaleString("en-US") + " fewer" : ", no fewer"));
+          const [from, to] = show.step(l);
+          out.push("    " + l.name + " " + from + " to " + to + ": " + count(l.top) + (l.saved > 0 ? ", " + count(l.saved) + " fewer" : ", no fewer"));
         }
       }
       out.push("  In AAJ's view, move a rate before adding " + low(f.topStage) + ": new " + low(f.topStage) + " take a full sales cycle to close, so most land after the period.");
@@ -672,29 +899,23 @@ function render(r, source) {
   }
   if (r.chance) {
     out.push("");
-    out.push("Chance of reaching the target: " + chanceText(r.chance));
-    if (r.chance.high <= 0) {
-      out.push("  Even with every open deal won, the total is " + money(r.target - r.bestCase) + " short of the target.");
-    } else {
-      const how = r.chance.exact ? "Worked out exactly, not simulated"
-        : chanceText({ low: r.chance.low, high: r.chance.low }) === chanceText({ low: r.chance.high, high: r.chance.high })
-          ? "Worked out on a fine grid, not simulated"
-          : "A range, because the amounts are too varied for one exact figure";
-      out.push("  " + how + ": each deal is taken to close on its own, at its probability. Deals that move together make the real spread wider.");
-    }
+    out.push("Chance of reaching the target: " + show.chance(r.chance));
+    if (r.chance.tooWide) out.push("  " + show.chanceWide(r));
+    else if (r.chance.high <= 0) out.push("  " + show.chanceShort(r.chance));
+    else out.push("  " + show.chanceHow(r.chance) + ": each deal is taken to close on its own, at its probability. Deals that move together make the real spread wider.");
   }
   if (r.topDeals) {
     out.push("");
     out.push("Largest deals by weight (share of the open forecast):");
     for (const t of r.topDeals) {
-      out.push(`  ${t.name}: ${money(t.amount)} at ${pct(t.probability)} = ${money(t.weighted)}, ${pct(t.shareOfOpenForecast)}. Without it the forecast is ${money(t.forecastWithout)}` +
+      out.push(`  ${t.name}: ${money(t.amount)} at ${show.probability(t)} = ${money(t.weighted)}, ${show.share(t)}. Without it the forecast is ${show.without(t, r)}` +
         (t.dropsBelowTarget ? ", below the target." : "."));
     }
   }
   if (r.slip) {
     out.push("");
     out.push(`If ${pct(r.slip.rate)} of the open forecast slips past the period (your estimate):`);
-    out.push("  Forecast " + money(r.slip.forecast) + (r.slip.short ? ", " + money(r.slip.gap) + " short of the target." : ", which still covers the target."));
+    out.push("  Forecast " + show.slipForecast(r) + (r.slip.short ? ", " + money(r.slip.gap) + " short of the target." : ", which still covers the target."));
   }
   if (r.byMonth) {
     out.push("");
@@ -708,6 +929,7 @@ function render(r, source) {
   out.push("");
   out.push("--- JSON ---");
   const g = (x, f) => (x ? f(x) : null);
+  const c4 = (p) => (p <= 0 ? 0 : p >= 1 ? 1 : Math.min(0.9999, Math.max(0.0001, r4(p))));
   const flag = (x) => ({ deals: x.deals, amount: r2(x.amount), weighted: r2(x.weighted), list: x.list.map((d) => ({ name: d.name, amount: r2(d.amount), closeDate: d.closeDate })), more: x.more });
   out.push(JSON.stringify({
     mode: r.mode,
@@ -724,7 +946,8 @@ function render(r, source) {
     pastDue: g(r.pastDue, flag),
     byMonth: g(r.byMonth, (rows) => rows.map((m) => ({ month: m.month, afterPeriod: m.afterPeriod, deals: m.deals, amount: r2(m.amount), weighted: r2(m.weighted) }))),
     needed: g(r.needed, (x) => ({ averageDealSize: r2(x.averageDealSize), from: x.from, wins: x.wins, dealsToAdd: x.dealsToAdd })),
-    chance: g(r.chance, (x) => ({ low: r4(x.low), high: r4(x.high), exact: x.exact })),
+    // 0 and 1 mean certain. A chance that only rounds to them is held at 0.0001 or 0.9999.
+    chance: g(r.chance, (x) => ({ low: c4(x.low), high: c4(x.high), exact: x.exact, ...(x.tooWide ? { tooWide: true } : {}) })),
     topDeals: g(r.topDeals, (rows) => rows.map((t) => ({ name: t.name, amount: r2(t.amount), probability: r4(t.probability), weighted: r2(t.weighted), shareOfOpenForecast: r4(t.shareOfOpenForecast), forecastWithout: r2(t.forecastWithout) }))),
     slip: g(r.slip, (x) => ({ rate: x.rate, forecast: r2(x.forecast), gap: r2(x.gap) })),
     funnel: g(r.funnel, (x) => (x.state !== "worked" ? { state: x.state } : {
@@ -744,28 +967,46 @@ function run(cfg, source) {
   return { result, text: render(result, source || "your input") };
 }
 
-module.exports = { run, prepare, compute, render, chanceOfReaching, chanceText, dateOf, atLeast, COMMIT_PROB, EARLY_PROB, EARLY_SHARE_ADVANCE, TOP_DEALS, FLAG_DEALS, CHANCE_EXACT_DEALS, CHANCE_STEPS };
+module.exports = {
+  run, prepare, compute, render, show, count, plural, chanceOfReaching, chanceText, normalCdf, dateOf, atLeast, covers, cents, money, moneyExact, moneyBeside, pct, pair, label,
+  COMMIT_PROB, EARLY_PROB, EARLY_SHARE_ADVANCE, TOP_DEALS, FLAG_DEALS, CHANCE_EXACT_DEALS, CHANCE_STEPS, CHANCE_WORK, CHANCE_MAX_SPREAD, BERRY_ESSEEN, NORMAL_ERROR,
+  MAX_AMOUNT, MIN_TARGET, MIN_RATE, MAX_COUNT, NAME_MAX, RATIO_TOL, SHARE_MARKS, PROB_MARKS, LEVER_STEP,
+};
+
+const USAGE = "Usage: node forecast.js [--demo] | --input=pipeline.json | '<json>' | --help";
 
 function main() {
-  const args = parseArgs(process.argv);
+  const argv = process.argv.slice(2);
+  const stop = (...lines) => { lines.forEach((l) => console.error(l)); process.exit(1); };
+  if (argv.some((a) => a === "--help" || a === "-h")) {
+    // The header of this file is the help, so the two cannot drift apart.
+    const m = /\/\*\*([\s\S]*?)\*\//.exec(require("fs").readFileSync(__filename, "utf8"));
+    console.log(m ? m[1].split("\n").map((l) => l.replace(/^ \* ?/, "")).join("\n").trim() : USAGE);
+    return;
+  }
+  const inline = argv.filter((a) => /^\s*[\[{]/.test(a));
+  const files = argv.filter((a) => a.startsWith("--input="));
+  const demo = argv.includes("--demo");
+  const other = argv.filter((a) => a !== "--demo" && !inline.includes(a) && !files.includes(a));
+  // A mistyped command must not be answered with the demo's figures.
+  if (other.length) stop("Unrecognised argument: " + JSON.stringify(label(other[0])) + ".", USAGE);
+  if (inline.length + files.length + (demo ? 1 : 0) > 1) stop("Give one input: --demo, --input=<file> or one JSON argument.", USAGE);
   let cfg = DEMO;
   let source = "built-in demo data";
-  if (args.input) {
-    const fs = require("fs");
-    cfg = JSON.parse(fs.readFileSync(args.input, "utf8"));
-    source = args.input;
+  if (files.length) {
+    const file = files[0].slice("--input=".length);
+    let text;
+    try { text = require("fs").readFileSync(file, "utf8"); } catch (e) { stop("Cannot read " + JSON.stringify(label(file)) + ": " + label(e.code === "ENOENT" ? "no such file" : e.message) + "."); }
+    try { cfg = JSON.parse(text); } catch (e) { stop("Invalid JSON in " + JSON.stringify(label(file)) + ": " + label(e.message)); }
+    source = label(file);
   }
   // A JSON argument works too (agents and the MCP server pass input this way; Oct 10).
-  const inline = process.argv.slice(2).find((a) => a.trim().startsWith("{"));
-  if (inline) {
-    try { cfg = JSON.parse(inline); } catch (e) { console.error("Invalid JSON: " + e.message); process.exit(1); }
+  if (inline.length) {
+    try { cfg = JSON.parse(inline[0]); } catch (e) { stop("Invalid JSON: " + e.message); }
     source = "your input";
   }
   const r = run(cfg, source);
-  if (r.error) {
-    r.error.forEach((l) => console.error(l));
-    process.exit(1);
-  }
+  if (r.error) stop(...r.error);
   console.log(r.text);
 }
 
