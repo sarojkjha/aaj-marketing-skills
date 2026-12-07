@@ -784,16 +784,51 @@ function chanceText(c) {
   return lo === hi ? lo : lo + " to " + hi;
 }
 
+/**
+ * The figures and verdict words as they are printed. render() takes each one from here, and
+ * so does the website's calculator, so the page and the engine cannot say different things.
+ */
+const show = {
+  forecast: (r) => moneyBeside(r.forecast, r.target),
+  commit: (r) => moneyBeside(r.commit, r.target),
+  bestCase: (r) => moneyBeside(r.bestCase, r.target),
+  leftToClose: (r) => (r.closedWon > 0 ? moneyBeside(r.leftToClose, r.target) : money(r.leftToClose)),
+  winRate: (r) => pct(r.winRate),
+  earlyShare: (r) => pct(r.earlyShare, SHARE_MARKS, RATIO_TOL),
+  /** [coverage, coverage needed]. Thin coverage never reads the same as the coverage needed. */
+  coverage: (r) => pair(r.coverage, r.requiredCoverage, 1, "x", r.coverageHealthy),
+  chance: (c) => (c.tooWide ? "not worked out" : chanceText(c)),
+  /** How the chance was reached: exact, a range whose two ends read the same, or a range. */
+  chanceHow: (c) => (c.exact ? "Worked out exactly, not simulated"
+    : chanceText({ low: c.low, high: c.low }) === chanceText({ low: c.high, high: c.high }) ? "Worked out as a narrow range, not simulated"
+    : "A range, because the amounts are too varied for one exact figure"),
+  /** Why no figure is given for a range that is too wide. */
+  chanceWide: (r) => plural(r.openCount, "open deal") + " with amounts too varied for a useful figure: the range would be wider than " + Math.round(CHANCE_MAX_SPREAD * 100) + " points.",
+  /** Why the target cannot be reached. */
+  chanceShort: (c) => (c.deadDeals
+    ? "Even with every deal that can close won, the total is " + money(c.shortBy) + " short of the target. " + plural(c.deadDeals, "deal") + " at 0% " + (c.deadDeals === 1 ? "is" : "are") + " left out."
+    : "Even with every open deal won, the total is " + money(c.shortBy) + " short of the target."),
+  probability: (t) => pct(t.probability, PROB_MARKS),
+  share: (t) => pct(t.shareOfOpenForecast),
+  without: (t, r) => (t.dropsBelowTarget ? moneyBeside(t.forecastWithout, r.target) : money(t.forecastWithout)),
+  slipForecast: (r) => (r.slip.short ? moneyBeside(r.slip.forecast, r.target) : money(r.slip.forecast)),
+  /** A lever's two ends with the same decimals, so 0.4% plus five points reads 5.4%, not 5%. */
+  step: (l) => {
+    const from = pct(l.from), places = (/\.(\d+)%$/.exec(from) || ["", ""])[1].length;
+    return [from, places && l.to < 1 ? (l.to * 100).toLocaleString(EN, { maximumFractionDigits: places }) + "%" : pct(l.to)];
+  },
+};
+
 function render(r, source) {
   const out = [];
-  const wr = pct(r.winRate);
+  const wr = show.winRate(r);
   out.push("AAJ Pipeline & Forecast");
   out.push("Source: " + source);
   out.push("");
   out.push("Target (quota):        " + money(r.target));
   if (r.closedGiven) {
     out.push("Closed won so far:     " + money(r.closedWon) + (r.closedWonCount !== null ? "   (" + plural(r.closedWonCount, "deal") + " added up)" : ""));
-    out.push("Left to close:         " + (r.closedCovers ? "none (closed won covers the target)" : r.closedWon > 0 ? moneyBeside(r.leftToClose, r.target) : money(r.leftToClose)));
+    out.push("Left to close:         " + (r.closedCovers ? "none (closed won covers the target)" : show.leftToClose(r)));
   }
   if (r.period) {
     out.push("Period ends:           " + r.period.end + (r.period.asOf ? (r.period.daysLeft === 0 ? "   (the as-of date)" : "   (" + plural(r.period.daysLeft, "day") + " after " + r.period.asOf + ")") : ""));
@@ -815,16 +850,16 @@ function render(r, source) {
   out.push("");
   const each = r.ownProbability ? "Σ amount × probability" : "Σ amount × stage probability";
   // A figure a few cents off the target is shown to the cent, so it never reads as the target itself.
-  out.push("Weighted forecast:     " + moneyBeside(r.forecast, r.target) + "   <- expected (" + (r.closedWon > 0 ? "closed won + " : "") + each + ")");
-  out.push("  Commit (>=75%):      " + moneyBeside(r.commit, r.target));
-  out.push("  Best case (all open):" + moneyBeside(r.bestCase, r.target));
-  out.push("Early-stage share:     " + pct(r.earlyShare, SHARE_MARKS, RATIO_TOL) + " of open pipeline below 25% probability");
+  out.push("Weighted forecast:     " + show.forecast(r) + "   <- expected (" + (r.closedWon > 0 ? "closed won + " : "") + each + ")");
+  out.push("  Commit (>=75%):      " + show.commit(r));
+  out.push("  Best case (all open):" + show.bestCase(r));
+  out.push("Early-stage share:     " + show.earlyShare(r) + " of open pipeline below 25% probability");
   out.push("");
   if (r.coverage === null) {
     out.push("Coverage:              not needed (closed won covers the target)");
   } else {
     // Thin coverage never reads the same as the coverage needed: it gets the decimals that show the difference.
-    const [have1, need1] = pair(r.coverage, r.requiredCoverage, 1, "x", r.coverageHealthy);
+    const [have1, need1] = show.coverage(r);
     out.push("Coverage:              " + have1 + "   (need ~" + need1 + " at a " + wr + " win rate)  ->  " + (r.coverageHealthy ? "HEALTHY" : "THIN") +
       (r.closedWon > 0 ? "   (open pipeline ÷ what is left to close)" : ""));
   }
@@ -855,9 +890,7 @@ function render(r, source) {
       if (f.levers.length) {
         out.push("  Five more points on one rate, " + low(f.topStage) + " needed:");
         for (const l of f.levers) {
-          // The step's two ends carry the same decimals, so 0.4% plus five points reads 5.4%, not 5%.
-          const from = pct(l.from), places = (/\.(\d+)%$/.exec(from) || ["", ""])[1].length;
-          const to = places && l.to < 1 ? (l.to * 100).toLocaleString(EN, { maximumFractionDigits: places }) + "%" : pct(l.to);
+          const [from, to] = show.step(l);
           out.push("    " + l.name + " " + from + " to " + to + ": " + count(l.top) + (l.saved > 0 ? ", " + count(l.saved) + " fewer" : ", no fewer"));
         }
       }
@@ -866,33 +899,23 @@ function render(r, source) {
   }
   if (r.chance) {
     out.push("");
-    out.push("Chance of reaching the target: " + (r.chance.tooWide ? "not worked out" : chanceText(r.chance)));
-    if (r.chance.tooWide) {
-      out.push("  " + plural(r.openCount, "open deal") + " with amounts too varied for a useful figure: the range would be wider than " + Math.round(CHANCE_MAX_SPREAD * 100) + " points.");
-    } else if (r.chance.high <= 0) {
-      out.push(r.chance.deadDeals
-        ? "  Even with every deal that can close won, the total is " + money(r.chance.shortBy) + " short of the target. " + plural(r.chance.deadDeals, "deal") + " at 0% " + (r.chance.deadDeals === 1 ? "is" : "are") + " left out."
-        : "  Even with every open deal won, the total is " + money(r.chance.shortBy) + " short of the target.");
-    } else {
-      const how = r.chance.exact ? "Worked out exactly, not simulated"
-        : chanceText({ low: r.chance.low, high: r.chance.low }) === chanceText({ low: r.chance.high, high: r.chance.high })
-          ? "Worked out as a narrow range, not simulated"
-          : "A range, because the amounts are too varied for one exact figure";
-      out.push("  " + how + ": each deal is taken to close on its own, at its probability. Deals that move together make the real spread wider.");
-    }
+    out.push("Chance of reaching the target: " + show.chance(r.chance));
+    if (r.chance.tooWide) out.push("  " + show.chanceWide(r));
+    else if (r.chance.high <= 0) out.push("  " + show.chanceShort(r.chance));
+    else out.push("  " + show.chanceHow(r.chance) + ": each deal is taken to close on its own, at its probability. Deals that move together make the real spread wider.");
   }
   if (r.topDeals) {
     out.push("");
     out.push("Largest deals by weight (share of the open forecast):");
     for (const t of r.topDeals) {
-      out.push(`  ${t.name}: ${money(t.amount)} at ${pct(t.probability, PROB_MARKS)} = ${money(t.weighted)}, ${pct(t.shareOfOpenForecast)}. Without it the forecast is ${t.dropsBelowTarget ? moneyBeside(t.forecastWithout, r.target) : money(t.forecastWithout)}` +
+      out.push(`  ${t.name}: ${money(t.amount)} at ${show.probability(t)} = ${money(t.weighted)}, ${show.share(t)}. Without it the forecast is ${show.without(t, r)}` +
         (t.dropsBelowTarget ? ", below the target." : "."));
     }
   }
   if (r.slip) {
     out.push("");
     out.push(`If ${pct(r.slip.rate)} of the open forecast slips past the period (your estimate):`);
-    out.push("  Forecast " + (r.slip.short ? moneyBeside(r.slip.forecast, r.target) + ", " + money(r.slip.gap) + " short of the target." : money(r.slip.forecast) + ", which still covers the target."));
+    out.push("  Forecast " + show.slipForecast(r) + (r.slip.short ? ", " + money(r.slip.gap) + " short of the target." : ", which still covers the target."));
   }
   if (r.byMonth) {
     out.push("");
@@ -945,9 +968,9 @@ function run(cfg, source) {
 }
 
 module.exports = {
-  run, prepare, compute, render, chanceOfReaching, chanceText, normalCdf, dateOf, atLeast, covers, cents, money, moneyExact, moneyBeside, pct, pair, label,
+  run, prepare, compute, render, show, count, plural, chanceOfReaching, chanceText, normalCdf, dateOf, atLeast, covers, cents, money, moneyExact, moneyBeside, pct, pair, label,
   COMMIT_PROB, EARLY_PROB, EARLY_SHARE_ADVANCE, TOP_DEALS, FLAG_DEALS, CHANCE_EXACT_DEALS, CHANCE_STEPS, CHANCE_WORK, CHANCE_MAX_SPREAD, BERRY_ESSEEN, NORMAL_ERROR,
-  MAX_AMOUNT, MIN_TARGET, MIN_RATE, MAX_COUNT, NAME_MAX, SHARE_MARKS, PROB_MARKS,
+  MAX_AMOUNT, MIN_TARGET, MIN_RATE, MAX_COUNT, NAME_MAX, RATIO_TOL, SHARE_MARKS, PROB_MARKS, LEVER_STEP,
 };
 
 const USAGE = "Usage: node forecast.js [--demo] | --input=pipeline.json | '<json>' | --help";
