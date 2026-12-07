@@ -18,7 +18,7 @@ metadata:
   difficulty: Intermediate
   card: >-
     Computes churn, NRR, GRR and quick ratio, then diagnoses which one to fix.
-  version: 1.1.0
+  version: 1.1.1
   sprint: unit-economics-retention
   topic: retention-expansion
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -85,6 +85,8 @@ node .agents/skills/lifecycle-and-retention/resources/retention.js --help
 
 It prints NRR, GRR, revenue & logo churn, quick ratio, average lifetime, and the LTV impact of a churn change. It then carries the period's rates forward (12 months, or 3 years for annual input; set `projectPeriods` for another length) and, with a churn target, shows what the lower rate would keep. A JSON block follows, with the projection period by period.
 
+**What it reads.** Amounts are 0, or from 0.01 to 1,000,000,000,000, and the starting base is at least 1. Customer counts are whole numbers up to 100,000,000, and customers lost needs starting customers. `targetChurnPct` is a percentage from 0.01 to 100. Anything else stops the run with a message that names the field. So does a projection that passes $1,000,000,000,000,000: lower `projectPeriods` or check the expansion figure. A target that is not below the period's churn, and starting customers given without customers lost, are each said in a line of the result. Numbers print in one format on every machine.
+
 ## Interpret the result
 
 Read every number against your **own segment** and your own trend. The reference points below are annual, and each names its source and the group it was set for:
@@ -94,7 +96,7 @@ Read every number against your **own segment** and your own trend. The reference
 - **Quick ratio** is dollars added per dollar lost. Above 1, adds outpace losses; the engine applies no threshold beyond that.
 - **Retention is a direct LTV lever.** Since `LTV ∝ 1/churn`, halving churn roughly doubles lifetime and LTV.
 
-The engine compares NRR and GRR with these reference points only when `period` is `"annual"`. For monthly inputs it annualizes GRR for you and leaves the comparison to the annual figure.
+The engine compares NRR and GRR with these reference points only when `period` is `"annual"`. For monthly inputs it annualizes GRR for you and leaves the comparison to the annual figure. A figure that sits right next to a mark it is compared with keeps its digits, so an NRR of 99.99% is not printed as 100% beside "under 100%".
 
 **Read the projection as arithmetic, not a forecast.** It repeats one period's rates, so it ignores seasonality, the age of your cohorts and price changes, and with new business it assumes new customers retain like the base. Use it to size what the current rates cost and what a churn target is worth, not to set a revenue plan. The what-if scales the revenue lost with the churn it is measured on and changes nothing else.
 
@@ -107,7 +109,7 @@ Sources: Bessemer Venture Partners, [State of the Cloud 2023](https://www.bvp.co
 Turn the diagnosis into a prioritized plan across three levers:
 
 - **Onboarding & activation.** Define first value and the activation milestone, then remove time-to-value friction. Poor activation is the root of most early churn — customers who never reach value never stay.
-- **Churn drivers.** Split **voluntary** (value/fit/price) from **involuntary** (failed payments — often 20–40% of churn and the cheapest to fix with dunning and card-update flows). Use exit surveys to rank reasons (`customer-survey-design` helps design them).
+- **Churn drivers.** Split **voluntary** (value/fit/price) from **involuntary** (failed payments; in AAJ's view the cheapest churn to fix, with dunning and card-update flows). Measure your own split before sizing it: no share is quoted here because none could be traced to a primary source with a sample. Use exit surveys to rank reasons (`customer-survey-design` helps design them).
 - **Lifecycle communication.** Map the sequence — welcome → activation nudge → habit/value reinforcement → renewal → win-back — and trigger on behavior, not just time.
 - **Expansion.** Build the motion that pushes NRR above 100%: usage-based upgrades, seat expansion, cross-sell, and packaging that leaves room to grow (`pricing-and-packaging`).
 
@@ -122,7 +124,7 @@ Lead with the three numbers (NRR, GRR, quick ratio) and the verdict, then the **
 - **Measure on the existing base.** Excluding new business is what makes NRR/GRR meaningful.
 - **Don't confuse revenue and logo churn.** A product can retain dollars (via expansion) while bleeding logos — read both.
 - **High NRR ≠ healthy** if GRR is weak. Expansion can paper over a leaky base.
-- **Fix involuntary churn first.** Failed payments are often the largest, cheapest win.
+- **Fix involuntary churn first.** In AAJ's view failed payments are the cheapest churn to win back.
 - **Retention before acquisition** when the base leaks — pouring traffic into a leaky funnel just raises CAC.
 
 ## Related AAJ resources

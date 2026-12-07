@@ -21,6 +21,11 @@
  * Runs are made reproducible: TZ=UTC, an en-US locale (engines format numbers
  * with toLocaleString), and the clock pinned by freeze-clock.cjs, so engines
  * that default "today" to the current date give the same answer every day.
+ *
+ * A fixture with "anyLocale": true also runs every case under a second language
+ * setting (de_DE) and fails if a single character changes. An engine that fixes
+ * its number format carries it, so "$1,285,543" cannot go back to "$1.285.543"
+ * on a German machine.
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, writeFileSync, mkdirSync } from "node:fs";
@@ -34,6 +39,7 @@ const FIXTURES = join(HERE, "golden");
 const CLOCK = join(HERE, "freeze-clock.cjs");
 const NOW = "2026-10-23T12:00:00Z";
 const ENV = { NODE_ENV: "production", TZ: "UTC", LANG: "en_US.UTF-8", LC_ALL: "en_US.UTF-8", AAJ_GOLDEN_NOW: NOW };
+const OTHER_LOCALE = "de_DE.UTF-8";
 
 const args = process.argv.slice(2);
 const update = args.includes("--update");
@@ -54,9 +60,9 @@ const lines = (s) => {
   return out;
 };
 
-function run(engine, argv) {
+function run(engine, argv, locale) {
   const r = spawnSync(process.execPath, ["--require", CLOCK, engine.file, ...argv], {
-    cwd: dirname(engine.file), env: ENV, encoding: "utf8", timeout: 30_000, maxBuffer: 16 * 1024 * 1024,
+    cwd: dirname(engine.file), env: locale ? { ...ENV, LANG: locale, LC_ALL: locale } : ENV, encoding: "utf8", timeout: 30_000, maxBuffer: 16 * 1024 * 1024,
   });
   if (r.error) return { exitCode: null, stdout: [], stderr: [`could not run: ${r.error.message}`] };
   return { exitCode: r.status, stdout: lines(r.stdout), stderr: lines(r.stderr) };
@@ -125,6 +131,13 @@ for (const engine of selected) {
     for (const stream of ["stdout", "stderr"]) {
       const d = firstDiff(c[stream] || [], got[stream]);
       if (d) bad.push(`${stream} differs at line ${d.line} (${(c[stream] || []).length} lines expected, ${got[stream].length} now)\n      expected ${show(d.want)}\n      got      ${show(d.got)}`);
+    }
+    if (fx.anyLocale && !bad.length) {
+      const other = run(engine, c.args, OTHER_LOCALE);
+      for (const stream of ["stdout", "stderr"]) {
+        const d = firstDiff(got[stream], other[stream]);
+        if (d) bad.push(`${stream} changes with the machine's language (${OTHER_LOCALE}) at line ${d.line}\n      en_US ${show(d.want)}\n      other ${show(d.got)}`);
+      }
     }
     if (bad.length) msgs.push(`  case "${c.name}":\n    ${bad.join("\n    ")}`);
     else passedCases++;

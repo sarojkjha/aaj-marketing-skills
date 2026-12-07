@@ -40,6 +40,15 @@
  * and used solely for the quick ratio. Amounts may be ARR instead of MRR; set
  * period:"annual" so lifetime is expressed correctly.
  *
+ * What it reads, and refuses by name otherwise:
+ *   amounts          0, or from 0.01 (one cent) to 1,000,000,000,000; the starting
+ *                    base at least 1, because amounts print in whole dollars
+ *   customer counts  whole numbers from 0 to 100,000,000; "churnedCustomers" needs
+ *                    "startCustomers", and a start of 0 has no logo churn
+ *   targetChurnPct   a percentage from 0.01 to 100
+ *   the projection   no figure past $1,000,000,000,000,000; lower "projectPeriods"
+ * Numbers print in one format on every machine, whatever its language setting.
+ *
  * Reference points used in the verdict (both are annual figures, so they are
  * applied only when period is "annual"):
  *   NRR above 100% grows the base without new logos (arithmetic). Bessemer's State
@@ -75,16 +84,113 @@ process.argv = process.argv.map((a, i) =>
 
 'use strict';
 
-function pct(n){ return (Math.round(n*10)/10).toLocaleString() + '%'; }
-function one(n){ return (Math.round(n*10)/10).toLocaleString(); }
-function money(n){ return '$' + Math.round(n).toLocaleString(); }
+// One number format on every machine. Left to the machine's own language, a German
+// setting printed 104,1% and $1.285.543 for the same input.
+const EN = 'en-US';
+// To one decimal, and zero never carries a minus sign (-0.04 used to print as -0%).
+function tenth(n){ const r = Math.round(n*10)/10; return r === 0 ? 0 : r; }
+// One decimal can hide a figure next to a mark the reader compares it with: a churn of
+// 0.02% read "0%" beside a lifetime of 5,000 months, and an NRR of 99.99% read "100%"
+// beside "under 100%". At a mark the figure keeps two significant digits of its distance
+// from it. Anything closer than DUST is floating-point noise (1.1 + 2.2 - 3.3 is not 0),
+// smaller than any figure the amounts can produce.
+const DUST = 1e-13;
+function show(n, marks){
+  const r = tenth(n);
+  for (const m of marks){
+    const gap = Math.abs(n - m);
+    if (r === m && gap > DUST) return n.toLocaleString(EN, { maximumFractionDigits: Math.min(20, Math.ceil(-Math.log10(gap)) + 1) });
+  }
+  return r.toLocaleString(EN);
+}
+function one(n){ return show(n, [0]); }
+function pct(n){ return show(n, [0, 100]) + '%'; }
+// NRR and GRR, with the marks the verdict compares each with (the annual ones only for annual input).
+function nrrPct(n, period){ return show(n, period === 'annual' ? [0, 100, 110, 120] : [0, 100]) + '%'; }
+function grrPct(n, period){ return show(n, period === 'annual' ? [0, 91, 100] : [0, 100]) + '%'; }
+// For a figure already worded as "about": one decimal is enough.
+function pctAbout(n){ return tenth(n).toLocaleString(EN) + '%'; }
+// A churn and the lower churn it is cut to, with the fewest decimals (one or more) that
+// tell them apart: 0.1% cut to 0.05% used to print as "0.1% → 0.1%".
+function pctPair(from, to){
+  let d = 1;
+  const at = n => Math.round(n * Math.pow(10, d)) / Math.pow(10, d);
+  while (d < 20 && (at(from) === at(to) || at(to) === 0)) d++;
+  const f = n => (at(n) === 0 ? 0 : at(n)).toLocaleString(EN, { maximumFractionDigits: d }) + '%';
+  return f(from) + ' \u2192 ' + f(to);
+}
+// Whole dollars; an amount under 50 cents shows its cents instead of $0.
+function money(n){
+  const v = Math.round(n);
+  if (v !== 0) return '$' + v.toLocaleString(EN);
+  if (!(n > 0)) return '$0';
+  const cents = Math.round(n * 100);
+  return cents === 0 ? 'under $0.01' : '$' + (cents / 100).toFixed(2);
+}
 
 // Misspelled or miscased fields used to count as zero (churnMRR instead of
 // churnedMRR showed 100% GRR). Unknown fields and non-numbers now stop the run.
-const TOTALS = ['startMRR','newMRR','expansionMRR','contractionMRR','churnedMRR','startCustomers','churnedCustomers'];
+const AMOUNTS = ['startMRR','newMRR','expansionMRR','contractionMRR','churnedMRR'];
+const COUNTS = ['startCustomers','churnedCustomers'];
+const TOTALS = AMOUNTS.concat(COUNTS);
 const KNOWN = ['period'].concat(TOTALS, ['targetChurnPct','projectPeriods','customers']);
 const MAX_CUSTOMERS = 2000;
 const MAX_PERIODS = 60;
+// The range the engine reads. Past it the output stopped being readable: 1e308 printed
+// 300 digits, rows that add up past the largest number printed $NaN, and a base under
+// a dollar printed "$0 (from $0)".
+const MAX_AMOUNT = 1e12;
+const MIN_AMOUNT = 0.01;
+const MIN_START = 1;
+const MAX_COUNT = 1e8;
+const MIN_TARGET = 0.01;
+const MAX_SHOWN = 1e15;
+const AMOUNT_RANGE = 'from ' + MIN_AMOUNT + ' to ' + MAX_AMOUNT.toLocaleString(EN);
+const AMOUNT_NAMES = { startMRR: 'starting revenue', newMRR: 'new revenue', expansionMRR: 'expansion', contractionMRR: 'contraction', churnedMRR: 'churned revenue' };
+
+// A number as the reader wrote it, in plain digits. JSON has no way to write Infinity,
+// but 1e999 reads as it.
+function shown(v){
+  if (!(Math.abs(v) < 1e21)) return 'a number too large to read';
+  if (v !== 0 && Math.abs(v) < 1e-6) return 'a number too small to read';
+  return v.toLocaleString(EN, { maximumFractionDigits: 6 });
+}
+const isAmount = v => typeof v === 'number' && v >= 0 && v <= MAX_AMOUNT && (v === 0 || v >= MIN_AMOUNT);
+// '' when the amount can be read, else what is wrong with it.
+function amountFault(v){
+  if (typeof v !== 'number' || !(v >= 0)) return 'must be a number, 0 or more.';
+  if (!(v <= MAX_AMOUNT)) return 'is too large: the most is ' + MAX_AMOUNT.toLocaleString(EN) + ' (got ' + shown(v) + ').';
+  if (!isAmount(v)) return 'is under one cent: an amount is 0, or ' + MIN_AMOUNT + ' and up (got ' + shown(v) + ').';
+  return '';
+}
+function countFault(v){
+  if (typeof v !== 'number') return 'must be a whole number, 0 or more.';
+  if (!(Number.isInteger(v) && v >= 0)) return 'must be a whole number, 0 or more (got ' + shown(v) + ').';
+  if (v > MAX_COUNT) return 'is too large: the most is ' + MAX_COUNT.toLocaleString(EN) + ' (got ' + shown(v) + ').';
+  return '';
+}
+// Revenue lost from the existing base, never more than the base. In floating point
+// 1.1 + 2.2 is a hair over 3.3, and that hair used to refuse a base that was lost in full.
+const OVER = 1 + 1e-12;
+const lostOf = (start, contr, churned) => Math.min(contr + churned, start);
+
+// The first period in which a projected figure passes what the engine shows, or null.
+function pastLimit(r){
+  const p = r.projection;
+  if (!p) return null;
+  const s = p.scenario;
+  for (let i = 0; i < p.rows.length; i++){
+    const x = p.rows[i], y = s ? s.rows[i] : null;
+    const top = Math.max(x.baseNet, x.total == null ? 0 : x.total, y ? y.baseNet : 0, y && y.total != null ? y.total : 0);
+    if (!(top <= MAX_SHOWN)) return x.t;
+  }
+  return null;
+}
+function limitError(c){
+  const r = compute(c), t = pastLimit(r);
+  if (t == null) return '';
+  return 'At these rates the projection passes ' + money(MAX_SHOWN) + ' in ' + r.projection.unit + ' ' + t + ', which is more than this engine shows. Set "projectPeriods" to ' + (t - 1) + (t > 2 ? ' or less' : '') + ', or check the expansion and new revenue.';
+}
 
 // One row per customer -> the period's totals. A customer who paid at the start and
 // pays nothing at the end has churned; paying more is expansion, paying less is
@@ -116,35 +222,59 @@ function validate(c){
   if (unknown.length) errs.push('Unrecognised field' + (unknown.length > 1 ? 's' : '') + ': ' + unknown.map(k => '"' + k + '"').join(', ') + '. Expected: ' + KNOWN.join(', ') + '.');
   if (c.period !== undefined && c.period !== 'monthly' && c.period !== 'annual') errs.push('"period" is "monthly" or "annual".');
   if (c.projectPeriods !== undefined && c.projectPeriods !== null && !(Number.isInteger(c.projectPeriods) && c.projectPeriods >= 1 && c.projectPeriods <= MAX_PERIODS)) errs.push('"projectPeriods" must be a whole number from 1 to ' + MAX_PERIODS + '.');
-  if (c.targetChurnPct !== undefined && c.targetChurnPct !== null && (typeof c.targetChurnPct !== 'number' || !Number.isFinite(c.targetChurnPct) || c.targetChurnPct < 0)) errs.push('"targetChurnPct" must be a number, 0 or more.');
+  // A target of 0 means no customer ever leaves: no lifetime to state, and it printed "∞%".
+  if (c.targetChurnPct !== undefined && c.targetChurnPct !== null && !(typeof c.targetChurnPct === 'number' && c.targetChurnPct >= MIN_TARGET && c.targetChurnPct <= 100)) errs.push('"targetChurnPct" must be a percentage from ' + MIN_TARGET + ' to 100' + (typeof c.targetChurnPct === 'number' ? ' (got ' + shown(c.targetChurnPct) + ').' : '.'));
   if (c.customers !== undefined && c.customers !== null){
     const both = TOTALS.filter(k => c[k] !== undefined && c[k] !== null);
     if (both.length) errs.push('Give "customers" or the totals, not both. Remove ' + both.map(k => '"' + k + '"').join(', ') + ', or remove "customers".');
     if (!Array.isArray(c.customers) || !c.customers.length) errs.push('"customers" must be a list with at least one row, each {"start": number, "end": number}.');
     else if (c.customers.length > MAX_CUSTOMERS) errs.push('"customers" has ' + c.customers.length.toLocaleString('en-US') + ' rows; the limit is ' + MAX_CUSTOMERS.toLocaleString('en-US') + '. Add the rows up and pass the totals instead.');
     else {
-      const bad = [];
+      const bad = [], range = [];
       c.customers.forEach((x, i) => {
         const ok = x && typeof x === 'object' && !Array.isArray(x)
           && Object.keys(x).every(k => k === 'id' || k === 'start' || k === 'end')
-          && ['start','end'].every(k => typeof x[k] === 'number' && Number.isFinite(x[k]) && x[k] >= 0);
+          && ['start','end'].every(k => typeof x[k] === 'number' && x[k] >= 0);
         if (!ok) bad.push(i + 1);
+        else if (!(isAmount(x.start) && isAmount(x.end))) range.push(i + 1);
       });
-      if (bad.length) errs.push('"customers" row' + (bad.length > 1 ? 's ' : ' ') + bad.slice(0, 5).join(', ') + (bad.length > 5 ? ' and ' + (bad.length - 5) + ' more' : '') + ': each row is {"start": number, "end": number}, both 0 or more, with an optional "id".');
-      else if (!errs.length && !(fromCustomers(c.customers).totals.startMRR > 0)) errs.push('No customer in "customers" has "start" above 0, so there is no starting base to measure retention on.');
+      const rows = list => 'row' + (list.length > 1 ? 's ' : ' ') + list.slice(0, 5).join(', ') + (list.length > 5 ? ' and ' + (list.length - 5) + ' more' : '');
+      if (bad.length) errs.push('"customers" ' + rows(bad) + ': each row is {"start": number, "end": number}, both 0 or more, with an optional "id".');
+      if (range.length) errs.push('"customers" ' + rows(range) + ': "start" and "end" are each 0, or ' + AMOUNT_RANGE + '.');
+      if (!errs.length){
+        const t = fromCustomers(c.customers).totals;
+        const over = AMOUNTS.filter(k => t[k] > MAX_AMOUNT);
+        if (!(t.startMRR > 0)) errs.push('No customer in "customers" has "start" above 0, so there is no starting base to measure retention on.');
+        else if (over.length) errs.push('The "customers" rows add up to more than ' + MAX_AMOUNT.toLocaleString(EN) + ', the most this engine reads, in: ' + over.map(k => AMOUNT_NAMES[k]).join(', ') + '.');
+        else if (t.startMRR < MIN_START) errs.push('The "customers" rows start at ' + t.startMRR.toLocaleString(EN) + ' in total. The starting base must be at least ' + MIN_START + ': amounts print in whole dollars.');
+      }
     }
+    if (!errs.length){ const e = limitError(c); if (e) errs.push(e); }
     return errs;
   }
   if (typeof c.startMRR !== 'number' || !(c.startMRR > 0)) errs.push('"startMRR" is required: recurring revenue at the start of the period, a number above 0.');
-  for (const k of TOTALS.slice(1)){
+  else if (!(c.startMRR <= MAX_AMOUNT)) errs.push('"startMRR" ' + amountFault(c.startMRR));
+  else if (c.startMRR < MIN_START) errs.push('"startMRR" must be at least ' + MIN_START + ': amounts print in whole dollars (got ' + shown(c.startMRR) + ').');
+  for (const k of AMOUNTS.slice(1)){
     if (c[k] === undefined || c[k] === null) continue;
-    if (typeof c[k] !== 'number' || !Number.isFinite(c[k]) || c[k] < 0) errs.push('"' + k + '" must be a number, 0 or more.');
+    const fault = amountFault(c[k]);
+    if (fault) errs.push('"' + k + '" ' + fault);
   }
-  if (typeof c.churnedCustomers === 'number' && typeof c.startCustomers === 'number' && c.churnedCustomers > c.startCustomers) errs.push('"churnedCustomers" cannot be more than "startCustomers".');
+  for (const k of COUNTS){
+    if (c[k] === undefined || c[k] === null) continue;
+    const fault = countFault(c[k]);
+    if (fault) errs.push('"' + k + '" ' + fault);
+  }
+  // A count that cannot be used is refused rather than dropped without a word.
+  const sc = c.startCustomers, cc = c.churnedCustomers;
+  if (typeof cc === 'number' && (sc === undefined || sc === null)) errs.push('"churnedCustomers" needs "startCustomers" too, to work out logo churn. Add it, or remove "churnedCustomers".');
+  else if (typeof cc === 'number' && sc === 0) errs.push('"startCustomers" is 0, so there is no logo churn to work out. Give the customers you started with, or remove both counts.');
+  else if (typeof cc === 'number' && typeof sc === 'number' && cc > sc) errs.push('"churnedCustomers" cannot be more than "startCustomers".');
   // Revenue lost from existing customers cannot exceed what they paid at the start
   // (it gave an NRR of -45%).
-  const lost = (typeof c.contractionMRR === 'number' ? c.contractionMRR : 0) + (typeof c.churnedMRR === 'number' ? c.churnedMRR : 0);
-  if (typeof c.startMRR === 'number' && c.startMRR > 0 && lost > c.startMRR) errs.push('"contractionMRR" plus "churnedMRR" (' + lost.toLocaleString('en-US') + ') cannot be more than "startMRR" (' + c.startMRR.toLocaleString('en-US') + '): existing customers cannot lose more revenue than they started with.');
+  const lost = (isAmount(c.contractionMRR) ? c.contractionMRR : 0) + (isAmount(c.churnedMRR) ? c.churnedMRR : 0);
+  if (c.startMRR > 0 && isAmount(c.startMRR) && lost > c.startMRR * OVER) errs.push('"contractionMRR" plus "churnedMRR" (' + lost.toLocaleString('en-US') + ') cannot be more than "startMRR" (' + c.startMRR.toLocaleString('en-US') + '): existing customers cannot lose more revenue than they started with.');
+  if (!errs.length){ const e = limitError(c); if (e) errs.push(e); }
   return errs;
 }
 
@@ -164,13 +294,14 @@ function compute(input){
   const neu = c.newMRR || 0;
   const period = c.period === 'annual' ? 'annual' : 'monthly';
 
-  const grossRevChurn = start > 0 ? (contr + churned) / start * 100 : null;
-  const netRevChurn   = start > 0 ? (contr + churned - exp) / start * 100 : null;
+  const lost = lostOf(start, contr, churned);
+  const grossRevChurn = start > 0 ? lost / start * 100 : null;
+  const netRevChurn   = start > 0 ? (lost - exp) / start * 100 : null;
   const grr = grossRevChurn != null ? 100 - grossRevChurn : null;
   const nrr = netRevChurn   != null ? 100 - netRevChurn   : null;
-  const endBase = start + exp - contr - churned;
+  const endBase = start + exp - lost;
 
-  const denom = contr + churned;
+  const denom = lost;
   // Without new business the quick ratio is not a quick ratio: leave it out rather than read new as 0.
   const quickRatio = denom > 0 && c.newMRR != null ? (neu + exp) / denom : null;
 
@@ -192,6 +323,7 @@ function compute(input){
   // LTV sensitivity: LTV is proportional to 1/churn. Compare current churn to a
   // target (given, else a 1-point or 50%-relative improvement) on the same basis.
   let impact = null;
+  const basis = logoChurn != null ? 'logo churn' : 'revenue churn';
   if (churnForLife != null && churnForLife > 0){
     const cur = churnForLife;
     const targetGiven = c.targetChurnPct != null;
@@ -202,10 +334,14 @@ function compute(input){
         fromPct: cur, toPct: target, targetGiven,
         ltvLiftPct: (cur / target - 1) * 100,
         newLifetimeMonths: (1 / (target / 100)) * per,
-        basis: logoChurn != null ? 'logo churn' : 'revenue churn'
+        basis
       };
     }
   }
+  // Input that is read but cannot be used is said, not dropped: a target that is not
+  // below this period's churn, and starting customers given without customers lost.
+  const targetNotBelow = c.targetChurnPct != null && !impact ? { targetPct: c.targetChurnPct, currentPct: churnForLife, basis } : null;
+  const logoLeftOut = c.startCustomers != null && c.churnedCustomers == null;
 
   const noExpansionData = c.expansionMRR == null && c.contractionMRR == null;
 
@@ -234,7 +370,7 @@ function compute(input){
       const scaled = onLogo ? churned : contr + churned;
       if (scaled > 0){
         const f = impact.toPct / impact.fromPct;
-        const lost2 = onLogo ? contr + churned * f : (contr + churned) * f;
+        const lost2 = onLogo ? lostOf(start, contr, churned * f) : lost * f;
         const grr2 = 100 - lost2 / start * 100;
         const nrr2 = 100 - (lost2 - exp) / start * 100;
         const alt = line(nrr2 / 100, onLogo ? 1 - impact.toPct / 100 : (logoRet != null ? logoRet / 100 : null));
@@ -259,7 +395,7 @@ function compute(input){
   }
 
   return { period, grossRevChurn, netRevChurn, grr, nrr, endBase, quickRatio, noExpansionData,
-           logoChurn, logoRet, lifetimeMonths, impact, start, projection, derived };
+           logoChurn, logoRet, lifetimeMonths, impact, targetNotBelow, logoLeftOut, start, projection, derived };
 }
 
 // The projection in words: one line per figure, then the what-if.
@@ -281,7 +417,7 @@ function projectionLines(r){
   if (s){
     const what = s.on === 'total' ? `total ${rev}` : `${rev} from today's base`;
     const more = s.customersKept != null && Math.round(s.customersKept) >= 1 ? ` About ${Math.round(s.customersKept).toLocaleString('en-US')} more of today's customers would still be paying.` : '';
-    L.push(`↗ ${s.targetGiven ? 'What-if' : 'What-if (an example step, not your target)'}: ${s.basis} ${pct(s.fromPct)} → ${pct(s.toPct)} keeps ${money(s.keptAtEnd)} more ${what} by ${p.unit} ${p.periods}, worth ${money(s.keptCumulative)} in revenue over the ${p.periods} ${units}.${more}`);
+    L.push(`↗ ${s.targetGiven ? 'What-if' : 'What-if (an example step, not your target)'}: ${s.basis} ${pctPair(s.fromPct, s.toPct)} keeps ${money(s.keptAtEnd)} more ${what} by ${p.unit} ${p.periods}, worth ${money(s.keptCumulative)} in revenue over the ${p.periods} ${units}.${more}`);
   }
   return L;
 }
@@ -291,28 +427,32 @@ function verdict(r){
   const unit = r.period === 'annual' ? '/yr' : '/mo';
   if (r.nrr != null){
     const annual = r.period === 'annual';
-    if (annual && r.nrr >= 120) L.push(`\u2713 NRR ${pct(r.nrr)} \u2014 in Bessemer's 'best' band (120%+, set for Series B/C enterprise software); the base compounds without new logos.`);
-    else if (annual && r.nrr >= 110) L.push(`\u2713 NRR ${pct(r.nrr)} \u2014 in Bessemer's 'better' band (110%+); expansion clearly outpaces churn.`);
-    else if (r.nrr >= 100) L.push(`\u2713 NRR ${pct(r.nrr)}${unit} \u2014 the base grows on its own, without new logos.`);
-    else L.push(`\u25bc NRR ${pct(r.nrr)}${unit} \u2014 under 100%: the base is shrinking; fix retention before scaling acquisition.`);
+    if (annual && r.nrr >= 120) L.push(`\u2713 NRR ${nrrPct(r.nrr, r.period)} \u2014 in Bessemer's 'best' band (120%+, set for Series B/C enterprise software); the base compounds without new logos.`);
+    else if (annual && r.nrr >= 110) L.push(`\u2713 NRR ${nrrPct(r.nrr, r.period)} \u2014 in Bessemer's 'better' band (110%+); expansion clearly outpaces churn.`);
+    else if (r.nrr >= 100) L.push(`\u2713 NRR ${nrrPct(r.nrr, r.period)}${unit} \u2014 the base grows on its own, without new logos.`);
+    else L.push(`\u25bc NRR ${nrrPct(r.nrr, r.period)}${unit} \u2014 under 100%: the base is shrinking; fix retention before scaling acquisition.`);
   }
   if (r.nrr != null && r.noExpansionData) L.push('\u2022 NRR counts no expansion or contraction, because neither was given.');
   if (r.grr != null){
-    if (r.period !== 'annual') L.push(`\u2022 GRR ${pct(r.grr)}/mo \u2014 about ${pct(Math.pow(r.grr/100,12)*100)} a year if every month looked like this one. Published medians are annual; compare the annual figure.`);
-    else if (r.grr >= 91) L.push(`\u2713 GRR ${pct(r.grr)} \u2014 at or above SaaS Capital's 2026 median of 91% for bootstrapped B2B SaaS ($3M\u2013$20M ARR).`);
-    else L.push(`\u25bc GRR ${pct(r.grr)} \u2014 below SaaS Capital's 2026 median of 91% for bootstrapped B2B SaaS ($3M\u2013$20M ARR); compare with your own segment.`);
+    if (r.period !== 'annual') L.push(`\u2022 GRR ${grrPct(r.grr, r.period)}/mo \u2014 about ${pctAbout(Math.pow(r.grr/100,12)*100)} a year if every month looked like this one. Published medians are annual; compare the annual figure.`);
+    else if (r.grr >= 91) L.push(`\u2713 GRR ${grrPct(r.grr, r.period)} \u2014 at or above SaaS Capital's 2026 median of 91% for bootstrapped B2B SaaS ($3M\u2013$20M ARR).`);
+    else L.push(`\u25bc GRR ${grrPct(r.grr, r.period)} \u2014 below SaaS Capital's 2026 median of 91% for bootstrapped B2B SaaS ($3M\u2013$20M ARR); compare with your own segment.`);
   }
   if (r.quickRatio != null){
     if (r.quickRatio >= 1) L.push(`\u2022 Quick ratio ${one(r.quickRatio)} \u2014 ${one(r.quickRatio)} added for every 1 lost; adds outpace losses.`);
     else L.push(`\u2717 Quick ratio ${one(r.quickRatio)} \u2014 losing more than you add; the base is contracting.`);
   }
   if (r.logoChurn != null){
-    L.push(`\u2022 Logo churn ${pct(r.logoChurn)}${unit} \u2192 ~${one(r.lifetimeMonths)} mo average lifetime.`);
+    // No customer lost has no lifetime to state: it used to print "~0 mo average lifetime".
+    if (r.lifetimeMonths != null) L.push(`\u2022 Logo churn ${pct(r.logoChurn)}${unit} \u2192 ~${one(r.lifetimeMonths)} mo average lifetime.`);
+    else L.push(`\u2022 Logo churn 0%${unit}: no customer was lost, so there is no average lifetime to state.`);
   } else if (r.lifetimeMonths != null){
     L.push(`\u2022 ~${one(r.lifetimeMonths)} mo average lifetime at current revenue churn.`);
   }
+  if (r.logoLeftOut) L.push('\u2022 No logo churn: starting customers were given without customers lost.');
+  if (r.targetNotBelow) L.push(`\u2022 No what-if: the target of ${pct(r.targetNotBelow.targetPct)} is not below this period's ${r.targetNotBelow.basis} of ${pct(r.targetNotBelow.currentPct)}.`);
   if (r.impact){
-    L.push(`\u2197 ${r.impact.targetGiven ? '' : 'What-if (an example step, not your target): '}Cutting ${r.impact.basis} ${pct(r.impact.fromPct)} \u2192 ${pct(r.impact.toPct)} lifts LTV ~${pct(r.impact.ltvLiftPct)} (lifetime \u2192 ~${one(r.impact.newLifetimeMonths)} mo). Retention is a direct LTV lever.`);
+    L.push(`\u2197 ${r.impact.targetGiven ? '' : 'What-if (an example step, not your target): '}Cutting ${r.impact.basis} ${pctPair(r.impact.fromPct, r.impact.toPct)} lifts LTV ~${pct(r.impact.ltvLiftPct)} (lifetime \u2192 ~${one(r.impact.newLifetimeMonths)} mo). Retention is a direct LTV lever.`);
   }
   return L;
 }
@@ -344,14 +484,14 @@ function render(c){
   out.push('');
   out.push(`AAJ Churn & Retention \u2014 ${r.period} view`);
   out.push('-'.repeat(56));
-  out.push(`Net revenue retention (NRR)   ${r.nrr!=null?pct(r.nrr):'\u2014'}`);
-  out.push(`Gross revenue retention (GRR) ${r.grr!=null?pct(r.grr):'\u2014'}`);
+  out.push(`Net revenue retention (NRR)   ${r.nrr!=null?nrrPct(r.nrr, r.period):'\u2014'}`);
+  out.push(`Gross revenue retention (GRR) ${r.grr!=null?grrPct(r.grr, r.period):'\u2014'}`);
   out.push(`Gross revenue churn           ${r.grossRevChurn!=null?pct(r.grossRevChurn)+per:'\u2014'}`);
   out.push(`Net revenue churn             ${r.netRevChurn!=null?pct(r.netRevChurn)+per:'\u2014'}`);
   out.push(`Logo churn                    ${r.logoChurn!=null?pct(r.logoChurn)+per:'\u2014'}`);
   out.push(`Quick ratio                   ${r.quickRatio!=null?one(r.quickRatio):'\u2014'}`);
   out.push(`Avg customer lifetime         ${r.lifetimeMonths!=null?one(r.lifetimeMonths)+' mo':'\u2014'}`);
-  out.push(`Retained base MRR (end)       ${money(r.endBase)}`);
+  out.push(`Retained base ${r.period === 'annual' ? 'ARR' : 'MRR'} (end)       ${money(r.endBase)}`);
   if (r.derived){
     const d = r.derived, k = d.counts;
     out.push('');
@@ -391,4 +531,4 @@ const problems = validate(cfg);
 if (problems.length){ console.error(problems.join('\n') + '\nRun --help for the input shape.'); process.exit(1); }
 console.log(render(cfg));
 
-module.exports = { compute, verdict, fromCustomers, projectionLines, validate };
+module.exports = { compute, verdict, fromCustomers, projectionLines, validate, pastLimit, one, pct, nrrPct, grrPct, pctPair, money };
