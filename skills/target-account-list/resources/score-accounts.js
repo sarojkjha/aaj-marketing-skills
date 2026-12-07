@@ -190,7 +190,7 @@ function main() {
   const tally = { A: 0, B: 0, C: 0, Out: 0 };
   scored.forEach((s) => (tally[s.tier] += 1));
 
-  console.log("AAJ — Target Account List (ICP fit scoring)");
+  console.log("AAJ Target Account List (ICP fit scoring)");
   console.log("Source: " + source);
   console.log("Weights: " + Object.entries(weights).map(([k, v]) => `${k}=${v}`).join(", ") + (disqualifiers.length ? "; rules out: " + disqualifiers.join(", ") : ""));
   console.log("");

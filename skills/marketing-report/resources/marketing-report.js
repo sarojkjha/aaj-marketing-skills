@@ -1,19 +1,19 @@
 #!/usr/bin/env node
 /*
- * AAJ Marketing Report — engine
+ * AAJ Marketing Report: engine
  * Part of the "marketing-report" Agent Skill.
  *
  * Rolls one period of raw marketing numbers into a board-ready KPI snapshot:
  * stage-by-stage funnel conversion, CAC and cost-per-lead, marketing efficiency
- * (new revenue : spend and pipeline : spend), target attainment, and — when a
- * prior period is supplied — the period-over-period deltas and a few flags.
+ * (new revenue : spend and pipeline : spend), target attainment, and (when a
+ * prior period is supplied) the period-over-period deltas and a few flags.
  *
  * USAGE
  *   node marketing-report.js                  # demo
  *   node marketing-report.js '<json-config>'  # custom
  *   node marketing-report.js --help
  *
- * CONFIG (JSON) — supply what you have; metrics compute only where inputs allow.
+ * CONFIG (JSON): supply what you have; metrics compute only where inputs allow.
  *   { "period":"Q2 2026",
  *     "spend":120000,           // marketing / S&M spend in the period
  *     "sessions":90000,         // funnel volumes (any subset, in this order):
@@ -27,7 +27,7 @@
  *     "target":600000,          // revenue target for the period (optional)
  *     "prior": { ...same fields for the previous period... } }  // optional → deltas
  *
- * Note: new-revenue : spend is an efficiency read, not a true ROI — revenue often
+ * Note: new-revenue : spend is an efficiency read, not a true ROI. Revenue often
  * lags the spend that created it, and attribution is imperfect. Present it as a
  * ratio with that caveat, not as return on investment.
  */
@@ -141,24 +141,24 @@ function deltas(c){
 function verdict(c){
   var r = compute(c), d = deltas(c), L = [];
   if (r.attainment != null){
-    if (r.attainment >= 100) L.push('\u2713 Attainment ' + pct(r.attainment) + ' \u2014 target met.');
-    else if (r.attainment >= 80) L.push('\u25bc Attainment ' + pct(r.attainment) + ' \u2014 short of target; close the gap or reset expectations.');
-    else L.push('\u2717 Attainment ' + pct(r.attainment) + ' \u2014 well below target.');
+    if (r.attainment >= 100) L.push('\u2713 Attainment ' + pct(r.attainment) + ': target met.');
+    else if (r.attainment >= 80) L.push('\u25bc Attainment ' + pct(r.attainment) + ': short of target; close the gap or reset expectations.');
+    else L.push('\u2717 Attainment ' + pct(r.attainment) + ': well below target.');
   }
   if (r.revToSpend != null){
-    if (r.revToSpend >= 1) L.push('\u2022 New revenue : spend ' + one(r.revToSpend) + '\u00d7 this period (efficiency read \u2014 revenue can lag the spend that created it).');
-    else L.push('\u25bc New revenue : spend ' + one(r.revToSpend) + '\u00d7 \u2014 below 1\u00d7 in-period; check the sales-cycle lag before judging.');
+    if (r.revToSpend >= 1) L.push('\u2022 New revenue : spend ' + one(r.revToSpend) + '\u00d7 this period (efficiency read: revenue can lag the spend that created it).');
+    else L.push('\u25bc New revenue : spend ' + one(r.revToSpend) + '\u00d7, below 1\u00d7 in-period; check the sales-cycle lag before judging.');
   }
   if (d && d.cac != null){
-    if (d.cac <= 0) L.push('\u2198 CAC ' + signed(d.cac) + ' vs prior \u2014 acquisition got more efficient.');
-    else L.push('\u2197 CAC ' + signed(d.cac) + ' vs prior \u2014 acquisition got pricier; find where.');
+    if (d.cac <= 0) L.push('\u2198 CAC ' + signed(d.cac) + ' vs prior: acquisition got more efficient.');
+    else L.push('\u2197 CAC ' + signed(d.cac) + ' vs prior: acquisition got pricier; find where.');
   }
   if (d && d.overall != null){
     if (d.overall >= 0) L.push('\u2197 Funnel conversion ' + signed(d.overall) + ' vs prior.');
-    else L.push('\u2198 Funnel conversion ' + signed(d.overall) + ' vs prior \u2014 a stage is leaking; check the stage rates.');
+    else L.push('\u2198 Funnel conversion ' + signed(d.overall) + ' vs prior: a stage is leaking; check the stage rates.');
   }
   if (r.funnel.rates.length){
-    L.push('\u2022 Report each stage rate with its own trend \u2014 don\'t compare a Sessions\u2192Leads rate to an MQL\u2192SQL rate; they\'re different orders of magnitude.');
+    L.push('\u2022 Report each stage rate with its own trend: don\'t compare a Sessions\u2192Leads rate to an MQL\u2192SQL rate; they\'re different orders of magnitude.');
   }
   return L;
 }
@@ -167,7 +167,7 @@ function render(c){
   var r = compute(c), d = deltas(c);
   var out = [];
   out.push('');
-  out.push('AAJ Marketing Report' + (r.period ? ' \u2014 ' + r.period : ''));
+  out.push('AAJ Marketing Report' + (r.period ? ': ' + r.period : ''));
   out.push('-'.repeat(56));
   out.push('Spend                   ' + (r.spend!=null?money(r.spend):'\u2014') + (d&&d.spend!=null?'   ('+signed(d.spend)+' vs prior)':''));
   out.push('New revenue             ' + (r.newRevenue!=null?money(r.newRevenue):'\u2014') + (d&&d.newRevenue!=null?'   ('+signed(d.newRevenue)+')':''));
@@ -209,7 +209,7 @@ else {
   cfg = { period:'Q2 2026', spend:120000, sessions:90000, leads:2600, mqls:900, sqls:320, opps:140, wins:34,
           newRevenue:510000, pipelineCreated:1300000, target:600000,
           prior:{ spend:110000, sessions:85000, leads:2400, mqls:820, sqls:300, opps:120, wins:28, newRevenue:420000 } };
-  console.log('(no config \u2014 demo: Q2 2026 with a prior-period comparison)');
+  console.log('(no config, demo: Q2 2026 with a prior-period comparison)');
 }
 var problems = validate(cfg);
 if (problems.length){ console.error(problems.join('\n') + '\nRun --help for the input shape.'); process.exit(1); }

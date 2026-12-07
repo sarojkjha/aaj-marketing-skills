@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * AAJ Marketing Maturity Assessment — engine
+ * AAJ Marketing Maturity Assessment: engine
  * Part of the "marketing-maturity-assessment" Agent Skill.
  *
  * AAJ's position: marketing maturity is how well the function works as a

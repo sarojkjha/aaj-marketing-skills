@@ -1,13 +1,13 @@
 /**
- * win-loss.js — AAJ win-loss analysis engine (quantitative layer)
+ * win-loss.js: AAJ win-loss analysis engine (quantitative layer)
  *
  * Analyzes a set of CLOSED deals and surfaces where you win, where you lose,
  * which loss reasons cost the most, your competitive head-to-head records, and
  * the single biggest fixable leak.
  *
  * Scope note: this engine computes the QUANTITATIVE layer only (rates, revenue
- * concentration, competitive records). The qualitative "why" behind losses —
- * interview themes, narrative patterns — is the job of the win-loss skill and
+ * concentration, competitive records). The qualitative "why" behind losses
+ * (interview themes, narrative patterns) is the job of the win-loss skill and
  * playbook, not a calculator. The tool computes what is computable and does not
  * pretend to do judgment.
  *
@@ -156,17 +156,17 @@ function analyzeWinLoss(deals) {
   const insights = [];
   if (topReasonByRevenue) {
     const r = lossReasons[0];
-    insights.push(`Your biggest loss reason by revenue is "${r.reason}" — ${money(r.lostRevenue)} (${r.pctOfLostRevenue}% of all lost revenue across ${r.count} deal${r.count !== 1 ? "s" : ""}).`);
+    insights.push(`Your biggest loss reason by revenue is "${r.reason}": ${money(r.lostRevenue)} (${r.pctOfLostRevenue}% of all lost revenue across ${r.count} deal${r.count !== 1 ? "s" : ""}).`);
   }
   if (topReasonByCount && topReasonByCount !== topReasonByRevenue) {
-    insights.push(`By count, your most frequent loss reason is "${topReasonByCount}" — which means small deals are lost for a different reason than your big ones. Treat the revenue view as the priority.`);
+    insights.push(`By count, your most frequent loss reason is "${topReasonByCount}", which means small deals are lost for a different reason than your big ones. Treat the revenue view as the priority.`);
   }
   const worstComp = competitors.filter(c => c.lost > 0).sort((a, b) => a.winRate - b.winRate || b.lostRevenue - a.lostRevenue)[0];
   if (worstComp && worstComp.winRate < 50) {
     insights.push(`You're losing to ${worstComp.competitor}: ${worstComp.won}-${worstComp.lost} head-to-head (${worstComp.winRate}% win rate), ${money(worstComp.lostRevenue)} lost. That's a competitive-positioning gap worth closing.`);
   }
   if (biggestLeak) {
-    insights.push(`Single biggest fixable leak: ${biggestLeak.segment} deals lost to "${biggestLeak.reason}" — ${money(biggestLeak.lostRevenue)}. Start here.`);
+    insights.push(`Single biggest fixable leak: ${biggestLeak.segment} deals lost to "${biggestLeak.reason}" (${money(biggestLeak.lostRevenue)}). Start here.`);
   }
   if (noReasonRevenue > 0 && lostRevenue > 0) {
     insights.push(`${pct(noReasonRevenue, lostRevenue)}% of lost revenue (${money(noReasonRevenue)}) has no usable reason ("No decision", "Unknown", "Other" or blank). That is a qualification or urgency question, not a fix list; interview these buyers before acting on the reasons above.`);
@@ -237,7 +237,7 @@ function printReport(r) {
   r.competitors.forEach(c => P(`${c.competitor.padEnd(14)} ${c.won}-${c.lost}  ${c.winRate}% win   (lost ${money(c.lostRevenue)})`));
 
   P("\n=== BIGGEST FIXABLE LEAK ===");
-  P(r.biggestLeak ? `${r.biggestLeak.segment} × "${r.biggestLeak.reason}" — ${money(r.biggestLeak.lostRevenue)}` : "None: no lost deal has a usable reason.");
+  P(r.biggestLeak ? `${r.biggestLeak.segment} × "${r.biggestLeak.reason}": ${money(r.biggestLeak.lostRevenue)}` : "None: no lost deal has a usable reason.");
 
   P("\n=== INSIGHTS ===");
   r.insights.forEach(i => P("• " + i));
@@ -253,7 +253,7 @@ if (require.main === module && process.argv.length > 2 && process.argv[2] !== "-
   try { input = JSON.parse(process.argv[2]); } catch (e) { console.error("Invalid JSON: " + e.message + "\nRun --help for the input shape."); process.exit(1); }
   const problems = validateDeals(input);
   if (problems.length) { console.error(problems.join("\n") + "\nRun --help for the input shape."); process.exit(1); }
-  console.log("AAJ — Win/Loss analysis\nSource: your input\n");
+  console.log("AAJ Win/Loss analysis\nSource: your input\n");
   printReport(analyzeWinLoss(input.deals));
   process.exit(0);
 }

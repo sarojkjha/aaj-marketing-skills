@@ -97,13 +97,13 @@ function risks(o, r) {
   if (vol < 10) {
     out.push(["HIGH", `Average query volume is ${vol}/month. Below ~10 there usually isn't enough demand to justify a page, even if it ranks.`]);
   } else if (vol < 25) {
-    out.push(["MEDIUM", `Average query volume is ${vol}/month — thin. Confirm the volume data is real and not a rounded-up estimate.`]);
+    out.push(["MEDIUM", `Average query volume is ${vol}/month: thin. Confirm the volume data is real and not a rounded-up estimate.`]);
   }
 
   if (o.uniqueData === "none") {
     out.push(["HIGH", "No unique data per page. Pages assembled only from a template and public facts are what Google's scaled-content-abuse policy targets. This is the single biggest failure mode."]);
   } else if (o.uniqueData === "some") {
-    out.push(["MEDIUM", "Only partial unique data per page. Each page needs something a competitor can't regenerate — proprietary numbers, real reviews, computed results."]);
+    out.push(["MEDIUM", "Only partial unique data per page. Each page needs something a competitor can't regenerate: proprietary numbers, real reviews, computed results."]);
   }
 
   if (r.pages > 5000 && o.uniqueData !== "strong") {
@@ -119,7 +119,7 @@ function risks(o, r) {
   }
 
   if (r.ranking < 20) {
-    out.push(["MEDIUM", `Only ~${Math.round(r.ranking)} pages are projected to rank. Below about 20, this isn't a programme — it's a handful of pages you could write by hand, better.`]);
+    out.push(["MEDIUM", `Only ~${Math.round(r.ranking)} pages are projected to rank. Below about 20, this isn't a programme: it's a handful of pages you could write by hand, better.`]);
   }
 
   return out;
@@ -129,9 +129,9 @@ function verdict(r, rk) {
   const high = rk.filter(x => x[0] === "HIGH").length;
   if (high >= 2) return ["DON'T BUILD", "Multiple high risks. The economics or the content model don't hold."];
   if (high === 1) return ["FIX FIRST", "One high risk must be resolved before building."];
-  if (r.paybackMonths === Infinity) return ["DON'T BUILD", "No projected value — nothing pays this back."];
-  if (r.paybackMonths <= 6) return ["BUILD", `Payback in ${Math.round(r.paybackMonths)} months. Strong case — pilot 50 pages first.`];
-  if (r.paybackMonths <= 12) return ["BUILD (pilot)", `Payback in ${Math.round(r.paybackMonths)} months. Reasonable — validate with 50 pages before full build.`];
+  if (r.paybackMonths === Infinity) return ["DON'T BUILD", "No projected value: nothing pays this back."];
+  if (r.paybackMonths <= 6) return ["BUILD", `Payback in ${Math.round(r.paybackMonths)} months. Strong case: pilot 50 pages first.`];
+  if (r.paybackMonths <= 12) return ["BUILD (pilot)", `Payback in ${Math.round(r.paybackMonths)} months. Reasonable: validate with 50 pages before full build.`];
   if (r.paybackMonths <= 24) return ["MARGINAL", `Payback in ${Math.round(r.paybackMonths)} months. Only worth it if the pages have value beyond search.`];
   return ["DON'T BUILD", `Payback in ${Math.round(r.paybackMonths)} months. The maths doesn't work.`];
 }
@@ -146,7 +146,7 @@ function report(o, r) {
   L.push("");
   L.push("AAJ · PROGRAMMATIC SEO VIABILITY");
   L.push("─".repeat(62));
-  L.push(`  ${v} — ${vnote}`);
+  L.push(`  ${v}: ${vnote}`);
   L.push("");
   L.push("THE FUNNEL  (this is where most projections go wrong)");
   L.push(`  Pages built                 ${fmtInt(r.pages)}`);
@@ -172,7 +172,7 @@ function report(o, r) {
     L.push("");
   }
   L.push("─".repeat(62));
-  L.push("ASSUMPTIONS — change these before trusting the output");
+  L.push("ASSUMPTIONS: change these before trusting the output");
   L.push(`  Indexation ${(num(o.indexRate) * 100).toFixed(0)}% · page-1 rate ${(num(o.rankRate) * 100).toFixed(0)}% · avg position ${o.position} (CTR ${(r.ctr * 100).toFixed(1)}%)`);
   L.push(`  AI-Overview click retention ${(num(o.aiDrag) * 100).toFixed(0)}% · conversion ${o.conv}% · value ${fmtMoney(num(o.value))}`);
   L.push("  Index and page-1 rates and AI drag are AAJ assumptions. CTR curve:");
@@ -192,7 +192,7 @@ function report(o, r) {
 }
 
 const HELP = `
-AAJ pseo-model — is this programmatic SEO build worth doing?
+AAJ pseo-model: is this programmatic SEO build worth doing?
 
 Usage
   node resources/pseo-model.js                    Demo with defaults
@@ -305,7 +305,7 @@ function main() {
     return;
   }
 
-  if (argv.length === 0 || (argv.length === 1 && argv[0] === "--demo")) console.log("\n(demo — pass options or --help to model your own)");
+  if (argv.length === 0 || (argv.length === 1 && argv[0] === "--demo")) console.log("\n(demo: pass options or --help to model your own)");
   console.log(report(o, r));
 }
 

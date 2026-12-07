@@ -114,7 +114,7 @@ node skills/pipeline-and-forecast/resources/forecast.js --input=pipeline.json
 **Expected output (first lines):**
 
 ```
-AAJ Unit Economics — subscription
+AAJ Unit Economics: subscription
 ------------------------------------------------------
 Gross-margin LTV        $30,000   (2.0% monthly churn (~50 mo lifetime))
 Monthly gross profit    $600/customer

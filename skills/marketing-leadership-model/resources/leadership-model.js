@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * AAJ Marketing Leadership Model — engine
+ * AAJ Marketing Leadership Model: engine
  * Part of the "marketing-leadership-model" Agent Skill.
  *
  * AAJ's position: in-house, fractional or agency is decided on three

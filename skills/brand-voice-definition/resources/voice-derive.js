@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * AAJ Brand Voice Definition — engine
+ * AAJ Brand Voice Definition: engine
  * Part of the "brand-voice-definition" Agent Skill.
  *
  * AAJ's position: a voice guide is derived from writing the team already

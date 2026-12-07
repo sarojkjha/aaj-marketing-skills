@@ -10,9 +10,9 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "(no config supplied — running demo: B2B SaaS, $30,000 budget)",
+        "(no config supplied, running demo: B2B SaaS, $30,000 budget)",
         "",
-        "AAJ Paid Media Budget Allocator — B2B SaaS",
+        "AAJ Paid Media Budget Allocator: B2B SaaS",
         "Mode: budget  ·  Diminishing returns: moderate (0.8)",
         "",
         "Channel            Spend     %  Per day  Customers      CAC  Marg.CAC  BaseCAC   ROAS",
@@ -242,7 +242,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ Paid Media Budget Allocator — B2B SaaS",
+        "AAJ Paid Media Budget Allocator: B2B SaaS",
         "Mode: budget  ·  Diminishing returns: moderate (0.8)",
         "",
         "Channel            Spend     %  Per day  Customers      CAC  Marg.CAC  BaseCAC   ROAS",
@@ -489,7 +489,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ Paid Media Budget Allocator — your channels only",
+        "AAJ Paid Media Budget Allocator: your channels only",
         "Mode: budget  ·  Diminishing returns: moderate (0.8, AAJ's default)",
         "",
         "Channel            Spend     %  Per day  Customers      CAC  Marg.CAC  BaseCAC",
@@ -626,7 +626,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ Paid Media Budget Allocator — your channels only",
+        "AAJ Paid Media Budget Allocator: your channels only",
         "Mode: budget  ·  Diminishing returns: moderate (0.8, AAJ's default)",
         "",
         "Channel            Spend     %  Per day  Customers      CAC  Marg.CAC  BaseCAC",
@@ -725,7 +725,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ Paid Media Budget Allocator — B2B SaaS",
+        "AAJ Paid Media Budget Allocator: B2B SaaS",
         "Mode: budget  ·  Diminishing returns: moderate (0.8, AAJ's default)",
         "",
         "Channel            Spend     %  Per day  Customers      CAC  Marg.CAC  BaseCAC   ROAS",
@@ -739,7 +739,7 @@
         "BLENDED        $100,000,000  100% $3,289,474    1,708.3  $58,538                      0.1x",
         "",
         "LTV:CAC 0.3:1   ·   ROAS 0.1x   ·   CAC payback 146.3 mo",
-        "▼ LTV:CAC is below 3:1, David Skok's SaaS reference point — lift LTV or cut CAC before scaling.",
+        "▼ LTV:CAC is below 3:1, David Skok's SaaS reference point: lift LTV or cut CAC before scaling.",
         "⚠ The last customers in this plan cost $379,269 each, more than the $15,000 LTV they are worth. Past that point extra spend loses money; cut the budget until the last customer costs less than LTV.",
         "⚠ Placeholder inputs: Google, LinkedIn, Microsoft, Meta, YouTube use AAJ's illustrative defaults, not benchmarks. Replace with account data before budgeting from this.",
         "",
@@ -955,7 +955,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ Paid Media Budget Allocator — B2B SaaS",
+        "AAJ Paid Media Budget Allocator: B2B SaaS",
         "Mode: goal  ·  Diminishing returns: moderate (0.8, AAJ's default)",
         "",
         "⚠ Goal out of reach with these channels: returns diminish as spend grows, and even at the most this engine will spend they deliver about 3,771.5 of the 100,000 customers, the last ones at $937,500,000 each. Lower the goal, add channels, or raise their caps.",
@@ -972,7 +972,7 @@
         "BLENDED        $247,577,966,250  100% $8,144,012,048    3,771.5 $65,644,318                        0x",
         "",
         "LTV:CAC 0:1   ·   ROAS 0x   ·   CAC payback 164,110.8 mo",
-        "▼ LTV:CAC is below 3:1, David Skok's SaaS reference point — lift LTV or cut CAC before scaling.",
+        "▼ LTV:CAC is below 3:1, David Skok's SaaS reference point: lift LTV or cut CAC before scaling.",
         "⚠ The last customers in this plan cost $937,500,000 each, more than the $15,000 LTV they are worth. Past that point extra spend loses money; lower the goal or add cheaper channels.",
         "⚠ Placeholder inputs: Google, LinkedIn, Microsoft, Meta, YouTube use AAJ's illustrative defaults, not benchmarks. Replace with account data before budgeting from this.",
         "",
@@ -1190,7 +1190,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ Paid Media Budget Allocator — your channels only",
+        "AAJ Paid Media Budget Allocator: your channels only",
         "Mode: budget  ·  Diminishing returns: moderate (0.8, AAJ's default)",
         "",
         "Channel            Spend     %  Per day  Customers      CAC  Marg.CAC  BaseCAC   ROAS",
@@ -1418,7 +1418,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ Paid Media Budget Allocator — B2B SaaS",
+        "AAJ Paid Media Budget Allocator: B2B SaaS",
         "Mode: budget  ·  Diminishing returns: moderate (0.8, AAJ's default)",
         "",
         "Channel            Spend     %  Per day  Customers      CAC  Marg.CAC  BaseCAC   ROAS",
@@ -1653,7 +1653,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ Paid Media Budget Allocator — B2B SaaS",
+        "AAJ Paid Media Budget Allocator: B2B SaaS",
         "Mode: cac  ·  Diminishing returns: moderate (0.8, AAJ's default)",
         "",
         "Channel            Spend     %  Per day  Customers      CAC  Marg.CAC  BaseCAC   ROAS",
@@ -1883,7 +1883,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ Paid Media Budget Allocator — B2B SaaS",
+        "AAJ Paid Media Budget Allocator: B2B SaaS",
         "Mode: goal  ·  Diminishing returns: moderate (0.8, AAJ's default)",
         "",
         "Channel            Spend     %  Per day  Customers      CAC  Marg.CAC  BaseCAC   ROAS",
@@ -2116,7 +2116,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ Paid Media Budget Allocator — your channels only",
+        "AAJ Paid Media Budget Allocator: your channels only",
         "Mode: budget  ·  Diminishing returns: moderate (0.8, AAJ's default)",
         "",
         "Channel            Spend     %  Per day  Customers      CAC  Marg.CAC  BaseCAC",
@@ -2243,7 +2243,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ Paid Media Budget Allocator — B2B SaaS",
+        "AAJ Paid Media Budget Allocator: B2B SaaS",
         "Mode: budget  ·  Diminishing returns: moderate (0.8, AAJ's default)",
         "",
         "Channel            Spend     %  Per day  Customers      CAC  Marg.CAC  BaseCAC   ROAS",
@@ -2257,7 +2257,7 @@
         "BLENDED          $30,000  100%     $987       49.8     $602                     9.97x",
         "",
         "LTV:CAC 2.8:1   ·   ROAS 10x   ·   CAC payback 1.5 mo",
-        "▼ LTV:CAC is below 3:1, David Skok's SaaS reference point — lift LTV or cut CAC before scaling.",
+        "▼ LTV:CAC is below 3:1, David Skok's SaaS reference point: lift LTV or cut CAC before scaling.",
         "⚠ Placeholder inputs: Google, LinkedIn, Microsoft, Meta, YouTube use AAJ's illustrative defaults, not benchmarks. Replace with account data before budgeting from this.",
         "• Excluded at this budget (base CAC too high to compete): YouTube.",
         "",
@@ -2474,7 +2474,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ Paid Media Budget Allocator — B2B SaaS",
+        "AAJ Paid Media Budget Allocator: B2B SaaS",
         "Mode: budget  ·  Diminishing returns: moderate (0.8, AAJ's default)",
         "",
         "Channel            Spend     %  Per day  Customers      CAC  Marg.CAC  BaseCAC   ROAS",
@@ -2705,7 +2705,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ Paid Media Budget Allocator — your channels only",
+        "AAJ Paid Media Budget Allocator: your channels only",
         "Mode: goal  ·  Diminishing returns: moderate (0.8, AAJ's default)",
         "",
         "Channel            Spend     %  Per day  Customers      CAC  Marg.CAC  BaseCAC",
@@ -2807,7 +2807,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ Paid Media Budget Allocator — your channels only",
+        "AAJ Paid Media Budget Allocator: your channels only",
         "Mode: budget  ·  Diminishing returns: moderate (0.8, AAJ's default)",
         "",
         "Channel            Spend     %  Per day  Customers      CAC  Marg.CAC  BaseCAC",
@@ -2914,7 +2914,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ Paid Media Budget Allocator — your channels only",
+        "AAJ Paid Media Budget Allocator: your channels only",
         "Mode: budget  ·  Diminishing returns: moderate (0.8, AAJ's default)",
         "",
         "Channel            Spend     %  Per day  Customers      CAC  Marg.CAC  BaseCAC",
@@ -3046,7 +3046,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ Paid Media Budget Allocator — B2B SaaS",
+        "AAJ Paid Media Budget Allocator: B2B SaaS",
         "Mode: budget  ·  Diminishing returns: moderate (0.8, AAJ's default)",
         "",
         "Channel            Spend     %  Per day  Customers      CAC  Marg.CAC  BaseCAC   ROAS",
@@ -3303,7 +3303,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ Paid Media Budget Allocator — B2B SaaS",
+        "AAJ Paid Media Budget Allocator: B2B SaaS",
         "Mode: budget  ·  Diminishing returns: moderate (0.8, AAJ's default)",
         "",
         "Channel            Spend     %  Per day  Customers      CAC  Marg.CAC  BaseCAC   ROAS",
@@ -3634,7 +3634,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ Paid Media Budget Allocator — your channels only",
+        "AAJ Paid Media Budget Allocator: your channels only",
         "Mode: budget  ·  Diminishing returns: moderate (0.8, AAJ's default)",
         "",
         "Channel            Spend     %  Per day  Customers      CAC  Marg.CAC  BaseCAC   ROAS",
@@ -3789,7 +3789,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ Paid Media Budget Allocator — your channels only",
+        "AAJ Paid Media Budget Allocator: your channels only",
         "Mode: budget  ·  Diminishing returns: moderate (0.8, AAJ's default)",
         "",
         "Channel            Spend     %  Per day  Customers      CAC  Marg.CAC  BaseCAC   ROAS",
@@ -3908,7 +3908,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ Paid Media Budget Allocator — your channels only",
+        "AAJ Paid Media Budget Allocator: your channels only",
         "Mode: budget  ·  Diminishing returns: moderate (0.8, AAJ's default)",
         "",
         "Channel            Spend     %  Per day  Customers      CAC  Marg.CAC  BaseCAC   ROAS",
@@ -4064,7 +4064,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ Paid Media Budget Allocator — B2B SaaS",
+        "AAJ Paid Media Budget Allocator: B2B SaaS",
         "Mode: budget  ·  Diminishing returns: moderate (0.8, AAJ's default)",
         "",
         "Channel            Spend     %  Per day  Customers      CAC  Marg.CAC  BaseCAC   ROAS",
@@ -4307,7 +4307,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ Paid Media Budget Allocator — your channels only",
+        "AAJ Paid Media Budget Allocator: your channels only",
         "Mode: budget  ·  Diminishing returns: moderate (0.8, AAJ's default)",
         "",
         "Channel            Spend     %  Per day  Customers      CAC  Marg.CAC  BaseCAC   ROAS",
@@ -4450,7 +4450,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ Paid Media Budget Allocator — your channels only",
+        "AAJ Paid Media Budget Allocator: your channels only",
         "Mode: budget  ·  Diminishing returns: moderate (0.8, AAJ's default)",
         "",
         "Channel            Spend     %  Per day  Customers      CAC  Marg.CAC  BaseCAC",
@@ -4849,7 +4849,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ Paid Media Budget Allocator — B2B SaaS",
+        "AAJ Paid Media Budget Allocator: B2B SaaS",
         "Mode: budget  ·  Diminishing returns: moderate (0.8, AAJ's default)",
         "",
         "Channel            Spend     %  Per day  Customers      CAC  Marg.CAC  BaseCAC   ROAS",
@@ -5171,7 +5171,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ Paid Media Budget Allocator — your channels only",
+        "AAJ Paid Media Budget Allocator: your channels only",
         "Mode: goal  ·  Diminishing returns: moderate (0.8, AAJ's default)",
         "",
         "Channel            Spend     %  Per day  Customers      CAC  Marg.CAC  BaseCAC",
@@ -5273,7 +5273,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ Paid Media Budget Allocator — your channels only",
+        "AAJ Paid Media Budget Allocator: your channels only",
         "Mode: budget  ·  Diminishing returns: moderate (0.8, AAJ's default)",
         "",
         "Channel            Spend     %  Per day  Customers      CAC  Marg.CAC  BaseCAC",
@@ -5372,7 +5372,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ Paid Media Budget Allocator — your channels only",
+        "AAJ Paid Media Budget Allocator: your channels only",
         "Mode: cac  ·  Diminishing returns: moderate (0.8, AAJ's default)",
         "",
         "Channel            Spend     %  Per day  Customers      CAC  Marg.CAC  BaseCAC   ROAS",

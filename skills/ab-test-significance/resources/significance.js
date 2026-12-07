@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * AAJ A/B Test Significance — engine
+ * AAJ A/B Test Significance: engine
  * Part of the "ab-test-significance" Agent Skill.
  *
  * Two-proportion z-test for a conversion A/B test: lift, p-value, confidence,
@@ -380,7 +380,7 @@ function render(c){
   const out = [];
   if (c.plan){
     const r = plan(c);
-    out.push('\nAAJ A/B Test — required sample size');
+    out.push('\nAAJ A/B Test: required sample size');
     out.push('-'.repeat(46));
     out.push(`Baseline ${r.baselineRate}% → detect +${r.mde}pt, ${r.conf}% confidence, ${r.power}% power`);
     out.push(`Per variant: ${r.perVariant.toLocaleString()}   ·   Total: ${r.total.toLocaleString()} visitors`);
@@ -389,7 +389,7 @@ function render(c){
   }
   if (c.metric === 'mean'){
     const r = welch(c);
-    out.push('\nAAJ A/B Test — difference in averages (Welch\'s t-test)');
+    out.push('\nAAJ A/B Test: difference in averages (Welch\'s t-test)');
     out.push('-'.repeat(46));
     out.push(`Control   ${num(r.A.mean)} per visitor   (sd ${num(r.A.sd)}, ${r.A.n.toLocaleString()} visitors)`);
     out.push(`Variant   ${num(r.B.mean)} per visitor   (sd ${num(r.B.sd)}, ${r.B.n.toLocaleString()} visitors)`);
@@ -399,7 +399,7 @@ function render(c){
     srm.lines.forEach((l) => out.push(l));
     out.push('');
     out.push(r.significant
-      ? `✓ SIGNIFICANT at ${r.conf}% — ${r.winner} wins. ${r.tail === 'one' ? `${r.conf}% one-sided interval on the difference: at least ${num(r.ciLow)}.` : `${r.conf}% interval on the difference: ${num(r.ciLow)} to ${num(r.ciHigh)}.`}`
+      ? `✓ SIGNIFICANT at ${r.conf}%: ${r.winner} wins. ${r.tail === 'one' ? `${r.conf}% one-sided interval on the difference: at least ${num(r.ciLow)}.` : `${r.conf}% interval on the difference: ${num(r.ciLow)} to ${num(r.ciHigh)}.`}`
       : `✗ NOT significant at ${r.conf}% (p ${fmtP(r.pValue)} ≥ ${(100 - r.conf) / 100}). Keep running or treat as no detected difference.`);
     out.push('\n--- JSON ---');
     out.push(JSON.stringify({ metric: 'mean', controlMean: +r.A.mean.toFixed(4), variantMean: +r.B.mean.toFixed(4), difference: +r.diff.toFixed(4),
@@ -410,7 +410,7 @@ function render(c){
     return out.join('\n');
   }
   const r = evaluate(c);
-  out.push('\nAAJ A/B Test — significance');
+  out.push('\nAAJ A/B Test: significance');
   out.push('-'.repeat(46));
   out.push(`Control   ${pct(r.pA)}   (${c.control.conversions}/${c.control.visitors})`);
   out.push(`Variant   ${pct(r.pB)}   (${c.variant.conversions}/${c.variant.visitors})`);
@@ -424,7 +424,7 @@ function render(c){
   srm.lines.forEach((l) => out.push(l));
   out.push('');
   out.push(r.significant
-    ? `✓ SIGNIFICANT at ${r.conf}% — ${r.winner} wins. ${r.tail === 'one' ? `${r.conf}% one-sided interval on the difference: at least ${pct(r.ciLow)}.` : `${r.conf}% interval on the difference: ${pct(r.ciLow)} to ${pct(r.ciHigh)}.`}`
+    ? `✓ SIGNIFICANT at ${r.conf}%: ${r.winner} wins. ${r.tail === 'one' ? `${r.conf}% one-sided interval on the difference: at least ${pct(r.ciLow)}.` : `${r.conf}% interval on the difference: ${pct(r.ciLow)} to ${pct(r.ciHigh)}.`}`
     : `✗ NOT significant at ${r.conf}% (p ${r.pValue.toFixed(3)} ≥ ${(100-r.conf)/100}). Keep running or treat as no detected difference.`);
   out.push('\n--- JSON ---');
   out.push(JSON.stringify({ controlRate: +r.pA.toFixed(4), variantRate: +r.pB.toFixed(4), relativeLift: +r.relLift.toFixed(4),
@@ -438,7 +438,7 @@ const arg = process.argv[2] === '--demo' ? undefined : process.argv[2];
 if (arg === '--help' || arg === '-h'){ console.log(require('fs').readFileSync(__filename,'utf8').split('*/')[0].replace(/^\/\*/,'')); process.exit(0); }
 let cfg;
 if (arg){ try { cfg = JSON.parse(arg); } catch(e){ console.error('Invalid JSON. Run --help.\n'+e.message); process.exit(1);} }
-else { cfg = { control:{visitors:4000,conversions:200}, variant:{visitors:4050,conversions:250}, confidence:95 }; console.log('(no config — demo: 5.0% vs 6.2%, n≈4000 each, 95%)'); }
+else { cfg = { control:{visitors:4000,conversions:200}, variant:{visitors:4050,conversions:250}, confidence:95 }; console.log('(no config, demo: 5.0% vs 6.2%, n≈4000 each, 95%)'); }
 const problems = validate(cfg);
 if (problems.length){ console.error(problems.join('\n') + '\nRun --help for the input shape.'); process.exit(1); }
 console.log(render(cfg));

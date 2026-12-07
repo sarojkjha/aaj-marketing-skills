@@ -19,7 +19,7 @@ metadata:
   card: >-
     Diagnoses which decision friction blocks the buyer, with a line between persuasion
     and manipulation.
-  version: 1.0.0
+  version: 1.0.1
   sprint: unit-economics-retention
   topic: website-conversion
   secondary_topics: [strategy-positioning]

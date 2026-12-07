@@ -20,7 +20,7 @@ metadata:
   card: >-
     Scores whether a team's AI use is governed, and refuses citations that cannot be
     checked.
-  version: 1.0.1
+  version: 1.0.2
   topic: ops-ai-team
   secondary_topics: [brand-voice, content-seo]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -150,7 +150,7 @@ point.
 
 1. **AI drafts. People decide and sign.** No exceptions, no "it was only a social post".
 2. **Use the tools on the list.** Anything else needs approval first.
-3. **Nothing confidential goes into a prompt.** Customers, pricing, NDAs, credentials — none of it.
+3. **Nothing confidential goes into a prompt.** Customers, pricing, NDAs, credentials: none of it.
 4. **Ask for the argument, not the statistics.** Add every figure yourself, from a document you opened.
 5. **A named person reviews before publish.** Their name goes somewhere that survives the week.
 

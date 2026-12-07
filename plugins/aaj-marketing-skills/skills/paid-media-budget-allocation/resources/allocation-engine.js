@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * AAJ Paid Media Budget Allocator — allocation engine
+ * AAJ Paid Media Budget Allocator: allocation engine
  * Part of the "paid-media-budget-allocation" Agent Skill.
  *
  * Splits a paid budget across channels so the cost of the NEXT customer is
@@ -597,7 +597,7 @@ function run(cfg) {
   // ---- print ----
   const out = [];
   out.push('');
-  out.push(own ? 'AAJ Paid Media Budget Allocator — your channels only' : `AAJ Paid Media Budget Allocator — ${preset.label}`);
+  out.push(own ? 'AAJ Paid Media Budget Allocator: your channels only' : `AAJ Paid Media Budget Allocator: ${preset.label}`);
   out.push(`Mode: ${mode}  ·  Diminishing returns: ${cfg.diminishingReturns || 'moderate'} (${DR}${cfg.diminishingReturns ? '' : ", AAJ's default"})`);
   if (note) out.push('\n⚠ ' + note + '\n');
   out.push('');
@@ -638,10 +638,10 @@ function run(cfg) {
   if (metrics.length) out.push(metrics.join('   ·   '));
   const skipped = [ltvcac == null && 'LTV:CAC (give ltv)', roas == null && 'ROAS (give acv)', payback == null && 'CAC payback (give acv and margin)'].filter(Boolean);
   if (skipped.length) out.push('Not computed, because the input was not given: ' + skipped.join(', ') + '.');
-  if (ltvcac != null) out.push(ltvcac >= 3 ? '✓ LTV:CAC is above 3:1, David Skok\'s SaaS reference point (paid-media CAC only).' : '▼ LTV:CAC is below 3:1, David Skok\'s SaaS reference point — lift LTV or cut CAC before scaling.');
+  if (ltvcac != null) out.push(ltvcac >= 3 ? '✓ LTV:CAC is above 3:1, David Skok\'s SaaS reference point (paid-media CAC only).' : '▼ LTV:CAC is below 3:1, David Skok\'s SaaS reference point: lift LTV or cut CAC before scaling.');
   if (lastAboveLtv) out.push(`⚠ The last customers in this plan cost ${money(lastCustomerCost)} each, more than the ${money(ltv)} LTV they are worth. Past that point extra spend loses money; ${mode === 'goal' ? 'lower the goal or add cheaper channels' : 'cut the budget until the last customer costs less than LTV'}.`);
   const thin = rows.filter(r => r.spend > 0 && r.spend < 1500);
-  if (thin.length >= 2) out.push(`⚠ ${thin.length} channels are funded under ~$1,500/mo (${thin.map(t => t.channel).join(', ')}) — this engine's rule of thumb for enough budget to learn from. Consider consolidating.`);
+  if (thin.length >= 2) out.push(`⚠ ${thin.length} channels are funded under ~$1,500/mo (${thin.map(t => t.channel).join(', ')}): this engine's rule of thumb for enough budget to learn from. Consider consolidating.`);
   const ph = rows.filter(r => r.placeholderInputs);
   // A channel that is only partly on placeholders names the inputs that still are.
   const FIELD = { cpc: 'CPC', cvr: 'click-to-lead %', l2c: 'lead-to-customer %', cap: 'scale cap', cpl: 'cost per lead' };
@@ -702,7 +702,7 @@ if (arg) {
 } else {
   // Demo: B2B SaaS, $30k budget, moderate diminishing returns.
   cfg = { model: 'saas', mode: 'budget', budget: 30000, diminishingReturns: 'moderate' };
-  console.log('(no config supplied — running demo: B2B SaaS, $30,000 budget)');
+  console.log('(no config supplied, running demo: B2B SaaS, $30,000 budget)');
 }
 const problems = validate(cfg);
 if (problems.length) { console.error(problems.join('\n') + '\nRun --help for the input shape.'); process.exit(1); }

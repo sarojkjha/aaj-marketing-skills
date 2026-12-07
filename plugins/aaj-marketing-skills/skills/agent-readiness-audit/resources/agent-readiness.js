@@ -42,7 +42,7 @@ const DIMENSIONS = [
 const CHECKS = [
   // ── Machine-readable content (30) ──────────────────────────────────────
   { dim: "readable", id: "ssr", pts: 14, label: "Content renders without JavaScript",
-    gap: "Agents that don't execute JS see an empty shell. This is the single hardest blocker — nothing else matters if the content isn't there.",
+    gap: "Agents that don't execute JS see an empty shell. This is the single hardest blocker: nothing else matters if the content isn't there.",
     fix: "Server-render or prerender every page an agent might read. Verify with view-source, not DevTools." },
   { dim: "readable", id: "schema", pts: 8, label: "Structured data on key pages",
     gap: "Without schema, an agent has to infer what your page is from prose.",
@@ -56,19 +56,19 @@ const CHECKS = [
 
   // ── Evaluable facts (25) ───────────────────────────────────────────────
   { dim: "evaluable", id: "pricingPublic", pts: 12, label: "Pricing published and parseable",
-    gap: "An agent comparing options cannot include you. 'Contact us' is a non-answer to a machine — it will return your competitor's number instead.",
+    gap: "An agent comparing options cannot include you. 'Contact us' is a non-answer to a machine: it will return your competitor's number instead.",
     fix: "Publish prices as text, not images, with the unit and currency explicit." },
   { dim: "evaluable", id: "specsStructured", pts: 7, label: "Specs / features in structured form",
     gap: "Capabilities buried in marketing prose can't be matched against requirements.",
     fix: "Tables or lists with consistent labels. Say what it does, not how transformative it is." },
   { dim: "evaluable", id: "comparisonData", pts: 6, label: "Comparison facts available",
     gap: "Agents build comparisons whether or not you supply the facts. Absent yours, they use a competitor's framing.",
-    fix: "Publish honest comparison pages, integration lists, and limits — including what you don't do." },
+    fix: "Publish honest comparison pages, integration lists, and limits, including what you don't do." },
 
   // ── Action surface (20) ────────────────────────────────────────────────
   { dim: "actionable", id: "selfServe", pts: 8, label: "Self-serve path exists",
     gap: "If every path requires a human conversation, an agent can't progress the purchase at all.",
-    fix: "Offer at least one route — trial, purchase, or booking — that completes without a sales call." },
+    fix: "Offer at least one route (trial, purchase, or booking) that completes without a sales call." },
   { dim: "actionable", id: "api", pts: 6, label: "Public API or documented integration",
     gap: "No programmatic surface means no agent-initiated action.",
     fix: "Document a public API, or at minimum a stable booking or enquiry endpoint." },
@@ -84,7 +84,7 @@ const CHECKS = [
     gap: "Unverifiable claims get discounted or contradicted by a source the agent trusts more.",
     fix: "Attribute every statistic. Prefer specific, checkable facts over superlatives." },
   { dim: "trust", id: "consistentFacts", pts: 4, label: "Facts consistent across surfaces",
-    gap: "Contradictions between pages make an agent choose one — often not the one you'd pick.",
+    gap: "Contradictions between pages make an agent choose one, often not the one you'd pick.",
     fix: "One number for one fact, everywhere. Audit for drift periodically." },
 
   // ── Agent access policy (10) ───────────────────────────────────────────
@@ -118,7 +118,7 @@ function score(flags) {
 }
 
 function verdict(total, blocked) {
-  if (blocked) return ["BLOCKED", "Content doesn't render without JavaScript. Fix that before anything else — the rest of the score is theoretical until an agent can read the page."];
+  if (blocked) return ["BLOCKED", "Content doesn't render without JavaScript. Fix that before anything else: the rest of the score is theoretical until an agent can read the page."];
   if (total >= 85) return ["READY", "An agent can find you, evaluate you against alternatives, and act."];
   if (total >= 65) return ["PARTIAL", "Discoverable and readable, but gaps will cost you in agent-mediated comparisons."];
   if (total >= 40) return ["WEAK", "An agent can read the site but can't reliably evaluate or transact."];
@@ -134,7 +134,7 @@ function report(flags, r) {
   L.push("AAJ · AGENT READINESS");
   L.push("─".repeat(66));
   L.push(`  Score  ${bar(r.total)}  ${r.total}/100`);
-  L.push(`  ${v} — ${note}`);
+  L.push(`  ${v}: ${note}`);
   L.push("");
   L.push("BY DIMENSION");
   r.dims.forEach(d => {
@@ -144,7 +144,7 @@ function report(flags, r) {
 
   if (r.gaps.length) {
     L.push("─".repeat(66));
-    L.push("GAPS — highest cost first");
+    L.push("GAPS: highest cost first");
     L.push("");
     r.gaps.slice(0, 8).forEach((g, i) => {
       L.push(`  ${i + 1}. ${g.label}  (−${g.pts})`);
@@ -155,18 +155,18 @@ function report(flags, r) {
     if (r.gaps.length > 8) L.push(`  …and ${r.gaps.length - 8} smaller gaps.`);
     L.push("");
   } else {
-    L.push("  No gaps. Re-audit when the site changes — this degrades quietly.");
+    L.push("  No gaps. Re-audit when the site changes: this degrades quietly.");
     L.push("");
   }
 
   L.push("─".repeat(66));
   L.push("WHAT AN AGENT CAN DO TODAY");
-  L.push(`  Read your content      ${flags.ssr ? "yes" : "NO — this is the blocker"}`);
-  L.push(`  Compare you on price   ${flags.pricingPublic ? "yes" : "no — you're excluded from price comparisons"}`);
-  L.push(`  Take an action         ${flags.selfServe ? "yes" : "no — every path needs a human"}`);
-  L.push(`  Reach you at all       ${flags.allowsAiCrawlers ? "yes" : "no — crawlers are blocked"}`);
+  L.push(`  Read your content      ${flags.ssr ? "yes" : "NO: this is the blocker"}`);
+  L.push(`  Compare you on price   ${flags.pricingPublic ? "yes" : "no: you're excluded from price comparisons"}`);
+  L.push(`  Take an action         ${flags.selfServe ? "yes" : "no: every path needs a human"}`);
+  L.push(`  Reach you at all       ${flags.allowsAiCrawlers ? "yes" : "no: crawlers are blocked"}`);
   L.push("");
-  L.push("  This is a self-assessment. Verify each answer against the live site —");
+  L.push("  This is a self-assessment. Verify each answer against the live site:");
   L.push("  view-source for rendering, robots.txt for access, and an actual agent");
   L.push("  attempt for the action surface.");
   L.push("");
@@ -184,7 +184,7 @@ function report(flags, r) {
 }
 
 const HELP = `
-AAJ agent-readiness — can an AI agent find, evaluate and buy from you?
+AAJ agent-readiness: can an AI agent find, evaluate and buy from you?
 
 Usage
   node resources/agent-readiness.js                  Demo (nothing passing)
@@ -197,7 +197,7 @@ Usage
       consistentFacts, allowsAiCrawlers, noAgentBlocking). Values are true or false; a check
       you leave out counts as not passing. Unknown ids and other values stop the run.
 
-Flags — add one for each check you pass
+Flags: add one for each check you pass
   Machine-readable content
     --ssr                 Content renders without JavaScript          (14)
     --schema              Structured data on key pages                 (8)
@@ -223,7 +223,7 @@ Why this is not GEO
   GEO asks whether an AI engine will cite you in an answer. This asks
   whether an agent acting for a buyer can evaluate you against alternatives
   and then do something. A site can be well cited and still be impossible
-  to transact with — which is the gap this measures.
+  to transact with, which is the gap this measures.
 `;
 
 const FLAGMAP = {
@@ -286,7 +286,7 @@ function main() {
   }
 
   if (!fromJson && !argv.filter(a => FLAGMAP[a] || a === "--all").length) {
-    console.log("\n(demo: nothing passing — add flags for what you do have, or --all)");
+    console.log("\n(demo: nothing passing. Add flags for what you do have, or --all)");
   }
   console.log(report(flags, r));
 }

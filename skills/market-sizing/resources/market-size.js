@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * AAJ Market Sizing — engine
+ * AAJ Market Sizing: engine
  * Part of the "market-sizing" Agent Skill.
  *
  * Bottom-up TAM, SAM and SOM, from the AAJ position that a market size is a

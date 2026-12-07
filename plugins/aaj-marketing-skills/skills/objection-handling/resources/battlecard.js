@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * AAJ Objection Handling — battlecard engine
+ * AAJ Objection Handling: battlecard engine
  * Part of the "objection-handling" Agent Skill.
  *
  * Builds a competitor battlecard and checks it against the skill's guardrails

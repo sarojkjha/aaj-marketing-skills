@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * AAJ Customer Survey Design — sampling engine
+ * AAJ Customer Survey Design: sampling engine
  * Part of the "customer-survey-design" Agent Skill.
  *
  * Answers the two questions every survey plan gets wrong: how many completes
@@ -312,7 +312,7 @@ function renderSample(r) {
   L.push('AAJ \u00b7 SURVEY SAMPLE SIZE');
   L.push('\u2500'.repeat(56));
   L.push(`Target read        \u00b1${(r.e * 100).toFixed(1)}pp at ${r.conf}% confidence (z=${r.z})`);
-  L.push(`Assumed proportion ${(r.p * 100).toFixed(0)}%${r.p === 0.5 ? ' (worst case \u2014 safest)' : ''}`);
+  L.push(`Assumed proportion ${(r.p * 100).toFixed(0)}%${r.p === 0.5 ? ' (worst case, safest)' : ''}`);
   L.push('');
   L.push(`Completes needed   ${r.n}${r.fpcApplied ? `   (infinite-population n=${r.n0}, corrected for N=${r.N})` : ''}`);
   if (r.invites != null) {
@@ -320,11 +320,11 @@ function renderSample(r) {
   }
   L.push('');
   if (r.feasible === false) {
-    L.push(`\u25bc NOT FEASIBLE \u2014 you need ${r.invites} invites but only have ${r.N} people.`);
+    L.push(`\u25bc NOT FEASIBLE: you need ${r.invites} invites but only have ${r.N} people.`);
     L.push('  Loosen the margin, lift the response rate (incentive, reminders),');
     L.push('  or accept a census of everyone you can reach and report the achieved \u00b1.');
   } else if (r.feasible === true) {
-    L.push(`\u25b2 FEASIBLE \u2014 ${r.invites} invites fits inside your ${r.N}-person audience.`);
+    L.push(`\u25b2 FEASIBLE: ${r.invites} invites fits inside your ${r.N}-person audience.`);
   } else {
     L.push('\u25b8 Add "responseRate" (and "population" if finite) to turn completes into a send plan.');
   }
@@ -336,7 +336,7 @@ function renderSegments(r) {
   L.push('AAJ \u00b7 SEGMENT READABILITY');
   L.push('\u2500'.repeat(64));
   L.push(`Total completes ${r.n} \u00b7 ${r.conf}% confidence \u00b7 worst-case p=50%`);
-  if (Math.abs(r.shareSum - 1) > 0.02) L.push(`\u26a0 segment shares sum to ${(r.shareSum * 100).toFixed(0)}% \u2014 check the mix`);
+  if (Math.abs(r.shareSum - 1) > 0.02) L.push(`\u26a0 segment shares sum to ${(r.shareSum * 100).toFixed(0)}%: check the mix`);
   L.push('');
   L.push('Segment          n     \u00b1MoE    ' + ' '.repeat(12) + 'Verdict');
   for (const s of r.rows) {
@@ -356,7 +356,7 @@ function renderSegments(r) {
     const needed = Math.ceil(0.25 * r.z * r.z / Math.pow(0.05, 2)); // n per cell for ±5pp
     L.push(`\u25bc ${bad.length} cut(s) below a clean read. Smallest cell "${worst.name}" (n=${worst.nSeg}) ` +
       (Number.isFinite(worst.moe) ? `is \u00b1${worst.moe.toFixed(1)}pp.` : 'gets no completes at this share, so it cannot be read at all.'));
-    L.push(`  A \u00b15pp read needs ~${needed} completes per cell at ${r.conf}% \u2014 either boost total n,`);
+    L.push(`  A \u00b15pp read needs ~${needed} completes per cell at ${r.conf}%, either boost total n,`);
     L.push('  oversample the small segment, or merge it into a wider cut before fielding.');
   }
   return L.join('\n');
@@ -403,7 +403,7 @@ function renderReadout(r) {
 
 /* ---------- CLI ---------- */
 
-const HELP = `AAJ Customer Survey Design \u2014 sampling engine
+const HELP = `AAJ Customer Survey Design: sampling engine
 
 MODES
   sample '<json>'     completes + invites needed for a target margin of error
@@ -427,13 +427,13 @@ SCHEMA
             a rating "min" and "max". Blank cells are no answer.
 
 Confidence must be 90, 95 or 99. Margin thresholds: \u00b15pp clean, \u00b15\u20138pp
-directional, wider is noise \u2014 working labels, not laws.`;
+directional, wider is noise: working labels, not laws.`;
 
 function demo() {
-  console.log('\u25b8 DEMO 1 \u2014 sample mode (Brightlane onboarding NPS-driver survey)');
+  console.log('\u25b8 DEMO 1: sample mode (Brightlane onboarding NPS-driver survey)');
   console.log(renderSample(sampleSize({ marginOfError: 5, confidence: 95, expectedProportion: 50, population: 2000, responseRate: 20 })));
   console.log('');
-  console.log('\u25b8 DEMO 2 \u2014 segments mode (can we read Enterprise separately?)');
+  console.log('\u25b8 DEMO 2: segments mode (can we read Enterprise separately?)');
   console.log(renderSegments(segments({
     completes: 323, confidence: 95,
     segments: [
@@ -443,7 +443,7 @@ function demo() {
     ]
   })));
   console.log('');
-  console.log('\u25b8 DEMO 3 \u2014 readout mode (Example Co., a fictional company; invented answers)');
+  console.log('\u25b8 DEMO 3: readout mode (Example Co., a fictional company; invented answers)');
   console.log(renderReadout(readout(DEMO_READOUT)));
 }
 
@@ -477,7 +477,7 @@ function main() {
     // One JSON object on its own: the mode is its "mode" field, or is told from its fields.
     if (/^\s*\{/.test(mode)) { arg = mode; mode = null; }
     else if (MODES.indexOf(mode) < 0) throw new Error(`Unknown mode "${mode}". Modes: ${MODES.join(', ')}, --demo, --help`);
-    else if (!arg) throw new Error(`${mode} mode needs a JSON config \u2014 run --demo to see one`);
+    else if (!arg) throw new Error(`${mode} mode needs a JSON config: run --demo to see one`);
     let cfg;
     try { cfg = JSON.parse(arg); }
     catch (e) { throw new Error('Invalid JSON. Run --demo for a worked example, --help for the schema.'); }

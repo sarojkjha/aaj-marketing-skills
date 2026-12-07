@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /*
- * AAJ Unit Economics Calculator — engine
+ * AAJ Unit Economics Calculator: engine
  * Part of the "unit-economics" Agent Skill.
  *
  * Computes LTV, LTV:CAC, CAC payback, and a verdict against named reference
  * points for subscription, ecommerce, and services/contract models:
- *   LTV:CAC above 3:1 and CAC payback within 12 months — David Skok,
+ *   LTV:CAC above 3:1 and CAC payback within 12 months: David Skok,
  *     "SaaS Metrics 2.0" (forentrepreneurs.com/saas-metrics-2/). SaaS guidance.
- *   CAC payback under 12 / 18 / 24 months for SMB / mid-market / enterprise —
+ *   CAC payback under 12 / 18 / 24 months for SMB / mid-market / enterprise:
  *     Bessemer Venture Partners, "Scaling to $100 Million" (2021).
  * There is no sourced payback guideline here for ecommerce or services, so the
  * engine compares those to your own paybackTargetMonths, if you give one.
@@ -17,7 +17,7 @@
  *   node unit-economics.js '<json-config>'  # custom
  *   node unit-economics.js --help
  *
- * CONFIG (JSON) — provide the fields for your model:
+ * CONFIG (JSON), provide the fields for your model:
  *   Subscription:
  *     { "model":"subscription", "arpaMonthly":500, "grossMargin":80,
  *       "churnMonthly":3, "cac":3000 }
@@ -39,7 +39,7 @@
  *     "targetLtvCac": 4             the LTV:CAC you want to hold (default 3,
  *                                   David Skok's reference point; at least 1)
  *
- * CAC CEILING — the most you can pay to win a customer and still hold:
+ * CAC CEILING: the most you can pay to win a customer and still hold:
  *   your LTV:CAC target:   LTV / target
  *   your payback bar:      monthly gross profit x the bar's months
  *                          (only when a payback bar applies)
@@ -142,18 +142,18 @@ function cacCeiling(r, c, model){
 
 function verdict(r, c, model){
   const lines = [];
-  if (r.ltvCac == null) { lines.push('• No CAC supplied — provide cac, or adSpend + customers, to assess efficiency.'); return lines; }
-  const scope = model === 'subscription' ? '' : ` (SaaS guidance — a reference point for ${model}, not a benchmark for it)`;
+  if (r.ltvCac == null) { lines.push('• No CAC supplied: provide cac, or adSpend + customers, to assess efficiency.'); return lines; }
+  const scope = model === 'subscription' ? '' : ` (SaaS guidance: a reference point for ${model}, not a benchmark for it)`;
   if (r.ltvCac >= 3) lines.push(`✓ LTV:CAC ${ratio(r.ltvCac)}:1 is at or above 3:1, David Skok's reference point${scope}.`);
-  else if (r.ltvCac >= 1) lines.push(`▼ LTV:CAC ${ratio(r.ltvCac)}:1 is below 3:1, David Skok's reference point${scope} — lift LTV (retention, margin, ARPA) or cut CAC before scaling.`);
-  else lines.push(`✗ LTV:CAC ${ratio(r.ltvCac)}:1 is below 1:1 — you lose money on every customer (arithmetic, not a benchmark). Fix unit economics before any spend increase.`);
+  else if (r.ltvCac >= 1) lines.push(`▼ LTV:CAC ${ratio(r.ltvCac)}:1 is below 3:1, David Skok's reference point${scope}: lift LTV (retention, margin, ARPA) or cut CAC before scaling.`);
+  else lines.push(`✗ LTV:CAC ${ratio(r.ltvCac)}:1 is below 1:1, so you lose money on every customer (arithmetic, not a benchmark). Fix unit economics before any spend increase.`);
   if (r.ltvCac >= 5) lines.push(`• At ${ratio(r.ltvCac)}:1, check whether you are under-investing: if demand exists, more spend may still pay back. (AAJ's read, not a benchmark.)`);
 
   if (r.paybackMonths != null){
     const bar = paybackBar(c, model);
-    if (!bar) lines.push(`• CAC payback ${one(r.paybackMonths)} mo. No sourced payback guideline for ${model} — set "paybackTargetMonths" from your cash runway to get a verdict.`);
+    if (!bar) lines.push(`• CAC payback ${one(r.paybackMonths)} mo. No sourced payback guideline for ${model}: set "paybackTargetMonths" from your cash runway to get a verdict.`);
     else if (r.paybackMonths <= bar.months) lines.push(`✓ CAC payback ${months(r.paybackMonths, bar.months)} mo is within ${bar.months} months (${bar.source}).`);
-    else lines.push(`▼ CAC payback ${months(r.paybackMonths, bar.months)} mo exceeds ${bar.months} months (${bar.source}) — cash is tied up longer; watch burn.`);
+    else lines.push(`▼ CAC payback ${months(r.paybackMonths, bar.months)} mo exceeds ${bar.months} months (${bar.source}): cash is tied up longer; watch burn.`);
   }
   const ce = cacCeiling(r, c, model);
   const gap = ce.ceiling - r.cac;
@@ -171,7 +171,7 @@ function render(c){
   const r = compute(c);
   const out = [];
   out.push('');
-  out.push(`AAJ Unit Economics — ${c.model || 'subscription'}`);
+  out.push(`AAJ Unit Economics: ${c.model || 'subscription'}`);
   out.push('-'.repeat(54));
   if ((c.model || 'subscription') === 'subscription' && c.arpaMonthly == null) out.push(`ARPA                    ${money2(arpaOf(c))}/mo   (MRR ${money(c.mrr)} / ${c.activeCustomers.toLocaleString()} customers)`);
   out.push(`Gross-margin LTV        ${money(r.ltv)}   (${r.lifetimeLabel})`);
@@ -311,6 +311,6 @@ const arg = process.argv[2] === '--demo' ? undefined : process.argv[2];
 if (arg === '--help' || arg === '-h'){ console.log(require('fs').readFileSync(__filename,'utf8').split('*/')[0].replace(/^\/\*/,'')); process.exit(0); }
 let cfg;
 if (arg){ try { cfg = JSON.parse(arg); } catch(e){ console.error('Invalid JSON. Run --help for the schema.\n'+e.message); process.exit(1);} }
-else { cfg = { model:'subscription', arpaMonthly:500, grossMargin:80, churnMonthly:3, cac:3000 }; console.log('(no config — demo: subscription, $500 ARPA, 80% margin, 3% monthly churn, $3,000 CAC)'); }
+else { cfg = { model:'subscription', arpaMonthly:500, grossMargin:80, churnMonthly:3, cac:3000 }; console.log('(no config, demo: subscription, $500 ARPA, 80% margin, 3% monthly churn, $3,000 CAC)'); }
 validate(cfg);
 console.log(render(cfg));

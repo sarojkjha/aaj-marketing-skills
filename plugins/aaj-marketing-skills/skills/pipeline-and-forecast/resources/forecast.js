@@ -486,22 +486,22 @@ function compute(inp) {
   let lever, leverText;
   if (onTarget && atLeast(commit, target)) {
     lever = "on-track";
-    leverText = "ON TRACK — commit and the weighted forecast both clear the target.";
+    leverText = "ON TRACK. Commit and the weighted forecast both clear the target.";
   } else if (onTarget) {
     lever = "not-committed";
-    leverText = "ON TRACK ON AVERAGE, NOT COMMITTED — the weighted forecast clears the target, but commit is " + money(commit) +
+    leverText = "ON TRACK ON AVERAGE, NOT COMMITTED. The weighted forecast clears the target, but commit is " + money(commit) +
       " (" + pct(target > 0 ? commit / target : 0) + " of target). Move late-stage deals to near-certain stages before relying on this quarter.";
   } else if (atLeast(earlyShare, EARLY_SHARE_ADVANCE)) {
     lever = "advance";
-    leverText = "ADVANCE DEALS — " + pct(earlyShare) + " of open pipeline sits in early stages (below 25% probability). " +
+    leverText = "ADVANCE DEALS. " + pct(earlyShare) + " of open pipeline sits in early stages (below 25% probability). " +
       "Moving existing deals forward raises this quarter's forecast faster than new pipeline, which enters at the first stage." +
       (coverageHealthy ? "" : " Coverage is also thin, so build pipeline in parallel; most of it will close next quarter.");
   } else if (!coverageHealthy) {
     lever = "build";
-    leverText = "BUILD PIPELINE — coverage is below what your win rate requires; add qualified pipeline. New pipeline closes on your full sales cycle, so most of it lands after this quarter.";
+    leverText = "BUILD PIPELINE. Coverage is below what your win rate requires; add qualified pipeline. New pipeline closes on your full sales cycle, so most of it lands after this quarter.";
   } else {
     lever = "improve";
-    leverText = "IMPROVE CONVERSION — coverage is fine but the weighted forecast is short; push late-stage deals and lift win rate.";
+    leverText = "IMPROVE CONVERSION. Coverage is fine but the weighted forecast is short; push late-stage deals and lift win rate.";
   }
 
   // A flagged group: its count and totals, and its largest deals by name so nobody has to
@@ -600,7 +600,7 @@ function chanceText(c) {
 function render(r, source) {
   const out = [];
   const wr = (r.winRate * 100).toFixed(0) + "%";
-  out.push("AAJ — Pipeline & Forecast");
+  out.push("AAJ Pipeline & Forecast");
   out.push("Source: " + source);
   out.push("");
   out.push("Target (quota):        " + money(r.target));
@@ -649,7 +649,7 @@ function render(r, source) {
       out.push("Deals to add:          " + r.needed.dealsToAdd.toLocaleString("en-US") + "   (new pipeline ÷ average deal)");
     }
   } else {
-    out.push("Gap to target:         none — weighted forecast covers the target");
+    out.push("Gap to target:         none (weighted forecast covers the target)");
   }
   if (r.funnel) {
     out.push("");

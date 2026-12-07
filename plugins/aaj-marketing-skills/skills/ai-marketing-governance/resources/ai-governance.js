@@ -1,15 +1,15 @@
 /**
- * ai-governance.js — AAJ AI marketing governance engine
+ * ai-governance.js: AAJ AI marketing governance engine
  *
  * Three checks, all from the AAJ AI Tool Policy for Marketing:
- *   scoreReadiness(state)     — is this team safe to publish AI-drafted work?
- *   checkCitation(citation)   — does this source meet the section 5 rules?
- *   checkDraft(draft)         — sweep a draft before it reaches the review gate
+ *   scoreReadiness(state):     is this team safe to publish AI-drafted work?
+ *   checkCitation(citation):   does this source meet the section 5 rules?
+ *   checkDraft(draft):         sweep a draft before it reaches the review gate
  *
  * Scope note: this is a RULE CHECK, not a fact checker. It cannot tell you
  * whether a study exists. What it can do is refuse a citation that is missing
  * the parts a real one always has, and catch the patterns that mark a source as
- * unciteable — an index page, a "via", an aggregator, a preprint dressed up as a
+ * unciteable: an index page, a "via", an aggregator, a preprint dressed up as a
  * journal paper. Opening the document yourself is still the only verification.
  *
  * Command line:
@@ -37,7 +37,7 @@ process.argv = process.argv.map((a, i) =>
 const NEVER_IN_A_PROMPT = [
   "Customer names, email addresses, or any exported customer list",
   "Unannounced pricing, roadmap, or financials",
-  "Anything under NDA — a client's data, a partner's numbers, an unsigned contract",
+  "Anything under NDA: a client's data, a partner's numbers, an unsigned contract",
   "Employee records, performance notes, or compensation",
   "Credentials, API keys, access tokens",
   "Anything you would not be comfortable seeing in a screenshot on social media",
@@ -53,14 +53,14 @@ const REVIEW_QUESTIONS = [
 const FIVE_RULES = [
   ["AI drafts. People decide and sign.", "No exceptions, no \"it was only a social post\"."],
   ["Use the tools on the list.", "Anything else needs approval first."],
-  ["Nothing confidential goes into a prompt.", "Customers, pricing, NDAs, credentials — none of it."],
+  ["Nothing confidential goes into a prompt.", "Customers, pricing, NDAs, credentials: none of it."],
   ["Ask for the argument, not the statistics.", "Add every figure yourself, from a document you opened."],
   ["A named person reviews before publish.", "Their name goes somewhere that survives the week."],
 ];
 
 const TASKS = [
   "Research and summarising",
-  "First drafts — blog, email, social",
+  "First drafts (blog, email, social)",
   "Editing, proofing, shortening",
   "Images and video",
   "Code on the marketing site",
@@ -83,12 +83,12 @@ function scoreReadiness(state) {
   const coveredTasks = new Set(named.map(t => t.task));
   const uncovered = TASKS.filter(t => !coveredTasks.has(t));
   add("Tools named, by task", named.length > 0 && uncovered.length === 0, 15,
-    uncovered.length ? `No tool named for: ${uncovered.join("; ")}`
+    uncovered.length ? `No tool named for ${uncovered.join("; ")}`
                      : `${named.length} named across the six tasks`);
 
   const unowned = named.filter(t => !t.whoMayUse || !String(t.whoMayUse).trim()).map(t => t.task);
   add("Each approved tool says who may use it", named.length > 0 && unowned.length === 0, 5,
-    unowned.length ? `No user named for: ${unowned.join("; ")}` : "Every row has a person against it");
+    unowned.length ? `No user named for ${unowned.join("; ")}` : "Every row has a person against it");
 
   // Section 3 — what never goes into a prompt
   add("The never-in-a-prompt list is written down", Array.isArray(s.neverInAPrompt) && s.neverInAPrompt.length >= 4, 15,
@@ -107,7 +107,7 @@ function scoreReadiness(state) {
              : "Nothing AI-drafted publishes without a named human reviewer");
 
   add("Reviewer's name is recorded somewhere durable", !!gate.recordedIn, 5,
-    gate.recordedIn ? `Recorded in: ${gate.recordedIn}` : "The doc, the ticket or the CMS field — somewhere it survives the week");
+    gate.recordedIn ? `Recorded in: ${gate.recordedIn}` : "The doc, the ticket or the CMS field, somewhere it survives the week");
 
   add("All four review questions in use", Array.isArray(gate.questions) && gate.questions.length >= 4, 5,
     "The four questions are what the reviewer is accountable for");
@@ -153,18 +153,18 @@ function scoreReadiness(state) {
     fiveRules: FIVE_RULES.map(([r, sub]) => ({ rule: r, detail: sub })),
     notes: [
       "This is a rule check, not a fact checker. It cannot tell you whether a study exists.",
-      "If a claim needs a number you cannot find, the claim is wrong — not under-researched.",
+      "If a claim needs a number you cannot find, the claim is wrong, not under-researched.",
     ],
   };
 }
 
 const NEVER_CITE = [
   [/\/(tag|tags|category|categories|topics?|search)(\/|$|\?)/i,
-   "Publisher index, tag or category page — a citation resolves to one document"],
+   "Publisher index, tag or category page: a citation resolves to one document"],
   [/\bvia\b/i,
    "Reached \"via\" a third party. The word via in a source list is a confession"],
   [/(arxiv|ssrn|biorxiv|medrxiv|preprints?)\b/i,
-   "Preprint — label it a preprint with its identifier, not a conference or journal paper"],
+   "Preprint: label it a preprint with its identifier, not a conference or journal paper"],
 ];
 
 /** Section 5, applied to one citation. */
@@ -179,7 +179,7 @@ function checkCitation(citation) {
 
   if (!c.title) issues.push("No document title.");
   if (!c.date) issues.push("No document date.");
-  if (c.isAnnual && !c.edition) issues.push("Annual publication with no edition named — a 2024 finding dated 2026 is the classic error.");
+  if (c.isAnnual && !c.edition) issues.push("Annual publication with no edition named: a 2024 finding dated 2026 is the classic error.");
 
   const sample = c.sample || {};
   if (!sample.n || !sample.of || !sample.when)
@@ -188,7 +188,7 @@ function checkCitation(citation) {
   if (!url) issues.push("No link.");
   else {
     if (c.organisationDomain && !url.includes(c.organisationDomain))
-      issues.push(`Link is not on ${c.organisationDomain} — a citation resolves to the publisher's own domain.`);
+      issues.push(`Link is not on ${c.organisationDomain}: a citation resolves to the publisher's own domain.`);
     NEVER_CITE.forEach(([re, why]) => { if (re.test(url)) issues.push(why); });
   }
 
@@ -200,7 +200,7 @@ function checkCitation(citation) {
     claim: c.claim || "(unstated claim)",
     citeable: issues.length === 0,
     issues,
-    rule: "If a claim needs a number you cannot find, the claim is wrong — not under-researched.",
+    rule: "If a claim needs a number you cannot find, the claim is wrong, not under-researched.",
   };
 }
 
@@ -226,7 +226,7 @@ function checkDraft(draft) {
 
   citations.forEach(c => {
     const r = checkCitation(c);
-    if (!r.citeable) issues.push(`Citation "${r.claim}" — ${r.issues.join(" ")}`);
+    if (!r.citeable) issues.push(`Citation "${r.claim}": ${r.issues.join(" ")}`);
   });
 
   if (d.underNamedByline && !d.namedPersonApproved)
@@ -261,13 +261,13 @@ if (require.main === module && (process.argv.includes("--demo") || process.argv.
     const failed = r.checks.filter(c => !c.pass);
     if (failed.length) {
       P("failed checks:");
-      failed.forEach(c => P(`  - ${c.label} — ${c.note}`));
+      failed.forEach(c => P(`  - ${c.label}: ${c.note}`));
     }
   };
 
   P("=== A. THE TEAM THAT ADOPTED AI BEFORE ANYONE WROTE RULES ===");
   show(scoreReadiness({
-    approvedTools: [{ task: "First drafts — blog, email, social", tool: "AI", whoMayUse: "" }],
+    approvedTools: [{ task: "First drafts (blog, email, social)", tool: "AI", whoMayUse: "" }],
     neverInAPrompt: [],
     trainingOnInputs: {},
     reviewGate: { reviewerName: "the team" },
@@ -279,11 +279,11 @@ if (require.main === module && (process.argv.includes("--demo") || process.argv.
   show(scoreReadiness({
     approvedTools: [
       { task: "Research and summarising", tool: "Claude (Team)", whoMayUse: "Everyone" },
-      { task: "First drafts — blog, email, social", tool: "Claude (Team)", whoMayUse: "Marketing" },
+      { task: "First drafts (blog, email, social)", tool: "Claude (Team)", whoMayUse: "Marketing" },
       { task: "Editing, proofing, shortening", tool: "Grammarly Business", whoMayUse: "Everyone" },
       { task: "Images and video", tool: "Canva Pro", whoMayUse: "Marketing", notes: "Check licence terms for commercial use" },
       { task: "Code on the marketing site", tool: "Cursor", whoMayUse: "Dev only" },
-      { task: "Customer or revenue data analysis", tool: "None — approval required", whoMayUse: "Founder" },
+      { task: "Customer or revenue data analysis", tool: "None: approval required", whoMayUse: "Founder" },
     ],
     neverInAPrompt: NEVER_IN_A_PROMPT,
     trainingOnInputs: { verified: true, trains: false, verifiedOn: "2026-09-23", verifiedBy: "Priya" },
@@ -303,7 +303,7 @@ if (require.main === module && (process.argv.includes("--demo") || process.argv.
     url: "https://www.cbinsights.com/reports/CB-Insights_Top-Reasons-Startups-Fail.pdf",
     openedByAHuman: true,
   });
-  P(`"${real.claim}" — ${real.citeable ? "citeable" : "not citeable"}`);
+  P(`"${real.claim}": ${real.citeable ? "citeable" : "not citeable"}`);
   real.issues.forEach(i => P("  - " + i));
 
   const fake = checkCitation({
@@ -312,7 +312,7 @@ if (require.main === module && (process.argv.includes("--demo") || process.argv.
     url: "https://somevendor.com/blog/category/positioning-stats",
     openedByAHuman: false,
   });
-  P(`\n"${fake.claim}" — ${fake.citeable ? "citeable" : "not citeable"}`);
+  P(`\n"${fake.claim}": ${fake.citeable ? "citeable" : "not citeable"}`);
   fake.issues.forEach(i => P("  - " + i));
   P("  " + fake.rule);
 
@@ -328,7 +328,7 @@ if (require.main === module && (process.argv.includes("--demo") || process.argv.
     readerJudgementDependsOnAuthor: true, disclosed: false,
     reviewerName: null,
   });
-  P(`figures found: ${sweep.figuresFound.join(", ")} — ${sweep.ready ? "ready" : "not ready"}`);
+  P(`figures found: ${sweep.figuresFound.join(", ")} (${sweep.ready ? "ready" : "not ready"})`);
   sweep.issues.forEach(i => P("  - " + i));
 
   P("\n=== THE FIVE RULES ===");

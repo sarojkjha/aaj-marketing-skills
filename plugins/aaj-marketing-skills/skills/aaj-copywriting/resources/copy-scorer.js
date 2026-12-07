@@ -216,7 +216,7 @@ function score(text) {
     overall,
     tooShort,
     verdict: tooShort
-      ? `NOT SCORED — ${read.words} words is too short to score reliably (need ~25+)`
+      ? `NOT SCORED: ${read.words} words is too short to score reliably (need ~25+)`
       : verdictFor(overall),
     dimensions: {
       clarity: Math.round(clarity),
@@ -238,26 +238,26 @@ function score(text) {
 function clamp(n) { return Math.max(0, Math.min(100, n)); }
 
 function verdictFor(n) {
-  if (n >= 80) return "SHIP — clear, concrete, and defensible";
-  if (n >= 65) return "CLOSE — tighten the flagged items and ship";
-  if (n >= 45) return "REWORK — specific problems to fix below";
-  return "REWRITE — the copy is mostly abstraction or unbacked claims";
+  if (n >= 80) return "SHIP: clear, concrete, and defensible";
+  if (n >= 65) return "CLOSE: tighten the flagged items and ship";
+  if (n >= 45) return "REWORK: specific problems to fix below";
+  return "REWRITE: the copy is mostly abstraction or unbacked claims";
 }
 
 // ── fixes ───────────────────────────────────────────────────────────────────
 function fixes(r) {
   const out = [];
-  if (r.tooShort) out.push(`Sample is only ${r.readability.words} words — no score was given. Paste the full asset for a reliable read.`);
+  if (r.tooShort) out.push(`Sample is only ${r.readability.words} words: no score was given. Paste the full asset for a reliable read.`);
   const u = totalHits(r.flags.unsubstantiated);
   if (u) out.push(`Replace ${u} unsubstantiated claim${u > 1 ? "s" : ""} (${r.flags.unsubstantiated.slice(0, 3).map(h => `"${h.term}"`).join(", ")}) with a fact you can prove on request.`);
   const h = totalHits(r.flags.hedges);
   if (h >= 2) out.push(`Cut ${h} hedge${h > 1 ? "s" : ""} (${r.flags.hedges.slice(0, 3).map(x => `"${x.term}"`).join(", ")}). "Helps you do X" is weaker than "does X".`);
   const j = totalHits(r.flags.jargon);
   if (j >= 2) out.push(`Remove ${j} jargon term${j > 1 ? "s" : ""} (${r.flags.jargon.slice(0, 3).map(x => `"${x.term}"`).join(", ")}). Say the plain thing instead.`);
-  if (r.specificity.concretePer100Words < 3) out.push(`Add evidence — only ${r.specificity.concretePer100Words} concrete items (numbers, names) per 100 words. Specifics are what make copy believable.`);
-  if (r.readability.avgSentenceLength > 20) out.push(`Shorten sentences — averaging ${r.readability.avgSentenceLength} words. Longest runs ${r.readability.longestSentenceWords}.`);
-  if (r.readability.gradeLevel > 12) out.push(`Simplify vocabulary — reading level is grade ${r.readability.gradeLevel}. Aim for 8–10 on marketing pages.`);
-  if (r.passive.share > 25) out.push(`Convert passive to active — ${r.passive.share}% of sentences are passive (${r.passive.examples.slice(0, 2).join(", ")}).`);
+  if (r.specificity.concretePer100Words < 3) out.push(`Add evidence: only ${r.specificity.concretePer100Words} concrete items (numbers, names) per 100 words. Specifics are what make copy believable.`);
+  if (r.readability.avgSentenceLength > 20) out.push(`Shorten sentences: averaging ${r.readability.avgSentenceLength} words. Longest runs ${r.readability.longestSentenceWords}.`);
+  if (r.readability.gradeLevel > 12) out.push(`Simplify vocabulary: reading level is grade ${r.readability.gradeLevel}. Aim for 8–10 on marketing pages.`);
+  if (r.passive.share > 25) out.push(`Convert passive to active: ${r.passive.share}% of sentences are passive (${r.passive.examples.slice(0, 2).join(", ")}).`);
   const v = totalHits(r.flags.vagueNouns);
   if (v >= 3) out.push(`Ground ${v} abstract noun${v > 1 ? "s" : ""} (${r.flags.vagueNouns.slice(0, 3).map(x => `"${x.term}"`).join(", ")}) in something the reader can picture.`);
   if (!out.length) out.push("No structural problems found. Check message-match against the positioning before shipping.");
@@ -337,7 +337,7 @@ function report(text, r) {
 }
 
 const HELP = `
-AAJ copy-scorer — score marketing copy on clarity, specificity and claim-defensibility.
+AAJ copy-scorer: score marketing copy on clarity, specificity and claim-defensibility.
 
 Usage
   node resources/copy-scorer.js                     Run the built-in demo
@@ -352,7 +352,7 @@ Dimensions
   Concreteness         numbers and names vs jargon and abstraction
 
 Scoring is directional, not a verdict on whether the copy is persuasive.
-It cannot tell you whether the message is right — only whether it is
+It cannot tell you whether the message is right, only whether it is
 clear, concrete, and defensible. Judge message-match separately.
 `;
 
@@ -401,7 +401,7 @@ function main() {
     console.log(JSON.stringify({ overall: r.tooShort ? null : r.overall, verdict: r.verdict, dimensions: r.tooShort ? null : r.dimensions, flags: r.flags, fixes: fixes(r) }, null, 2));
     return;
   }
-  if (demo) console.log("\n(demo copy — pass a string or --file to score your own)");
+  if (demo) console.log("\n(demo copy: pass a string or --file to score your own)");
   console.log(report(text, r));
 }
 

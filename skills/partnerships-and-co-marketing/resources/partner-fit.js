@@ -1,11 +1,11 @@
 /**
- * partner-fit.js — AAJ partner co-marketing engine
+ * partner-fit.js: AAJ partner co-marketing engine
  *
  * Three checks, one per decision the AAJ Partner Co-Marketing Playbook says
  * actually matters:
- *   scorePartner(partner)        — should we work with them at all? (Step 2)
- *   checkTerms(terms)            — is the agreement written before work starts? (Step 4)
- *   reviewPartnership(result)    — do it again, change the format, or stop? (Step 8)
+ *   scorePartner(partner):        should we work with them at all? (Step 2)
+ *   checkTerms(terms):            is the agreement written before work starts? (Step 4)
+ *   reviewPartnership(result):    do it again, change the format, or stop? (Step 8)
  *
  * Scope note: this is a RUBRIC, not a prediction. It cannot know whether a
  * partner will promote as promised. What it does is weight overlap above size,
@@ -92,10 +92,10 @@ function scorePartner(partner) {
 
   const notes = [];
   if (p.wellKnown && (Number(p.overlap) || 0) <= 1)
-    notes.push("Well known, weak overlap — this is the fame trap. Attention, not buyers.");
+    notes.push("Well known, weak overlap: this is the fame trap. Attention, not buyers.");
   if (Array.isArray(p.unknowns) && p.unknowns.length)
     notes.push("Guessed rather than known: " + p.unknowns.join("; ") +
-      ". A score built on a guess is worse than no score — ask them.");
+      ". A score built on a guess is worse than no score: ask them.");
 
   let tier, verdict;
   if (blockers.length) { tier = "No"; verdict = "Not a fit. " + blockers[0]; }
@@ -196,7 +196,7 @@ function reviewPartnership(result) {
     reason = "Pipeline came, but from a small share of a poorly matched crowd. Repeat only with a tighter audience, not the same list.";
   } else if (qualified > 0 && pipeline > 0) {
     verdict = "Do it again";
-    reason = "Real pipeline from the right audience after a full sales cycle is the pattern worth repeating — consider a rhythm, such as one joint asset a quarter.";
+    reason = "Real pipeline from the right audience after a full sales cycle is the pattern worth repeating: consider a rhythm, such as one joint asset a quarter.";
   } else if (audienceHeld) {
     verdict = "Change the format";
     reason = "The right people came and nothing progressed. The audience was fine; the asset or the follow-up was not.";
@@ -226,9 +226,9 @@ if (require.main === module && (process.argv.includes("--demo") || process.argv.
   if (!process.argv.includes("--demo")) console.log("(no input, so this is the built-in demo. Run --help to see how to pass your own.)");
   const P = (...a) => console.log(...a);
   const show = (r) => {
-    P(`\n${r.name} — ${r.score}/${r.max} · ${r.tier}`);
+    P(`\n${r.name}: ${r.score}/${r.max} · ${r.tier}`);
     P(r.verdict);
-    r.checks.forEach(c => P(`  ${c.label.padEnd(26)} ${String(c.points).padStart(2)}/${c.max}  ${c.band}${c.note ? "  — " + c.note : ""}`));
+    r.checks.forEach(c => P(`  ${c.label.padEnd(26)} ${String(c.points).padStart(2)}/${c.max}  ${c.band}${c.note ? ": " + c.note : ""}`));
     r.blockers.forEach(b => P("  ! " + b));
     r.notes.forEach(n => P("  · " + n));
   };
@@ -257,7 +257,7 @@ if (require.main === module && (process.argv.includes("--demo") || process.argv.
     howJudged: false, promotionDates: false, workStarted: true,
     assets: ["joint guide", "webinar", "email course"],
   });
-  P(`draft — ${bad.ready ? "ready" : "not ready"}`);
+  P(`draft: ${bad.ready ? "ready" : "not ready"}`);
   bad.issues.forEach(i => P("  - " + i));
   P("  " + bad.rule);
 
@@ -266,7 +266,7 @@ if (require.main === module && (process.argv.includes("--demo") || process.argv.
     leadSharing: true, consentStatedOnForm: true, whoFollowsUp: "each side takes its own registrants",
     howJudged: true, workStarted: false, assets: ["one joint session"],
   });
-  P(`\nrevised draft — ${good.ready ? "ready" : "not ready"}`);
+  P(`\nrevised draft: ${good.ready ? "ready" : "not ready"}`);
   good.issues.forEach(i => P("  - " + i));
 
   P("\n=== REVIEW (Step 8) ===");
@@ -277,7 +277,7 @@ if (require.main === module && (process.argv.includes("--demo") || process.argv.
       ourHours: 22, theirHours: 18, fullSalesCycleElapsed: true },
   ].forEach(c => {
     const r = reviewPartnership(c);
-    P(`\n${r.partner} — ${r.verdict}`);
+    P(`\n${r.partner}: ${r.verdict}`);
     P(r.reason);
     P(`  ${r.signups} sign-ups · ${r.qualified} qualified (${r.qualifiedRate}%) · pipeline ${r.pipeline.toLocaleString("en-US")}`);
     r.findings.forEach(f => P("  - " + f));

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * AAJ SEO / GEO / AEO Readiness — scoring engine
+ * AAJ SEO / GEO / AEO Readiness: scoring engine
  * Part of the "seo-geo-aeo-audit" Agent Skill.
  *
  * Takes pass/partial/fail results for 27 checks across 5 weighted categories
@@ -59,11 +59,11 @@ const RUBRIC = {
 const VAL = { pass: 1, partial: 0.5, fail: 0 };
 
 function grade(score){
-  if (score >= 90) return ['A', 'excellent — built to rank and be cited'];
-  if (score >= 75) return ['B', 'strong — a few gaps to close'];
-  if (score >= 60) return ['C', 'decent foundation — meaningful gaps'];
-  if (score >= 45) return ['D', 'weak — significant work needed'];
-  return ['F', 'failing — largely invisible to search and AI'];
+  if (score >= 90) return ['A', 'excellent, built to rank and be cited'];
+  if (score >= 75) return ['B', 'strong, a few gaps to close'];
+  if (score >= 60) return ['C', 'decent foundation, meaningful gaps'];
+  if (score >= 45) return ['D', 'weak, significant work needed'];
+  return ['F', 'failing, largely invisible to search and AI'];
 }
 
 // A misspelled check name or value used to score as a fail without a word, and an
@@ -109,7 +109,7 @@ function render(results){
   const r = score(results);
   const out = [];
   out.push('');
-  out.push(`AAJ SEO / GEO / AEO Readiness — ${r.total}/100   Grade ${r.grade} (${r.label})`);
+  out.push(`AAJ SEO / GEO / AEO Readiness: ${r.total}/100   Grade ${r.grade} (${r.label})`);
   out.push('-'.repeat(60));
   r.categories.forEach(c => {
     out.push(`${c.category.padEnd(30)} ${String(c.points).padStart(5)} / ${c.weight}   (${c.earned}/${c.of} checks, ${c.pct}%)`);
@@ -120,7 +120,7 @@ function render(results){
     r.failing.slice(0, 10).forEach(f => out.push(`  • [${f.state}] ${f.check}  (${f.category})`));
     if (r.failing.length > 10) out.push(`  …and ${r.failing.length - 10} more.`);
   } else {
-    out.push('No gaps — all checks passing.');
+    out.push('No gaps: all checks passing.');
   }
   const omitted = Object.values(RUBRIC).flatMap(d => d.checks).filter(k => !(results.checks && results.checks[k]));
   if (omitted.length) out.push(`\nNot assessed (${omitted.length}, counted as fail): ${omitted.join(', ')}`);
@@ -146,7 +146,7 @@ else {
     quotations:'fail', precise_terminology:'partial', llms_txt:'fail', freshness:'partial',
     author_publisher_schema:'fail', outbound_citations:'partial', original_data:'fail'
   }};
-  console.log('(no results — demo: a typical un-prerendered SPA)');
+  console.log('(no results, demo: a typical un-prerendered SPA)');
 }
 const problems = validate(results);
 if (problems.length){ console.error(problems.join('\n') + '\nRun --help for the input shape.'); process.exit(1); }

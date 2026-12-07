@@ -1,5 +1,5 @@
 /**
- * newsworthiness.js — AAJ earned-media engine
+ * newsworthiness.js: AAJ earned-media engine
  *
  * Scores a story idea before it is pitched, and checks whether the materials a
  * journalist will ask for actually exist.
@@ -70,7 +70,7 @@ function scoreStory(story) {
 
   // 1. Is it a story at all? (Step 2)
   add("Recognised story type", type, 15,
-    type ? TYPE_LABEL[type] : "None of the four AAJ story types — this reads as an announcement");
+    type ? TYPE_LABEL[type] : "None of the four AAJ story types. This reads as an announcement");
   add("Survives the company-removed test", s.companyRemoved, 20,
     "Strip your company name out. If nothing is left, there was never a story");
   add("Passes the forward-to-a-colleague test", s.forwardTest, 15,
@@ -86,7 +86,7 @@ function scoreStory(story) {
 
   if (s.type === "customer") {
     add("Written permission from the customer", ev.permission, 15,
-      "No customer result goes out without written permission — no exceptions");
+      "No customer result goes out without written permission, no exceptions");
   } else {
     add("Evidence is yours to share", true, 15, "No third-party permission needed for this story type");
   }
@@ -94,9 +94,9 @@ function scoreStory(story) {
   // 3. Is it aimed at anyone? (Steps 1 and 3)
   const outlets = Array.isArray(s.outlets) ? s.outlets.filter(Boolean) : [];
   add("Audience named", !!(s.audience && String(s.audience).trim()), 5,
-    "Step 1: 'We want [audience] to see us in [outlet] so that [outcome]'");
+    "Step 1 is 'We want [audience] to see us in [outlet] so that [outcome]'");
   add("At least three named outlets that reach them", outlets.length >= 3, 5,
-    `${outlets.length} named — twenty of the right names beats two thousand of the wrong ones`);
+    `${outlets.length} named. Twenty of the right names beats two thousand of the wrong ones`);
 
   const score = checks.reduce((t, c) => t + c.points, 0);
   const max = checks.reduce((t, c) => t + c.max, 0);
@@ -156,7 +156,7 @@ function checkPitch(pitch) {
   if (company && subject.toLowerCase().includes(company.toLowerCase()))
     issues.push("Subject line names your company. The subject is the story, not the sender.");
   if (words > 200) issues.push(`Body is ${words} words. Over 200 reads as a press release.`);
-  if (!p.recipientName) issues.push("No recipient name — one pitch per person, addressed to them.");
+  if (!p.recipientName) issues.push("No recipient name: one pitch per person, addressed to them.");
   if (!p.recentPieceReferenced) issues.push("No reference to something they recently wrote. Read five pieces first.");
   if (p.hasAttachment) issues.push("Attachment present. Link to the data instead.");
   if (!p.offer) issues.push("No named offer (the data, an interview, a customer who will talk).");
@@ -183,7 +183,7 @@ if (require.main === module && (process.argv.includes("--demo") || process.argv.
     const failed = r.checks.filter(c => !c.pass);
     if (failed.length) {
       P("failed checks:");
-      failed.forEach(c => P(`  - ${c.label} — ${c.note}`));
+      failed.forEach(c => P(`  - ${c.label}: ${c.note}`));
     }
     P(`materials not ready: ${r.missingMaterials.length ? r.missingMaterials.join("; ") : "none"}`);
   };

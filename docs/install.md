@@ -238,7 +238,7 @@ A correct answer has four parts:
 2. **The engine's own output block, unchanged:**
 
 ```
-AAJ A/B Test — significance
+AAJ A/B Test: significance
 ----------------------------------------------
 Control   4%   (120/3000)
 Variant   5%   (150/3000)

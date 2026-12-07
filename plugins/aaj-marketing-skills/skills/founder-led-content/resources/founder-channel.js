@@ -1,9 +1,9 @@
 /**
- * founder-channel.js — AAJ founder-led content engine
+ * founder-channel.js: AAJ founder-led content engine
  *
  * Two checks, both from the AAJ Founder-Led LinkedIn Playbook:
- *   scoreSetup(setup) — is this account ready to start posting at all?
- *   checkPost(post)   — does this draft follow the drafting rules?
+ *   scoreSetup(setup): is this account ready to start posting at all?
+ *   checkPost(post):   does this draft follow the drafting rules?
  *
  * Scope note: this is a RUBRIC, not a prediction. It cannot know whether a post
  * will travel, and nothing here makes an account work. What it does is refuse to
@@ -68,39 +68,39 @@ function scoreSetup(setup) {
   // 1. What is the account for? (Step 1)
   const purpose = String(s.purpose || "").trim();
   add("One-line purpose written", purpose.length > 0, 15,
-    purpose || "\"I help [who] with [what problem]\" — without it there is no way to tell a good post from a popular one");
+    purpose || "\"I help [who] with [what problem]\". Without it there is no way to tell a good post from a popular one");
 
   // 2. Three things only this founder can say (Step 2)
   add("Exactly three themes", themes.length === 3, 15,
-    `${themes.length} named — three makes you known for something, ten makes you known for nothing`);
+    `${themes.length} named. Three makes you known for something, ten makes you known for nothing`);
 
   const badSource = themes.filter(t => !SOURCE_LABEL[t.source]);
   add("Every theme traced to seen / believe / done", themes.length > 0 && badSource.length === 0, 15,
     badSource.length
-      ? `Untraced: ${badSource.map(t => t.name || "(unnamed)").join(", ")}`
+      ? `${badSource.length} untraced (${badSource.map(t => t.name || "unnamed").join(", ")})`
       : "Ownable material comes from those three places and nowhere else");
 
   const copyable = themes.filter(t => t.competitorCouldPost);
   add("Every theme survives the competitor test", themes.length > 0 && copyable.length === 0, 20,
     copyable.length
-      ? `A competitor's founder could post these unchanged: ${copyable.map(t => t.name || "(unnamed)").join(", ")}`
+      ? `A competitor's founder could post ${copyable.length} unchanged (${copyable.map(t => t.name || "unnamed").join(", ")})`
       : "Nothing here could run unchanged on a competitor's account");
 
   // 3. The profile every good post sends people to (Step 4)
   add("Headline says who you help", profile.headlineSaysWhoYouHelp, 5,
-    "Not a job title — the headline is read by people arriving from a post");
+    "Not a job title. The headline is read by people arriving from a post");
   add("Featured section holds something usable", profile.featuredIsUseful && !profile.featuredIsSalesPage, 5,
     profile.featuredIsSalesPage ? "A sales page is featured. Feature a guide, a tool or a template instead"
                                 : "One thing a buyer can use today");
 
   // 4. The bank, before the first post (Step 5)
   add(`Bank of at least ${BANK_FLOOR} drafts before launch`, bank.length >= BANK_FLOOR, 10,
-    `${bank.length} drafted — ${BANK_FLOOR} is about four weeks at the usual floor, which is what carries you through a busy month`);
+    `${bank.length} drafted. ${BANK_FLOOR} is about four weeks at the usual floor, which is what carries you through a busy month`);
 
   // 5. A floor, not a target (Step 7)
   const ppw = Number(cadence.postsPerWeek) || 0;
   add("Cadence is a worst-week floor", ppw > 0 && cadence.isWorstWeekNumber === true, 10,
-    ppw ? `${ppw}/week — set the lowest number you can keep in your worst week, then protect it`
+    ppw ? `${ppw}/week. Set the lowest number you can keep in your worst week, then protect it`
         : "No cadence set");
 
   // 6. The half of the channel analytics cannot see (Step 8)
@@ -155,8 +155,8 @@ function scoreSetup(setup) {
     bankRepeats: repeats,
     bankOffTheme: offTheme,
     judgeOn: [
-      "Conversations started — DMs, comment threads and calls that began with a post",
-      "Self-reported source — how often LinkedIn or your name appears in \"How did you hear about us?\"",
+      "Conversations started: DMs, comment threads and calls that began with a post",
+      "Self-reported source: how often LinkedIn or your name appears in \"How did you hear about us?\"",
       "Whether new followers match the buyer in the Step 1 sentence",
     ],
     notes: [
@@ -190,7 +190,7 @@ function checkPost(post) {
 
   if (!firstLine) issues.push("Empty draft.");
   else if (p.firstLineCarriesThePoint === false)
-    issues.push("First line is a warm-up. Most people read it and nothing else — put the point there.");
+    issues.push("First line is a warm-up. Most people read it and nothing else: put the point there.");
 
   if (p.ideaCount && p.ideaCount > 1)
     issues.push(`${p.ideaCount} ideas in one post. A second idea is a second post.`);
@@ -200,7 +200,7 @@ function checkPost(post) {
     issues.push(`Figure with no source in the post: ${unsourced.join(", ")}. A borrowed number is how you end up correcting yourself in public.`);
 
   BAIT.forEach(([re, label]) => {
-    if (re.test(text)) issues.push(`Engagement bait — ${label}. It gets reactions from the wrong people.`);
+    if (re.test(text)) issues.push(`Engagement bait: ${label}. It gets reactions from the wrong people.`);
   });
 
   if (p.customerResult && !p.writtenPermission)
@@ -237,7 +237,7 @@ if (require.main === module && (process.argv.includes("--demo") || process.argv.
     const failed = r.checks.filter(c => !c.pass);
     if (failed.length) {
       P("failed checks:");
-      failed.forEach(c => P(`  - ${c.label} — ${c.note}`));
+      failed.forEach(c => P(`  - ${c.label}: ${c.note}`));
     }
     P(`bank: ${r.bankSize} drafts${r.bankRepeats.length ? `, repeats: ${r.bankRepeats.join("; ")}` : ""}${r.bankOffTheme.length ? `, off-theme: ${r.bankOffTheme.join("; ")}` : ""}`);
   };
@@ -287,7 +287,7 @@ if (require.main === module && (process.argv.includes("--demo") || process.argv.
     theme: "Hiring tips",
     themes: ["What forty onboarding rebuilds have in common"],
   });
-  P(`draft A — ${bad.words} words — ${bad.ready ? "ready" : "not ready"}`);
+  P(`draft A, ${bad.words} words: ${bad.ready ? "ready" : "not ready"}`);
   bad.issues.forEach(i => P("  - " + i));
 
   const good = checkPost({
@@ -298,7 +298,7 @@ if (require.main === module && (process.argv.includes("--demo") || process.argv.
     theme: "Ninety-day onboarding is a scheduling artefact, not a design",
     themes: ["Ninety-day onboarding is a scheduling artefact, not a design"],
   });
-  P(`\ndraft B — ${good.words} words — ${good.ready ? "ready" : "not ready"}`);
+  P(`\ndraft B, ${good.words} words: ${good.ready ? "ready" : "not ready"}`);
   good.issues.forEach(i => P("  - " + i));
   P(good.cadenceRule);
 

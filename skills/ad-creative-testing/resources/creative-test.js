@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * AAJ Ad Creative Testing — engine
+ * AAJ Ad Creative Testing: engine
  * Part of the "ad-creative-testing" Agent Skill.
  *
  * Two jobs: size a creative test before it runs, and read it honestly after.

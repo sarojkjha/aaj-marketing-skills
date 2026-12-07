@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * AAJ Customer Interview Synthesis — engine
+ * AAJ Customer Interview Synthesis: engine
  * Part of the "customer-interview-synthesis" Agent Skill.
  *
  * AAJ's position: an interview programme produces a persona or a
