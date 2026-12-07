@@ -10,7 +10,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "AAJ — Target Account List (ICP fit scoring)",
+        "AAJ Target Account List (ICP fit scoring)",
         "Source: built-in demo data",
         "Weights: industryMatch=30, sizeBand=25, usesComplementaryTool=15, recentFunding=15, hiringSignal=15",
         "",
@@ -135,7 +135,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "AAJ — Target Account List (ICP fit scoring)",
+        "AAJ Target Account List (ICP fit scoring)",
         "Source: your input",
         "Weights: industryMatch=30, sizeBand=25, usesComplementaryTool=20, recentFunding=15, hiringSignal=10",
         "",
@@ -218,7 +218,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "AAJ — Target Account List (ICP fit scoring)",
+        "AAJ Target Account List (ICP fit scoring)",
         "Source: your input",
         "Weights: industry=30, size=25, fitScore=20, competitorCustomer=-15; rules out: outsideRegion",
         "",

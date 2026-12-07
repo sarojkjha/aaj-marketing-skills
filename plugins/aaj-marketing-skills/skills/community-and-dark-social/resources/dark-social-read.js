@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * AAJ Community & Dark Social — engine
+ * AAJ Community & Dark Social: engine
  * Part of the "community-and-dark-social" Agent Skill.
  *
  * AAJ's position: you cannot track the private channels where B2B buyers

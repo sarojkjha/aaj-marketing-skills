@@ -19,7 +19,7 @@ metadata:
   card: >-
     Sizes TAM, SAM and SOM bottom-up, with SOM set by capacity rather than a
     share of the market.
-  version: 1.0.0
+  version: 1.0.1
   topic: gtm-growth-planning
   secondary_topics: [strategy-positioning, pricing-monetization]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]

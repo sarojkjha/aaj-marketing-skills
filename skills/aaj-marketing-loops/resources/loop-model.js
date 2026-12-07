@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * AAJ — marketing-loops engine
+ * AAJ marketing-loops engine
  *
  * Models compounding growth loops, not linear funnels. A loop is growth where
  * the output feeds back as input: users invite users, content attracts users
@@ -132,11 +132,11 @@ const LOOP_TYPES = {
 /* ─────────────────────────────  score mode  ───────────────────────────── */
 
 function verdictFor(k) {
-  if (k >= 1.0) return { tag: 'VIRAL', line: 'k ≥ 1 — self-sustaining. Every user more than replaces themselves; growth compounds without paid input. Rare and fragile; watch for saturation.' };
-  if (k >= 0.5) return { tag: 'STRONG SUB-VIRAL', line: 'k in [0.5, 1) — the loop more than doubles the value of every acquired user. This is where most great growth loops actually live. Feed it with paid and it amplifies hard.' };
-  if (k >= 0.2) return { tag: 'CONTRIBUTING', line: 'k in [0.2, 0.5) — a real assist. The loop meaningfully lowers effective CAC but won\'t carry growth alone. Worth improving; don\'t rely on it.' };
-  if (k > 0) return { tag: 'WEAK', line: 'k in (0, 0.2) — barely moving. The loop exists but contributes little. Either find the one stage throttling it or treat growth as paid-driven and be honest about it.' };
-  return { tag: 'BROKEN', line: 'k = 0 — no loop. One or more stages is zero, so nothing feeds back. This is a funnel, not a loop.' };
+  if (k >= 1.0) return { tag: 'VIRAL', line: 'k ≥ 1: self-sustaining. Every user more than replaces themselves; growth compounds without paid input. Rare and fragile; watch for saturation.' };
+  if (k >= 0.5) return { tag: 'STRONG SUB-VIRAL', line: 'k in [0.5, 1): the loop more than doubles the value of every acquired user. This is where most great growth loops actually live. Feed it with paid and it amplifies hard.' };
+  if (k >= 0.2) return { tag: 'CONTRIBUTING', line: 'k in [0.2, 0.5): a real assist. The loop meaningfully lowers effective CAC but won\'t carry growth alone. Worth improving; don\'t rely on it.' };
+  if (k > 0) return { tag: 'WEAK', line: 'k in (0, 0.2): barely moving. The loop exists but contributes little. Either find the one stage throttling it or treat growth as paid-driven and be honest about it.' };
+  return { tag: 'BROKEN', line: 'k = 0: no loop. One or more stages is zero, so nothing feeds back. This is a funnel, not a loop.' };
 }
 
 // Strict numbers (AAJ engine audit, Nov 22, 2026). A number that is given must be a finite number in
@@ -219,10 +219,10 @@ function die(msg) {
 
 function renderScore(r) {
   const out = [];
-  out.push('MARKETING LOOP — SCORE');
+  out.push('MARKETING LOOP: SCORE');
   out.push('═'.repeat(58));
   out.push('');
-  if (r.loopType) out.push(`Loop type   ${r.loopType.label} — ${r.loopType.note}`);
+  if (r.loopType) out.push(`Loop type   ${r.loopType.label}: ${r.loopType.note}`);
   out.push('');
   out.push(`LOOP FACTOR k = ${r.k.toFixed(3)}`);
   out.push(`VERDICT       ${r.verdict.tag}`);
@@ -255,13 +255,13 @@ function renderScore(r) {
 
   out.push('WHERE TO PUSH');
   out.push(`  The throttle is "${r.throttle.name || '(unnamed)'}" at ${pct(r.throttle.rate)}. Because k is the product`);
-  out.push('  of every stage rate, the lowest rate caps the whole loop — a 10-point gain');
+  out.push('  of every stage rate, the lowest rate caps the whole loop: a 10-point gain');
   out.push('  there lifts k more than a 10-point gain anywhere else. Fix the throttle first.');
   out.push('');
 
   out.push('WHAT THIS MEANS');
   if (r.k >= 1) {
-    out.push('  A true viral loop. The scarce resource is no longer acquisition — it\'s');
+    out.push('  A true viral loop. The scarce resource is no longer acquisition: it\'s');
     out.push('  capacity and saturation. Model the ceiling and protect the loop mechanic;');
     out.push('  don\'t spend on paid you no longer need.');
   } else if (r.k >= 0.5) {
@@ -273,7 +273,7 @@ function renderScore(r) {
     out.push('  growth around paid and treat the loop as leverage on it, not a substitute.');
   } else {
     out.push('  The loop isn\'t carrying weight. Either one stage is throttling everything');
-    out.push('  (fix it) or this channel is really a funnel — acquisition in, no feedback.');
+    out.push('  (fix it) or this channel is really a funnel: acquisition in, no feedback.');
     out.push('  Be honest about which, and don\'t model compounding that isn\'t there.');
   }
   return out.join('\n');
@@ -283,7 +283,7 @@ function renderScore(r) {
 function renderProject(r, cfg = {}) {
   const out = [];
   const unset = (k) => cfg[k] === undefined || cfg[k] === null;
-  out.push('MARKETING LOOP — PROJECTION');
+  out.push('MARKETING LOOP: PROJECTION');
   out.push('═'.repeat(58));
   out.push('');
   out.push(`Loop factor k        ${r.k.toFixed(3)}`);
@@ -320,12 +320,12 @@ function renderProject(r, cfg = {}) {
 
   out.push('WHAT THIS MEANS');
   if (r.k >= 1) {
-    out.push('  With k ≥ 1 this curve is exponential and the projection runs away — the');
+    out.push('  With k ≥ 1 this curve is exponential and the projection runs away: the');
     out.push('  real limit is saturation, which this model doesn\'t impose. Trust the shape,');
     out.push('  not the final number; add a saturation ceiling before planning against it.');
   } else if (r.k >= 0.5) {
     out.push('  The loop is doing more than half the work. Notice the total far exceeds');
-    out.push('  paid-alone — that gap is the compounding you\'d miss modeling this as a');
+    out.push('  paid-alone: that gap is the compounding you\'d miss modeling this as a');
     out.push('  funnel. Fund the paid feed; the loop multiplies it.');
   } else {
     out.push('  The loop adds a real but bounded lift over paid-alone. Growth here is');
@@ -338,7 +338,7 @@ function renderProject(r, cfg = {}) {
 /* ─────────────────────────────  CLI  ───────────────────────────── */
 
 const HELP = `
-AAJ — marketing-loops engine
+AAJ marketing-loops engine
 
   node loop-model.js score   '<json>'
   node loop-model.js project '<json>'
@@ -351,7 +351,7 @@ never asks: does one turn of the loop produce more than one turn's worth of
 input? That ratio is the loop factor k. k >= 1 compounds on its own; k < 1
 decays to a ceiling but still amplifies paid acquisition.
 
-SCORE — compute k for one loop
+SCORE: compute k for one loop
   {
     "loopType": "viral",              // viral | content | paid | network (optional, labels only)
     "stages": [                       // the conversion steps of ONE loop turn
@@ -360,11 +360,11 @@ SCORE — compute k for one loop
       { "name": "signs up",       "rate": 0.30 }
     ],
     "branches": 4,                    // output per completion (e.g. invites sent)
-    "paidCac": 80                     // optional — shows effective CAC after the loop
+    "paidCac": 80                     // optional: shows effective CAC after the loop
   }
   k = (product of stage rates) × branches.  Above: 0.4×0.5×0.3×4 = 0.24.
 
-PROJECT — project users over time
+PROJECT: project users over time
   {
     "k": 0.5,                         // loop factor (from score, or given)
     "seed": 1000,                     // starting users
@@ -372,7 +372,7 @@ PROJECT — project users over time
     "periods": 12
   }
 
-Most real loops are sub-viral (k < 1) — and that's fine. A k=0.6 loop makes
+Most real loops are sub-viral (k < 1), and that's fine. A k=0.6 loop makes
 every acquired user worth 2.5×. Chasing k >= 1 is usually the wrong goal.
 `;
 
@@ -399,10 +399,10 @@ function main() {
   }
 
   if (argv.includes('--demo')) {
-    console.log('▸ DEMO 1 — score mode (compute the loop factor)\n');
+    console.log('▸ DEMO 1: score mode (compute the loop factor)\n');
     const s = score(DEMO_SCORE).__score;
     console.log(renderScore(s));
-    console.log('\n\n▸ DEMO 2 — project mode (compound it over 12 periods)\n');
+    console.log('\n\n▸ DEMO 2: project mode (compound it over 12 periods)\n');
     console.log(renderProject(project(DEMO_PROJECT), DEMO_PROJECT));
     console.log('\n(Demo data. Replace with your real loop stages and paid feed.)');
     return;
@@ -418,7 +418,7 @@ function main() {
   if (raw === undefined && /^\s*\{/.test(mode)) {
     raw = mode;
     try { cfg = JSON.parse(raw); }
-    catch (e) { die(`could not parse JSON — ${e.message}`); }
+    catch (e) { die(`could not parse JSON: ${e.message}`); }
     mode = typeof cfg.mode === 'string' ? cfg.mode
       : Array.isArray(cfg.stages) ? 'score'
       : cfg.k !== undefined ? 'project'
@@ -430,7 +430,7 @@ function main() {
 
   if (cfg === undefined) {
     try { cfg = JSON.parse(raw); }
-    catch (e) { die(`could not parse JSON — ${e.message}`); }
+    catch (e) { die(`could not parse JSON: ${e.message}`); }
   }
 
   try {

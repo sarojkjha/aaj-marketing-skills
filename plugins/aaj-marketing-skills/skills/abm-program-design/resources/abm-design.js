@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * AAJ ABM Program Design — engine
+ * AAJ ABM Program Design: engine
  * Part of the "abm-program-design" Agent Skill.
  *
  * Answers the two questions that decide whether an ABM program survives its

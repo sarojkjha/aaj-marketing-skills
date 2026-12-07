@@ -26,6 +26,12 @@
  * setting (de_DE) and fails if a single character changes. An engine that fixes
  * its number format carries it, so "$1,285,543" cannot go back to "$1.285.543"
  * on a German machine.
+ *
+ * House style (Dec 2026): no engine prints a spaced em dash as punctuation, in a
+ * recorded output or in its --help text. Use a colon, a comma or two sentences.
+ * A lone dash that stands for "no value" in an aligned column is not punctuation
+ * and passes. A case whose own input contains a spaced em dash is not checked,
+ * because the engine may be repeating the reader's words.
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, writeFileSync, mkdirSync } from "node:fs";
@@ -40,6 +46,9 @@ const CLOCK = join(HERE, "freeze-clock.cjs");
 const NOW = "2026-10-23T12:00:00Z";
 const ENV = { NODE_ENV: "production", TZ: "UTC", LANG: "en_US.UTF-8", LC_ALL: "en_US.UTF-8", AAJ_GOLDEN_NOW: NOW };
 const OTHER_LOCALE = "de_DE.UTF-8";
+// One space, the dash, then more text or the end of the line. Two or more spaces before
+// the dash is a column of values, where the dash stands for "none".
+const SPACED_DASH = /\S \u2014(?= \S|$)/;
 
 const args = process.argv.slice(2);
 const update = args.includes("--update");
@@ -139,8 +148,17 @@ for (const engine of selected) {
         if (d) bad.push(`${stream} changes with the machine's language (${OTHER_LOCALE}) at line ${d.line}\n      en_US ${show(d.want)}\n      other ${show(d.got)}`);
       }
     }
+    if (!c.args.some((a) => / \u2014 /.test(String(a)))) {
+      const dashed = [...got.stdout, ...got.stderr].find((l) => SPACED_DASH.test(l));
+      if (dashed) bad.push(`prints a spaced em dash (house style: a colon, a comma or two sentences)\n      ${show(dashed)}`);
+    }
     if (bad.length) msgs.push(`  case "${c.name}":\n    ${bad.join("\n    ")}`);
     else passedCases++;
+  }
+  {
+    const help = run(engine, ["--help"]);
+    const dashed = [...help.stdout, ...help.stderr].find((l) => SPACED_DASH.test(l));
+    if (dashed) msgs.push(`  --help prints a spaced em dash (house style: a colon, a comma or two sentences)\n      ${show(dashed)}`);
   }
   if (msgs.length) {
     failed++;

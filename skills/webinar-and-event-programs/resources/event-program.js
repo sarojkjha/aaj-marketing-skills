@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * AAJ Webinar & Event Programs — engine
+ * AAJ Webinar & Event Programs: engine
  * Part of the "webinar-and-event-programs" Agent Skill.
  *
  * AAJ's position: a webinar or event is a pipeline instrument, not a

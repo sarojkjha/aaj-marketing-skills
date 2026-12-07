@@ -111,7 +111,7 @@ function analyse(o) {
 
 function fatigueVerdict(day14, day30) {
   if (day14 > 10) return ["HIGH", `${day14.toFixed(1)} emails in the first 14 days. Well past the point where unsubscribes and spam complaints rise faster than engagement.`];
-  if (day14 > 7)  return ["WATCH", `${day14.toFixed(1)} emails in the first 14 days. Overlapping sequences are stacking — check the combined calendar, not each sequence alone.`];
+  if (day14 > 7)  return ["WATCH", `${day14.toFixed(1)} emails in the first 14 days. Overlapping sequences are stacking: check the combined calendar, not each sequence alone.`];
   if (day30 < 3 && day30 > 0) return ["LOW", `Only ${day30.toFixed(1)} emails in the first 30 days. Under-communicating during the highest-intent window.`];
   if (day30 === 0) return ["NONE", "No sequences reach a new user in their first 30 days."];
   return ["OK", `${day14.toFixed(1)} emails in the first 14 days, ${day30.toFixed(1)} in 30. Reasonable load.`];
@@ -134,7 +134,7 @@ function report(o, r) {
   L.push("AAJ · LIFECYCLE COVERAGE AUDIT");
   L.push("─".repeat(64));
   L.push(`  Coverage    ${r.covered.length}/${r.stages.length} sequences  (${f1(r.coveragePct)}%)`);
-  L.push(`  Send load   ${fLevel} — ${fNote}`);
+  L.push(`  Send load   ${fLevel}: ${fNote}`);
   L.push("");
   L.push("SEQUENCES");
   r.stages.forEach(s => {
@@ -145,7 +145,7 @@ function report(o, r) {
 
   if (r.missing.length) {
     L.push("─".repeat(64));
-    L.push("MISSING — in build order");
+    L.push("MISSING, in build order");
     L.push("");
     priority(r.missing).forEach((s, i) => {
       L.push(`  ${i + 1}. ${s.name}`);
@@ -164,7 +164,7 @@ function report(o, r) {
   L.push("");
   if (r.asShareOfSignups < 1) {
     L.push("  Under 1% of monthly signups. That bar is low enough that almost any");
-    L.push("  working sequence clears it — build them.");
+    L.push("  working sequence clears it: build them.");
   } else if (r.asShareOfSignups < 5) {
     L.push("  A few percent of signups. Achievable for welcome and onboarding,");
     L.push("  harder for win-back where the audience is smaller.");
@@ -173,7 +173,7 @@ function report(o, r) {
     L.push("  or conversion value is understated. Check the value input first.");
   }
   L.push("");
-  L.push("  Note: win-back and sunset run against lapsed users, not signups —");
+  L.push("  Note: win-back and sunset run against lapsed users, not signups, so");
   L.push("  judge those against that (usually smaller) base.");
   L.push("");
   L.push("─".repeat(64));
@@ -194,7 +194,7 @@ function report(o, r) {
 }
 
 const HELP = `
-AAJ lifecycle-audit — which lifecycle sequences you have, and what the gaps cost.
+AAJ lifecycle-audit: which lifecycle sequences you have, and what the gaps cost.
 
 Usage
   node resources/lifecycle-audit.js                       Demo
@@ -215,7 +215,7 @@ Options          Default   Meaning
   --emails       (auto)    Override email counts, comma list in stage order
 
 What it does NOT do
-  It does not estimate how much lift a sequence will produce — published
+  It does not estimate how much lift a sequence will produce: published
   benchmarks vary so widely that any such number would be decoration.
   Instead it computes the breakeven: how many extra conversions a month a
   sequence must generate to pay for itself. You judge whether that is
@@ -301,7 +301,7 @@ function main() {
     return;
   }
 
-  if (argv.length === 0 || (argv.length === 1 && argv[0] === "--demo")) console.log("\n(demo: no sequences built — pass --have or --help)");
+  if (argv.length === 0 || (argv.length === 1 && argv[0] === "--demo")) console.log("\n(demo: no sequences built. Pass --have or --help)");
   console.log(report(o, r));
 }
 

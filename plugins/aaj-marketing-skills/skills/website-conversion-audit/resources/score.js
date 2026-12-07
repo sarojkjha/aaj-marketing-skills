@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * AAJ Website Conversion Audit — scoring engine
+ * AAJ Website Conversion Audit: scoring engine
  * Part of the "website-conversion-audit" Agent Skill.
  *
  * Takes pass/partial/fail results for conversion checks across 6 weighted
@@ -55,10 +55,10 @@ const RUBRIC = {
 const VAL = { pass: 1, partial: 0.5, fail: 0 };
 
 function grade(s){
-  if (s>=90) return ['A','excellent — built to convert'];
-  if (s>=75) return ['B','strong — a few leaks to plug'];
-  if (s>=60) return ['C','average — clear opportunities'];
-  if (s>=45) return ['D','leaky — significant friction'];
+  if (s>=90) return ['A','excellent, built to convert'];
+  if (s>=75) return ['B','strong, a few leaks to plug'];
+  if (s>=60) return ['C','average, clear opportunities'];
+  if (s>=45) return ['D','leaky, significant friction'];
   return ['F','converting in spite of itself'];
 }
 
@@ -97,12 +97,12 @@ function score(results){
 
 function render(results){
   const r = score(results); const out = [];
-  out.push(`\nAAJ Website Conversion Audit — ${r.total}/100   Grade ${r.grade} (${r.label})`);
+  out.push(`\nAAJ Website Conversion Audit: ${r.total}/100   Grade ${r.grade} (${r.label})`);
   out.push('-'.repeat(58));
   r.categories.forEach(c => out.push(`${c.category.padEnd(24)} ${String(c.points).padStart(5)} / ${c.weight}   (${c.earned}/${c.of}, ${c.pct}%)`));
   out.push('');
   if (r.failing.length){ out.push('Top fixes:'); r.failing.slice(0,10).forEach(f => out.push(`  • [${f.state}] ${f.check}  (${f.category})`)); if(r.failing.length>10) out.push(`  …and ${r.failing.length-10} more.`); }
-  else out.push('No gaps — all checks passing.');
+  else out.push('No gaps: all checks passing.');
   const omitted = Object.values(RUBRIC).flatMap(d => d.checks).filter(k => !(results.checks && results.checks[k]));
   if (omitted.length) out.push(`\nNot assessed (${omitted.length}, counted as fail): ${omitted.join(', ')}`);
   out.push('\n--- JSON ---'); out.push(JSON.stringify(r, null, 2));
@@ -122,7 +122,7 @@ else {
     fast_load:'partial', mobile_usable:'pass', no_layout_shift:'partial',
     analytics_installed:'pass', conversion_events_defined:'partial', optimizes_to_customers:'fail'
   }};
-  console.log('(no results — demo: a typical leaky landing page)');
+  console.log('(no results, demo: a typical leaky landing page)');
 }
 const problems = validate(results);
 if (problems.length){ console.error(problems.join('\n') + '\nRun --help for the input shape.'); process.exit(1); }

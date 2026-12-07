@@ -65,7 +65,7 @@ const PATTERNS = [
     tier: "dark",
     label: "Perpetual / resetting countdown",
     why: "A timer that restarts is a fabricated deadline.",
-    fix: "Use a real, fixed date — or remove the timer.",
+    fix: "Use a real, fixed date, or remove the timer.",
     rx: [
       /\boffer\s+(?:ends|expires)\s+(?:in\s+)?\d+\s*(?::\d+)+/gi,
       /\b(?:timer|countdown)\s+(?:resets?|restarts?)\b/gi,
@@ -204,7 +204,7 @@ const PATTERNS = [
     id: "pre-ticked",
     tier: "pressure",
     label: "Opt-out default",
-    why: "Defaults are the most abusable principle — fine for the user's benefit, not yours.",
+    why: "Defaults are the most abusable principle: fine for the user's benefit, not yours.",
     fix: "Confirm the default serves the buyer, and that opting out is one click.",
     rx: [
       /\b(?:pre[- ]?(?:selected|checked|ticked))\b/gi,
@@ -215,9 +215,9 @@ const PATTERNS = [
 ];
 
 const TIER_META = {
-  dark:     { rank: 0, title: "DARK PATTERN", note: "No honest version exists — remove." },
+  dark:     { rank: 0, title: "DARK PATTERN", note: "No honest version exists. Remove it." },
   verify:   { rank: 1, title: "VERIFY", note: "Legitimate only if the underlying fact is literally true." },
-  pressure: { rank: 2, title: "REVIEW", note: "Not inherently dishonest — check it's earning its place." }
+  pressure: { rank: 2, title: "REVIEW", note: "Not inherently dishonest. Check it's earning its place." }
 };
 
 function snippet(text, index, len) {
@@ -259,15 +259,15 @@ function scan(text) {
 
 function verdict(counts) {
   if (counts.dark > 0) {
-    return `FAIL — ${counts.dark} dark pattern${counts.dark > 1 ? "s" : ""} found. Remove before shipping.`;
+    return `FAIL: ${counts.dark} dark pattern${counts.dark > 1 ? "s" : ""} found. Remove before shipping.`;
   }
   if (counts.verify > 0) {
-    return `CONDITIONAL — ${counts.verify} claim${counts.verify > 1 ? "s" : ""} that must be factually true. Verify each.`;
+    return `CONDITIONAL: ${counts.verify} claim${counts.verify > 1 ? "s" : ""} that must be factually true. Verify each.`;
   }
   if (counts.pressure > 0) {
-    return `PASS with notes — ${counts.pressure} item${counts.pressure > 1 ? "s" : ""} worth a second look.`;
+    return `PASS with notes: ${counts.pressure} item${counts.pressure > 1 ? "s" : ""} worth a second look.`;
   }
-  return "PASS — no manipulative patterns detected.";
+  return "PASS: no manipulative patterns detected.";
 }
 
 function report(flags) {
@@ -289,7 +289,7 @@ function report(flags) {
     const group = flags.filter(f => f.tier === tier);
     if (!group.length) continue;
     L.push("─".repeat(60));
-    L.push(`${TIER_META[tier].title} — ${TIER_META[tier].note}`);
+    L.push(`${TIER_META[tier].title}: ${TIER_META[tier].note}`);
     L.push("");
     const byId = {};
     group.forEach(f => { (byId[f.id] = byId[f.id] || []).push(f); });
@@ -326,7 +326,7 @@ function report(flags) {
 }
 
 const HELP = `
-AAJ pattern-check — flag manipulative persuasion patterns in marketing copy.
+AAJ pattern-check: flag manipulative persuasion patterns in marketing copy.
 
 Usage
   node resources/pattern-check.js                    Run the built-in demo
@@ -341,15 +341,15 @@ Tiers
   VERIFY         Legitimate only if the underlying fact is literally true.
   REVIEW         Not inherently dishonest; check it earns its place.
 
-This tool cannot know whether "only 3 seats left" is true — that is exactly
+This tool cannot know whether "only 3 seats left" is true: that is exactly
 why it flags it. It surfaces every claim whose ethics depend on a fact you
 must confirm. A true scarcity claim is persuasion; the same words when
 false are deception.
 `;
 
-const DEMO = `Only 3 spots left — and 47 people are viewing this page right now!
+const DEMO = `Only 3 spots left, and 47 people are viewing this page right now!
 Limited-time offer, ends tonight. Join thousands of companies who trust us.
-Was $999, now $299 — don't miss out or you'll regret it. Trial converts to a
+Was $999, now $299: don't miss out or you'll regret it. Trial converts to a
 paid plan automatically unless you cancel. Guaranteed results, effortlessly.
 [ No thanks, I don't want to grow my business ]`;
 
@@ -396,7 +396,7 @@ function main() {
     }, null, 2));
     return;
   }
-  if (demo) console.log("\n(demo copy — pass a string or --file to check your own)");
+  if (demo) console.log("\n(demo copy: pass a string or --file to check your own)");
   console.log(report(flags));
 }
 

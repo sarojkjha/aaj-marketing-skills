@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * AAJ Product Launch — engine
+ * AAJ Product Launch: engine
  * Part of the "product-launch" Agent Skill.
  *
  * Three questions, in the order they should be asked:

@@ -50,7 +50,7 @@
  *     before a problem that does not start with who/whose/that/which. The
  *     benefit and differentiator are verb phrases that follow the product's name
  *     ("cuts the monthly close"); the value proposition reads
- *     "For <customer>, <product> <benefit> — because it <differentiator>."
+ *     "For <customer>, <product> <benefit>, because it <differentiator>."
  *   - The page lists at most six lint messages and shows none until one of the
  *     seven core fields has text; the engine returns all of them as well.
  *
@@ -88,7 +88,7 @@ var CLAIMS = ["better", "faster", "cheaper", "easier", "smarter", "superior", "t
 var MEASURED = /\d[\d,.]*\s?(?:%|percent\b|x\b|\u00d7|times\b)|[$\u20ac\u00a3\u20b9]\s?\d|\d[\d,.]*\s?(?:ms|milliseconds?|seconds?|secs?|minutes?|mins?|hours?|hrs?|days?|weeks?|months?|years?)\b/;
 var BROAD = ["everyone", "anybody", "anyone", "all businesses", "businesses", "companies", "people", "users"];
 var LINT_SHOWN = 6;  // the page lists at most this many lint messages at once
-var LINT_OK = "No vague language detected — every slot is doing real work.";
+var LINT_OK = "No vague language detected: every slot is doing real work.";
 
 function inputError(msg, hint) {
   var e = new Error(msg);
@@ -153,12 +153,12 @@ function generate(input) {
     var rx = new RegExp("\\b" + w.replace(/[-\s]/g, "[-\\s]") + "\\b", "i");
     ["category", "benefit", "diff", "need", "customer"].forEach(function (k) {
       if (rx.test(val(k)))
-        flag(k, "\"" + w + "\" in " + (k === "diff" ? "your differentiator" : "your " + k) + " is a buzzword — replace it with the specific thing you do.");
+        flag(k, "\"" + w + "\" in " + (k === "diff" ? "your differentiator" : "your " + k) + " is a buzzword: replace it with the specific thing you do.");
     });
   });
   var c = val("customer").toLowerCase();
   if (c && BROAD.some(function (w) { return c === w || c === "all " + w; }))
-    flag("customer", "Target customer is too broad — narrow until you could name 20 real examples.");
+    flag("customer", "Target customer is too broad: narrow until you could name 20 real examples.");
   var d = val("diff").toLowerCase();
   if (d && CLAIMS.some(function (w) { return new RegExp("\\b" + w + "\\b").test(d); })) {
     if (!MEASURED.test(d))
@@ -170,7 +170,7 @@ function generate(input) {
   if (b && /^(has|with|features|offers|includes|provides)\b/.test(b))
     flag("benefit", "That reads like a feature (what it has). Restate as the outcome the customer gets.");
   if (val("diff") && val("alt") && clean(val("diff")).toLowerCase() === clean(val("alt")).toLowerCase())
-    flag("diff", "Differentiator and alternative are identical — the \"unlike\" clause needs a contrast.");
+    flag("diff", "Differentiator and alternative are identical: the \"unlike\" clause needs a contrast.");
   if (val("need") && !/^who\b/i.test(val("need")))
     issues.push("Tip: phrase the problem starting with \"who…\" so the statement reads naturally.");
   var anyCore = CORE.some(function (k) { return val(k); });
@@ -195,7 +195,7 @@ function generate(input) {
   var valueProp =
     "For " + lcFirst(txt("customer", "your customer")) + ", " + name() + " " +
     (val("benefit") ? lcFirst(clean(val("benefit"))) : "[delivers the key benefit]") +
-    (val("diff") ? " — because it " + lcFirst(clean(val("diff"))) : "") + ".";
+    (val("diff") ? ", because it " + lcFirst(clean(val("diff"))) : "") + ".";
 
   var p = name();
   var cu = lcFirst(txt("customer", "our customer"));
@@ -208,7 +208,7 @@ function generate(input) {
   var pitch;
   if (n.aud === "investor") {
     pitch = p + " is " + aCat(ca) + " for " + cu + (ne ? ", who today " + lcFirst(ne) : "") +
-      ". Their current answer is " + al + " — and it fails them. We win because " + p + " " + di +
+      ". Their current answer is " + al + ", and it fails them. We win because " + p + " " + di +
       ". For customers, that means it " + be + "." + pr;
   } else if (n.aud === "internal") {
     pitch = "We win when " + cu + (ne ? " who " + lcFirst(ne) : "") + " choose " + p + " over " + al +
@@ -216,7 +216,7 @@ function generate(input) {
   } else {
     pitch = "If you’re one of the " + noArt(cu) + (ne ? " " + whoClause(lcFirst(clean(val("need")))) : "") +
       ", you’ve probably been making do with " + al + ". " + p + " is " + aCat(ca) +
-      " built for exactly this: it " + di + ". The result — it " + be + "." + pr;
+      " built for exactly this: it " + di + ". The result: it " + be + "." + pr;
   }
 
   var heroHeadline = val("benefit") ? ucFirst(clean(val("benefit"))) : "[Your key benefit, stated as a headline]";
@@ -227,20 +227,20 @@ function generate(input) {
   var canvas = [
     ["Target customer", "customer"], ["Problem", "need"], ["Category", "category"],
     ["Key benefit", "benefit"], ["Real alternative", "alt"], ["Differentiator", "diff"], ["Proof", "proof"]
-  ].map(function (r) { return r[0] + ": " + (val(r[1]) ? clean(val(r[1])) : "—"); }).join("\n");
+  ].map(function (r) { return r[0] + ": " + (val(r[1]) ? clean(val(r[1])) : "not given"); }).join("\n");
 
   var q = new URLSearchParams();
   FIELDS.forEach(function (k) { if (val(k)) q.set(k, val(k)); });
   q.set("aud", n.aud);
   var shareLink = SHARE_BASE_URL + "?" + q.toString();
 
-  var doc = "# " + (val("product") || "Positioning") + " — Positioning System\n\n" +
+  var doc = "# " + (val("product") || "Positioning") + ": Positioning System\n\n" +
     "## Positioning statement\n" + statement + "\n\n" +
     "## One-line value proposition\n" + valueProp + "\n\n" +
     "## Elevator pitch (" + n.aud + ")\n" + pitch + "\n\n" +
     "## Homepage hero\n**" + heroHeadline + "**\n" + heroSub + "\n\n" +
     "## Positioning canvas\n" + canvas + "\n\n" +
-    "---\nGenerated with AAJ’s free Positioning Statement Generator — " + shareLink + "\n";
+    "---\nGenerated with AAJ’s free Positioning Statement Generator: " + shareLink + "\n";
 
   var filled = CORE.filter(function (k) { return val(k); }).length;
   return {

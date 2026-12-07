@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * AAJ Creator Partnerships — engine
+ * AAJ Creator Partnerships: engine
  * Part of the "creator-partnerships" Agent Skill.
  *
  * AAJ's position: pay for the buyers a creator actually reaches, not for their

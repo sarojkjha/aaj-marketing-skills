@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * AAJ Lead Magnet & Free Tool Design — engine
+ * AAJ Lead Magnet & Free Tool Design: engine
  * Part of the "lead-magnet-and-free-tool-design" Agent Skill.
  *
  * AAJ's position: ungate ideas, gate tools. A lead magnet earns an email

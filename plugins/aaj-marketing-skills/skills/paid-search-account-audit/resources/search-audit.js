@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * AAJ Paid Search Account Audit — engine
+ * AAJ Paid Search Account Audit: engine
  * Part of the "paid-search-account-audit" Agent Skill.
  *
  * AAJ's position: a paid search account is audited against its own numbers

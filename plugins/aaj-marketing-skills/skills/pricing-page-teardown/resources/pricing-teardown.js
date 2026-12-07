@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * AAJ Pricing Page Teardown — engine
+ * AAJ Pricing Page Teardown: engine
  * Part of the "pricing-page-teardown" Agent Skill.
  *
  * AAJ's position: a pricing page is judged on what a buyer can tell from it

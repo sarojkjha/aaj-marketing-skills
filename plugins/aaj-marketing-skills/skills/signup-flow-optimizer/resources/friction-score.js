@@ -118,10 +118,10 @@ function score(o) {
 }
 
 function verdict(n) {
-  if (n >= 85) return "LEAN — little standing between the visitor and an account";
-  if (n >= 70) return "OK — a few items worth removing";
-  if (n >= 50) return "HEAVY — friction is materially costing signups";
-  return "BLOCKING — the flow is the reason conversion is low";
+  if (n >= 85) return "LEAN: little standing between the visitor and an account";
+  if (n >= 70) return "OK: a few items worth removing";
+  if (n >= 50) return "HEAVY: friction is materially costing signups";
+  return "BLOCKING: the flow is the reason conversion is low";
 }
 
 const bar = n => "█".repeat(Math.round(n / 10)) + "░".repeat(10 - Math.round(n / 10));
@@ -166,7 +166,7 @@ function report(o, r) {
   L.push(`  Visitors            ${Math.round(num(o.visitors)).toLocaleString("en-US")}/mo`);
   L.push(`  Converting          ${r.converting.toFixed(0)} (${o.convRate}%)`);
   L.push(`  Not converting      ${r.notConverting.toFixed(0)}`);
-  L.push(`  Friction-blocked    ${r.addressablePool.toFixed(0)}  (${(num(o.addressable) * 100).toFixed(0)}% of non-converters — the rest are wrong-fit or not ready)`);
+  L.push(`  Friction-blocked    ${r.addressablePool.toFixed(0)}  (${(num(o.addressable) * 100).toFixed(0)}% of non-converters: the rest are wrong-fit or not ready)`);
   L.push(`  Total opportunity   ${money(r.totalOpportunity)}/mo if every flagged item is removed`);
   L.push("");
   L.push("  Recoverable signups are capped at the friction-blocked slice above and");
@@ -191,7 +191,7 @@ function report(o, r) {
 }
 
 const HELP = `
-AAJ friction-score — what your signup flow costs you, and what to remove first.
+AAJ friction-score: what your signup flow costs you, and what to remove first.
 
 Usage
   node resources/friction-score.js                      Demo
@@ -288,7 +288,7 @@ function main() {
     return;
   }
 
-  if (argv.length === 0 || (argv.length === 1 && argv[0] === "--demo")) console.log("\n(demo — pass options or --help to score your own flow)");
+  if (argv.length === 0 || (argv.length === 1 && argv[0] === "--demo")) console.log("\n(demo: pass options or --help to score your own flow)");
   console.log(report(o, r));
 }
 

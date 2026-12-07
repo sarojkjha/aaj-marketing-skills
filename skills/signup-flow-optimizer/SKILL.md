@@ -17,7 +17,7 @@ metadata:
   difficulty: Starter
   card: >-
     Scores signup friction and ranks what to remove by what it's worth.
-  version: 1.0.0
+  version: 1.0.1
   sprint: unit-economics-retention
   topic: website-conversion
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]

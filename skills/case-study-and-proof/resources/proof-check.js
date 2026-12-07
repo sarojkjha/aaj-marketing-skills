@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * AAJ Case Study & Proof — engine
+ * AAJ Case Study & Proof: engine
  * Part of the "case-study-and-proof" Agent Skill.
  *
  * Two checks, both from the AAJ position that proof you cannot publish is not
@@ -14,7 +14,7 @@
  *   node proof-check.js '<json-config>'    # your own
  *   node proof-check.js --help
  *
- * CONFIG (JSON) — one or both keys:
+ * CONFIG (JSON), one or both keys:
  *
  *   { "study": {
  *       "customer":     "Customer A (logistics)" | null,

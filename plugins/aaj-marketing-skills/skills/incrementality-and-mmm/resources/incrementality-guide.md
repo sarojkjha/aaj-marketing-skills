@@ -116,7 +116,7 @@ node .agents/skills/incrementality-and-mmm/resources/incrementality.js --control
      --treat-n 50000 --treat-conv 1380 --spend 15000 --value 400
 ```
 ```
-INCREMENTAL — the lift is real at the chosen confidence level.
+INCREMENTAL: the lift is real at the chosen confidence level.
   Control       2.40%   Treatment  2.76%   Lift  15.0%
   p-value       0.0003
   Incremental   180 conversions

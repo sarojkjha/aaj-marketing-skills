@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * AAJ — geo-citation-tracker engine
+ * AAJ geo-citation-tracker engine
  *
  * Measures whether a brand is actually being cited by AI answer engines, and
  * whether a change between two tracking runs is signal or noise.
@@ -158,7 +158,7 @@ function design(cfg) {
   const perRun = perArm * engines;
 
   const out = [];
-  out.push('GEO CITATION TRACKER — PROMPT SET DESIGN');
+  out.push('GEO CITATION TRACKER: PROMPT SET DESIGN');
   out.push('═'.repeat(60));
   out.push('');
   out.push(`Baseline presence rate      ${pct(p1)}`);
@@ -187,11 +187,11 @@ function design(cfg) {
     out.push('⚠  VIABILITY WARNING');
     out.push(`   ${perArm} prompts per engine is a heavy manual run. Either accept a`);
     out.push('   larger detectable change, track fewer engines, or treat this as');
-    out.push('   directional monitoring rather than measurement — and say so in the report.');
+    out.push('   directional monitoring rather than measurement, and say so in the report.');
     out.push('');
   }
 
-  out.push(`Cadence: ${cadence}. Hold the prompt set FIXED between runs — changing`);
+  out.push(`Cadence: ${cadence}. Hold the prompt set FIXED between runs: changing`);
   out.push('prompts changes the measurement, and the delta becomes uninterpretable.');
   return out.join('\n');
 }
@@ -280,7 +280,7 @@ function readout(cfg) {
   const sov = (totalMentioned + compTotal) ? totalMentioned / (totalMentioned + compTotal) : 0;
 
   const out = [];
-  out.push(`GEO CITATION TRACKER — READOUT · ${brand}${cfg.runDate ? ` · ${cfg.runDate}` : ''}`);
+  out.push(`GEO CITATION TRACKER: READOUT · ${brand}${cfg.runDate ? ` · ${cfg.runDate}` : ''}`);
   out.push('═'.repeat(60));
   out.push('');
   out.push(`VERDICT   ${verdictFor(presence)}`);
@@ -323,7 +323,7 @@ function readout(cfg) {
   const mdeRaw = totalN ? minDetectableEffect(presence || 0.01, totalN, alpha, power) : 0;
   const mde = mdeRaw;
   const mdeText = mdeRaw >= 1
-    ? 'larger than the entire 0-100% scale — this prompt set cannot detect any change at all'
+    ? 'larger than the entire 0-100% scale: this prompt set cannot detect any change at all'
     : `${(mdeRaw * 100).toFixed(1)} pts`;
   out.push('MOVEMENT');
   if (prior && typeof prior.mentioned === 'number' && typeof prior.prompts === 'number') {
@@ -343,7 +343,7 @@ function readout(cfg) {
       out.push(`  Citation  ${pct(priorCite)} → ${pct(citation)}   ${pts(citation - priorCite)}   p = ${ct.p.toFixed(3)}`);
     }
   } else {
-    out.push('  No prior run supplied — this run is the baseline.');
+    out.push('  No prior run supplied: this run is the baseline.');
     out.push(`  At n = ${totalN}, the smallest change a future run could reliably detect`);
     out.push(mdeRaw >= 1 ? `  is ${mdeText}.` : `  is ${mdeText}. Anything smaller than that is noise.`);
   }
@@ -357,7 +357,7 @@ function readout(cfg) {
     out.push('     site, no amount of content work moves this number.');
   } else if (presence >= 0.15 && citation < presence / 3) {
     out.push('  Mentioned but not sourced. Engines know the brand and describe it from');
-    out.push('  their own priors — they are not reading and linking your pages. This is a');
+    out.push('  their own priors: they are not reading and linking your pages. This is a');
     out.push('  content-extractability problem, not an awareness problem.');
     out.push('  → Run geo-content-optimization on the pages that should be the source.');
   } else if (framingTotal.negative > framingTotal.recommended) {
@@ -473,7 +473,7 @@ function trend(cfg) {
 /* ─────────────────────────────  CLI  ───────────────────────────── */
 
 const HELP = `
-AAJ — geo-citation-tracker engine
+AAJ geo-citation-tracker engine
 
   node citation-tracker.js design  '<json>'
   node citation-tracker.js readout '<json>'
@@ -482,7 +482,7 @@ AAJ — geo-citation-tracker engine
   node citation-tracker.js --demo
   node citation-tracker.js --help
 
-DESIGN — how many prompts before a change is detectable
+DESIGN: how many prompts before a change is detectable
   {
     "baselinePresence": 0.30,      // current % of answers naming the brand
     "detectAbsoluteLift": 0.15,    // change worth detecting, in absolute points
@@ -492,7 +492,7 @@ DESIGN — how many prompts before a change is detectable
     "cadence": "monthly"
   }
 
-READOUT — score a completed run
+READOUT: score a completed run
   {
     "brand": "Example Co.",
     "runDate": "2026-07-24",
@@ -510,7 +510,7 @@ READOUT — score a completed run
     "prior": { "mentioned": 10, "cited": 4, "prompts": 40 }   // optional
   }
 
-TREND — runs over time (2 to 60 runs, any order; sorted by date)
+TREND: runs over time (2 to 60 runs, any order; sorted by date)
   {
     "brand": "Example Co.",
     "runs": [
@@ -611,11 +611,11 @@ function main() {
   }
 
   if (argv.includes('--demo')) {
-    console.log('▸ DEMO 1 — design mode\n');
+    console.log('▸ DEMO 1: design mode\n');
     console.log(design(DEMO_DESIGN));
-    console.log('\n\n▸ DEMO 2 — readout mode\n');
+    console.log('\n\n▸ DEMO 2: readout mode\n');
     console.log(readout(DEMO_READOUT));
-    console.log('\n\n▸ DEMO 3 — trend mode\n');
+    console.log('\n\n▸ DEMO 3: trend mode\n');
     console.log(trend(DEMO_TREND));
     console.log('\n(Demo data. Replace with a real logged run.)');
     return;
@@ -631,7 +631,7 @@ function main() {
   if (raw === undefined && /^\s*\{/.test(mode)) {
     raw = mode;
     try { cfg = JSON.parse(raw); }
-    catch (e) { die(`could not parse JSON — ${e.message}`); }
+    catch (e) { die(`could not parse JSON: ${e.message}`); }
     mode = typeof cfg.mode === 'string' ? cfg.mode
       : cfg.baselinePresence !== undefined ? 'design'
       : cfg.engines && typeof cfg.engines === 'object' && !Array.isArray(cfg.engines) ? 'readout'
@@ -646,7 +646,7 @@ function main() {
     try {
       cfg = JSON.parse(raw);
     } catch (e) {
-      die(`could not parse JSON — ${e.message}`);
+      die(`could not parse JSON: ${e.message}`);
     }
   }
 

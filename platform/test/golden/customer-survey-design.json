@@ -10,18 +10,18 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "▸ DEMO 1 — sample mode (Brightlane onboarding NPS-driver survey)",
+        "▸ DEMO 1: sample mode (Brightlane onboarding NPS-driver survey)",
         "AAJ · SURVEY SAMPLE SIZE",
         "────────────────────────────────────────────────────────",
         "Target read        ±5.0pp at 95% confidence (z=1.96)",
-        "Assumed proportion 50% (worst case — safest)",
+        "Assumed proportion 50% (worst case, safest)",
         "",
         "Completes needed   323   (infinite-population n=385, corrected for N=2000)",
         "Invites needed     1615   (at 20% response rate)",
         "",
-        "▲ FEASIBLE — 1615 invites fits inside your 2000-person audience.",
+        "▲ FEASIBLE: 1615 invites fits inside your 2000-person audience.",
         "",
-        "▸ DEMO 2 — segments mode (can we read Enterprise separately?)",
+        "▸ DEMO 2: segments mode (can we read Enterprise separately?)",
         "AAJ · SEGMENT READABILITY",
         "────────────────────────────────────────────────────────────────",
         "Total completes 323 · 95% confidence · worst-case p=50%",
@@ -32,10 +32,10 @@
         "Enterprise       48  ±14.1pp  ███████████░  DON’T READ (noise at this size)",
         "",
         "▼ 3 cut(s) below a clean read. Smallest cell \"Enterprise\" (n=48) is ±14.1pp.",
-        "  A ±5pp read needs ~385 completes per cell at 95% — either boost total n,",
+        "  A ±5pp read needs ~385 completes per cell at 95%, either boost total n,",
         "  oversample the small segment, or merge it into a wider cut before fielding.",
         "",
-        "▸ DEMO 3 — readout mode (Example Co., a fictional company; invented answers)",
+        "▸ DEMO 3: readout mode (Example Co., a fictional company; invented answers)",
         "AAJ · SURVEY RESULTS READOUT",
         "────────────────────────────────────────────────────────────────────────",
         "45 responses · 95% confidence (z=1.96) · ranges are Wilson score intervals",
@@ -98,7 +98,7 @@
         "Enterprise       60  ±12.7pp  ██████████░░  DON’T READ (noise at this size)",
         "",
         "▼ 3 cut(s) below a clean read. Smallest cell \"Enterprise\" (n=60) is ±12.7pp.",
-        "  A ±5pp read needs ~385 completes per cell at 95% — either boost total n,",
+        "  A ±5pp read needs ~385 completes per cell at 95%, either boost total n,",
         "  oversample the small segment, or merge it into a wider cut before fielding."
       ],
       "stderr": []
@@ -267,12 +267,12 @@
         "AAJ · SURVEY SAMPLE SIZE",
         "────────────────────────────────────────────────────────",
         "Target read        ±5.0pp at 95% confidence (z=1.96)",
-        "Assumed proportion 50% (worst case — safest)",
+        "Assumed proportion 50% (worst case, safest)",
         "",
         "Completes needed   323   (infinite-population n=385, corrected for N=2000)",
         "Invites needed     1615   (at 20% response rate)",
         "",
-        "▲ FEASIBLE — 1615 invites fits inside your 2000-person audience."
+        "▲ FEASIBLE: 1615 invites fits inside your 2000-person audience."
       ],
       "stderr": []
     },
@@ -371,7 +371,7 @@
         "Mid-market       40  ±15.5pp  ████████████  DON’T READ (noise at this size)",
         "",
         "▼ 2 cut(s) below a clean read. Smallest cell \"SMB\" (n=0) gets no completes at this share, so it cannot be read at all.",
-        "  A ±5pp read needs ~385 completes per cell at 95% — either boost total n,",
+        "  A ±5pp read needs ~385 completes per cell at 95%, either boost total n,",
         "  oversample the small segment, or merge it into a wider cut before fielding."
       ],
       "stderr": []

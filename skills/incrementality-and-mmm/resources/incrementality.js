@@ -153,7 +153,7 @@ function reportDesign(o, r) {
   L.push(`  Sample per group        ${int(r.nPerGroup)}`);
   L.push(`  Total sample            ${int(r.totalN)}`);
   L.push(`  Daily traffic           ${int(num(o.daily))}  (${o.split}% control / ${100 - num(o.split)}% treatment)`);
-  L.push(`  Test duration           ${r.days === Infinity ? "never — no traffic in one group" : r.days + " days"}`);
+  L.push(`  Test duration           ${r.days === Infinity ? "never: no traffic in one group" : r.days + " days"}`);
   L.push("");
   L.push("COST OF THE HOLDOUT");
   L.push(`  Lift withheld           ~${int(r.withheld)} conversions (the extra ones the treatment would add)`);
@@ -165,7 +165,7 @@ function reportDesign(o, r) {
     L.push("  markets are held out rather than a share of traffic.");
   } else if (r.days < 7) {
     L.push("  Under a week means you won't cover a full weekly cycle. Run at least 7 days");
-    L.push("  regardless of what the sample size says — weekday and weekend behave differently.");
+    L.push("  regardless of what the sample size says: weekday and weekend behave differently.");
   } else {
     L.push("  Duration is workable. Hold everything else constant for the whole window.");
   }
@@ -190,13 +190,13 @@ function reportReadout(o, r) {
   L.push("AAJ · INCREMENTALITY READOUT");
   L.push("─".repeat(64));
   if (r.underpowered) {
-    L.push("  INCONCLUSIVE — the test was never large enough to detect this effect.");
+    L.push("  INCONCLUSIVE: the test was never large enough to detect this effect.");
   } else if (sig && r.incremental > 0) {
-    L.push("  INCREMENTAL — the lift is real at the chosen confidence level.");
+    L.push("  INCREMENTAL: the lift is real at the chosen confidence level.");
   } else if (sig && r.incremental < 0) {
-    L.push("  NEGATIVE — the treatment performed worse, significantly.");
+    L.push("  NEGATIVE: the treatment performed worse, significantly.");
   } else {
-    L.push("  NOT SIGNIFICANT — no detectable difference. The spend may be replacing");
+    L.push("  NOT SIGNIFICANT: no detectable difference. The spend may be replacing");
     L.push("  conversions you would have got anyway.");
   }
   L.push("");
@@ -229,7 +229,7 @@ function reportReadout(o, r) {
   if (r.underpowered) {
     L.push(`  Read this carefully: this sample could only reliably detect a lift of`);
     L.push(`  ${(r.detectableRel * 100).toFixed(1)}% or more, but you said you'd care about ${(r.careAbout * 100).toFixed(0)}% (--mde).`);
-    L.push(`  "Not significant" here means the test was too small — not that the`);
+    L.push(`  "Not significant" here means the test was too small, not that the`);
     L.push("  channel doesn't work. Rerun at the sample size the design mode gives you.");
   } else if (r.careAbout == null) {
     L.push("  No --mde was given, so no verdict is made on whether the test was big enough.");
@@ -259,7 +259,7 @@ function reportReadout(o, r) {
 }
 
 const HELP = `
-AAJ incrementality — design a holdout test, then read it honestly.
+AAJ incrementality: design a holdout test, then read it honestly.
 
 Two modes. Supply --treat-conv and it reads out; otherwise it designs.
 
@@ -288,7 +288,7 @@ Readout
 Why this and not attribution
   Attribution tells you which touchpoint preceded a conversion. It cannot
   tell you whether the conversion would have happened anyway. Only a holdout
-  answers that, and the answer is often uncomfortable — particularly for
+  answers that, and the answer is often uncomfortable, particularly for
   retargeting and branded search, where attributed volume is high and
   incremental volume frequently is not.
 
@@ -385,7 +385,7 @@ function main() {
     console.log(JSON.stringify({ mode: "design", samplePerGroup: r.nPerGroup, totalSample: r.totalN, durationDays: r.days === Infinity ? null : r.days, holdoutValueForgone: r.holdoutCost == null ? null : Math.round(r.holdoutCost) }, null, 2));
     return;
   }
-  if (demo) console.log("\n(demo with built-in numbers — pass options or --help)");
+  if (demo) console.log("\n(demo with built-in numbers: pass options or --help)");
   console.log(reportDesign(o, r));
 }
 

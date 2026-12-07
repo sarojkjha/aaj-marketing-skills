@@ -66,6 +66,7 @@ This repo is MIT. The Agent Skills spec and Corey Haines' `coreyhaines31/marketi
 - [ ] `metadata` complete (category, phase, difficulty, version, agents, inputs, outputs, tags); `related_aaj` set or intentionally empty.
 - [ ] Body has all required sections; large data/code lives in `resources/`.
 - [ ] Any bundled script runs cleanly (`node resources/<script>.js --help`) and matches known test cases.
+- [ ] A bundled script prints no spaced em dash, in its output or its `--help` text. Use a colon, a comma or two sentences. The golden test fails on one.
 - [ ] Voice is agent-directed, opinionated, and includes guardrails.
 - [ ] Related skills cross-referenced; credits present.
 - [ ] Frontmatter is valid YAML (parses without error).

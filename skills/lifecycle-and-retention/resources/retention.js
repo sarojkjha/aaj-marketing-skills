@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * AAJ Churn & Retention Calculator — engine
+ * AAJ Churn & Retention Calculator: engine
  * Part of the "lifecycle-and-retention" Agent Skill.
  *
  * For one period of a subscription business, computes gross/net revenue
@@ -14,14 +14,14 @@
  *   node retention.js '<json-config>'  # custom
  *   node retention.js --help
  *
- * CONFIG (JSON) — one period of movement on the EXISTING base (+ new business):
+ * CONFIG (JSON), one period of movement on the EXISTING base (+ new business):
  *   { "period":"monthly",        // "monthly" | "annual" (labels + lifetime unit)
  *     "startMRR":100000,         // recurring revenue at start of period (required)
  *     "newMRR":12000,            // new-business added this period (quick ratio only)
  *     "expansionMRR":8000,       // upgrades / upsell from existing customers
  *     "contractionMRR":3000,     // downgrades from existing customers (positive)
  *     "churnedMRR":6000,         // recurring revenue lost to cancellations (positive)
- *     "startCustomers":200,      // customers at start (optional — enables logo churn)
+ *     "startCustomers":200,      // customers at start (optional: enables logo churn)
  *     "churnedCustomers":9,      // customers lost this period (optional)
  *     "targetChurnPct":null,     // optional what-if churn % for the LTV-impact line and the projection
  *     "projectPeriods":null }    // optional: periods to carry the rates forward, 1 to 60
@@ -36,7 +36,7 @@
  *   "start" and "end" are each customer's recurring revenue at the start and the
  *   end of the period. Give "customers" or the totals, not both.
  *
- * Notes: NRR and GRR are measured on the EXISTING base only — newMRR is excluded
+ * Notes: NRR and GRR are measured on the EXISTING base only. newMRR is excluded
  * and used solely for the quick ratio. Amounts may be ARR instead of MRR; set
  * period:"annual" so lifetime is expressed correctly.
  *
@@ -427,20 +427,20 @@ function verdict(r){
   const unit = r.period === 'annual' ? '/yr' : '/mo';
   if (r.nrr != null){
     const annual = r.period === 'annual';
-    if (annual && r.nrr >= 120) L.push(`\u2713 NRR ${nrrPct(r.nrr, r.period)} \u2014 in Bessemer's 'best' band (120%+, set for Series B/C enterprise software); the base compounds without new logos.`);
-    else if (annual && r.nrr >= 110) L.push(`\u2713 NRR ${nrrPct(r.nrr, r.period)} \u2014 in Bessemer's 'better' band (110%+); expansion clearly outpaces churn.`);
-    else if (r.nrr >= 100) L.push(`\u2713 NRR ${nrrPct(r.nrr, r.period)}${unit} \u2014 the base grows on its own, without new logos.`);
-    else L.push(`\u25bc NRR ${nrrPct(r.nrr, r.period)}${unit} \u2014 under 100%: the base is shrinking; fix retention before scaling acquisition.`);
+    if (annual && r.nrr >= 120) L.push(`\u2713 NRR ${nrrPct(r.nrr, r.period)}: in Bessemer's 'best' band (120%+, set for Series B/C enterprise software); the base compounds without new logos.`);
+    else if (annual && r.nrr >= 110) L.push(`\u2713 NRR ${nrrPct(r.nrr, r.period)}: in Bessemer's 'better' band (110%+); expansion clearly outpaces churn.`);
+    else if (r.nrr >= 100) L.push(`\u2713 NRR ${nrrPct(r.nrr, r.period)}${unit}: the base grows on its own, without new logos.`);
+    else L.push(`\u25bc NRR ${nrrPct(r.nrr, r.period)}${unit}: under 100%, so the base is shrinking; fix retention before scaling acquisition.`);
   }
   if (r.nrr != null && r.noExpansionData) L.push('\u2022 NRR counts no expansion or contraction, because neither was given.');
   if (r.grr != null){
-    if (r.period !== 'annual') L.push(`\u2022 GRR ${grrPct(r.grr, r.period)}/mo \u2014 about ${pctAbout(Math.pow(r.grr/100,12)*100)} a year if every month looked like this one. Published medians are annual; compare the annual figure.`);
-    else if (r.grr >= 91) L.push(`\u2713 GRR ${grrPct(r.grr, r.period)} \u2014 at or above SaaS Capital's 2026 median of 91% for bootstrapped B2B SaaS ($3M\u2013$20M ARR).`);
-    else L.push(`\u25bc GRR ${grrPct(r.grr, r.period)} \u2014 below SaaS Capital's 2026 median of 91% for bootstrapped B2B SaaS ($3M\u2013$20M ARR); compare with your own segment.`);
+    if (r.period !== 'annual') L.push(`\u2022 GRR ${grrPct(r.grr, r.period)}/mo: about ${pctAbout(Math.pow(r.grr/100,12)*100)} a year if every month looked like this one. Published medians are annual; compare the annual figure.`);
+    else if (r.grr >= 91) L.push(`\u2713 GRR ${grrPct(r.grr, r.period)}: at or above SaaS Capital's 2026 median of 91% for bootstrapped B2B SaaS ($3M\u2013$20M ARR).`);
+    else L.push(`\u25bc GRR ${grrPct(r.grr, r.period)}: below SaaS Capital's 2026 median of 91% for bootstrapped B2B SaaS ($3M\u2013$20M ARR); compare with your own segment.`);
   }
   if (r.quickRatio != null){
-    if (r.quickRatio >= 1) L.push(`\u2022 Quick ratio ${one(r.quickRatio)} \u2014 ${one(r.quickRatio)} added for every 1 lost; adds outpace losses.`);
-    else L.push(`\u2717 Quick ratio ${one(r.quickRatio)} \u2014 losing more than you add; the base is contracting.`);
+    if (r.quickRatio >= 1) L.push(`\u2022 Quick ratio ${one(r.quickRatio)}: ${one(r.quickRatio)} added for every 1 lost; adds outpace losses.`);
+    else L.push(`\u2717 Quick ratio ${one(r.quickRatio)}: losing more than you add; the base is contracting.`);
   }
   if (r.logoChurn != null){
     // No customer lost has no lifetime to state: it used to print "~0 mo average lifetime".
@@ -482,7 +482,7 @@ function render(c){
   const per = r.period === 'annual' ? '/yr' : '/mo';
   const out = [];
   out.push('');
-  out.push(`AAJ Churn & Retention \u2014 ${r.period} view`);
+  out.push(`AAJ Churn & Retention: ${r.period} view`);
   out.push('-'.repeat(56));
   out.push(`Net revenue retention (NRR)   ${r.nrr!=null?nrrPct(r.nrr, r.period):'\u2014'}`);
   out.push(`Gross revenue retention (GRR) ${r.grr!=null?grrPct(r.grr, r.period):'\u2014'}`);
@@ -526,7 +526,7 @@ if (arg === '--help' || arg === '-h'){ console.log(require('fs').readFileSync(__
 let cfg;
 if (arg){ try { cfg = JSON.parse(arg); } catch(e){ console.error('Invalid JSON. Run --help for the schema.\n'+e.message); process.exit(1); } }
 else { cfg = { period:'monthly', startMRR:100000, newMRR:12000, expansionMRR:8000, contractionMRR:3000, churnedMRR:6000, startCustomers:200, churnedCustomers:9 };
-  console.log('(no config \u2014 demo: $100k start MRR; +$12k new, +$8k expansion, \u2212$3k contraction, \u2212$6k churned; 200 customers, 9 lost)'); }
+  console.log('(no config, demo: $100k start MRR; +$12k new, +$8k expansion, \u2212$3k contraction, \u2212$6k churned; 200 customers, 9 lost)'); }
 const problems = validate(cfg);
 if (problems.length){ console.error(problems.join('\n') + '\nRun --help for the input shape.'); process.exit(1); }
 console.log(render(cfg));

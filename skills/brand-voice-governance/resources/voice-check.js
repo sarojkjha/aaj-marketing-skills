@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * AAJ — brand-voice-governance engine
+ * AAJ brand-voice-governance engine
  *
  * Checks a piece of content against a brand's DEFINED voice — the do/don't list,
  * banned words, and reading-level ceiling captured in .agents/product-marketing.md
@@ -346,14 +346,14 @@ function die(msg) {
 
 function renderProfile(p) {
   const out = [];
-  out.push('VOICE PROFILE' + (p.brand ? ` — ${p.brand}` : ''));
+  out.push('VOICE PROFILE' + (p.brand ? `: ${p.brand}` : ''));
   out.push('═'.repeat(56));
   out.push('');
-  out.push(`Words to avoid   ${p.avoid.length ? p.avoid.join(', ') : '(none found — check will use house defaults)'}`);
+  out.push(`Words to avoid   ${p.avoid.length ? p.avoid.join(', ') : '(none found: check will use house defaults)'}`);
   if (p.prefer.length) out.push(`Words to prefer  ${p.prefer.join(', ')}`);
   if (p.dos.length) out.push(`Do               ${p.dos.join('; ')}`);
   if (p.donts.length) out.push(`Don't            ${p.donts.join('; ')}`);
-  out.push(`Grade ceiling    ${p.maxGrade != null ? p.maxGrade : '(not stated — check defaults to 10)'}`);
+  out.push(`Grade ceiling    ${p.maxGrade != null ? p.maxGrade : '(not stated: check defaults to 10)'}`);
   out.push('');
   if (p.avoidEmpty) {
     out.push('⚠  No avoid-list parsed from the brief. Either the Voice & tone section');
@@ -368,7 +368,7 @@ function renderProfile(p) {
 
 function renderCheck(r) {
   const out = [];
-  out.push(`BRAND VOICE GOVERNANCE — ${r.brand}`);
+  out.push(`BRAND VOICE GOVERNANCE: ${r.brand}`);
   out.push('═'.repeat(56));
   out.push('');
   out.push(`VERDICT   ${r.verdict}`);
@@ -414,14 +414,14 @@ function renderCheck(r) {
   out.push('WHAT THIS MEANS');
   if (r.revise > 0) {
     out.push('  Content violates the brand\'s own stated voice rules. These are not style');
-    out.push('  opinions — they are the do/don\'t list the brand wrote for itself. Fix the');
+    out.push('  opinions: they are the do/don\'t list the brand wrote for itself. Fix the');
     out.push('  ✗ blocks before publishing; the notes can wait.');
   } else if (r.warn > 0) {
-    out.push('  No hard violations. The notes are advisory — hedges, long sentences, or');
+    out.push('  No hard violations. The notes are advisory: hedges, long sentences, or');
     out.push('  a block reading above the grade ceiling. Clear them if it\'s a flagship');
     out.push('  page; leave them if the schedule is tight.');
   } else {
-    out.push('  Conforms to the brand\'s stated voice. This checks conformance, not quality —');
+    out.push('  Conforms to the brand\'s stated voice. This checks conformance, not quality:');
     out.push('  run aaj-copywriting/copy-scorer for clarity and claim-defensibility.');
   }
   if (r.profileUsed.startsWith('HOUSE')) {
@@ -436,7 +436,7 @@ function renderCheck(r) {
 /* ─────────────────────────────  CLI  ───────────────────────────── */
 
 const HELP = `
-AAJ — brand-voice-governance engine
+AAJ brand-voice-governance engine
 
   node voice-check.js check   '<json>'
   node voice-check.js profile '<json>'
@@ -445,15 +445,15 @@ AAJ — brand-voice-governance engine
   node voice-check.js --help
 
 This checks whether content conforms to a brand's OWN stated voice rules. It is
-not a general copy-quality scorer — for clarity and claim-defensibility use
+not a general copy-quality scorer: for clarity and claim-defensibility use
 aaj-copywriting/copy-scorer.js. The two are complementary: one asks "is this good
 copy", this one asks "does this sound like THIS brand".
 
-CHECK — score content against a voice profile
+CHECK: score content against a voice profile
   {
     "brand": "Example Co.",
     "content": "the text to check, in markdown or plain paragraphs",
-    "profile": {                     // optional — omit to parse from "brief"
+    "profile": {                     // optional: omit to parse from "brief"
       "avoid": ["synergy","leverage","robust"],
       "prefer": ["plain","concrete"],
       "maxGrade": 9
@@ -464,7 +464,7 @@ CHECK — score content against a voice profile
     "useHouseDefaults": true         // if no avoid-list, use AAJ defaults (default true)
   }
 
-PROFILE — extract a checkable profile from a brand-context brief
+PROFILE: extract a checkable profile from a brand-context brief
   {
     "brand": "Example Co.",
     "brief": "...markdown containing a 'Voice & tone' section...",
@@ -505,10 +505,10 @@ function main() {
   }
 
   if (argv.includes('--demo')) {
-    console.log('▸ DEMO 1 — profile mode (extract rules from a brief)\n');
+    console.log('▸ DEMO 1: profile mode (extract rules from a brief)\n');
     const p = profile({ brief: DEMO_BRIEF, brand: 'Example Co.' }).__profile;
     console.log(renderProfile(p));
-    console.log('\n\n▸ DEMO 2 — check mode (content against those rules)\n');
+    console.log('\n\n▸ DEMO 2: check mode (content against those rules)\n');
     const r = check({ brand: 'Example Co.', content: DEMO_CONTENT, profile: p }).__check;
     console.log(renderCheck(r));
     console.log('\n(Demo data. Replace with a real brief and real content.)');
@@ -525,7 +525,7 @@ function main() {
   if (raw === undefined && /^\s*\{/.test(mode)) {
     raw = mode;
     try { cfg = JSON.parse(raw); }
-    catch (e) { die(`could not parse JSON — ${e.message}`); }
+    catch (e) { die(`could not parse JSON: ${e.message}`); }
     mode = typeof cfg.mode === 'string' ? cfg.mode
       : cfg.content !== undefined ? 'check'
       : cfg.brief !== undefined ? 'profile'
@@ -537,7 +537,7 @@ function main() {
 
   if (cfg === undefined) {
     try { cfg = JSON.parse(raw); }
-    catch (e) { die(`could not parse JSON — ${e.message}`); }
+    catch (e) { die(`could not parse JSON: ${e.message}`); }
   }
 
   try {
