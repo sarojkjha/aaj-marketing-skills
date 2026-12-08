@@ -20,7 +20,7 @@ metadata:
   difficulty: Advanced
   card: >-
     Models tiers with seats, usage and annual billing, compares pricing models and rolls a price increase through renewals.
-  version: 1.3.0
+  version: 1.4.0
   sprint: unit-economics-retention
   topic: pricing-monetization
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -81,7 +81,7 @@ a price cut breaks even once the tier adds
     customers x (revenue per customer today / revenue per customer after - 1)
 ```
 
-Two lines in the read-out are AAJ's rules of thumb, not published benchmarks: the anchor is called weak under 1.5x, and the mix is said to lift revenue when ARPU is 1.6x the entry tier or more. In AAJ's view a list holds together when the top tier anchors the others and most revenue comes from the middle and top, not the entry tier.
+Two lines in the read-out are AAJ's rules of thumb, not published benchmarks: the anchor is called weak under 1.5x, and the mix is said to lift revenue when ARPU is 1.6x the entry tier or more. Each line, and your margin target, is judged on the exact figure and not the rounded one, so a figure just under a line prints with two decimals: 1.49x and never 1.5x, a 79.96% margin and never 80%. In AAJ's view a list holds together when the top tier anchors the others and most revenue comes from the middle and top, not the entry tier.
 
 ## Run the tool
 
@@ -93,6 +93,8 @@ node .agents/skills/pricing-and-packaging/resources/price-packaging.js '<json>' 
 node .agents/skills/pricing-and-packaging/resources/price-packaging.js --input=tiers.json  # or from a file
 node .agents/skills/pricing-and-packaging/resources/price-packaging.js --help              # every field
 ```
+
+Give one input a run: the demo, a file or one JSON argument. A tier name is one line of up to 80 characters.
 
 Add `--json` for the result as JSON. The worked example is Example Co., a fictional company with invented numbers.
 

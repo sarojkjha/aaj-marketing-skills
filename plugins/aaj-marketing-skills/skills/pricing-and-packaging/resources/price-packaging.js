@@ -30,11 +30,12 @@
  *   node price-packaging.js '<json>'               # your input as one JSON argument
  *   node price-packaging.js --input=tiers.json     # or from a file
  *   add --json for the result as JSON, or --csv for the spreadsheet; --help prints this text
+ *   one input a run: the demo, a file or one JSON argument
  *
  * Input JSON:
  *   {
  *     "tiers": [                       required, 1 to 20 tiers, each with its own name
- *       { "name": "Starter",           required
+ *       { "name": "Starter",           required, one line of up to 80 characters
  *         "price": 29,                 required, 0 or more, in dollars: the list price for one
  *                                      month, per customer, or per seat when "seats" is given
  *         "customers": 600,            required, a whole number, 0 or more
@@ -133,10 +134,12 @@ const ARPU_LIFT = 1.6;    // ARPU against the entry tier: at or over this the mi
 const FEW_TIERS = 3;      // fewer tiers than this: no middle tier to compare against
 const MANY_TIERS = 5;     // more tiers than this: flagged as harder to read
 const MAX_TIERS = 20;
+const NAME_MAX = 80;       // a tier name is one line of up to this many characters
 const MAX_FIGURE = 1e12;  // a result with a figure at or past this is refused: cents would no longer be exact
 const TIER_FIELDS = ["name", "price", "customers", "seats", "usage", "annualShare", "annualDiscount", "cost"];
 const TOP_FIELDS = ["tiers", "annualDiscount", "targetMargin", "scenario", "compare", "increase"];
 const EPS = 1e-9;         // slack when comparing two figures that should be equal
+const SEARCH_STEPS = 16;  // the most whole customers a break-even is stepped from its first guess
 
 // Rounds to d places, the half away from zero, as a person would. A figure that is exactly on the
 // half (10,286.955) can sit a hair under it once it is stored in binary, so a hair is allowed for.
@@ -159,6 +162,35 @@ function fmtPlain(n) {
 // Dollars with cents only when there are any: $91, $72.47, $1,234.50.
 function usd(n) { if (!isFinite(n)) n = 0; const s = fmtNum(n); return s.charAt(0) === "-" ? "-$" + s.slice(1) : "$" + s; }
 function times(n) { return fmtPlain(n) + "x"; }   // a multiple: 2.9x, 3x, 3,411.9x
+// A figure printed beside the line it is judged against must fall on the side the judgement fell on. It is rounded to
+// one decimal as usual. A figure under the line that would round onto it is given to two decimals and held under
+// the line: 1.594 against 1.6 is 1.59, never 1.6, and 79.96% against an 80% target is 79.96%. A figure on or over a
+// line that it would round under is raised the same way. "under" is the judgement, where one was made elsewhere.
+function beside(x, line, under) {
+  const r = round(x, 1), two = round(x, 2), low = under === undefined ? x < line - EPS : under;
+  if (low) return r < line ? r : (two < line ? two : (Math.ceil(line * 100 - EPS) - 1) / 100);
+  return r >= line ? r : (two >= line ? two : Math.ceil(line * 100 - EPS) / 100);
+}
+// A margin for print. With a target it falls on the side its judgement fell on; a tier that costs more than it
+// earns never prints as 0%.
+function marginOf(cost, earns, target, under) {
+  const m = (1 - cost / earns) * 100;
+  const shown = target !== null && target !== undefined ? beside(m, target, under) : round(m, 1);
+  return m < -EPS && shown >= 0 ? beside(m, 0) : shown;
+}
+// An amount that is under another, in words that say so even when both round to the same cent.
+function usdUnder(a, b) {
+  if (usd(a) !== usd(b)) return usd(a);
+  const cut = Math.floor(a * 100 + EPS) / 100;
+  return usd(cut) !== usd(b) ? usd(cut) : "just under " + usd(b);
+}
+// A percentage for a sentence: a change too small to show to one decimal is said to be that, not 0%.
+function pctText(p) { const r = round(p, 1); return p > 0 && r === 0 ? "under 0.1" : String(r); }
+// A name or a key someone typed, for a message: one line, cut at NAME_MAX.
+function clean(v) {
+  const t = String(v).slice(0, 4000).replace(/[\s\u0000-\u001f\u007f-\u009f]+/g, " ").trim();
+  return t.length > NAME_MAX ? t.slice(0, NAME_MAX) + "…" : t;
+}
 function plural(n, one, many) { return fmtInt(n) + " " + (n === 1 ? one : many); }
 function isNum(v) { return typeof v === "number" && isFinite(v); }
 function nameKey(v) { return String(v == null ? "" : v).trim().toLowerCase(); }
@@ -220,6 +252,7 @@ function analyze(cfg) {
     const prev = i > 0 ? sorted[i - 1] : null;
     const hasCost = t.cost !== null;
     const floor = hasCost && target !== null && t.perCustomer > 0 ? t.cost / (1 - target / 100) : null;
+    const under = floor !== null && t.perCustomer < floor - EPS;
     return {
       name: t.name, price: t.price, customers: t.customers, revenue: round(t.revenue, 2),
       revenueShare: pct(t.revenue, totalRevenue),
@@ -228,12 +261,14 @@ function analyze(cfg) {
       multipleVsEntry: (entry && t.step > 0) ? round(t.step / entry.step, 1) : null,
       unit: t.unit, seats: t.seats, usage: t.usage,
       annualShare: t.annualShare, annualDiscount: t.annualShare > 0 ? t.annualDiscount : 0,
-      listPerCustomer: round(t.list, 2), revenuePerCustomer: round(t.perCustomer, 2),
+      listPerCustomer: round(t.list, 2),
+      // under its floor by a fraction of a cent: cut to the cent, so the table does not show the two as equal
+      revenuePerCustomer: under && round(t.perCustomer, 2) >= round(floor, 2) ? Math.floor(t.perCustomer * 100 + EPS) / 100 : round(t.perCustomer, 2),
       cost: t.cost,
       grossProfit: hasCost ? round(t.revenue - t.customers * t.cost, 2) : null,
-      marginPct: hasCost && t.perCustomer > 0 ? round((1 - t.cost / t.perCustomer) * 100, 1) : null,
+      marginPct: hasCost && t.perCustomer > 0 ? marginOf(t.cost, t.perCustomer, target, floor === null ? undefined : under) : null,
       floor: floor === null ? null : round(floor, 2),
-      belowFloor: floor === null ? null : t.perCustomer < floor - EPS
+      belowFloor: floor === null ? null : under
     };
   });
 
@@ -244,7 +279,7 @@ function analyze(cfg) {
       multiple: sorted[i - 1].step > 0 ? round(sorted[i].step / sorted[i - 1].step, 1) : null
     });
   }
-  const anchorMultiple = top && second && second.step > 0 ? round(top.step / second.step, 1) : null;
+  const anchorMultiple = top && second && second.step > 0 ? beside(top.step / second.step, ANCHOR_MIN) : null;
   const topVsEntry = top && entry ? round(top.step / entry.step, 1) : null;
 
   const order = (key) => enriched.map((t, i) => ({ t: t, i: i })).sort((a, b) => (b.t[key] - a.t[key]) || (a.i - b.i)).map((x) => x.t);
@@ -252,7 +287,9 @@ function analyze(cfg) {
   const topRevenueDriver = byRevenue[0] ? { name: byRevenue[0].name, revenueShare: byRevenue[0].revenueShare } : null;
   const largestCustomerTier = byCustomers[0] ? { name: byCustomers[0].name, customerShare: byCustomers[0].customerShare } : null;
   const entryRow = entry ? enriched[sorted.indexOf(entry)] : null;
-  const entryLeads = !!entryRow && byRevenue[0] === entryRow, entryIsLargest = !!entryRow && byCustomers[0] === entryRow;
+  // Tiers level on revenue to the cent share the lead: none of them is "the" revenue engine.
+  const leaders = byRevenue.length && byRevenue[0].revenue > 0 ? byRevenue.filter((t) => Math.abs(t.revenue - byRevenue[0].revenue) < 0.005) : [];
+  const entryLeads = !!entryRow && (leaders.length ? leaders.indexOf(entryRow) >= 0 : byRevenue[0] === entryRow), entryIsLargest = !!entryRow && byCustomers[0] === entryRow;
   const entryRevenueShare = entryRow ? entryRow.revenueShare : 0;
   const topRevenueShare = enriched.length ? enriched[enriched.length - 1].revenueShare : 0;
 
@@ -262,7 +299,7 @@ function analyze(cfg) {
     totalCustomers: totalCustomers, totalRevenue: round(totalRevenue, 2),
     blendedARPU: round(blendedARPU, 2),
     entryPrice: entry ? entry.price : 0, topPrice: top ? top.price : 0,
-    arpuVsEntry: entry ? round(arpuForEntry / entry.list, 1) : null,
+    arpuVsEntry: entry ? beside(arpuForEntry / entry.list, ARPU_LIFT) : null,
     mrr: round(totalRevenue, 2), arr: round(totalRevenue * 12, 2),
     payingCustomers: payingCustomers, freeCustomers: freeCustomers, paidARPU: round(paidARPU, 2),
     annualCustomers: round(annualCustomers, 0), discountCost: round(discountCost, 2),
@@ -279,7 +316,7 @@ function analyze(cfg) {
     margin = {
       complete: complete, target: target, cost: round(cost, 2),
       grossProfit: complete ? round(totalRevenue - cost, 2) : null,
-      marginPct: complete && totalRevenue > 0 ? round((1 - cost / totalRevenue) * 100, 1) : null
+      marginPct: complete && totalRevenue > 0 ? marginOf(cost, totalRevenue, target) : null
     };
   }
 
@@ -302,13 +339,14 @@ function analyze(cfg) {
       pct(freeCustomers, totalCustomers) + "%). Across every account, ARPU is " + usd(blendedARPU) + ".");
   }
   if (has && topRevenueDriver && enriched.filter((t) => t.revenue > 0).length > 1) {
-    insights.push('Your revenue engine is the "' + topRevenueDriver.name + '" tier at ' + topRevenueDriver.revenueShare + "% of revenue.");
+    if (leaders.length > 1) insights.push("No single tier leads on revenue: " + listWords(leaders.map((t) => '"' + t.name + '"')) + " each bring in " + topRevenueDriver.revenueShare + "%.");
+    else insights.push('Your revenue engine is the "' + topRevenueDriver.name + '" tier at ' + topRevenueDriver.revenueShare + "% of revenue.");
   }
   if (has && totalRevenue > 0 && priced.length >= 2) {
     if (entryLeads) {
       const cheapest = "your cheapest " + (sorted[0] !== entry ? "paid " : "") + "tier";
       flags.push("entry-heavy");
-      insights.push((entryRevenueShare > 50 ? "Most of your revenue comes from " + cheapest + " (" + entryRevenueShare + "%)" : cheapest.charAt(0).toUpperCase() + cheapest.slice(1) + " brings in more revenue than any other tier (" + entryRevenueShare + "%)") +
+      insights.push((entryRevenueShare > 50 ? "Most of your revenue comes from " + cheapest + " (" + entryRevenueShare + "%)" : cheapest.charAt(0).toUpperCase() + cheapest.slice(1) + (leaders.length > 1 ? " brings in as much revenue as any other tier (" : " brings in more revenue than any other tier (") + entryRevenueShare + "%)") +
         ". In AAJ's view, look at the upgrade path and whether your value metric gives customers a reason to move up.");
     } else if (entryIsLargest && entryRevenueShare < largestCustomerTier.customerShare) {
       insights.push(largestCustomerTier.customerShare + "% of customers sit on your entry tier, but it brings in only " + entryRevenueShare + "% of revenue. In AAJ's view, that gap is where to look for expansion.");
@@ -344,10 +382,10 @@ function analyze(cfg) {
         if (t.cost > 0) insights.push('"' + t.name + '" earns nothing and costs ' + usd(t.customers * t.cost) + " a month to serve (" + plural(t.customers, "customer", "customers") + " at " + usd(t.cost) + ").");
       } else if (t.perCustomer < t.cost - EPS) {
         flags.push("loses-money");
-        insights.push('"' + t.name + '" costs more to serve than it earns: ' + usd(t.cost) + " a customer against " + usd(t.perCustomer) + ".");
+        insights.push('"' + t.name + '" costs more to serve than it earns: ' + usd(t.cost) + " a customer against " + usdUnder(t.perCustomer, t.cost) + ".");
       } else if (target !== null && t.perCustomer < t.cost / (1 - target / 100) - EPS) {
         flags.push("below-floor");
-        insights.push('"' + t.name + '" is under your ' + fmtPlain(target) + "% margin target: it earns " + usd(t.perCustomer) + " a customer and the target needs " + usd(t.cost / (1 - target / 100)) + " at a cost of " + usd(t.cost) + ".");
+        insights.push('"' + t.name + '" is under your ' + fmtPlain(target) + "% margin target: it earns " + usdUnder(t.perCustomer, t.cost / (1 - target / 100)) + " a customer and the target needs " + usd(t.cost / (1 - target / 100)) + " at a cost of " + usd(t.cost) + ".");
       }
     });
     if (margin.complete && margin.marginPct !== null) {
@@ -361,7 +399,7 @@ function analyze(cfg) {
     summary: summary,
     tiers: enriched,
     ladder: { basis: basis, steps: steps, anchorMultiple: anchorMultiple, topVsEntry: topVsEntry },
-    concentration: { topRevenueDriver: topRevenueDriver, largestCustomerTier: largestCustomerTier, entryRevenueShare: entryRevenueShare, topRevenueShare: topRevenueShare },
+    concentration: { topRevenueDriver: topRevenueDriver, revenueLeaders: leaders.map((t) => t.name), largestCustomerTier: largestCustomerTier, entryRevenueShare: entryRevenueShare, topRevenueShare: topRevenueShare },
     margin: margin,
     flags: flags.filter((f, i) => flags.indexOf(f) === i),
     insights: insights,
@@ -397,16 +435,18 @@ function scenarioTiers(cfg) {
 function canLose(n, r0, r1) {      // the most customers who can leave with the tier still earning n x r0
   const need = n * r0 * (1 - 1e-12);
   let x = Math.max(0, Math.min(n, Math.floor(n * (1 - r0 / r1))));
-  while (x < n && (n - x - 1) * r1 >= need) x++;
-  while (x > 0 && (n - x) * r1 < need) x--;
+  // The first guess is out by a step or two at most. The search is capped, so a count too large to step by one
+  // (past 2^53, where x + 1 is x) ends here and not never.
+  for (let k = 0; k < SEARCH_STEPS && x < n && (n - x - 1) * r1 >= need; k++) x++;
+  for (let k = 0; k < SEARCH_STEPS && x > 0 && (n - x) * r1 < need; k++) x--;
   return x;
 }
 function mustGain(n, r0, r1) {     // the fewest extra customers for the tier to earn n x r0 again
   const need = n * r0 * (1 - 1e-12), y0 = n * (r0 / r1 - 1);
   if (!(y0 < MAX_FIGURE)) return y0;   // past what this engine counts: the input check refuses it
   let y = Math.max(0, Math.ceil(y0));
-  while (y > 0 && (n + y - 1) * r1 >= need) y--;
-  while ((n + y) * r1 < need) y++;
+  for (let k = 0; k < SEARCH_STEPS && y > 0 && (n + y - 1) * r1 >= need; k++) y--;
+  for (let k = 0; k < SEARCH_STEPS && (n + y) * r1 < need; k++) y++;
   return y;
 }
 
@@ -452,19 +492,20 @@ function whatIf(cfg, before) {
   const empty = a.totalCustomers === 0 && b.totalCustomers === 0;
   if (empty) readout.push("There are no customers on any tier, before or after, so the scenario changes nothing yet.");
   else if (Math.abs(dm) < 0.005) readout.push("MRR stays at " + usd(b.mrr) + ", and ARR at " + usd(b.arr) + ".");
-  else readout.push("MRR goes from " + usd(b.mrr) + " to " + usd(a.mrr) + " (" + (dm > 0 ? "up " : "down ") + usd(Math.abs(dm)) + (b.mrr > 0 ? ", " + round(Math.abs(dm) / b.mrr * 100, 1) + "%" : "") + "). ARR goes from " + usd(b.arr) + " to " + usd(a.arr) + ".");
+  else readout.push("MRR goes from " + usd(b.mrr) + " to " + usd(a.mrr) + " (" + (dm > 0 ? "up " : "down ") + usd(Math.abs(dm)) + (b.mrr > 0 ? ", " + pctText(Math.abs(dm) / b.mrr * 100) + "%" : "") + "). ARR goes from " + usd(b.arr) + " to " + usd(a.arr) + ".");
   if (!empty) readout.push("Blended ARPU " + (a.blendedARPU === b.blendedARPU ? "stays at " + usd(b.blendedARPU) : "goes from " + usd(b.blendedARPU) + " to " + usd(a.blendedARPU)) + ", with " +
     (a.totalCustomers === b.totalCustomers ? "the same " + plural(b.totalCustomers, "customer", "customers") : plural(a.totalCustomers, "customer", "customers") + " against " + fmtInt(b.totalCustomers) + " today") + ".");
   priceChanges.forEach((c, i) => {
     if (empty) return;
     const row = changed[i];
     const per = row.unit === "seat" ? " a seat" : "";
-    const head = '"' + c.name + '" at ' + usd(c.to) + per + ", " + (c.direction === "increase" ? "up" : "down") + " from " + usd(c.from) + (c.changePct !== null ? " (" + c.changePct + "%)" : "") + ": ";
+    const head = '"' + c.name + '" at ' + usd(c.to) + per + ", " + (c.direction === "increase" ? "up" : "down") + " from " + usd(c.from) + (c.changePct !== null ? " (" + (c.changePct === 0 ? "under 0.1" : c.changePct) + "%)" : "") + ": ";
     const ends = " In this scenario it ends with " + plural(row.customersAfter, "customer", "customers") + " and " + usd(row.mrrAfter) + " a month, against " + usd(row.mrrBefore) + " today.";
     if (c.customers === 0) readout.push(head + "no customers are on this tier today, so there is nothing to lose or win back." + (row.customersAfter > 0 ? ends : ""));
-    else if (c.direction === "increase") readout.push(head + "the tier earns at least what it earns today if no more than " + fmtInt(c.breakEvenCustomers) + " of its " + plural(c.customers, "customer leaves", "customers leave") + " (the break-even is about " + c.breakEvenPct + "%)." + ends);
+    else if (c.direction === "increase" && c.breakEvenCustomers === 0) readout.push(head + "the tier earns at least what it earns today only if " + (c.customers === 1 ? "its one customer stays" : "none of its " + fmtInt(c.customers) + " customers leave") + "." + ends);
+    else if (c.direction === "increase") readout.push(head + "the tier earns at least what it earns today if no more than " + fmtInt(c.breakEvenCustomers) + " of its " + plural(c.customers, "customer leaves", "customers leave") + " (the break-even is " + (c.breakEvenPct === 0 ? "under 0.1" : "about " + c.breakEvenPct) + "%)." + ends);
     else if (c.breakEvenCustomers === null) readout.push(head + "at this price no number of customers earns what the tier earns today." + ends);
-    else readout.push(head + "the tier needs " + plural(c.breakEvenCustomers, "more customer", "more customers") + " than its " + fmtInt(c.customers) + " to earn what it earns today (the break-even is about " + c.breakEvenPct + "% more)." + ends);
+    else readout.push(head + "the tier needs " + plural(c.breakEvenCustomers, "more customer", "more customers") + " than its " + fmtInt(c.customers) + " to earn what it earns today (the break-even is " + (c.breakEvenPct === 0 ? "under 0.1" : "about " + c.breakEvenPct) + "% more)." + ends);
   });
   if (moved > 0) readout.push(plural(moved, "customer changes", "customers change") + " tier. Each is counted as an average customer of the tier they move to.");
   const gb = side(before).grossProfit, ga = side(after).grossProfit;
@@ -516,9 +557,10 @@ function compareModels(cfg, r) {
   const row = (arpa, list) => {
     const mrr = arpa * customers;
     return {
-      listPerCustomer: list === null ? null : round(list, 2), revenuePerCustomer: round(arpa, 2), mrr: round(mrr, 2), arr: round(mrr * 12, 2),
+      listPerCustomer: list === null ? null : round(list, 2),
+      revenuePerCustomer: floor !== null && arpa < floor - EPS && round(arpa, 2) >= round(floor, 2) ? Math.floor(arpa * 100 + EPS) / 100 : round(arpa, 2), mrr: round(mrr, 2), arr: round(mrr * 12, 2),
       grossProfit: cost === null ? null : round(mrr - cost * customers, 2),
-      marginPct: cost === null || arpa <= 0 ? null : round((1 - cost / arpa) * 100, 1),
+      marginPct: cost === null || arpa <= 0 ? null : marginOf(cost, arpa, target, floor === null ? undefined : arpa < floor - EPS),
       clearsFloor: floor === null ? null : arpa >= floor - EPS,
       vsToday: todayARPA > 0 ? round((arpa / todayARPA - 1) * 100, 1) : null
     };
@@ -535,7 +577,7 @@ function compareModels(cfg, r) {
   if (!customers) readout.push("With no customers there is nothing to compare yet: give a customer count.");
   else {
     const tie = models.filter((m) => Math.abs(m.mrr - best.mrr) < 0.005);
-    readout.push("For the same " + who + ", " + (models.length === 1 ? best.label.toLowerCase() + " brings in " : (tie.length > 1 ? tie.map((m) => m.label.toLowerCase()).join(" and ") + " bring in the most, " : best.label.toLowerCase() + " brings in the most, ")) +
+    readout.push("For the same " + who + ", " + (models.length === 1 ? best.label.toLowerCase() + " brings in " : (tie.length > 1 ? listWords(tie.map((m) => m.label.toLowerCase())) + " bring in the most, " : best.label.toLowerCase() + " brings in the most, ")) +
       usd(best.mrr) + " a month" + (today ? (Math.abs(best.mrr - today.mrr) < 0.005 ? ", the same as today." : ", " + (best.mrr > today.mrr ? "up " : "down ") + usd(Math.abs(best.mrr - today.mrr)) + " from your " + usd(today.mrr) + " today.") : "."));
     if (floor !== null) {
       const under = models.filter((m) => m.clearsFloor === false), todayUnder = !!today && today.clearsFloor === false;
@@ -762,7 +804,8 @@ function analyzePricing(tiersInput, rest) { return analyze(Object.assign({}, res
 // Every problem with the input, in words. An empty list means the input can be modelled.
 function validate(cfg) {
   const errs = [];
-  const q = (s) => '"' + s + '"';
+  const q = (s) => '"' + clean(s) + '"';
+  const nameFault = (n) => (/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/.test(n) || n.trim().length > NAME_MAX ? '"name" must be one line of up to ' + NAME_MAX + " characters." : "");
   const list = (a) => a.map(q).join(", ");
   if (!cfg || typeof cfg !== "object" || Array.isArray(cfg)) return ['Give {"tiers": [{ "name": "Starter", "price": 29, "customers": 600 }, ...]}.'];
   const unknown = Object.keys(cfg).filter((k) => TOP_FIELDS.indexOf(k) < 0);
@@ -790,6 +833,7 @@ function validate(cfg) {
     const bad = Object.keys(t).filter((k) => TIER_FIELDS.indexOf(k) < 0);
     if (bad.length) errs.push(label + ": unrecognised field " + list(bad) + ". Expected: " + TIER_FIELDS.join(", ") + ".");
     if (typeof t.name !== "string" || !t.name.trim()) errs.push(label + ': "name" is required.');
+    else if (nameFault(t.name)) errs.push(label + ": " + nameFault(t.name));
     else if (seen.hasOwnProperty("$" + nameKey(t.name))) errs.push("Two tiers are named " + q(t.name.trim()) + ". Give each tier its own name.");
     else { seen["$" + nameKey(t.name)] = true; known["$" + nameKey(t.name)] = t; }
     dollars(t.price, label + ': "price"');
@@ -898,6 +942,7 @@ function validate(cfg) {
             if (!obj(t)) { errs.push(lab + ' must be {"name", "price", "share"}.'); sound = false; return; }
             fields(t, lab, ["name", "price", "share"]);
             if (typeof t.name !== "string" || !t.name.trim()) errs.push(lab + ': "name" is required.');
+            else if (nameFault(t.name)) errs.push(lab + ": " + nameFault(t.name));
             else if (names["$" + nameKey(t.name)]) errs.push(at + ": two tiers are named " + q(t.name.trim()) + ".");
             else names["$" + nameKey(t.name)] = true;
             dollars(t.price, lab + ': "price"');
@@ -941,7 +986,8 @@ function validate(cfg) {
     }
   }
   // Last, with everything else in order: figures too large to show to the cent are refused, not printed.
-  if (!errs.length && outOfRange(analyze(cfg))) {
+  // A number in the input that is already past the limit is refused before the model runs.
+  if (!errs.length && (outOfRange(cfg) || outOfRange(analyze(cfg)))) {
     errs.push("These numbers come to a figure of " + fmtInt(MAX_FIGURE) + " or more, which this engine does not show exactly. Check the prices, customer counts and percentages.");
   }
   return errs;
@@ -1120,24 +1166,29 @@ function main() {
   // A mistyped argument stops the run. It never falls back to the worked example.
   const stray = rest.filter((a) => a !== "--demo" && !/^--input=/.test(a) && !isJson(a));
   if (stray.length) {
-    console.error("Unrecognised argument: " + stray[0] + "\nGive your input as one JSON argument or with --input=file.json. Run --help for the input, or --demo for a worked example.");
+    console.error((stray[0].trim() ? "Unrecognised argument: " + clean(stray[0]) : "The argument is empty.") + "\nGive your input as one JSON argument or with --input=file.json. Run --help for the input, or --demo for a worked example.");
+    process.exit(1);
+  }
+  const files = rest.filter((a) => /^--input=/.test(a)), inlines = rest.filter(isJson), demo = rest.indexOf("--demo") >= 0;
+  // One input a run. A second one used to be dropped without a word.
+  if (files.length + inlines.length + (demo ? 1 : 0) > 1) {
+    console.error("Give one input: --demo, --input=file.json, or one JSON argument.\nA shell splits JSON at its spaces unless the whole of it sits inside single quotes.");
     process.exit(1);
   }
   let cfg = DEMO;
   let source = "built-in demo data (Example Co., a fictional company)";
-  const file = rest.map((a) => a.match(/^--input=(.*)$/)).filter(Boolean)[0];
-  if (file) {
+  if (files.length) {
+    const path = files[0].slice("--input=".length);
     let text;
-    try { text = require("fs").readFileSync(file[1], "utf8"); }
-    catch (e) { console.error("Could not read the file " + file[1] + "."); process.exit(1); }
+    try { text = require("fs").readFileSync(path, "utf8"); }
+    catch (e) { console.error("Could not read the file " + clean(path) + "."); process.exit(1); }
     try { cfg = JSON.parse(text); }
-    catch (e) { console.error(file[1] + " is not valid JSON. Run --help for the input."); process.exit(1); }
-    source = file[1];
+    catch (e) { console.error(clean(path) + " is not valid JSON. Run --help for the input."); process.exit(1); }
+    source = clean(path);
   }
   // A JSON argument works too (agents and the MCP server pass input this way).
-  const inline = rest.filter(isJson)[0];
-  if (inline) {
-    try { cfg = JSON.parse(inline); }
+  if (inlines.length) {
+    try { cfg = JSON.parse(inlines[0]); }
     catch (e) { console.error("Invalid JSON. Run --help for the input, or --demo for a worked example."); process.exit(1); }
     source = "your input";
   }
@@ -1155,6 +1206,6 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { DEMO, analyze, analyzePricing, validate, validateTiers, readTier, scenarioTiers, render, chargedHow, usd, fmtInt, fmtNum, fmtPlain, times, round,
+module.exports = { DEMO, analyze, analyzePricing, validate, validateTiers, readTier, scenarioTiers, render, chargedHow, usd, fmtInt, fmtNum, fmtPlain, times, round, beside, marginOf, usdUnder, pctText, clean, canLose, mustGain, NAME_MAX, SEARCH_STEPS,
   compareModels, priceIncrease, spreadsheet, sheetCell,
   ANCHOR_MIN, ARPU_LIFT, FEW_TIERS, MANY_TIERS, MAX_TIERS, MAX_FIGURE, TIER_FIELDS, TOP_FIELDS, COMPARE_FIELDS, INCREASE_FIELDS, MODEL_ORDER, MONTHS };
