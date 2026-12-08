@@ -22,7 +22,7 @@ metadata:
   card: >-
     Maps schema types to pages, then checks each page's JSON-LD against Google's
     docs and the visible text.
-  version: 1.3.0
+  version: 1.4.0
   sprint: ai-visibility
   topic: ai-search
   secondary_topics: [content-seo, website-conversion]
@@ -52,7 +52,7 @@ The user is adding schema to a site, fixing markup a validator complained about,
 1. **Read the brand/product context first.** Pull the product name, pricing model, and site map from `.agents/product-marketing.md`. If none exists, ask for the key URLs.
 2. **Gather inputs:** for each page to check, its HTML (best: JSON-LD and visible text in one) or its JSON-LD plus the page text.
 3. **Check what crawlers receive.** If the site renders client-side, JSON-LD added by JavaScript may not be in the HTML a crawler fetches. Run the fetch test in `seo-geo-aeo-audit` first; markup nobody receives fixes nothing.
-4. **Set expectations honestly.** Google says there is "no special schema.org structured data" needed for AI Overviews or AI Mode, and lists structured data matching the visible text among the fundamentals (Google, *AI features and your website*). Treat schema as an accurate description of the page, not a lever that wins AI citations. Do not promise an effect on any AI engine.
+4. **Set expectations honestly.** Google says structured data is not required for its generative AI search features (AI Overviews and AI Mode), and that "there's no special schema.org markup you need to add" (Google, *Optimizing your website for generative AI features on Google Search*, last updated 2026-12-02). Its structured data policies still say to mark up only what readers can see. Treat schema as an accurate description of the page, not a lever that wins AI citations. Do not promise an effect on any AI engine.
 
 ## Method
 
@@ -100,6 +100,16 @@ node resources/schema-check.js --help
 
 Input a page type and a JSON-LD blob, a JSON string, or HTML containing `<script type="application/ld+json">`. Add `html` or `visibleText` to compare markup with what readers see. The engine parses every block and `@graph`, checks `@context` and `@type`, checks every node of a known type (and that the page's own type is present), and returns findings at four levels (fix, eligibility, improve, info), each with the source URL it relies on and a verdict: *Fix before publishing*, *Valid, not rich-result eligible*, or *Ready to publish*.
 
+**How it reads a page (1.4.0).**
+
+- **Subtypes count.** A `Bakery` is a `LocalBusiness`, an `OnlineStore` is an `Organization` and a `LiveBlogPosting` is an `Article`, from schema.org release 30.1. Google asks for the most specific subtype of Organization and of LocalBusiness. `DiscussionForumPosting` is left out on purpose: Google documents forum posts as their own feature.
+- **`@id` links are followed.** Nodes that share an `@id` are read as one node, and `{"@id": "..."}` alone is read as the node it names. WordPress SEO plugins write pages this way. A pointer to a node the page does not define is reported once, as that.
+- **Values.** `{"@value": "..."}` is read as its text. A list of names passes when one of them is on the page. A true-or-false property (`directApply`, `isAccessibleForFree`) counts as set when it is `false`. A price must be a plain number with "." for the decimal point.
+- **Page text.** Scripts, styles, templates, inline SVG, comments and elements marked hidden (the `hidden` attribute, `aria-hidden="true"`, an inline `display:none`) are left out. A CSS class that hides text is not read, so that text still counts as shown. HTML is read with a space at every tag and again with none at styling tags, and a value found either way counts. Names are matched after decoding character references such as `&eacute;`, in one Unicode form, as whole words, and as a run of characters in scripts with no spaces between words. A price must show its decimals as written; thousands may be grouped the Western or the Indian way.
+- **Dates.** Pass `"today"` when you can. A date counts as future only when it is more than a day ahead, because the page may be read a time zone ahead; the day after gets a note. Without `"today"` the engine uses today's UTC date.
+- **A block that is not JSON** gets the line, the column and the reason in the engine's own words, the same in every browser and Node version.
+- **One input only.** An empty argument, a file name or an unknown flag stops with a message. The engine never answers a mistyped command with the demo.
+
 **Generate mode (the fix step).** Pass `{"generate": {...}}` instead of a page to check. Give the page type (`home`, `software`, `product`, `article`, `video`, `event`, `localbusiness`, `profile`, `jobposting`, `dataset`, `courselist`, `recipe` or `other`), the page's full URL, its title, description, image and site name, the facts for its main entity, optional breadcrumbs, an optional llms.txt outline, and the page's `html` or `visibleText` if you have them. The engine returns:
 
 - **JSON-LD**, one script block per node: Organization and WebSite for a home page; SoftwareApplication, Product, Article, VideoObject, Event, LocalBusiness, ProfilePage, JobPosting, Dataset, Recipe, or an all-in-one ItemList of three or more Courses for the others; and BreadcrumbList when two or more crumbs are given.
@@ -109,7 +119,7 @@ Input a page type and a JSON-LD blob, a JSON string, or HTML containing `<script
 
 It marks up only what is entered. A rating needs both a value (1 to 5) and a count, or it is left out; a single review on a software or product page needs both its author and its rating. A job needs its country, or for a fully remote job the country applicants must be in; a salary needs its currency and unit. A price must be a number and a currency a three-letter code. Dates must be ISO 8601, and a time without a time zone is flagged. Every URL, including llms.txt links, must be a full http(s) address with no user name or password; a #fragment is dropped from the canonical (Google: "Don't specify a URL fragment as canonical"). Where it fills a value you didn't enter (the Organization URL, the WebSite name, the llms.txt H1), it says so in a finding. Any JSON-LD already in the page `html` is left out of the checks and reported on its own line. It does not generate FAQPage or HowTo, because Google no longer shows those rich results. It flags WebSite markup that isn't on the home page of the domain or subdomain (Google: "The WebSite structured data must be on the home page of the site") and vague titles such as "Home" (Google's example).
 
-The engine also says plainly that llms.txt is optional. Google says: "You don't need to create new machine readable files, AI text files, or markup to appear in these features."
+The engine also says plainly that llms.txt is optional. Google says you don't need new machine-readable files, AI text files, markup or Markdown to appear in Google Search, and that Search ignores such files; its guide names LLMS.txt files.
 
 The same mode runs in the free Schema, Meta Tag and llms.txt Generator at aajconsult.com/tools/schema-meta-llms-generator.
 
@@ -124,7 +134,7 @@ Sources opened on 2026-10-10 (re-check them; Google edits these pages):
 - Google, Organization: https://developers.google.com/search/docs/appearance/structured-data/organization
 - Google, Article: https://developers.google.com/search/docs/appearance/structured-data/article
 - Google, Breadcrumb: https://developers.google.com/search/docs/appearance/structured-data/breadcrumb
-- Google, AI features and your website: https://developers.google.com/search/docs/appearance/ai-features
+- Google, Optimizing your website for generative AI features on Google Search (it replaced "AI features and your website" on 2026-12-02; opened on 2026-12-08): https://developers.google.com/search/docs/fundamentals/ai-optimization-guide
 - Google, Search documentation updates (FAQ and How-to retirement): https://developers.google.com/search/updates
 - schema.org: SoftwareApplication, Organization, Article, HowTo, HowToStep, WebPage, BreadcrumbList, acceptedAnswer (https://schema.org/)
 
@@ -143,6 +153,12 @@ Added for video, event, local business and profile pages, opened on 2026-11-25:
 - Google, Event: https://developers.google.com/search/docs/appearance/structured-data/event
 - Google, Local business: https://developers.google.com/search/docs/appearance/structured-data/local-business
 - Google, Profile page: https://developers.google.com/search/docs/appearance/structured-data/profile-page
+
+Added on 2026-12-08:
+
+- schema.org, the list of types in release 30.1 (its repository, `data/releases/30.1`), for which subtypes count as which type
+- schema.org, price (the format of a price): https://schema.org/price
+- W3C, JSON-LD 1.1, section 3.3, Node Identifiers (for `@id`): https://www.w3.org/TR/json-ld11/
 
 The `twitter:card` tag is AAJ's addition; the engine labels it so.
 

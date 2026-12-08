@@ -2,9 +2,9 @@
   "decision": "Is the JSON-LD on this page valid, true to what the page shows, and complete for its type, and if not, what should it be?",
   "limitations": [
     "It compares markup with what readers see only when you pass html or visibleText. Without them the verdict is \"Valid markup, not checked against the page\", never \"Ready to publish\".",
-    "It checks the markup you paste, not what a crawler receives. JSON-LD added by client-side JavaScript may never reach a crawler.",
-    "A clean check does not promise a rich result or any effect on AI answers. Google says no special schema, and no AI text files such as llms.txt, are needed for its AI features.",
-    "Its rules follow Google and schema.org pages opened on 2026-10-10, 2026-11-25 and 2026-11-30. Google edits those pages; re-check the source each finding cites."
+    "It checks the markup you paste, not what a crawler receives: JSON-LD added by client-side JavaScript may never reach one. Text hidden by a CSS class still counts as shown; only elements marked hidden are left out.",
+    "A clean check does not promise a rich result or any effect on AI answers. Google says structured data is not required for its generative AI features, and that Search ignores AI text files such as llms.txt.",
+    "Its rules follow Google, schema.org and W3C pages opened on 2026-10-10, 2026-11-25, 2026-11-30 and 2026-12-08. Google edits its pages; re-check the source each finding cites."
   ],
   "review": "Whoever owns the site confirms every price, rating, question and date in the markup appears on the live page, then re-validates the deployed URL with Google's Rich Results Test and checks the JSON-LD is in the server response."
 }
