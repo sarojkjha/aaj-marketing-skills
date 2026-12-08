@@ -20,7 +20,7 @@ metadata:
   difficulty: Advanced
   card: >-
     Models tiers with seats, usage and annual billing, compares pricing models and rolls a price increase through renewals.
-  version: 1.4.0
+  version: 1.4.1
   sprint: unit-economics-retention
   topic: pricing-monetization
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]

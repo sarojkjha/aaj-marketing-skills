@@ -171,6 +171,15 @@ function beside(x, line, under) {
   if (low) return r < line ? r : (two < line ? two : (Math.ceil(line * 100 - EPS) - 1) / 100);
   return r >= line ? r : (two >= line ? two : Math.ceil(line * 100 - EPS) / 100);
 }
+// A figure that is over or under another, printed strictly on its own side with as few decimals as that takes:
+// 33.33 beside 33.3, never 33.3 again.
+function apart(x, line) {
+  for (let d = 1; d <= 4; d++) { const v = round(x, d); if (x < line ? v < line : v > line) return v; }
+  return x;
+}
+// One price against another, as a multiple. Every step is printed the way the anchor check prints the top one, so
+// the Step column, the ladder and the anchor line never show one step as both 1.5x and 1.49x.
+function stepOf(a, b) { return beside(a / b, ANCHOR_MIN); }
 // A margin for print. With a target it falls on the side its judgement fell on; a tier that costs more than it
 // earns never prints as 0%.
 function marginOf(cost, earns, target, under) {
@@ -186,6 +195,8 @@ function usdUnder(a, b) {
 }
 // A percentage for a sentence: a change too small to show to one decimal is said to be that, not 0%.
 function pctText(p) { const r = round(p, 1); return p > 0 && r === 0 ? "under 0.1" : String(r); }
+// A change in percent for a table, signed. One too small to show to one decimal says so: it is not 0%.
+function pctChange(p, moved) { return p === 0 && moved ? "under 0.1" : (p > 0 ? "+" : p < 0 ? "-" : "") + Math.abs(p); }
 // A name or a key someone typed, for a message: one line, cut at NAME_MAX.
 function clean(v) {
   const t = String(v).slice(0, 4000).replace(/[\s\u0000-\u001f\u007f-\u009f]+/g, " ").trim();
@@ -257,8 +268,8 @@ function analyze(cfg) {
       name: t.name, price: t.price, customers: t.customers, revenue: round(t.revenue, 2),
       revenueShare: pct(t.revenue, totalRevenue),
       customerShare: pct(t.customers, totalCustomers),
-      stepMultiple: (prev && prev.step > 0) ? round(t.step / prev.step, 1) : null,
-      multipleVsEntry: (entry && t.step > 0) ? round(t.step / entry.step, 1) : null,
+      stepMultiple: (prev && prev.step > 0) ? stepOf(t.step, prev.step) : null,
+      multipleVsEntry: (entry && t.step > 0) ? stepOf(t.step, entry.step) : null,
       unit: t.unit, seats: t.seats, usage: t.usage,
       annualShare: t.annualShare, annualDiscount: t.annualShare > 0 ? t.annualDiscount : 0,
       listPerCustomer: round(t.list, 2),
@@ -276,11 +287,11 @@ function analyze(cfg) {
   for (let i = 1; i < sorted.length; i++) {
     steps.push({
       from: sorted[i - 1].name, to: sorted[i].name,
-      multiple: sorted[i - 1].step > 0 ? round(sorted[i].step / sorted[i - 1].step, 1) : null
+      multiple: sorted[i - 1].step > 0 ? stepOf(sorted[i].step, sorted[i - 1].step) : null
     });
   }
-  const anchorMultiple = top && second && second.step > 0 ? beside(top.step / second.step, ANCHOR_MIN) : null;
-  const topVsEntry = top && entry ? round(top.step / entry.step, 1) : null;
+  const anchorMultiple = top && second && second.step > 0 ? stepOf(top.step, second.step) : null;
+  const topVsEntry = top && entry ? stepOf(top.step, entry.step) : null;
 
   const order = (key) => enriched.map((t, i) => ({ t: t, i: i })).sort((a, b) => (b.t[key] - a.t[key]) || (a.i - b.i)).map((x) => x.t);
   const byRevenue = order("revenue"), byCustomers = order("customers");
@@ -670,6 +681,7 @@ function priceIncrease(cfg, r) {
   const last = base.m[MONTHS - 1];
   const sum = (key, rows) => rows.reduce((s, row) => s + row[key], 0);
   const breakEven = base.r1 > 0 ? (1 - base.r0 / base.r1) * 100 : null;
+  const onLine = breakEven !== null && Math.abs(extra - breakEven) < 5e-5;   // your extra churn is the break-even, to four decimals
   // Half and one and a half times your extra churn, capped at 100%: none when you assume none.
   const cases = extra > 0 ? [0.5, 1, 1.5].map((f) => {
     const ex = Math.min(100, extra * f), run = f === 1 ? base : rollout(cfg, ex), l = run.m[MONTHS - 1];
@@ -683,7 +695,7 @@ function priceIncrease(cfg, r) {
     arr12Base: round(last.mrrBase * 12, 2), arr12: round(last.mrr * 12, 2), arr12Change: diff(last.mrr * 12, last.mrrBase * 12),
     cash12Base: round(sum("cashBase", base.m), 2), cash12: round(sum("cash", base.m), 2), cashChange: diff(sum("cash", base.m), sum("cashBase", base.m)),
     grossProfit12Change: costed ? months[MONTHS - 1].grossProfitChange : null,
-    breakEvenExtraChurn: breakEven === null ? null : round(breakEven, 1),
+    breakEvenExtraChurn: breakEven === null ? null : (extra > 0 && !onLine ? apart(breakEven, extra) : round(breakEven, 1)),
     offered: round(base.offered, 2), lost: round(base.lost, 2), arrLost: round(base.lostRevenue * 12, 2), stillOnOldPrice: round(base.waiting, 2),
     months: months, cases: cases, readout: []
   };
@@ -696,7 +708,7 @@ function priceIncrease(cfg, r) {
     if (costed) L.push("Gross profit in month 12 is " + (out.grossProfit12Change >= 0 ? "up " : "down ") + usd(Math.abs(out.grossProfit12Change)) + " a month, from your costs to serve.");
     else L.push("Give a cost to serve for every tier with customers to see the change in gross profit.");
     if (breakEven !== null) L.push("The break-even is about " + out.breakEvenExtraChurn + "%: the increase pays as long as fewer than that share of the customers offered it leave because of it." +
-      (extra > 0 ? " You assumed " + fmtPlain(extra) + "%" + (extra > breakEven + EPS ? ", over the break-even, so it loses revenue." : ", under it.") : ""));
+      (extra > 0 ? " You assumed " + fmtPlain(extra) + "%" + (onLine ? ", right on the break-even." : extra > breakEven ? ", over the break-even, so it loses revenue." : ", under it.") : ""));
     if (out.lost > 0) L.push("About " + plural(Math.round(out.lost), "customer leaves", "customers leave") + " because of it, " + usd(out.arrLost) + " of ARR at the old price.");
     if (out.stillOnOldPrice > 0.5) L.push("About " + plural(Math.round(out.stillOnOldPrice), "annual customer is", "annual customers are") + " still on the old price in month 12, waiting for a renewal after the repricing month.");
     if (extra > 0) L.push("The extra churn is your assumption, not a forecast. The cases at half and one and a half times it (capped at 100%) are AAJ's way to show how much the answer leans on it.");
@@ -1066,7 +1078,7 @@ function render(r, source) {
     L.push("");
     L.push("What if");
     table(["", "Today", "Scenario", "Change"], [
-      ["MRR", usd(b.mrr), usd(a.mrr), delta(sc.change.mrr, usd) + (sc.change.mrrPct !== null ? " (" + delta(sc.change.mrrPct, String) + "%)" : "")],
+      ["MRR", usd(b.mrr), usd(a.mrr), delta(sc.change.mrr, usd) + (sc.change.mrrPct !== null ? " (" + pctChange(sc.change.mrrPct, sc.change.mrr !== 0) + "%)" : "")],
       ["ARR", usd(b.arr), usd(a.arr), delta(a.arr - b.arr, usd)],
       ["Blended ARPU", usd(b.arpu), usd(a.arpu), delta(sc.change.arpu, usd)],
       ["Customers", fmtInt(b.customers), fmtInt(a.customers), delta(sc.change.customers, fmtInt)]
@@ -1091,7 +1103,7 @@ function render(r, source) {
     table(head, rowsOut.map((m) => [m.label, usd(m.revenuePerCustomer), usd(m.mrr), usd(m.arr)]
       .concat(costed ? [usd(m.grossProfit), m.marginPct === null ? "-" : m.marginPct + "%"] : [])
       .concat(c.floor !== null ? [m.clearsFloor ? "clears" : "under"] : [])
-      .concat(c.today ? [m.vsToday === null ? "-" : (m.vsToday > 0 ? "+" : "") + m.vsToday + "%"] : [])),
+      .concat(c.today ? [m.vsToday === null ? "-" : pctChange(m.vsToday, m.mrr !== c.today.mrr) + "%"] : [])),
       head.map((h, i) => i > 0)).forEach((l) => L.push(l));
     L.push("");
     L.push("How each model charges");
@@ -1206,6 +1218,6 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { DEMO, analyze, analyzePricing, validate, validateTiers, readTier, scenarioTiers, render, chargedHow, usd, fmtInt, fmtNum, fmtPlain, times, round, beside, marginOf, usdUnder, pctText, clean, canLose, mustGain, NAME_MAX, SEARCH_STEPS,
+module.exports = { DEMO, analyze, analyzePricing, validate, validateTiers, readTier, scenarioTiers, render, chargedHow, usd, fmtInt, fmtNum, fmtPlain, times, round, beside, apart, stepOf, pctChange, marginOf, usdUnder, pctText, clean, canLose, mustGain, NAME_MAX, SEARCH_STEPS,
   compareModels, priceIncrease, spreadsheet, sheetCell,
   ANCHOR_MIN, ARPU_LIFT, FEW_TIERS, MANY_TIERS, MAX_TIERS, MAX_FIGURE, TIER_FIELDS, TOP_FIELDS, COMPARE_FIELDS, INCREASE_FIELDS, MODEL_ORDER, MONTHS };
