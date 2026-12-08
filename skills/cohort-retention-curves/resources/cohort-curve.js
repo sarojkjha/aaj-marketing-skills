@@ -510,10 +510,10 @@ function ptsDiff(diff, under, mustShow) {
 // 1.96 under a threshold of 2, never "2.0"; 2.04 at a threshold of 2.04, never "2.0".
 function underText(x, line) { for (var d = 1; d <= 4; d++) { var t = x.toFixed(d); if (+t < line) return t; } return String(x); }
 function atLeastText(x, line) { for (var d = 1; d <= 4; d++) { var t = x.toFixed(d); if (+t >= line - EPS) return t; } return String(x); }
-// Two rates side by side, with as few decimals as shows them apart.
-function ratePair(a, b) {
+// Two rates side by side, with as few decimals as shows them apart, starting from "from" decimals.
+function ratePair(a, b, from) {
   var x, y;
-  for (var d = 0; d <= 3; d++) { x = (a * 100).toFixed(d); y = (b * 100).toFixed(d); if (x !== y || a === b) break; }
+  for (var d = from || 0; d <= 4; d++) { x = (a * 100).toFixed(d); y = (b * 100).toFixed(d); if (x !== y || a === b) break; }
   return [x + "%", y + "%"];
 }
 
@@ -571,12 +571,13 @@ function compareCohorts(cohorts, P, measure, weighted) {
   var rates = at.map(function (c) { return { label: c.label, rate: c.values[P] / c.size, size: c.size }; });
   var sorted = rates.slice().sort(function (a, b) { return b.rate - a.rate; });
   var ends = ratePair(sorted[0].rate, sorted[sorted.length - 1].rate);   // the best and the weakest, told apart when they differ
+  var halves = ratePair(o.rate, nw.rate, 1);   // the two pooled rates, told apart when they differ
   var sig = !!test && test.p < 0.05, same = !test && Math.abs(diff) < 0.01 - EPS;   // a difference of exactly one point is not under it, whatever the float noise
   var verdict = test ? (sig ? (diff > 0 ? "Newer cohorts retain better" : "Newer cohorts retain worse") : "No clear difference between newer and older cohorts")
     : (same ? "Newer and older cohorts look about the same" : (diff > 0 ? "Newer cohorts look better" : "Newer cohorts look worse") + " (no significance test for this data)");
   return { period: P, older: o, newer: nw, diff: diff, test: test, best: sorted[0], worst: sorted[sorted.length - 1], cohortsCompared: at.length, middleLeftOut: at.length - 2 * h,
     significant: sig, verdict: verdict, diffText: ptsDiff(diff, test ? null : same, sig || (!test && !same)), pText: test ? pText(test.p) : null,
-    bestRateText: ends[0], worstRateText: ends[1] };
+    bestRateText: ends[0], worstRateText: ends[1], olderRateText: halves[0], newerRateText: halves[1] };
 }
 
 function analyse(parsed, opts) {
@@ -1070,8 +1071,8 @@ function render(r) {
   const c = r.compare;
   if (c) {
     L.push('Newer against older cohorts, at ' + w + ' ' + c.period);
-    L.push('  ' + ('Older ' + c.older.cohorts + ' (' + c.older.from + ' to ' + c.older.to + '):').padEnd(36) + fmtPct(c.older.rate, 1).padStart(7) + '   pooled, ' + Math.round(c.older.size).toLocaleString('en-US') + ' at start');
-    L.push('  ' + ('Newer ' + c.newer.cohorts + ' (' + c.newer.from + ' to ' + c.newer.to + '):').padEnd(36) + fmtPct(c.newer.rate, 1).padStart(7) + '   pooled, ' + Math.round(c.newer.size).toLocaleString('en-US') + ' at start');
+    L.push('  ' + ('Older ' + c.older.cohorts + ' (' + c.older.from + ' to ' + c.older.to + '):').padEnd(36) + c.olderRateText.padStart(7) + '   pooled, ' + Math.round(c.older.size).toLocaleString('en-US') + ' at start');
+    L.push('  ' + ('Newer ' + c.newer.cohorts + ' (' + c.newer.from + ' to ' + c.newer.to + '):').padEnd(36) + c.newerRateText.padStart(7) + '   pooled, ' + Math.round(c.newer.size).toLocaleString('en-US') + ' at start');
     L.push('  ' + c.verdict + '.');
     L.push('  Difference ' + c.diffText + ' points' + (c.pText ? ' (' + c.pText + ')' : '') + '. ' +
       'Best cohort at ' + w + ' ' + c.period + ': ' + c.best.label + ' (' + c.bestRateText + '); weakest: ' + c.worst.label + ' (' + c.worstRateText + ').' +
