@@ -510,11 +510,12 @@ function ptsDiff(diff, under, mustShow) {
 // 1.96 under a threshold of 2, never "2.0"; 2.04 at a threshold of 2.04, never "2.0".
 function underText(x, line) { for (var d = 1; d <= 4; d++) { var t = x.toFixed(d); if (+t < line) return t; } return String(x); }
 function atLeastText(x, line) { for (var d = 1; d <= 4; d++) { var t = x.toFixed(d); if (+t >= line - EPS) return t; } return String(x); }
-// Two rates side by side, with as few decimals as shows them apart, starting from "from" decimals.
-function ratePair(a, b, from) {
-  var x, y;
-  for (var d = from || 0; d <= 4; d++) { x = (a * 100).toFixed(d); y = (b * 100).toFixed(d); if (x !== y || a === b) break; }
-  return [x + "%", y + "%"];
+// Two rates side by side, with as few decimals as shows them apart: from "from" decimals up to "upTo". Rates
+// that still print alike at "upTo" are left at "from" decimals.
+function ratePair(a, b, from, upTo) {
+  var lo = from || 0, hi = upTo === undefined ? 4 : upTo;
+  for (var d = lo; d <= hi; d++) { var x = (a * 100).toFixed(d), y = (b * 100).toFixed(d); if (x !== y) return [x + "%", y + "%"]; }
+  return [(a * 100).toFixed(lo) + "%", (b * 100).toFixed(lo) + "%"];
 }
 
 function lastReliable(n) { var r = 0; for (var k = 0; k < n.length; k++) if (n[k] >= MIN_COHORTS) r = k; return r; }
@@ -570,9 +571,10 @@ function compareCohorts(cohorts, P, measure, weighted) {
   }
   var rates = at.map(function (c) { return { label: c.label, rate: c.values[P] / c.size, size: c.size }; });
   var sorted = rates.slice().sort(function (a, b) { return b.rate - a.rate; });
-  var ends = ratePair(sorted[0].rate, sorted[sorted.length - 1].rate);   // the best and the weakest, told apart when they differ
-  var halves = ratePair(o.rate, nw.rate, 1);   // the two pooled rates, told apart when they differ
+  var ends = ratePair(sorted[0].rate, sorted[sorted.length - 1].rate, 0, 2);   // the best and the weakest, told apart when two decimals can
   var sig = !!test && test.p < 0.05, same = !test && Math.abs(diff) < 0.01 - EPS;   // a difference of exactly one point is not under it, whatever the float noise
+  // the two pooled rates are told apart when the verdict says they differ, and left at one decimal when it does not
+  var halves = sig || (!test && !same) ? ratePair(o.rate, nw.rate, 1, 6) : [fmtPct(o.rate, 1), fmtPct(nw.rate, 1)];
   var verdict = test ? (sig ? (diff > 0 ? "Newer cohorts retain better" : "Newer cohorts retain worse") : "No clear difference between newer and older cohorts")
     : (same ? "Newer and older cohorts look about the same" : (diff > 0 ? "Newer cohorts look better" : "Newer cohorts look worse") + " (no significance test for this data)");
   return { period: P, older: o, newer: nw, diff: diff, test: test, best: sorted[0], worst: sorted[sorted.length - 1], cohortsCompared: at.length, middleLeftOut: at.length - 2 * h,
