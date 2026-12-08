@@ -23,7 +23,7 @@ metadata:
   card: >-
     Chains cohorts of different ages into one retention curve, finds where it
     levels off, tests newer cohorts against older ones and splits each period into new and earlier cohorts.
-  version: 1.2.0
+  version: 1.3.0
   topic: retention-expansion
   secondary_topics: [analytics-budget]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -72,9 +72,9 @@ For customer counts this is the product-limit estimator for grouped data (E. L. 
 
 **Reliable periods.** A period is reliable when at least 3 cohorts have reached it (MIN_COHORTS, a tool rule). Later periods are shown but not used to judge the shape.
 
-**Levelling off.** The curve levels off from period F when every later reliable period moves less than 2 percentage points of the starting cohort, up or down (FLAT_PTS, a tool rule the user can change), judged over at least 2 later periods (FLAT_MIN_AFTER, a tool rule). The level is the average of the curve from F to the last reliable period.
+**Levelling off.** The curve levels off from period F when every later reliable period moves less than 2 percentage points of the starting cohort, up or down (FLAT_PTS, a tool rule the user can change), judged over at least 2 later periods (FLAT_MIN_AFTER, a tool rule). The level is the average of the curve from F to the last reliable period. A move of exactly 2 points is not under 2. The read-out prints the largest move between the periods judged, so the verdict can be checked.
 
-**Newer against older.** At one period, the engine pools the older half and the newer half of the cohorts that reached it and compares their retention. For customers, with cohort sizes, it runs a pooled two-proportion z-test (NIST/SEMATECH e-Handbook of Statistical Methods, section 7.3.3), with the p-value from Abramowitz and Stegun's formula 26.2.17. The period is the latest one, up to 12, that at least 4 cohorts, and at least half of all cohorts, have reached, unless the user sets it.
+**Newer against older.** At one period, the engine pools the older half and the newer half of the cohorts that reached it and compares their retention. For customers, with cohort sizes, it runs a pooled two-proportion z-test (NIST/SEMATECH e-Handbook of Statistical Methods, section 7.3.3), with the p-value from Abramowitz and Stegun's formula 26.2.17. The period is the latest one, up to 12, that at least 4 cohorts, and at least half of all cohorts, have reached, unless the user sets it. The verdict and its figures always agree: a p-value judged under 0.05 never prints as 0.050, and a difference the read-out calls a difference never prints as 0.0 points.
 
 **A customer list.** Customers are grouped by the month they started. A customer counts as retained in month k when they had not ended before the first day of the k-th month after the start month. Month k counts for a cohort only once its first day is on or before the as-of date.
 
@@ -110,6 +110,8 @@ node resources/cohort-curve.js '{"measure":"revenue","asOf":"2026-03-31","events
 node resources/cohort-curve.js --input=config.json
 node resources/cohort-curve.js --help
 ```
+
+Give one input a run: the demo, a file or one JSON argument. The engine reads up to 600 cohorts of up to 600 later periods each, counts and amounts up to 1,000,000,000,000, and dates in the years 1900 to 2199. A label is one line of up to 120 characters.
 
 Other options: `"measure": "revenue"`, `"unit": "percent"` (period 0 is 100; give `size` for every cohort to weight them), `"period": "week"`, `"flatPts": 1.5`, `"comparePeriod": 6`, `"table"` for the cohort table as CSV text, and `"log"` for a billing or usage export as text, headed with a customer, a date, and an amount and a status when it has them. A big log is easier to pass in a file with `--input=`.
 
