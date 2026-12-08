@@ -13,6 +13,7 @@
  *   node cohort-curve.js '<json-config>'    # your own
  *   node cohort-curve.js --input=config.json
  *   node cohort-curve.js --help
+ *   One input a run: the demo, a file or one JSON argument.
  *
  * CONFIG (JSON) - the data as ONE of: cohorts, table, customers, events or log.
  *
@@ -70,6 +71,11 @@
  *   amount (a refund): each stops with an error naming the field.
  *   The browser tool reads pasted text leniently and lists what it skipped;
  *   this engine refuses it instead.
+ *
+ * LIMITS
+ *   Up to 600 cohorts of up to 600 later periods each. Counts and amounts up to
+ *   1,000,000,000,000. Dates in the years 1900 to 2199. A label is one line of up to
+ *   120 characters. Data past a limit stops with an error that says which.
  *
  * METHOD
  *   Average curve, chained over the cohorts that reached both periods:
@@ -142,6 +148,12 @@ var FLAT_PTS_DEFAULT = 2;
 var FLAT_MIN_AFTER = 2;
 var Z95 = 1.959964;
 var MILESTONES = [1, 3, 6, 12];   // the periods the summary always reports, when the data reaches them
+var MAX_PERIODS = 600;            // the most cohorts, and the most periods in one cohort, the tool reads: 50 years of months
+var MAX_FIGURE = 1e12;            // the largest count or amount the tool reads
+var MAX_RATE = 1e6;               // retention past a million times the start is a slip in the data, not a curve
+var LABEL_MAX = 120;              // a label is one line of up to this many characters
+var YEAR_MIN = 1900, YEAR_MAX = 2199;   // dates outside these years are not read
+var EPS = 1e-9;
 
 /* ---------------- small helpers ---------------- */
 
@@ -207,7 +219,7 @@ function parseTable(text, opts) {
     var labelNumeric = !isNaN(num(r[0])) && !/[-\/]/.test(String(r[0]).trim().replace(/^-/, ""));
     var label, cells;
     if (labelNumeric && !head) { label = "Cohort " + (i + 1); cells = r; }
-    else { label = String(r[0]).trim().replace(/^"|"$/g, "") || "Cohort " + (i + 1); cells = r.slice(periodStart); }
+    else { label = clean(String(r[0]).trim().replace(/^"|"$/g, "")) || "Cohort " + (i + 1); cells = r.slice(periodStart); }
     var size = sizeCol > 0 ? num(r[sizeCol]) : NaN;
     var vals = [];
     for (var j = 0; j < cells.length; j++) {
@@ -257,7 +269,7 @@ function parseDate(s) {
   if ((m = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})(?:\s.*)?$/))) { var y = +m[3]; if (y < 100) y += 2000; return mk(y, +m[1], +m[2]); }
   return undefined;
   function mk(y, mo, d) {
-    if (mo < 1 || mo > 12 || d < 1 || d > 31) return undefined;
+    if (y < YEAR_MIN || y > YEAR_MAX || mo < 1 || mo > 12 || d < 1 || d > 31) return undefined;
     var dt = new Date(Date.UTC(y, mo - 1, d));
     if (dt.getUTCMonth() !== mo - 1) return undefined;
     return { y: y, m: mo, d: d, t: dt.getTime() };
@@ -301,6 +313,9 @@ function parseCustomers(text, opts) {
   var asOf = opts.asOf ? parseDate(opts.asOf) : null;
   var asOfT = asOf ? asOf.t : maxT;
   out.asOf = new Date(asOfT).toISOString().slice(0, 10);
+  var firstMi = Infinity, asOfMi = monthIndex(parseDate(out.asOf));
+  recs.forEach(function (x) { if (x.s.t <= asOfT) firstMi = Math.min(firstMi, monthIndex(x.s)); });
+  if (firstMi !== Infinity && asOfMi - firstMi + 1 > MAX_PERIODS) { out.tooLong = { periods: asOfMi - firstMi + 1, from: monthLabel(firstMi), to: monthLabel(asOfMi), word: "month" }; return out; }
   var by = {};
   recs.forEach(function (x) {
     if (x.s.t > asOfT) return;
@@ -362,10 +377,10 @@ function parseEvents(text, opts) {
   var first = rows[0], cCol = -1, dCol = -1, aCol = -1, sCol = -1;
   var headerLike = first.some(function (c) { return /[a-z]/i.test(c); }) && first.every(function (c) { return !parseDate(c) || isBlank(c); });
   if (headerLike) {
-    var clean = first.map(function (c) { return String(c).trim().replace(/^"|"$/g, "").trim(); });
+    var heads = first.map(function (c) { return String(c).trim().replace(/^"|"$/g, "").trim(); });
     var body = rows.slice(1, 51);
     var share = function (i, test) { var n = 0, m = 0; body.forEach(function (r) { if (!isBlank(r[i])) { m++; if (test(r[i])) n++; } }); return m ? n / m : 0; };
-    clean.forEach(function (h, i) {
+    heads.forEach(function (h, i) {
       if (sCol < 0 && /\b(status|state|outcome)\b/i.test(h)) { sCol = i; return; }
       if (dCol < 0 && /date|created|time|paid at|^day$|^month$|period|timestamp|_at$|\bat$/i.test(h) && share(i, function (v) { return !!parseDate(v); }) >= 0.8) { dCol = i; return; }
       if (aCol < 0 && /amount|total|revenue|mrr|price|value|net|gross|^paid$/i.test(h) && share(i, function (v) { return !isNaN(num(v)) || /^\s*-/.test(v); }) >= 0.8) { aCol = i; return; }
@@ -381,7 +396,7 @@ function parseEvents(text, opts) {
   var recs = [], maxT = -Infinity, words = {};
   rows.forEach(function (r) {
     out.rows++;
-    if (sCol >= 0 && !isBlank(r[sCol]) && NOT_DONE_RE.test(String(r[sCol]).trim())) { out.notDone++; words[String(r[sCol]).trim().toLowerCase()] = 1; return; }
+    if (sCol >= 0 && !isBlank(r[sCol]) && NOT_DONE_RE.test(String(r[sCol]).trim())) { out.notDone++; words[clean(String(r[sCol]).toLowerCase(), 30)] = 1; return; }
     var who = String(r[cCol] === undefined ? "" : r[cCol]).trim().replace(/^"|"$/g, "").trim().toLowerCase();
     if (!who) { out.noCustomer++; return; }
     var d = parseDate(r[dCol]);
@@ -423,6 +438,9 @@ function parseEvents(text, opts) {
     if (c.first > lastDone) { partialN++; return; }
     (groups[c.first] = groups[c.first] || []).push(c);
   });
+  var firstP = Infinity;
+  Object.keys(groups).forEach(function (g) { if (+g < firstP) firstP = +g; });
+  if (firstP !== Infinity && lastDone - firstP + 1 > MAX_PERIODS) { out.tooLong = { periods: lastDone - firstP + 1, from: periodLabel(firstP, period), to: periodLabel(lastDone, period), word: period }; return out; }
   out.customers = Object.keys(byWho).length - partialN;
   if (partRows) out.partial = { customers: partialN, rows: partRows, label: periodLabel(lastDone + 1, period) };
   Object.keys(groups).map(Number).sort(function (a, b) { return a - b; }).forEach(function (p) {
@@ -461,6 +479,44 @@ function chain(cohorts) {
   return { S: S, n: n, greenwood: gw, greenwoodOk: gwOk, atRisk: atRisk, survived: survived };
 }
 
+// Text someone typed, for a label or a message: one line, cut at n characters.
+function clean(v, n) {
+  var t = String(v).slice(0, 4000).replace(/[\s\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, " ").trim();
+  n = n || LABEL_MAX;
+  return t.length > n ? t.slice(0, n) + "…" : t;
+}
+// A value someone gave, for a refusal: as JSON, cut short; "nothing" when it was left out.
+function got(v) {
+  if (v === undefined) return "nothing";
+  var t; try { t = JSON.stringify(v); } catch (e) { t = String(v); }
+  t = String(t);
+  return t.length > 60 ? t.slice(0, 60) + "…" : t;
+}
+// A p-value for print, on the side of 0.05 that it was judged on.
+function pText(p) {
+  if (p < 0.001) return "p < 0.001";
+  for (var d = 3; d <= 6; d++) { var t = p.toFixed(d); if ((+t < 0.05) === (p < 0.05)) return "p = " + t; }
+  return "p = " + p;
+}
+// A difference in points for print. Signed, and never "-0.0". "under" is the judgement against the one-point
+// line where one was made, so the figure falls on its side of that line; "mustShow" is for a difference the
+// read-out calls a difference, which must not print as zero.
+function ptsDiff(diff, under, mustShow) {
+  var x = Math.abs(diff) * 100, t = x.toFixed(1);
+  for (var d = 1; d <= 4; d++) { t = x.toFixed(d); if ((under === null || (+t < 1) === under) && (!mustShow || +t > 0)) break; }
+  return (+t === 0 ? "" : diff > 0 ? "+" : "-") + t;
+}
+// A move for print beside the threshold it was judged against, with as few decimals as keeps it on its side:
+// 1.96 under a threshold of 2, never "2.0"; 2.04 at a threshold of 2.04, never "2.0".
+function underText(x, line) { for (var d = 1; d <= 4; d++) { var t = x.toFixed(d); if (+t < line) return t; } return String(x); }
+function atLeastText(x, line) { for (var d = 1; d <= 4; d++) { var t = x.toFixed(d); if (+t >= line - EPS) return t; } return String(x); }
+// Two rates side by side, with as few decimals as shows them apart.
+function ratePair(a, b) {
+  var x, y;
+  for (var d = 0; d <= 3; d++) { x = (a * 100).toFixed(d); y = (b * 100).toFixed(d); if (x !== y || a === b) break; }
+  return [x + "%", y + "%"];
+}
+
 function lastReliable(n) { var r = 0; for (var k = 0; k < n.length; k++) if (n[k] >= MIN_COHORTS) r = k; return r; }
 
 function ptsText(n) { return n + (n === 1 ? " point" : " points"); }
@@ -471,7 +527,7 @@ function breakingMove(S, last, flatPts) {
   for (var j = last; j > last - FLAT_MIN_AFTER; j--) {
     if (S[j] === null || S[j - 1] === null) return null;
     var d = S[j] - S[j - 1];
-    if (Math.abs(d) >= flatPts / 100) return { from: j - 1, to: j, pts: Math.abs(d) * 100, down: d < 0 };
+    if (Math.abs(d) >= flatPts / 100 - EPS) return { from: j - 1, to: j, pts: Math.abs(d) * 100, down: d < 0 };
   }
   return null;
 }
@@ -480,10 +536,12 @@ function flattening(S, last, flatPts) {
   var thr = flatPts / 100;
   for (var F = 1; F <= last - FLAT_MIN_AFTER; F++) {
     var ok = true;
-    for (var j = F + 1; j <= last; j++) { if (S[j] === null || S[j - 1] === null || Math.abs(S[j - 1] - S[j]) >= thr) { ok = false; break; } }
+    for (var j = F + 1; j <= last; j++) { if (S[j] === null || S[j - 1] === null || Math.abs(S[j - 1] - S[j]) >= thr - EPS) { ok = false; break; } }
     if (ok) {
-      var tail = S.slice(F, last + 1);
-      return { period: F, level: tail.reduce(function (a, b) { return a + b; }, 0) / tail.length, judgedOver: last - F };
+      var tail = S.slice(F, last + 1), most = 0;
+      for (var q = F + 1; q <= last; q++) most = Math.max(most, Math.abs(S[q - 1] - S[q]) * 100);
+      // maxMove: the largest move between the periods judged, in points, so the verdict can be checked
+      return { period: F, level: tail.reduce(function (a, b) { return a + b; }, 0) / tail.length, judgedOver: last - F, maxMove: most, maxMoveText: underText(most, flatPts) };
     }
   }
   return null;
@@ -512,7 +570,13 @@ function compareCohorts(cohorts, P, measure, weighted) {
   }
   var rates = at.map(function (c) { return { label: c.label, rate: c.values[P] / c.size, size: c.size }; });
   var sorted = rates.slice().sort(function (a, b) { return b.rate - a.rate; });
-  return { period: P, older: o, newer: nw, diff: diff, test: test, best: sorted[0], worst: sorted[sorted.length - 1], cohortsCompared: at.length, middleLeftOut: at.length - 2 * h };
+  var ends = ratePair(sorted[0].rate, sorted[sorted.length - 1].rate);   // the best and the weakest, told apart when they differ
+  var sig = !!test && test.p < 0.05, same = !test && Math.abs(diff) < 0.01 - EPS;   // a difference of exactly one point is not under it, whatever the float noise
+  var verdict = test ? (sig ? (diff > 0 ? "Newer cohorts retain better" : "Newer cohorts retain worse") : "No clear difference between newer and older cohorts")
+    : (same ? "Newer and older cohorts look about the same" : (diff > 0 ? "Newer cohorts look better" : "Newer cohorts look worse") + " (no significance test for this data)");
+  return { period: P, older: o, newer: nw, diff: diff, test: test, best: sorted[0], worst: sorted[sorted.length - 1], cohortsCompared: at.length, middleLeftOut: at.length - 2 * h,
+    significant: sig, verdict: verdict, diffText: ptsDiff(diff, test ? null : same, sig || (!test && !same)), pText: test ? pText(test.p) : null,
+    bestRateText: ends[0], worstRateText: ends[1] };
 }
 
 function analyse(parsed, opts) {
@@ -521,10 +585,20 @@ function analyse(parsed, opts) {
   var flatPts = isFinite(opts.flatPts) && opts.flatPts > 0 ? +opts.flatPts : FLAT_PTS_DEFAULT;
   var cohorts = (parsed.cohorts || []).filter(function (c) { return c.values.length >= 1; });
   var base = { ok: false, measure: measure, cohortCount: cohorts.length };
+  var stop = function (code, message, hint) { base.error = code; base.message = message; base.hint = hint; return base; };
+  if (parsed.tooLong) return stop("too_long", "The data runs over " + fmtAmt(parsed.tooLong.periods) + " " + parsed.tooLong.word + "s, from " + parsed.tooLong.from + " to " + parsed.tooLong.to + ", and this tool reads up to " + MAX_PERIODS + ".", "Check the dates and the as-of date for a slip.");
   if (!cohorts.length) { base.error = "no_rows"; return base; }
+  if (cohorts.length > MAX_PERIODS) return stop("too_long", "There are " + fmtAmt(cohorts.length) + " cohorts, and this tool reads up to " + MAX_PERIODS + ".", "Group them into longer periods, or leave the oldest out.");
+  var longC = cohorts.filter(function (c) { return c.values.length > MAX_PERIODS + 1; })[0];
+  if (longC) return stop("too_long", "Cohort \"" + longC.label + "\" has " + fmtAmt(longC.values.length - 1) + " later periods, and this tool reads up to " + MAX_PERIODS + ".", "Group them into longer periods.");
+  var bigC = cohorts.filter(function (c) { return !(c.size <= MAX_FIGURE) || c.values.some(function (v) { return !(v <= MAX_FIGURE); }); })[0];
+  if (bigC) return stop("too_big", "Cohort \"" + bigC.label + "\" has a figure over " + fmtAmt(MAX_FIGURE) + ", the largest this tool reads.", "Check it for a slip, or give the amounts in thousands.");
+  var wildC = cohorts.filter(function (c) { return c.values.some(function (v) { return !(v / c.size <= MAX_RATE); }); })[0];
+  if (wildC) return stop("off_scale", "Cohort \"" + wildC.label + "\" grows to more than " + fmtAmt(MAX_RATE) + " times its starting size. That is a slip in the data, not a curve.", "Check its first period: retention is measured against it.");
   if (!cohorts.some(function (c) { return c.values.length >= 2; })) { base.error = "one_period"; return base; }
 
   var ch = chain(cohorts), S = ch.S, last = lastReliable(ch.n);
+  if (S.some(function (v) { return v !== null && !(v <= MAX_RATE); })) return stop("off_scale", "The average curve grows to more than " + fmtAmt(MAX_RATE) + " times its start. That is a slip in the data, not a curve.", "Check each cohort's first period: retention is measured against it.");
   var weighted = parsed.weighted !== false;
   // A log gives an activity curve, where customers can come back: Greenwood's band is for survival.
   var isLog = parsed.source === "events";
@@ -561,20 +635,20 @@ function analyse(parsed, opts) {
   if (!weighted) findings.push({ level: "info", id: "unweighted", text: "No cohort sizes were given, so every cohort counts equally. Add a size column (headed \"size\") to weight large cohorts more than small ones." });
   if (parsed.gaps) findings.push({ level: "warn", id: "gaps", text: parsed.gaps + " row" + (parsed.gaps === 1 ? " has" : "s have") + " a blank cell followed by more numbers. The tool reads a blank as \"not reached yet\", so everything after the first blank in those rows was ignored." });
   if (parsed.skipped) findings.push({ level: "info", id: "skipped", text: parsed.skipped + " row" + (parsed.skipped === 1 ? " was" : "s were") + " left out because they could not be read as a cohort with a starting size." });
-  if (parsed.unreadable) findings.push({ level: "info", id: "unreadable", text: parsed.unreadable + " customer row" + (parsed.unreadable === 1 ? "" : "s") + " had a start or end date that could not be read, and " + (parsed.unreadable === 1 ? "was" : "were") + " left out. Dates are read as YYYY-MM-DD, YYYY-MM or MM/DD/YYYY." });
+  if (parsed.unreadable) findings.push({ level: "info", id: "unreadable", text: parsed.unreadable + " customer row" + (parsed.unreadable === 1 ? "" : "s") + " had a start or end date that could not be read, and " + (parsed.unreadable === 1 ? "was" : "were") + " left out. Dates are read as YYYY-MM-DD, YYYY-MM or MM/DD/YYYY, for the years 1900 to 2199." });
   if (parsed.endBeforeStart) findings.push({ level: "warn", id: "end-before-start", text: parsed.endBeforeStart + " customer" + (parsed.endBeforeStart === 1 ? " ends" : "s end") + " before they start, and " + (parsed.endBeforeStart === 1 ? "was" : "were") + " left out. Check whether the two date columns are swapped." });
   var totalStart = cohorts.reduce(function (t, c) { return t + c.size; }, 0);
-  if (measure === "customers" && weighted && totalStart < 50) findings.push({ level: "warn", id: "small", text: "There are only " + Math.round(totalStart) + " customers in total. With numbers this small, one customer moves a cohort's retention by several points, so read the shape of the curve rather than the exact percentages." });
+  if (measure === "customers" && weighted && totalStart < 50) findings.push({ level: "warn", id: "small", text: "There are only " + fmtAmt(totalStart) + " customers in total. With numbers this small, one customer moves a cohort's retention by several points, so read the shape of the curve rather than the exact percentages." });
   if (last < 3) findings.push({ level: "warn", id: "thin", text: "Only " + (last + 1) + " period" + (last === 0 ? " has" : "s have") + " data from at least " + MIN_COHORTS + " cohorts. The curve is shown, but it is too short to say whether it levels off." });
   if (ch.n[ch.n.length - 1] < MIN_COHORTS && ch.n.length - 1 > last) findings.push({ level: "info", id: "tail", text: "Periods " + (last + 1) + " to " + (ch.n.length - 1) + " come from fewer than " + MIN_COHORTS + " cohorts. They are drawn dashed and are not used to judge where the curve levels off." });
   if (last >= FLAT_MIN_AFTER + 1 && !flat) {
     var mv = breakingMove(S, last, flatPts);
     findings.push({ level: "warn", id: "not-flat", text: mv
-      ? "The curve has not levelled off within the data: from period " + mv.from + " to period " + mv.to + " it " + (mv.down ? "falls " : "rises ") + mv.pts.toFixed(1) + " points of the starting cohort, against a threshold of " + ptsText(flatPts) + "." +
+      ? "The curve has not levelled off within the data: from period " + mv.from + " to period " + mv.to + " it " + (mv.down ? "falls " : "rises ") + atLeastText(mv.pts, flatPts) + " points of the starting cohort, against a threshold of " + ptsText(flatPts) + "." +
         (mv.down ? "" : " The level it settles at is not known yet.")
       : "The curve has not levelled off within the data." });
   }
-  if (cmp && cmp.test && cmp.test.p < 0.05) findings.push({ level: cmp.diff > 0 ? "info" : "warn", id: "trend", text: "Newer cohorts retain " + (cmp.diff > 0 ? "better" : "worse") + " than older ones at period " + cmp.period + ": " + Math.round(cmp.newer.rate * 100) + "% against " + Math.round(cmp.older.rate * 100) + "% (p = " + cmp.test.p.toFixed(3) + "). " + (cmp.diff > 0 ? "Something that changed between them is working. Find out what it was before it gets undone." : "Find out what changed between them: the channel, the customer, the product or the onboarding.") });
+  if (cmp && cmp.significant) findings.push({ level: cmp.diff > 0 ? "info" : "warn", id: "trend", text: "Newer cohorts retain " + (cmp.diff > 0 ? "better" : "worse") + " than older ones at period " + cmp.period + ": " + ratePair(cmp.newer.rate, cmp.older.rate).join(" against ") + " (" + cmp.pText + "). " + (cmp.diff > 0 ? "Something that changed between them is working. Find out what it was before it gets undone." : "Find out what changed between them: the channel, the customer, the product or the onboarding.") });
   if (measure === "revenue" && S[last] > 1 && isLog) findings.push({ level: "info", id: "nrr-over-100", text: "Revenue in the average cohort ends above where it started: what the customers who stayed pay has grown by more than what the customers who left paid, over the first " + last + " periods." });
   else if (measure === "revenue" && S[last] > 1) findings.push({ level: "info", id: "nrr-over-100", text: "Revenue in the average cohort ends above where it started: expansion outweighs churn and contraction over the first " + last + " periods." });
 
@@ -636,7 +710,7 @@ function logFindings(p, measure) {
   if (p.notDone) f.push({ level: "info", id: "not-done", text: rowsT(p.notDone) + " with a status of " + p.notDoneWords.slice(0, 4).map(function (x) { return "\"" + x + "\""; }).join(", ") + (p.notDoneWords.length > 4 ? " and others" : "") + " " + was(p.notDone) + " left out: a failed, refunded, void or pending payment is not a customer paying." });
   if (p.negative) f.push({ level: "warn", id: "negative", text: rowsT(p.negative) + " with a negative amount (refunds or credits) " + was(p.negative) + " left out, so revenue in the " + w + "s they fall in reads a little high. Net them into the original payments to count them." });
   if (p.noCustomer) f.push({ level: "info", id: "no-customer", text: rowsT(p.noCustomer) + " had no customer and " + was(p.noCustomer) + " left out." });
-  if (p.unreadable) f.push({ level: "info", id: "unreadable", text: rowsT(p.unreadable) + " had a date" + (measure === "revenue" ? " or an amount" : "") + " that could not be read, and " + was(p.unreadable) + " left out. Dates are read as YYYY-MM-DD, YYYY-MM or MM/DD/YYYY." });
+  if (p.unreadable) f.push({ level: "info", id: "unreadable", text: rowsT(p.unreadable) + " had a date" + (measure === "revenue" ? " or an amount" : "") + " that could not be read, and " + was(p.unreadable) + " left out. Dates are read as YYYY-MM-DD, YYYY-MM or MM/DD/YYYY, for the years 1900 to 2199." });
   if (p.noAmount) f.push({ level: "info", id: "no-amount", text: rowsT(p.noAmount) + " had no amount and " + was(p.noAmount) + " left out of revenue." });
   if (p.afterAsOf) f.push({ level: "info", id: "after-as-of", text: rowsT(p.afterAsOf) + " dated after the as-of date (" + p.asOf + ") " + was(p.afterAsOf) + " left out." });
   if (p.partial) f.push({ level: "info", id: "partial", text: (p.partial.customers ? p.partial.customers + " customer" + (p.partial.customers === 1 ? " whose first row is in " + p.partial.label + " is" : "s whose first row is in " + p.partial.label + " are") + " left out, and so is " + p.partial.label + " for every cohort"
@@ -714,17 +788,17 @@ function isNum(v) { return typeof v === "number" && isFinite(v); }
 function isObj(v) { return !!v && typeof v === "object" && !Array.isArray(v); }
 function checkFields(c, allowed, where) {
   Object.keys(c).forEach(function (k) {
-    if (allowed.indexOf(k) < 0) throw inputError(where + "Unknown field \"" + k + "\".", "Allowed: " + allowed.join(", ") + ".");
+    if (allowed.indexOf(k) < 0) throw inputError(where + "Unknown field \"" + clean(k, 60) + "\".", "Allowed: " + allowed.join(", ") + ".");
   });
 }
 function readText(v, where, name) {
   if (v == null) return null;
-  if (typeof v !== "string") throw inputError(where + "\"" + name + "\" must be text (got " + JSON.stringify(v) + ").");
-  return v.trim().slice(0, 120) || null;
+  if (typeof v !== "string") throw inputError(where + "\"" + name + "\" must be text (got " + got(v) + ").");
+  return clean(v) || null;
 }
 function oneOf(v, allowed, name, dflt) {
   if (v == null) return dflt;
-  if (allowed.indexOf(v) < 0) throw inputError("\"" + name + "\" must be one of " + allowed.map(function (a) { return "\"" + a + "\""; }).join(", ") + " (got " + JSON.stringify(v) + ").");
+  if (allowed.indexOf(v) < 0) throw inputError("\"" + name + "\" must be one of " + allowed.map(function (a) { return "\"" + a + "\""; }).join(", ") + " (got " + got(v) + ").");
   return v;
 }
 function overSize(c) { return c.values.some(function (v) { return v > c.size + 1e-9; }); }
@@ -733,17 +807,20 @@ function overSize(c) { return c.values.some(function (v) { return v > c.size + 1
 function readCohorts(list, unit, measure) {
   if (!Array.isArray(list)) throw inputError("\"cohorts\" must be a list of cohorts, oldest first.", "Each cohort: {\"label\": \"2026-01\", \"values\": [120, 84, 70]}.");
   if (!list.length) throw inputError("\"cohorts\" is empty.", "Give at least one cohort with a starting size and one later period.");
+  if (list.length > MAX_PERIODS) throw inputError("\"cohorts\" has " + fmtAmt(list.length) + " cohorts; this engine reads up to " + MAX_PERIODS + ".", "Group them into longer periods, or leave the oldest out.");
   var sized = 0, out = [];
   list.forEach(function (c, i) {
     var where = "cohorts[" + i + "]: ";
-    if (!isObj(c)) throw inputError(where + "each cohort must be a JSON object (got " + JSON.stringify(c) + ").");
+    if (!isObj(c)) throw inputError(where + "each cohort must be a JSON object (got " + got(c) + ").");
     checkFields(c, COHORT_FIELDS, where);
     var label = readText(c.label, where, "label") || "Cohort " + (i + 1);
     where = "cohorts[" + i + "] (" + label + "): ";
     if (!Array.isArray(c.values) || !c.values.length) throw inputError(where + "\"values\" must be a list of numbers, period 0 first.");
+    if (c.values.length > MAX_PERIODS + 1) throw inputError(where + "\"values\" has " + fmtAmt(c.values.length - 1) + " later periods; this engine reads up to " + MAX_PERIODS + ".", "Group them into longer periods.");
     c.values.forEach(function (v, k) {
-      if (!isNum(v)) throw inputError(where + "period " + k + " must be a number (got " + JSON.stringify(v) + ").", "Leave off periods the cohort has not reached yet; do not fill them with blanks or text.");
-      if (v < 0) throw inputError(where + "period " + k + " must be 0 or more (got " + v + ").");
+      if (!isNum(v)) throw inputError(where + "period " + k + " must be a number (got " + got(v) + ").", "Leave off periods the cohort has not reached yet; do not fill them with blanks or text.");
+      if (v < 0) throw inputError(where + "period " + k + " must be 0 or more (got " + got(v) + ").");
+      if (v > MAX_FIGURE) throw inputError(where + "period " + k + " is over " + fmtAmt(MAX_FIGURE) + ", the largest figure this engine reads.", "Check it for a slip, or give the amounts in thousands.");
       if (measure === "customers" && unit === "count" && Math.floor(v) !== v) throw inputError(where + "period " + k + " must be a whole number of customers (got " + v + ").", "For revenue, set \"measure\": \"revenue\".");
     });
     var vals = c.values.slice(), size, weighted = true;
@@ -760,7 +837,8 @@ function readCohorts(list, unit, measure) {
         if (v > 100) throw inputError(where + "period " + k + " is " + v + "%, above the 100% the cohort started with.", "Customer retention cannot go above 100%. If this is revenue, set \"measure\": \"revenue\".");
       });
       if (c.size != null) {
-        if (!isNum(c.size) || c.size <= 0) throw inputError(where + "\"size\" must be a number above 0 (got " + JSON.stringify(c.size) + ").");
+        if (!isNum(c.size) || c.size <= 0) throw inputError(where + "\"size\" must be a number above 0 (got " + got(c.size) + ").");
+        if (c.size > MAX_FIGURE) throw inputError(where + "\"size\" is over " + fmtAmt(MAX_FIGURE) + ", the largest figure this engine reads.");
         if (measure === "customers" && Math.floor(c.size) !== c.size) throw inputError(where + "\"size\" must be a whole number of customers (got " + c.size + ").");
         size = c.size; sized++;
       } else { size = 100; weighted = false; }
@@ -781,7 +859,7 @@ function readTableText(text, unit, measure) {
   if (p.gaps) throw inputError("table: " + p.gaps + " row" + (p.gaps === 1 ? " has" : "s have") + " a blank cell followed by more numbers.", "A blank means \"not reached yet\", so nothing can follow it in the same row.");
   if (!p.cohorts.length) throw inputError("table: no cohorts could be read.");
   if (measure === "customers") p.cohorts.forEach(function (c) {
-    if (c.overStated || overSize(c)) throw inputError("table: cohort " + c.label + " has more customers in a period than it started with" + (c.overStated ? " (a count above its size column)" : "") + ".", "A cohort cannot keep more customers than it started with. If this is revenue, set \"measure\": \"revenue\".");
+    if (c.overStated || overSize(c)) throw inputError("table: cohort \"" + c.label + "\" has more customers in a period than it started with" + (c.overStated ? " (a count above its size column)" : "") + ".", "A cohort cannot keep more customers than it started with. If this is revenue, set \"measure\": \"revenue\".");
   });
   return p;
 }
@@ -792,23 +870,23 @@ function readCustomerList(list, asOf) {
   var asOfD = null;
   if (asOf != null) {
     asOfD = typeof asOf === "string" ? parseDate(asOf) : undefined;
-    if (!asOfD) throw inputError("\"asOf\" must be a date such as \"2026-04-30\" (got " + JSON.stringify(asOf) + ").");
+    if (!asOfD) throw inputError("\"asOf\" must be a date such as \"2026-04-30\" (got " + got(asOf) + ").");
   }
   var rows = ["start,end"];
   list.forEach(function (c, i) {
     var where = "customers[" + i + "]: ";
-    if (!isObj(c)) throw inputError(where + "each customer must be a JSON object (got " + JSON.stringify(c) + ").");
+    if (!isObj(c)) throw inputError(where + "each customer must be a JSON object (got " + got(c) + ").");
     checkFields(c, CUSTOMER_FIELDS, where);
     if (c.id != null && typeof c.id !== "string" && !isNum(c.id)) throw inputError(where + "\"id\" must be text or a number.");
     var s = typeof c.start === "string" ? parseDate(c.start) : undefined;
-    if (!s) throw inputError(where + "\"start\" must be a date such as \"2026-01-14\" (got " + JSON.stringify(c.start) + ").", "Dates are read as YYYY-MM-DD, YYYY-MM or MM/DD/YYYY.");
+    if (!s) throw inputError(where + "\"start\" must be a date such as \"2026-01-14\" (got " + got(c.start) + ").", "Dates are read as YYYY-MM-DD, YYYY-MM or MM/DD/YYYY, for the years 1900 to 2199.");
     var e = null;
     if (c.end != null && c.end !== "") {
       e = typeof c.end === "string" ? parseDate(c.end) : undefined;
-      if (!e) throw inputError(where + "\"end\" must be a date or null (got " + JSON.stringify(c.end) + ").", "Leave \"end\" out, or set it to null, for a customer who has not left.");
-      if (e.t < s.t) throw inputError(where + "ends (" + c.end.trim() + ") before it starts (" + c.start.trim() + ").", "Check whether start and end are swapped.");
+      if (!e) throw inputError(where + "\"end\" must be a date or null (got " + got(c.end) + ").", "Leave \"end\" out, or set it to null, for a customer who has not left.");
+      if (e.t < s.t) throw inputError(where + "ends (" + clean(c.end, 40) + ") before it starts (" + clean(c.start, 40) + ").", "Check whether start and end are swapped.");
     }
-    if (asOfD && s.t > asOfD.t) throw inputError(where + "starts (" + c.start.trim() + ") after \"asOf\" (" + asOf.trim() + ").", "Move \"asOf\" later, or leave this customer out.");
+    if (asOfD && s.t > asOfD.t) throw inputError(where + "starts (" + clean(c.start, 40) + ") after \"asOf\" (" + clean(asOf, 40) + ").", "Move \"asOf\" later, or leave this customer out.");
     rows.push(c.start.trim() + "," + (e ? c.end.trim() : ""));
   });
   return parseCustomers(rows.join("\n"), { asOf: asOfD ? asOf.trim() : undefined });
@@ -822,24 +900,26 @@ function readEventList(list, measure, period, asOf) {
   var rows = ["customer,date" + (measure === "revenue" ? ",amount" : "")];
   list.forEach(function (x, i) {
     var where = "events[" + i + "]: ";
-    if (!isObj(x)) throw inputError(where + "each event must be a JSON object (got " + JSON.stringify(x) + ").");
+    if (!isObj(x)) throw inputError(where + "each event must be a JSON object (got " + got(x) + ").");
     checkFields(x, EVENT_FIELDS, where);
-    if (!(typeof x.customer === "string" && x.customer.trim()) && !isNum(x.customer)) throw inputError(where + "\"customer\" must be text or a number that names the customer (got " + JSON.stringify(x.customer) + ").");
-    if (/[,"\n\r]/.test(String(x.customer))) throw inputError(where + "\"customer\" cannot contain a comma, a quote or a line break (got " + JSON.stringify(x.customer) + ").");
-    if (typeof x.date !== "string" || !parseDate(x.date)) throw inputError(where + "\"date\" must be a date such as \"2026-01-14\" (got " + JSON.stringify(x.date) + ").", "Dates are read as YYYY-MM-DD, YYYY-MM or MM/DD/YYYY.");
+    if (!(typeof x.customer === "string" && x.customer.trim()) && !isNum(x.customer)) throw inputError(where + "\"customer\" must be text or a number that names the customer (got " + got(x.customer) + ").");
+    if (/[,"\n\r]/.test(String(x.customer))) throw inputError(where + "\"customer\" cannot contain a comma, a quote or a line break (got " + got(x.customer) + ").");
+    if (typeof x.date !== "string" || !parseDate(x.date)) throw inputError(where + "\"date\" must be a date such as \"2026-01-14\" (got " + got(x.date) + ").", "Dates are read as YYYY-MM-DD, YYYY-MM or MM/DD/YYYY, for the years 1900 to 2199.");
     if (measure === "revenue") {
-      if (!isNum(x.amount)) throw inputError(where + "\"amount\" must be a number for revenue (got " + JSON.stringify(x.amount) + ").");
-      if (x.amount < 0) throw inputError(where + "\"amount\" is " + x.amount + ". Refunds and credits are not read.", "Net a refund into the payment it refunds, or leave it out.");
-    } else if (x.amount != null && !isNum(x.amount)) throw inputError(where + "\"amount\" must be a number when given (got " + JSON.stringify(x.amount) + ").");
+      if (!isNum(x.amount)) throw inputError(where + "\"amount\" must be a number for revenue (got " + got(x.amount) + ").");
+      if (x.amount < 0) throw inputError(where + "\"amount\" is " + got(x.amount) + ". Refunds and credits are not read.", "Net a refund into the payment it refunds, or leave it out.");
+      if (x.amount > MAX_FIGURE) throw inputError(where + "\"amount\" is over " + fmtAmt(MAX_FIGURE) + ", the largest figure this engine reads.");
+    } else if (x.amount != null && !isNum(x.amount)) throw inputError(where + "\"amount\" must be a number when given (got " + got(x.amount) + ").");
     rows.push(String(x.customer).trim() + "," + x.date.trim() + (measure === "revenue" ? "," + x.amount : ""));
   });
   return readLog(rows.join("\n"), measure, period, asOf);
 }
 function readLog(text, measure, period, asOf) {
   if (typeof text !== "string" || !text.trim()) throw inputError("\"log\" must be the log as text (CSV or tab-separated): one row per payment or activity, with a customer and a date" + (measure === "revenue" ? " and an amount" : "") + ".");
-  if (asOf != null && (typeof asOf !== "string" || !parseDate(asOf))) throw inputError("\"asOf\" must be a date such as \"2026-04-30\" (got " + JSON.stringify(asOf) + ").");
+  if (asOf != null && (typeof asOf !== "string" || !parseDate(asOf))) throw inputError("\"asOf\" must be a date such as \"2026-04-30\" (got " + got(asOf) + ").");
   var p = parseEvents(text, { measure: measure, period: period, asOf: asOf });
   if (p.noAmountColumn) throw inputError("log: revenue needs an amount column, and none was found.", "Head it amount, total or revenue, or put it third after the customer and the date.");
+  if (p.tooLong) return p;   // analyse() says so, in the words the page uses too
   var bad = [["unreadable", "had a date" + (measure === "revenue" ? " or an amount" : "") + " that could not be read"], ["noCustomer", "had no customer"], ["noAmount", "had no amount"], ["negative", "had a negative amount (refunds are not read)"]];
   bad.forEach(function (b) { if (p[b[0]]) throw inputError("log: " + p[b[0]] + " row" + (p[b[0]] === 1 ? "" : "s") + " " + b[1] + ".", "Fix or remove them: this reader refuses rows the browser tool would leave out."); });
   if (!p.used) throw inputError("log: no rows on or before the as-of date could be read.");
@@ -885,16 +965,20 @@ function layerReadout(r) {
     (z.newCohort ? "; the " + z.label + " cohort brings the other " + fmtAmt(z.fromNew) + "." : ". No new cohort started in it."));
   var a = P[1];
   if (a.earlierShare !== null && z.earlierShare !== null && n > 2) {
-    var d = Math.round((z.earlierShare - a.earlierShare) * 100);
+    var d = parseFloat(fmtPct(z.earlierShare)) - parseFloat(fmtPct(a.earlierShare));   // as printed, so "rose" never joins two equal figures
     out.push("The share from earlier cohorts " + (d > 0 ? "rose from " : d < 0 ? "fell from " : "stayed at about ") + fmtPct(a.earlierShare) + (d ? " in " + a.label + " to " + fmtPct(z.earlierShare) + " in " + z.label : " from " + a.label + " to " + z.label) + ".");
   }
   var span = P.slice(1), net = 0, added = 0, a0 = P[0];
   span.forEach(function (x) { net += x.earlierChange; added += x.fromNew; });
   // Customers a period on average: whole numbers from 10 up, one decimal below, so a small model still reads.
-  var avg = function (v) { var x = Math.abs(v) / span.length; return what !== "customers" ? fmtAmt(x) : x >= 10 ? fmtAmt(Math.round(x)) : String(Math.round(x * 10) / 10); };
-  out.push("From " + a0.label + " to " + z.label + " the total " + (z.total > a0.total ? "grew from " + fmtAmt(a0.total) + " to " : z.total < a0.total ? "shrank from " + fmtAmt(a0.total) + " to " : "held at ") + fmtAmt(z.total) +
-    ": new cohorts added " + fmtAmt(added) + " and earlier cohorts " + (net < 0 ? "lost a net " : "gained a net ") + fmtAmt(Math.abs(net)) + ". That is " + (what === "customers" ? "about " : "") +
-    avg(added) + " a " + w + " in and " + avg(net) + " a " + w + " " + (net < 0 ? "out" : "added by earlier cohorts") + ", on average.");
+  var avg = function (v) {
+    var x = Math.abs(v) / span.length, t = what !== "customers" ? fmtAmt(x) : x >= 10 ? fmtAmt(Math.round(x)) : String(Math.round(x * 10) / 10);
+    return t === "0" && x > 0 ? (what !== "customers" ? "under 0.01" : "under 0.1") : t;
+  };
+  var t0 = fmtAmt(a0.total), tz = fmtAmt(z.total), netR = Math.round(net * 100) / 100;   // judged as printed
+  out.push("From " + a0.label + " to " + z.label + " the total " + (t0 === tz ? "held at " : z.total > a0.total ? "grew from " + t0 + " to " : "shrank from " + t0 + " to ") + tz +
+    ": new cohorts added " + fmtAmt(added) + " and earlier cohorts " + (netR < 0 ? "lost a net " + fmtAmt(-netR) : netR > 0 ? "gained a net " + fmtAmt(netR) : "neither gained nor lost") + ". That is " + (what === "customers" ? "about " : "") +
+    avg(added) + " a " + w + " in" + (netR ? " and " + avg(net) + " a " + w + " " + (netR < 0 ? "out" : "added by earlier cohorts") : "") + ", on average.");
   if (L.cut) out.push("The table goes on past " + z.label + ", but it has no cohort after it, so the split stops at " + z.label + ": what new cohorts brought in later is not in the table.");
   out.push("In AAJ's view, growth compounds when the layer from earlier cohorts keeps growing. When each " + w + "'s total leans on that " + w + "'s new cohort, growth stops when acquisition does.");
 }
@@ -919,12 +1003,12 @@ function run(cfg) {
   } else if (cfg.asOf != null) throw inputError("\"asOf\" is only for a customer list or a log.");
   var flatPts = FLAT_PTS_DEFAULT;
   if (cfg.flatPts != null) {
-    if (!isNum(cfg.flatPts) || cfg.flatPts <= 0 || cfg.flatPts >= 100) throw inputError("\"flatPts\" must be a number of percentage points above 0 and below 100 (got " + JSON.stringify(cfg.flatPts) + ").", "2 means a period that moves less than 2 points of the starting cohort counts as flat.");
+    if (!isNum(cfg.flatPts) || cfg.flatPts < 0.01 || cfg.flatPts >= 100) throw inputError("\"flatPts\" must be a number of percentage points from 0.01 to under 100 (got " + got(cfg.flatPts) + ").", "2 means a period that moves less than 2 points of the starting cohort counts as flat.");
     flatPts = cfg.flatPts;
   }
   var opts = { measure: measure, flatPts: flatPts };
   if (cfg.comparePeriod != null) {
-    if (!isNum(cfg.comparePeriod) || cfg.comparePeriod < 1 || Math.floor(cfg.comparePeriod) !== cfg.comparePeriod) throw inputError("\"comparePeriod\" must be a whole number, 1 or more (got " + JSON.stringify(cfg.comparePeriod) + ").");
+    if (!isNum(cfg.comparePeriod) || cfg.comparePeriod < 1 || cfg.comparePeriod > MAX_PERIODS || Math.floor(cfg.comparePeriod) !== cfg.comparePeriod) throw inputError("\"comparePeriod\" must be a whole number from 1 to " + MAX_PERIODS + " (got " + got(cfg.comparePeriod) + ").");
     opts.comparePeriod = cfg.comparePeriod;
   }
   var parsed = source === "cohorts" ? readCohorts(cfg.cohorts, unit, measure)
@@ -934,6 +1018,7 @@ function run(cfg) {
     : readLog(cfg.log, measure, word, cfg.asOf);
   var r = analyse(parsed, opts);
   if (!r.ok) {
+    if (r.message) throw inputError((source === "cohorts" ? "" : source + ": ") + r.message, r.hint);
     if (r.error === "no_rows") throw inputError(source === "customers" ? "No customer started on or before \"asOf\"." : "No cohorts could be read.");
     throw inputError("Every cohort has only period 0, its starting size.", "Add at least one later " + word + " to draw a curve.");
   }
@@ -980,18 +1065,16 @@ function render(r) {
     const band = r.band ? (r.band[k] && k <= r.lastReliable && k > 0 ? fmtPct(r.band[k].lo, 1) + ' to ' + fmtPct(r.band[k].hi, 1) : '').padEnd(16) : '';
     L.push('  ' + String(k).padStart(7) + '  ' + fmtPct(v, 1).padStart(7) + '   ' + band + String(r.cohortsAt[k]).padStart(7) + (k > r.lastReliable ? '   fewer than ' + r.rules.MIN_COHORTS + ' cohorts' : '') + (r.flattening && k === r.flattening.period ? '   levels off from here' : ''));
   });
-  if (r.flattening) L.push('  Levels off at about ' + fmtPct(r.flattening.level) + ' from ' + w + ' ' + r.flattening.period + ' (the average of ' + w + 's ' + r.flattening.period + ' to ' + r.lastReliable + ', judged over ' + r.flattening.judgedOver + ' later ' + w + 's).');
+  if (r.flattening) L.push('  Levels off at about ' + fmtPct(r.flattening.level) + ' from ' + w + ' ' + r.flattening.period + ' (the average of ' + w + 's ' + r.flattening.period + ' to ' + r.lastReliable + ', judged over ' + r.flattening.judgedOver + ' later ' + w + 's; the largest move between them is ' + r.flattening.maxMoveText + ' points).');
   L.push('');
   const c = r.compare;
   if (c) {
     L.push('Newer against older cohorts, at ' + w + ' ' + c.period);
     L.push('  ' + ('Older ' + c.older.cohorts + ' (' + c.older.from + ' to ' + c.older.to + '):').padEnd(36) + fmtPct(c.older.rate, 1).padStart(7) + '   pooled, ' + Math.round(c.older.size).toLocaleString('en-US') + ' at start');
     L.push('  ' + ('Newer ' + c.newer.cohorts + ' (' + c.newer.from + ' to ' + c.newer.to + '):').padEnd(36) + fmtPct(c.newer.rate, 1).padStart(7) + '   pooled, ' + Math.round(c.newer.size).toLocaleString('en-US') + ' at start');
-    const verdict = c.test ? (c.test.p < 0.05 ? (c.diff > 0 ? 'Newer cohorts retain better' : 'Newer cohorts retain worse') : 'No clear difference between newer and older cohorts')
-      : (Math.abs(c.diff) < 0.01 ? 'Newer and older cohorts look about the same' : (c.diff > 0 ? 'Newer cohorts look better' : 'Newer cohorts look worse') + ' (no significance test for this data)');
-    L.push('  ' + verdict + '.');
-    L.push('  Difference ' + (c.diff >= 0 ? '+' : '') + (c.diff * 100).toFixed(1) + ' points' + (c.test ? ' (p = ' + c.test.p.toFixed(3) + ')' : '') + '. ' +
-      'Best cohort at ' + w + ' ' + c.period + ': ' + c.best.label + ' (' + fmtPct(c.best.rate) + '); weakest: ' + c.worst.label + ' (' + fmtPct(c.worst.rate) + ').' +
+    L.push('  ' + c.verdict + '.');
+    L.push('  Difference ' + c.diffText + ' points' + (c.pText ? ' (' + c.pText + ')' : '') + '. ' +
+      'Best cohort at ' + w + ' ' + c.period + ': ' + c.best.label + ' (' + c.bestRateText + '); weakest: ' + c.worst.label + ' (' + c.worstRateText + ').' +
       (c.middleLeftOut ? ' The middle cohort is left out so the halves are equal.' : ''));
   } else {
     L.push('Newer against older cohorts');
@@ -1067,24 +1150,29 @@ function main() {
   // A mistyped argument stops the run. It never falls back to the worked example.
   const stray = argv.filter((a) => a !== '--demo' && !/^--input=/.test(a) && !isJson(a));
   if (stray.length) {
-    console.error('error: Unrecognised argument: ' + stray[0] + '\n       Give your config as one JSON argument or with --input=file.json.\n\nRun --help for the schema, or --demo for a worked example.');
+    console.error('error: ' + (stray[0].trim() ? 'Unrecognised argument: ' + clean(stray[0], 80) : 'The argument is empty.') + '\n       Give your config as one JSON argument or with --input=file.json.\n\nRun --help for the schema, or --demo for a worked example.');
+    process.exit(1);
+  }
+  const files = argv.filter((a) => /^--input=/.test(a)), inlines = argv.filter(isJson), demo = argv.includes('--demo');
+  // One input a run. A second one used to be dropped without a word.
+  if (files.length + inlines.length + (demo ? 1 : 0) > 1) {
+    console.error('error: Give one input: --demo, --input=file.json, or one JSON argument.\n       A shell splits JSON at its spaces unless the whole of it sits inside single quotes.\n\nRun --help for the schema, or --demo for a worked example.');
     process.exit(1);
   }
   let cfg;
-  const file = argv.map((a) => a.match(/^--input=(.*)$/)).filter(Boolean)[0];
-  const inline = argv.filter(isJson)[0];
-  if (file) {
+  if (files.length) {
+    const path = files[0].slice('--input='.length);
     let text;
-    try { text = require('fs').readFileSync(file[1], 'utf8'); }
-    catch (e) { console.error('error: Could not read the file ' + file[1] + '.'); process.exit(1); }
+    try { text = require('fs').readFileSync(path, 'utf8'); }
+    catch (e) { console.error('error: Could not read the file ' + clean(path, 200) + '.'); process.exit(1); }
     try { cfg = JSON.parse(text); }
-    catch (e) { console.error('error: ' + file[1] + ' is not valid JSON. Run --help for the schema.'); process.exit(1); }
-  } else if (inline) {
-    try { cfg = JSON.parse(inline); }
+    catch (e) { console.error('error: ' + clean(path, 200) + ' is not valid JSON. Run --help for the schema.'); process.exit(1); }
+  } else if (inlines.length) {
+    try { cfg = JSON.parse(inlines[0]); }
     catch (e) { console.error('error: Invalid JSON. Run --help for the schema.'); process.exit(1); }
   } else {
     cfg = DEMO;
-    console.log('(no config - demo: Example Co., a fictional company, with invented numbers)\n');
+    console.log('(' + (demo ? 'demo' : 'no config - demo') + ': Example Co., a fictional company, with invented numbers)\n');
   }
   try { console.log(render(run(cfg))); }
   catch (e) {
@@ -1098,5 +1186,5 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { run, describe, render, analyse, parseTable, parseCustomers, parseEvents, parseDate, chain, flattening, compareCohorts, sampleTable, sampleLog, mulberry32, fmtPct,
+module.exports = { clean, got, pText, ptsDiff, ratePair, underText, atLeastText, MAX_PERIODS, MAX_FIGURE, MAX_RATE, LABEL_MAX, run, describe, render, analyse, parseTable, parseCustomers, parseEvents, parseDate, chain, flattening, compareCohorts, sampleTable, sampleLog, mulberry32, fmtPct,
   periodIndex, periodLabel, layerCake, fmtAmt, SOURCES, RULES, MIN_COHORTS, FLAT_PTS_DEFAULT, FLAT_MIN_AFTER, MILESTONES, DEMO };
