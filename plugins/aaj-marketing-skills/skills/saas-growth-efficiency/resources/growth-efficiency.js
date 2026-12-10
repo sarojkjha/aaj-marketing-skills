@@ -6,8 +6,11 @@
  * The efficiency numbers investors and boards ask about - magic number, burn
  * multiple, quick ratio, Rule of 40 and CAC payback - from figures a founder
  * already has, each read against what its own source wrote, with the source
- * linked, and what it would take to reach each source's line. Give one quarter,
- * or a table of 2 to 12 quarters for the trend. AAJ adds no thresholds of its
+ * linked, and what it would take to reach each source's line. With the ARR a
+ * quarter started on, it adds net and gross revenue retention for the quarter.
+ * The Rule of 40 can be given as two rates or worked out from amounts, and is
+ * split into its two halves. Give one quarter, or a table of 2 to 12 quarters
+ * for the trend. AAJ adds no thresholds of its
  * own; where the popular version of a rule differs from the original (the 0.75
  * magic number, the five-band burn multiple table), the engine uses the
  * original's text.
@@ -32,6 +35,7 @@
  *     "expansionArr": 80000,       // optional: ARR added by existing customers
  *     "churnedArr": 160000,        // optional: ARR lost to customers who left
  *     "contractionArr": 60000,     // optional: ARR lost to customers who downgraded
+ *     "startingArr": 4000000,      // optional: ARR at the start of this quarter, for net and gross retention
  *     "netBurn": 900000,           // net cash burned this quarter (0 or less = not burning)
  *     "cash": 6000000,             // optional: cash at the end of the quarter, for runway
  *     "grossMargin": 0.75,         // gross margin on recurring revenue
@@ -46,6 +50,13 @@
  *   Net new ARR is the figure entered; else new + expansion - churned - contraction
  *   when new and churned are given; else this quarter's revenue change x 4.
  *
+ *   The Rule of 40 from amounts, each in place of its rate (give a rate or its amounts, not both):
+ *     "arr": 2400000, "arrYearAgo": 1500000     // in place of growthYoY: ARR now and 12 months ago
+ *     "revenueLtm": 2200000,                    // in place of profitMargin, all over the last 12 months:
+ *     "grossProfitLtm": 1650000,                //   revenue, gross profit and operating expenses
+ *     "operatingExpensesLtm": 2310000           //   (sales and marketing, research and development, general and administrative)
+ *   A margin worked out this way is an operating margin, so marginBasis is "operating".
+ *
  * SEVERAL QUARTERS (JSON), oldest first. Each quarter's magic number and CAC
  * payback use the quarter before's revenue and sales and marketing spend.
  *
@@ -54,7 +65,7 @@
  *   { "table": "Quarter,Recurring revenue,Sales and marketing,Net burn\n2026-Q1,1050000,700000,850000\n..." }
  *
  *   Quarter fields: quarter, revenue, sm, netBurn, netNewArr, newArr, expansionArr, churnedArr,
- *   contractionArr, cash, grossMargin, growthYoY, profitMargin. Without growthYoY, a quarter
+ *   contractionArr, startingArr, cash, grossMargin, growthYoY, profitMargin. Without growthYoY, a quarter
  *   with a year of history uses its recurring revenue against the same quarter a year before.
  *   A table may run quarters down the rows or across the columns; columns are found by their
  *   headings, MRR or ARR columns are converted to quarterly revenue, and a percentage column is
@@ -64,17 +75,26 @@
  *   Magic number   (revenue - revenuePrior) x 4 / smPrior
  *   Burn multiple  netBurn / netNewArr
  *   Quick ratio    (newArr + expansionArr) / (churnedArr + contractionArr)
- *   Rule of 40     growthYoY + profitMargin, in percentage points
+ *   Rule of 40     growthYoY + profitMargin, in percentage points. From amounts: growth is
+ *                  arr / arrYearAgo - 1, and the operating margin is
+ *                  (grossProfitLtm - operatingExpensesLtm) / revenueLtm.
  *   CAC payback    smPrior x 12 / (netNewArr x grossMargin), in months. Bessemer
  *                  defines payback only in words (months to repay S&M spend on a
  *                  gross-margin basis); this construction is AAJ's.
  *   Runway         cash / (netBurn / 3), in months
+ *   Net retention    (startingArr + expansionArr - churnedArr - contractionArr) / startingArr
+ *   Gross retention  (startingArr - churnedArr - contractionArr) / startingArr
+ *                  Both are for the quarter, and are arithmetic only: published reference
+ *                  points for retention are annual, so one quarter is not read against them.
  *
  * PRINTED FIGURES
  *   Each figure is printed on the side of the line its reading names: a magic number of
  *   1.004 reads "above 1x" and prints as 1.004x, never 1.00x. The growth and margin beside
- *   the Rule of 40 are printed so that they add up to it. An amount is 0 or at least 0.01;
- *   a figure past 1,000x (1,200 months for payback) prints as "over 1,000x".
+ *   the Rule of 40 are printed so that they add up to it, each on its own side of 40, and
+ *   the gap to 40 and the two halves are read from them as printed. A retention rate is
+ *   printed on the side of 100% that the ARR gained and lost put it on. An amount is 0 or at
+ *   least 0.01; a figure past 1,000x (1,200 months for payback, 1,000% for retention) prints
+ *   as "over 1,000x".
  *
  * SOURCES (each metric is read against its source's own words)
  *   Magic number   Rory O'Driscoll, Scale Venture Partners, "Magic Number Math", Apr 20, 2010
@@ -126,21 +146,31 @@ var ARR_MISMATCH = 0.25;   // AAJ's rule: flag when the ARR you gave and revenue
 var MAX_QUARTERS = 12;
 var MIN_AMOUNT = 0.01;     // the smallest amount read: a hundredth of a currency unit
 var MIN_MARGIN = 0.0001;   // the smallest gross margin read: 0.01%
-var SHOW_MAX = { magicNumber: 1000, burnMultiple: 1000, quickRatio: 1000, cacPayback: 1200 };   // past this a figure prints as "over ..."
+var SHOW_MAX = { magicNumber: 1000, burnMultiple: 1000, quickRatio: 1000, cacPayback: 1200, retention: 1000 };   // past this a figure prints as "over ..."
 var LABEL_MAX = 24;        // a quarter's label is one line of up to this many characters
 
-var FIELDS = ['revenue', 'revenuePrior', 'smPrior', 'netNewArr', 'newArr', 'expansionArr', 'churnedArr', 'contractionArr',
-  'netBurn', 'cash', 'grossMargin', 'growthYoY', 'profitMargin', 'marginBasis', 'stage', 'segment', 'currency'];
-var QFIELDS = ['quarter', 'revenue', 'sm', 'netBurn', 'netNewArr', 'newArr', 'expansionArr', 'churnedArr', 'contractionArr',
+var FIELDS = ['revenue', 'revenuePrior', 'smPrior', 'netNewArr', 'newArr', 'expansionArr', 'churnedArr', 'contractionArr', 'startingArr',
+  'netBurn', 'cash', 'grossMargin', 'growthYoY', 'arr', 'arrYearAgo', 'profitMargin', 'revenueLtm', 'grossProfitLtm', 'operatingExpensesLtm',
+  'marginBasis', 'stage', 'segment', 'currency'];
+var QFIELDS = ['quarter', 'revenue', 'sm', 'netBurn', 'netNewArr', 'newArr', 'expansionArr', 'churnedArr', 'contractionArr', 'startingArr',
   'cash', 'grossMargin', 'growthYoY', 'profitMargin'];
+var AMOUNTS = ['revenue', 'revenuePrior', 'smPrior', 'netNewArr', 'newArr', 'expansionArr', 'churnedArr', 'contractionArr', 'startingArr', 'netBurn', 'cash',
+  'arr', 'arrYearAgo', 'revenueLtm', 'grossProfitLtm', 'operatingExpensesLtm'];
+var GROWTH_RANGE = [-1, 5], MARGIN_RANGE = [-5, 1];   // the growth and profit margin the engine reads, however they are given
 var OPTION_FIELDS = ['marginBasis', 'stage', 'segment', 'currency'];
 var STAGES = ['seed', 'series-a', 'series-b-plus'], SEGMENTS = ['smb', 'mid-market', 'enterprise'], BASES = ['ebitda', 'fcf', 'operating'];
 var NAMES = { magicNumber: 'Magic number', burnMultiple: 'Burn multiple', quickRatio: 'Quick ratio', ruleOf40: 'Rule of 40', cacPayback: 'CAC payback' };
 var ORDER = ['magicNumber', 'burnMultiple', 'quickRatio', 'ruleOf40', 'cacPayback'];
 
 function inputError(msg, hint) { var e = new Error(msg); e.hint = hint; e.isInputError = true; return e; }
-// Round off floating-point noise (39.99999999 -> 40) before any comparison with a source's threshold.
-function tidy(v) { return Math.round(v * 1e9) / 1e9; }
+// Round off floating-point noise (39.99999999 -> 40) before any comparison with a source's threshold: to 9 decimals
+// for a figure under a million, and to 15 significant digits above that, so that a large amount is left as it is.
+// (Multiplying a large amount by 1e9 to round it moved one amount in five by a hair, and then ceil or floor by a unit.)
+function tidy(v) {
+  var a = Math.abs(v);
+  if (a < 1e6) return Math.round(v * 1e9) / 1e9;
+  return a < 1e15 ? +v.toFixed(15 - String(Math.floor(a)).length) : v;
+}
 function isNum(v) { return typeof v === 'number' && isFinite(v); }
 function num(cfg, k, lo, hi, label) {
   var v = cfg[k];
@@ -181,8 +211,20 @@ function fit(v, d0, ok) {
   }
   return t;
 }
-// A gap for print: never "0 points short" when there is a gap.
-function gapText(v) { for (var d = 1; d <= 4; d++) { var t = (Math.round(v * Math.pow(10, d)) / Math.pow(10, d)); if (t > 0) return String(t); } return String(v); }
+// A printed figure without the zeros after its last decimal: "0.40" is "0.4" and "10.0" is "10".
+function trim0(t) { return t.indexOf('.') < 0 ? t : t.replace(/0+$/, '').replace(/\.$/, ''); }
+// A retention rate for print, on the side of 100% that the ARR gained and lost put it on (side 1 above, -1 below,
+// 0 exactly 100%). It is 0% only when no ARR was kept (zero); a rate too small for one decimal is "under 0.1%",
+// and past 1,000% it is "over 1,000%". exact is true when the print is the rate itself, not a rounding of it.
+function rateShown(v, side, zero) {
+  if (side === 0) return { text: '100%', value: 100, exact: true };
+  if (zero) return { text: '0%', value: 0, exact: true };
+  if (v < 0.05) return { text: 'under 0.1%', value: 0.05, exact: true };
+  if (v >= SHOW_MAX.retention) return { text: 'over ' + SHOW_MAX.retention.toLocaleString('en-US') + '%', value: SHOW_MAX.retention, exact: true };
+  var t = fit(v, 1, function (x) { return side > 0 ? x > 100 : x < 100; });
+  if (side > 0 ? !(+t > 100) : !(+t < 100)) return { text: side > 0 ? 'just over 100%' : 'just under 100%', value: side > 0 ? 100.000000001 : 99.999999999, exact: true };
+  return { text: t + '%', value: +t, exact: false };
+}
 // A figure someone must reach is rounded up; a figure they must stay under is rounded down.
 function up(v) { return Math.ceil(tidy(v)); }
 function down(v) { return Math.floor(tidy(v)); }
@@ -202,9 +244,14 @@ function normalise(cfg) {
     netNewArr: num(cfg, 'netNewArr', -BIG, BIG),
     newArr: num(cfg, 'newArr', 0, BIG), expansionArr: num(cfg, 'expansionArr', 0, BIG),
     churnedArr: num(cfg, 'churnedArr', 0, BIG, 'Write ARR lost as a positive amount.'), contractionArr: num(cfg, 'contractionArr', 0, BIG, 'Write ARR lost as a positive amount.'),
+    startingArr: num(cfg, 'startingArr', 0, BIG),
     netBurn: num(cfg, 'netBurn', -BIG, BIG), cash: num(cfg, 'cash', 0, BIG),
-    grossMargin: num(cfg, 'grossMargin', 0, 1, 'Write 75% as 0.75.'), growthYoY: num(cfg, 'growthYoY', -1, 5, 'Write 60% growth as 0.6. Above 5 (500%) is read as a percentage typed in by mistake.'),
-    profitMargin: num(cfg, 'profitMargin', -5, 1, 'Write a 25% loss as -0.25.'),
+    grossMargin: num(cfg, 'grossMargin', 0, 1, 'Write 75% as 0.75.'),
+    growthYoY: num(cfg, 'growthYoY', GROWTH_RANGE[0], GROWTH_RANGE[1], 'Write 60% growth as 0.6. Above 5 (500%) is read as a percentage typed in by mistake.'),
+    arr: num(cfg, 'arr', 0, BIG), arrYearAgo: num(cfg, 'arrYearAgo', 0, BIG),
+    profitMargin: num(cfg, 'profitMargin', MARGIN_RANGE[0], MARGIN_RANGE[1], 'Write a 25% loss as -0.25.'),
+    revenueLtm: num(cfg, 'revenueLtm', 0, BIG), grossProfitLtm: num(cfg, 'grossProfitLtm', -BIG, BIG), operatingExpensesLtm: num(cfg, 'operatingExpensesLtm', 0, BIG),
+    growthFrom: cfg.growthYoY != null ? 'rate' : null, marginFrom: cfg.profitMargin != null ? 'rate' : null,
     marginBasis: cfg.marginBasis == null ? 'ebitda' : cfg.marginBasis,
     marginBasisGiven: cfg.marginBasis != null,
     stage: cfg.stage == null ? null : cfg.stage, segment: cfg.segment == null ? null : cfg.segment,
@@ -212,7 +259,7 @@ function normalise(cfg) {
   };
   if (typeof s.currency !== 'string' || !clean(s.currency, 4)) throw inputError('"currency" must be text, like "$" or "EUR" (got ' + got(cfg.currency) + ').');
   s.currency = clean(s.currency, 4).slice(0, 4);
-  ['revenue', 'revenuePrior', 'smPrior', 'netNewArr', 'newArr', 'expansionArr', 'churnedArr', 'contractionArr', 'netBurn', 'cash'].forEach(function (k) {
+  AMOUNTS.forEach(function (k) {
     if (s[k] !== null && s[k] !== 0 && Math.abs(s[k]) < MIN_AMOUNT) throw inputError('"' + k + '" is under ' + MIN_AMOUNT + ', the smallest amount this engine reads (got ' + got(s[k]) + ').', 'Check the units: amounts are in whole currency, not millions.');
   });
   if (BASES.indexOf(s.marginBasis) < 0) throw inputError('"marginBasis" must be one of ' + BASES.join(', ') + '.');
@@ -220,6 +267,36 @@ function normalise(cfg) {
   if (s.segment !== null && SEGMENTS.indexOf(s.segment) < 0) throw inputError('"segment" must be one of ' + SEGMENTS.join(', ') + '.');
   if (s.smPrior === 0) throw inputError('"smPrior" must be above 0: the magic number and CAC payback divide by it.');
   if (s.grossMargin !== null && s.grossMargin < MIN_MARGIN) throw inputError('"grossMargin" must be at least ' + MIN_MARGIN + ' (0.01%): CAC payback divides by it (got ' + got(s.grossMargin) + ').');
+
+  // Retention: the ARR lost in the quarter can only come from the ARR the quarter started on.
+  if (s.startingArr === 0) throw inputError('"startingArr" must be above 0: net and gross retention divide by it.');
+  if (s.startingArr !== null && s.churnedArr !== null && tidy(s.churnedArr + (s.contractionArr || 0)) > s.startingArr) {
+    throw inputError((s.contractionArr ? '"churnedArr" (' + got(s.churnedArr) + ') plus "contractionArr" (' + got(s.contractionArr) + ') is' : '"churnedArr" (' + got(s.churnedArr) + ') is') + ' more than "startingArr" (' + got(s.startingArr) + ').',
+      'ARR lost in a quarter comes out of the ARR the quarter started on. Check that all three are ARR, in the same units.');
+  }
+
+  // Rule of 40 from amounts. Growth and margin are each given once: as a rate, or as the amounts behind it.
+  if ((s.arr === null) !== (s.arrYearAgo === null)) throw inputError('"arr" and "arrYearAgo" go together: growth is one against the other (missing "' + (s.arr === null ? 'arr' : 'arrYearAgo') + '").');
+  if (s.arr !== null) {
+    if (s.growthYoY !== null) throw inputError('Give growth once: "growthYoY", or "arr" with "arrYearAgo".');
+    if (s.arrYearAgo === 0) throw inputError('"arrYearAgo" must be above 0: growth divides by it.');
+    var grown = tidy(s.arr / s.arrYearAgo - 1);
+    if (grown > GROWTH_RANGE[1]) throw inputError('"arr" (' + got(s.arr) + ') is more than ' + (GROWTH_RANGE[1] + 1) + ' times "arrYearAgo" (' + got(s.arrYearAgo) + '): growth above ' + GROWTH_RANGE[1] * 100 + '% is outside what this engine reads.',
+      'Check that both are ARR, in the same units.');
+    s.growthYoY = grown; s.growthFrom = 'arr';
+  }
+  var ltm = ['revenueLtm', 'grossProfitLtm', 'operatingExpensesLtm'], ltmMissing = ltm.filter(function (k) { return s[k] === null; });
+  if (ltmMissing.length > 0 && ltmMissing.length < ltm.length) throw inputError('"revenueLtm", "grossProfitLtm" and "operatingExpensesLtm" go together: the operating margin needs all three (missing "' + ltmMissing.join('", "') + '").');
+  if (!ltmMissing.length) {
+    if (s.profitMargin !== null) throw inputError('Give the margin once: "profitMargin", or "revenueLtm" with "grossProfitLtm" and "operatingExpensesLtm".');
+    if (s.marginBasisGiven && s.marginBasis !== 'operating') throw inputError('A margin worked out from gross profit and operating expenses is an operating margin: "marginBasis" must be "operating" or left out (got ' + got(cfg.marginBasis) + ').');
+    if (s.revenueLtm === 0) throw inputError('"revenueLtm" must be above 0: the operating margin divides by it.');
+    if (s.grossProfitLtm > s.revenueLtm) throw inputError('"grossProfitLtm" (' + got(s.grossProfitLtm) + ') cannot be more than "revenueLtm" (' + got(s.revenueLtm) + ').', 'Gross profit is revenue less the cost of delivering it.');
+    var made = tidy((s.grossProfitLtm - s.operatingExpensesLtm) / s.revenueLtm);
+    if (made < MARGIN_RANGE[0]) throw inputError('These amounts make an operating margin below ' + MARGIN_RANGE[0] * 100 + '%, outside what this engine reads (gross profit ' + got(s.grossProfitLtm) + ', operating expenses ' + got(s.operatingExpensesLtm) + ', revenue ' + got(s.revenueLtm) + ').',
+      'Check that all three cover the same 12 months, in the same units.');
+    s.profitMargin = made; s.marginFrom = 'amounts'; s.marginBasis = 'operating'; s.marginBasisGiven = true;
+  }
   return s;
 }
 
@@ -310,25 +387,64 @@ function run(cfg) {
           money(down(gains / QUICK_GOOD)) + ' against this quarter\'s gains.';
       }
     }
+    out.metrics.quickRatio = q;
+  } else out.missing.push({ metric: 'quickRatio', needs: s.newArr === null && s.churnedArr === null ? ['newArr', 'churnedArr'] : s.newArr === null ? ['newArr'] : ['churnedArr'] });
+
+  // Net and gross revenue retention for the quarter: arithmetic only. Published reference points for retention
+  // are annual, so one quarter is not read against them. Each rate is judged on the ARR gained and lost, then
+  // printed on that side of 100%.
+  if (s.startingArr !== null) {
+    if (s.churnedArr === null) out.missing.push({ metric: 'retention', needs: ['churnedArr'] });
+    else {
+      var expanded = tidy(s.expansionArr || 0), lost = tidy(s.churnedArr + (s.contractionArr || 0)), net = expanded - lost;   // both tidied, so equal amounts differ by exactly 0
+      var nside = net > 0 ? 1 : net < 0 ? -1 : 0, gside = lost > 0 ? -1 : 0;
+      var nlevel = nside > 0 ? 'above' : nside < 0 ? 'below' : 'level', glevel = gside < 0 ? 'lost' : 'none-lost';
+      var nzero = tidy(s.startingArr + net) <= 0, gzero = tidy(s.startingArr - lost) <= 0;   // no ARR kept at all
+      var nrr = nzero ? 0 : tidy((s.startingArr + net) / s.startingArr * 100), grr = gzero ? 0 : tidy((s.startingArr - lost) / s.startingArr * 100);
+      var nrrYear = tidy(Math.pow(nrr / 100, 4) * 100), grrYear = tidy(Math.pow(grr / 100, 4) * 100);
+      var nS = rateShown(nrr, nside, nzero), gS = rateShown(grr, gside, gzero), nY = rateShown(nrrYear, nside, nzero), gY = rateShown(grrYear, gside, gzero);
+      out.retention = { startingArr: s.startingArr, expansion: expanded, lost: lost,
+        nrr: nrr, nrrLevel: nlevel, nrrShown: nS.text, nrrShownValue: nS.value,
+        grr: grr, grrLevel: glevel, grrShown: gS.text, grrShownValue: gS.value,
+        nrrYear: nrrYear, nrrYearShown: nY.text, grrYear: grrYear, grrYearShown: gY.text,
+        reading: glevel === 'none-lost' && expanded === 0 ? 'No ARR was lost and none expanded, so both rates are 100%.'
+          : (nlevel === 'above' ? 'Net retention above 100%: existing customers added more ARR than was lost.'
+            : nlevel === 'below' ? 'Net retention below 100%: more ARR was lost than existing customers added.'
+            : 'Net retention of exactly 100%: existing customers added as much ARR as was lost.') + (glevel === 'none-lost' ? ' No ARR was lost, so gross retention is 100%.' : ''),
+        yearText: 'If every quarter looked like this one, that is net ' + (nY.exact ? '' : 'about ') + nY.text + ' a year and gross ' + (gY.exact ? '' : 'about ') + gY.text +
+          ' a year. Published reference points for retention are annual, so one quarter is not read against them.' };
+      if (s.revenuePrior !== null && s.revenuePrior > 0 && Math.abs(s.startingArr - s.revenuePrior * 4) / (s.revenuePrior * 4) > ARR_MISMATCH) {
+        out.retention.check = 'The starting ARR you gave (' + money(s.startingArr) + ') differs from last quarter\'s recurring revenue x 4 (' + money(s.revenuePrior * 4) + ') by more than ' +
+          Math.round(ARR_MISMATCH * 100) + '%. Retention uses the starting ARR you gave. Check which is right.';
+      }
+    }
+  }
+  if (hasMoves || out.retention) {
     var unset = [];
     if (s.expansionArr === null) unset.push('Expansion');
     if (s.contractionArr === null) unset.push('contraction');
     if (unset.length) out.notes.push((unset.length === 2 ? 'Expansion and contraction ARR were' : (unset[0] === 'Expansion' ? 'Expansion ARR was' : 'Contraction ARR was')) + ' not given and read as 0.');
-    out.metrics.quickRatio = q;
-  } else out.missing.push({ metric: 'quickRatio', needs: s.newArr === null && s.churnedArr === null ? ['newArr', 'churnedArr'] : s.newArr === null ? ['newArr'] : ['churnedArr'] });
+  }
+  if (out.retention && out.retention.check) out.notes.push(out.retention.check);
 
   // Rule of 40
   if (s.growthYoY !== null && s.profitMargin !== null) {
-    var r40 = tidy((s.growthYoY + s.profitMargin) * 100);
-    out.metrics.ruleOf40 = { value: r40, growth: s.growthYoY * 100, margin: s.profitMargin * 100, basis: s.marginBasis, basisGiven: s.marginBasisGiven, source: 'ruleOf40',
-      level: r40 >= RULE_OF_40 ? 'meets' : 'below', shortfall: tidy(Math.max(0, RULE_OF_40 - r40)),
-      reading: r40 >= RULE_OF_40 ? 'At or above 40: meets Feld\'s Rule of 40.' : gapText(RULE_OF_40 - r40) + ' points short of Feld\'s Rule of 40.' +
-        (s.marginBasis !== 'ebitda' ? ' Feld prefers EBITDA as the profit measure; you used ' + (s.marginBasis === 'fcf' ? 'free cash flow' : 'operating') + ' margin.' : '') };
+    // The two halves are tidied first, so the score is their sum to the last decimal.
+    var g40 = tidy(s.growthYoY * 100), m40 = tidy(s.profitMargin * 100), r40 = tidy(g40 + m40);
+    var rule = { value: r40, growth: g40, margin: m40, basis: s.marginBasis, basisGiven: s.marginBasisGiven, source: 'ruleOf40',
+      level: r40 >= RULE_OF_40 ? 'meets' : 'below', shortfall: tidy(Math.max(0, RULE_OF_40 - r40)) };
+    if (s.growthFrom === 'arr') rule.growthFrom = 'Growth is ARR of ' + money(s.arr) + ' against ' + money(s.arrYearAgo) + ' a year before.';
+    if (s.marginFrom === 'amounts') rule.marginFrom = 'Operating margin is gross profit of ' + money(s.grossProfitLtm) + ' less operating expenses of ' + money(s.operatingExpensesLtm) +
+      ', over revenue of ' + money(s.revenueLtm) + ', all for the last 12 months.';
+    present('ruleOf40', rule);   // the figures as printed come first: the gap to 40 and the two halves are read from them
+    rule.reading = rule.level === 'meets' ? 'At or above 40: meets Feld\'s Rule of 40.' : rule.gapShown + ' points short of Feld\'s Rule of 40.' +
+      (s.marginBasis !== 'ebitda' ? ' Feld prefers EBITDA as the profit measure; you used ' + (s.marginBasis === 'fcf' ? 'free cash flow' : 'operating') + ' margin.' : '');
     if (r40 < RULE_OF_40) {
-      out.metrics.ruleOf40.toPass = 'Reaching 40 needs growth of ' + pctUp(RULE_OF_40 - s.profitMargin * 100) + ' at this margin, or ' + (s.marginBasisGiven ? (s.marginBasis === 'ebitda' ? 'an ' : 'a ') + basisName(s.marginBasis) : 'a profit') +
-        ' margin of ' + pctUp(RULE_OF_40 - s.growthYoY * 100) + ' at this growth.';
+      rule.toPass = 'Reaching 40 needs growth of ' + pctUp(RULE_OF_40 - m40) + ' at this margin, or ' + (s.marginBasisGiven ? (s.marginBasis === 'fcf' ? 'a ' : 'an ') + basisName(s.marginBasis) : 'a profit') +
+        ' margin of ' + pctUp(RULE_OF_40 - g40) + ' at this growth.';
     }
-  } else out.missing.push({ metric: 'ruleOf40', needs: ['growthYoY', 'profitMargin'] });
+    out.metrics.ruleOf40 = rule;
+  } else out.missing.push({ metric: 'ruleOf40', needs: ['growthYoY', 'profitMargin'].filter(function (k) { return s[k] === null; }) });
 
   // CAC payback
   if (s.smPrior !== null && s.grossMargin !== null && arr !== null) {
@@ -365,6 +481,9 @@ function run(cfg) {
 
   if (!Object.keys(out.metrics).length) throw inputError('Not enough to compute any metric.', 'Give revenue, revenuePrior and smPrior for the magic number, or growthYoY and profitMargin for the Rule of 40. See --help.');
 
+  // The figure as printed, worked out once here so the read-out, the trend and any page show the same one.
+  ORDER.forEach(function (k) { if (out.metrics[k]) present(k, out.metrics[k]); });
+
   // AAJ's view of what to fix first: retention when more is lost than added, then go-to-market efficiency,
   // then burn, then the Rule of 40, because spending more on a go-to-market that does not pay back only raises the burn.
   var M = out.metrics, first = null;
@@ -379,7 +498,9 @@ function run(cfg) {
       ? 'the go-to-market numbers are workable, but spending outside it is outrunning growth.'
       : 'add revenue, revenuePrior, smPrior and grossMargin to check whether go-to-market or other spending is the cause.') };
   } else if (M.ruleOf40 && M.ruleOf40.level === 'below') {
-    first = { area: 'balance', text: 'Close the Rule of 40 gap: ' + (M.ruleOf40.margin < 0 && M.ruleOf40.growth >= RULE_OF_40 ? 'growth alone clears 40, so the gap is the loss margin.' : 'look at growth and margin together.') };
+    var hv = M.ruleOf40.halves;
+    first = { area: 'balance', text: 'Close the Rule of 40 gap: ' + (hv.drag === 'margin' && hv.growthClears ? 'growth alone clears 40, so the gap is the loss margin.'
+      : hv.drag === 'growth' && hv.marginClears ? 'the margin alone clears 40, so the gap is the fall in revenue.' : 'look at growth and margin together.') };
   } else if ((M.cacPayback && M.cacPayback.level === 'above-range') || (M.burnMultiple && M.burnMultiple.level === 'above-example') || (M.quickRatio && M.quickRatio.level === 'below-four')) {
     first = { area: 'watch', text: 'Nothing crosses a source\'s hard line, but ' + (M.cacPayback && M.cacPayback.level === 'above-range'
       ? 'CAC payback is longer than Bessemer\'s range for your segment'
@@ -390,8 +511,6 @@ function run(cfg) {
   }
   first.view = 'AAJ\'s view';
   out.fixFirst = first;
-  // The figure as printed, worked out once here so the read-out, the trend and any page show the same one.
-  ORDER.forEach(function (k) { if (M[k]) present(k, M[k]); });
   return out;
 }
 
@@ -433,6 +552,7 @@ function runQuarters(input, opts) {
     if (row.revenue !== null) cfg.revenue = row.revenue;
     if (prev && prev.revenue !== null) cfg.revenuePrior = prev.revenue;
     if (prev && prev.sm !== null && prev.sm > 0) cfg.smPrior = prev.sm;
+    if (row.startingArr !== null && row.startingArr > 0) cfg.startingArr = row.startingArr;   // a quarter that started on no ARR has no retention
     ['netBurn', 'netNewArr', 'newArr', 'expansionArr', 'churnedArr', 'contractionArr', 'cash', 'grossMargin', 'growthYoY', 'profitMargin'].forEach(function (k) {
       if (row[k] !== null) cfg[k] = row[k];
     });
@@ -464,6 +584,14 @@ function runQuarters(input, opts) {
     var d = b.shownValue - a.shownValue;   // judged on the figures as printed
     out.trend[k] = { points: pts, first: a, last: b, direction: d === 0 ? 'unchanged' : (d > 0) === BETTER_UP[k] ? 'better' : 'worse' };
   });
+  // Retention, where a quarter gave its starting ARR: the same first-to-latest reading, on the rates as printed.
+  [['netRetention', 'nrr'], ['grossRetention', 'grr']].forEach(function (kv) {
+    var pts = out.quarters.filter(function (q) { return q.result && q.result.retention; })
+      .map(function (q) { var r = q.result.retention; return { label: q.label, value: r[kv[1]], shown: r[kv[1] + 'Shown'], shownValue: r[kv[1] + 'ShownValue'] }; });
+    if (pts.length < 2) return;
+    var a = pts[0], b = pts[pts.length - 1], d = b.shownValue - a.shownValue;
+    out.trend[kv[0]] = { points: pts, first: a, last: b, direction: d === 0 ? 'unchanged' : d > 0 ? 'better' : 'worse' };
+  });
   if (yoyUsed) out.notes.push('Where no growth figure was given, Rule of 40 growth is the quarter\'s recurring revenue against the same quarter a year before.');
   if (done.length < 4) out.notes.push('Only ' + done.length + ' quarter' + (done.length === 1 ? '' : 's') + ' could be read. AAJ suggests four to eight before calling anything a trend.');
   return out;
@@ -490,6 +618,7 @@ function headKey(h) {
   if (/contraction|downgrad/.test(t)) return 'contractionArr';
   if (/churn|\blost\b/.test(t)) return 'churnedArr';
   if (/^new\b|\bnew (arr|mrr|business|customers?|bookings|logos?)\b/.test(t)) return 'newArr';
+  if (/\b(start|starting|opening|beginning)\b/.test(t) && /\b(arr|mrr)\b/.test(t)) return 'startingArr';
   if (/sales and marketing|\bs and m\b|^sm\b|sales marketing/.test(t)) return 'sm';
   if (/burn/.test(t)) return 'netBurn';
   if (/gross margin|^gm\b/.test(t)) return 'grossMargin';
@@ -573,7 +702,7 @@ function parseQuarters(text) {
     if (!RATES[k]) return;
     pcCols[k] = body.some(function (r) { var x = readRate(r[cols[k]]); return x.pc || (isNum(x.v) && Math.abs(x.v) > 1.5); });
   });
-  var flipped = false, monthlyMoves = false;
+  var flipped = false, monthlyMoves = false, monthlyStart = false;
   var MOVES = { netNewArr: 1, newArr: 1, expansionArr: 1, churnedArr: 1, contractionArr: 1 };
   var rows = body.map(function (r, i) {
     var label = labelOf(r, i), row = { quarter: label };
@@ -592,6 +721,7 @@ function parseQuarters(text) {
       if ((k === 'churnedArr' || k === 'contractionArr') && v < 0) { v = -v; flipped = true; }
       if (k === 'revenue') v = revUnit === 'mrr' ? v * 3 : revUnit === 'arr' ? v / 4 : v;
       if (MOVES[k] && /\bmrr\b/.test(String(heads[cols[k]]).toLowerCase())) { v = v * 12; monthlyMoves = true; }
+      if (k === 'startingArr' && /\bmrr\b/.test(String(heads[cols[k]]).toLowerCase())) { v = v * 12; monthlyStart = true; }
       row[k] = tidy(v);
     });
     if (profitAmount && row.profitMargin != null) {
@@ -601,6 +731,7 @@ function parseQuarters(text) {
     return row;
   });
   if (monthlyMoves) notes.push('Columns of new, expansion, churned or contraction MRR are read as ARR: MRR x 12.');
+  if (monthlyStart) notes.push('The starting MRR column is read as ARR: MRR x 12.');
   if (flipped) notes.push('Churned and contraction ARR written as negative numbers were read as amounts lost.');
   if (profitAmount) notes.push('The profit column holds amounts, so each quarter\'s margin is that amount over the quarter\'s recurring revenue.');
   if (ignored.length) notes.push('Not used: ' + ignored.map(function (h) { return '"' + h + '"'; }).join(', ') + '.');
@@ -622,35 +753,65 @@ function runTable(text, opts) {
 // Example Co. is fictional; every number in it is invented.
 function sampleQuarters() {
   return [
-    'Quarter,Recurring revenue,Sales and marketing,Net burn,New ARR,Expansion ARR,Churned ARR,Contraction ARR,Gross margin,EBITDA margin,Cash',
-    '2025-Q1,800000,380000,500000,300000,40000,60000,20000,74%,-55%,9000000',
-    '2025-Q2,870000,420000,560000,330000,45000,70000,25000,75%,-58%,8500000',
-    '2025-Q3,945000,470000,620000,360000,45000,80000,25000,75%,-60%,7940000',
-    '2025-Q4,1015000,520000,680000,360000,45000,95000,30000,76%,-62%,7320000',
-    '2026-Q1,1080000,560000,720000,360000,40000,110000,30000,76%,-60%,6640000',
-    '2026-Q2,1135000,600000,760000,340000,40000,125000,35000,77%,-61%,5920000',
-    '2026-Q3,1180000,620000,780000,320000,35000,135000,40000,77%,-60%,5160000',
-    '2026-Q4,1215000,630000,790000,300000,30000,145000,45000,77%,-58%,4380000'
+    'Quarter,Recurring revenue,Sales and marketing,Net burn,Starting ARR,New ARR,Expansion ARR,Churned ARR,Contraction ARR,Gross margin,EBITDA margin,Cash',
+    '2025-Q1,800000,380000,500000,2940000,300000,40000,60000,20000,74%,-55%,9000000',
+    '2025-Q2,870000,420000,560000,3200000,330000,45000,70000,25000,75%,-58%,8500000',
+    '2025-Q3,945000,470000,620000,3480000,360000,45000,80000,25000,75%,-60%,7940000',
+    '2025-Q4,1015000,520000,680000,3780000,360000,45000,95000,30000,76%,-62%,7320000',
+    '2026-Q1,1080000,560000,720000,4060000,360000,40000,110000,30000,76%,-60%,6640000',
+    '2026-Q2,1135000,600000,760000,4320000,340000,40000,125000,35000,77%,-61%,5920000',
+    '2026-Q3,1180000,620000,780000,4540000,320000,35000,135000,40000,77%,-60%,5160000',
+    '2026-Q4,1215000,630000,790000,4720000,300000,30000,145000,45000,77%,-58%,4380000'
   ].join('\n');
 }
 
 // ---- the printed result -----------------------------------------------------------------------
+// The two halves of the Rule of 40, read from the growth and margin as printed (g and mg): which half subtracts
+// from the score, and whether a half clears 40 by itself. Arithmetic only; what to do about it is AAJ's view and
+// sits under "What to fix first".
+function halvesOf(m, g, mg) {
+  var G = +g, Mg = +mg, meets = m.level === 'meets', off = function (t) { return t.replace(/^-/, ''); };
+  g = trim0(g); mg = trim0(mg);
+  var name = 'the ' + (m.basisGiven === false ? 'profit' : basisName(m.basis)) + ' margin', Name = 'T' + name.slice(1);
+  var h = { drag: G < 0 && Mg < 0 ? 'both' : Mg < 0 ? 'margin' : G < 0 ? 'growth' : 'none', smaller: G < Mg ? 'growth' : Mg < G ? 'margin' : 'equal',
+    growthClears: G >= RULE_OF_40, marginClears: Mg >= RULE_OF_40 };
+  if (h.drag === 'both') h.text = 'Both halves subtract: revenue shrank ' + off(g) + '% and ' + name + ' is a loss of ' + off(mg) + '%.';
+  else if (h.drag === 'margin') {
+    h.text = (G === 0 ? 'Growth adds nothing' : 'Growth adds ' + g + ' points') + ' and ' + name + ' subtracts ' + off(mg) + '.' +
+      (G === 0 ? '' : meets ? ' Growth carries the score.' : h.growthClears ? ' Growth alone clears 40, so the whole gap is the loss.' : ' Growth alone is also under 40.');
+  } else if (h.drag === 'growth') {
+    h.text = Name + (Mg === 0 ? ' adds nothing' : ' adds ' + mg + ' points') + ' and shrinking revenue subtracts ' + off(g) + '.' +
+      (Mg === 0 ? '' : meets ? ' The margin carries the score.' : h.marginClears ? ' The margin alone clears 40, so the whole gap is the fall in revenue.' : ' The margin alone is also under 40.');
+  } else if (G === 0 && Mg === 0) h.text = 'Neither half adds anything: no growth and a margin of zero.';
+  else if (Mg === 0) h.text = 'Growth adds ' + g + ' points and ' + name + ' adds nothing.';
+  else if (G === 0) h.text = Name + ' adds ' + mg + ' points and growth adds nothing.';
+  else if (G === Mg) h.text = 'Both halves add the same: ' + g + ' points each.';
+  else h.text = 'Both halves add to the score: growth ' + g + ' points and ' + name + ' ' + mg + '. ' + (G < Mg ? 'Growth' : 'The margin') + ' is the smaller half.';
+  return h;
+}
+
 // Sets m.shown (the figure as printed) and m.shownValue (that figure as a number, null when there is none).
 // Each figure is printed on the side of every line its reading says it is on. For the Rule of 40 the growth and
-// margin beside it are printed so that they add up to it.
+// margin beside it are printed so that they add up to it and each sits on its own side of 40; the gap to 40
+// (m.gapShown) and the two halves (m.halves) are then read from the figures as printed.
 function present(k, m) {
   var cap = SHOW_MAX[k], v = m.value, t;
   if (k === 'ruleOf40') {
-    var meets = m.level === 'meets', g, mg;
-    for (var d = 0; d <= 3; d++) {
-      t = v.toFixed(d); g = m.growth.toFixed(d); mg = m.margin.toFixed(d);
-      if (/^-0(\.0+)?$/.test(g)) g = g.slice(1);
-      if (/^-0(\.0+)?$/.test(mg)) mg = mg.slice(1);
-      if (/^-0(\.0+)?$/.test(t)) t = t.slice(1);
+    var meets = m.level === 'meets', g, mg, d, last = 9, unsign = function (x) { return /^-0(\.0+)?$/.test(x) ? x.slice(1) : x; };
+    // Whole numbers only when all three are whole to one decimal: 19.7% growth prints as 19.7%, so the gap to 40 and
+    // the figures under "To get there" agree with it. The halves are tidied to 9 decimals and the score is their sum,
+    // so 9 decimals always satisfy every test below.
+    var whole = function (x) { return trim0(x.toFixed(1)).indexOf('.') < 0; };
+    for (d = whole(v) && whole(m.growth) && whole(m.margin) ? 0 : 1; d <= last; d++) {
+      t = unsign(v.toFixed(d)); g = unsign(m.growth.toFixed(d)); mg = unsign(m.margin.toFixed(d));
       var addsUp = Math.abs((+g) + (+mg) - (+t)) < 1e-9, zeroed = (+g === 0 && Math.abs(m.growth) >= 0.0005) || (+mg === 0 && Math.abs(m.margin) >= 0.0005);   // a part that would show at three decimals must show
-      if ((+t >= RULE_OF_40) === meets && addsUp && !zeroed) break;
+      var sides = (+t >= RULE_OF_40) === meets && (+g >= RULE_OF_40) === (m.growth >= RULE_OF_40) && (+mg >= RULE_OF_40) === (m.margin >= RULE_OF_40);
+      if (sides && addsUp && !zeroed) break;
     }
+    if (d > last) d = last;
     m.shown = t; m.shownValue = +t; m.growthShown = g + '%'; m.marginShown = mg + '%';
+    m.gapShown = meets ? null : trim0((RULE_OF_40 - (+t)).toFixed(d));
+    m.halves = halvesOf(m, g, mg);
     return;
   }
   if (v == null) {
@@ -684,10 +845,19 @@ function render(r) {
     if (k === 'quickRatio') head += ' (gained ' + money(m.gains) + ', lost ' + money(m.losses) + ')';
     L.push(head);
     if (k === 'ruleOf40' && m.basisGiven === false) L.push("  Margin basis not stated; read as EBITDA, Feld's preferred measure.");
+    if (k === 'ruleOf40' && m.growthFrom) L.push('  ' + m.growthFrom);
+    if (k === 'ruleOf40' && m.marginFrom) L.push('  ' + m.marginFrom);
     L.push('  ' + m.reading);
+    if (k === 'ruleOf40') L.push('  The two halves: ' + m.halves.text);
     if (m.toPass) L.push('  To get there: ' + m.toPass);
   });
   if (r.netNewArr != null) L.push('Net new ARR this quarter: ' + money(r.netNewArr) + ' (' + r.netNewArrSource + ')');
+  if (r.retention) {
+    var rt = r.retention;
+    L.push('Retention this quarter: net ' + rt.nrrShown + ', gross ' + rt.grrShown + ' (starting ARR ' + money(rt.startingArr) + ', expansion ' + money(rt.expansion) + ', lost ' + money(rt.lost) + ')');
+    L.push('  ' + rt.reading);
+    L.push('  ' + rt.yearText);
+  }
   if (r.runway) L.push('Runway: ' + r.runway.text);
   L.push('');
   L.push('What to fix first (' + r.fixFirst.view + ')');
@@ -696,7 +866,7 @@ function render(r) {
   if (r.missing.length) {
     L.push('');
     L.push('Not computed');
-    r.missing.forEach(function (m) { L.push('  - ' + (NAMES[m.metric] || 'Runway') + ': add ' + m.needs.join(', ')); });
+    r.missing.forEach(function (m) { L.push('  - ' + (NAMES[m.metric] || (m.metric === 'retention' ? 'Retention' : 'Runway')) + ': add ' + m.needs.join(', ')); });
   }
   L.push('');
   L.push('Sources');
@@ -711,21 +881,24 @@ function renderTrend(t) {
   var cell = function (s, w) { s = '  ' + String(s); while (s.length < w) s = ' ' + s; return s; };   // always two spaces before a column
   var left = function (s, w) { s = String(s); while (s.length < w) s += ' '; return s; };
   L.push('Growth efficiency over ' + t.quarters.length + ' quarters');
-  L.push(left('Quarter', w0) + cols.map(function (k) { return cell(SHORT[k], 13); }).join(''));
+  var kept = t.quarters.some(function (q) { return q.result && q.result.retention; });   // retention columns only when a quarter has them
+  L.push(left('Quarter', w0) + cols.map(function (k) { return cell(SHORT[k], 13); }).join('') + (kept ? cell('Net ret.', 13) + cell('Gross ret.', 13) : ''));
   t.quarters.forEach(function (q) {
     if (!q.result) { L.push(left(q.label, w0) + '  ' + q.error); return; }
+    var rt = q.result.retention;
     L.push(left(q.label, w0) + cols.map(function (k) {
       var m = q.result.metrics[k];
       return cell(!m ? '-' : shown(k, m).replace(' months', ' mo'), 13);
-    }).join(''));
+    }).join('') + (kept ? cell(rt ? rt.nrrShown : '-', 13) + cell(rt ? rt.grrShown : '-', 13) : ''));
   });
-  var tk = ORDER.filter(function (k) { return t.trend[k]; });
+  var TNAMES = { netRetention: 'Net retention', grossRetention: 'Gross retention' };
+  var tk = ORDER.concat(['netRetention', 'grossRetention']).filter(function (k) { return t.trend[k]; });
   if (tk.length) {
     L.push('');
     L.push('Trend, first to latest quarter with a value');
     tk.forEach(function (k) {
       var x = t.trend[k];
-      L.push('  - ' + NAMES[k] + ': ' + x.first.shown + ' in ' + x.first.label + ' to ' + x.last.shown + ' in ' + x.last.label + ', ' + x.direction + '.');
+      L.push('  - ' + (NAMES[k] || TNAMES[k]) + ': ' + x.first.shown + ' in ' + x.first.label + ' to ' + x.last.shown + ' in ' + x.last.label + ', ' + x.direction + '.');
     });
   }
   if (t.notes.length) { L.push(''); L.push('About these quarters'); t.notes.forEach(function (n) { L.push('  - ' + n); }); }
@@ -805,4 +978,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { clean, got, fit, present, gapText, pctUp, moneyFn, MIN_AMOUNT, MIN_MARGIN, SHOW_MAX, LABEL_MAX, run, runQuarters, runTable, parseQuarters, render, renderTrend, sampleQuarters, normalise, readMoney, readRate, headKey, SOURCES, QFIELDS, MAX_QUARTERS };
+module.exports = { clean, got, fit, present, halvesOf, rateShown, trim0, pctUp, moneyFn, FIELDS, AMOUNTS, GROWTH_RANGE, MARGIN_RANGE, MIN_AMOUNT, MIN_MARGIN, SHOW_MAX, LABEL_MAX, run, runQuarters, runTable, parseQuarters, render, renderTrend, sampleQuarters, normalise, readMoney, readRate, headKey, SOURCES, QFIELDS, MAX_QUARTERS };
