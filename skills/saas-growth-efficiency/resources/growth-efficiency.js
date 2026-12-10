@@ -18,6 +18,7 @@
  *   node growth-efficiency.js '<json-config>'    # your own quarter, or your quarters (see below)
  *   node growth-efficiency.js --input=quarters.csv [--stage=series-a] [--segment=smb] [--basis=ebitda] [--currency=$]
  *   node growth-efficiency.js --help
+ *   One input a run: a demo, a file or one JSON argument.
  *
  * ONE QUARTER (JSON). Money in one currency; rates as fractions (0.75 = 75%).
  * Give what you have: each metric is computed when its inputs are present.
@@ -69,6 +70,12 @@
  *                  gross-margin basis); this construction is AAJ's.
  *   Runway         cash / (netBurn / 3), in months
  *
+ * PRINTED FIGURES
+ *   Each figure is printed on the side of the line its reading names: a magic number of
+ *   1.004 reads "above 1x" and prints as 1.004x, never 1.00x. The growth and margin beside
+ *   the Rule of 40 are printed so that they add up to it. An amount is 0 or at least 0.01;
+ *   a figure past 1,000x (1,200 months for payback) prints as "over 1,000x".
+ *
  * SOURCES (each metric is read against its source's own words)
  *   Magic number   Rory O'Driscoll, Scale Venture Partners, "Magic Number Math", Apr 20, 2010
  *   Burn multiple  David Sacks, "The Burn Multiple", Apr 23, 2020
@@ -117,6 +124,10 @@ var RULE_OF_40 = 40;
 var PAYBACK = { smb: [6, 18], enterprise: [24, 36] }, PAYBACK_MAX = 36;
 var ARR_MISMATCH = 0.25;   // AAJ's rule: flag when the ARR you gave and revenue change x 4 differ by more than 25%
 var MAX_QUARTERS = 12;
+var MIN_AMOUNT = 0.01;     // the smallest amount read: a hundredth of a currency unit
+var MIN_MARGIN = 0.0001;   // the smallest gross margin read: 0.01%
+var SHOW_MAX = { magicNumber: 1000, burnMultiple: 1000, quickRatio: 1000, cacPayback: 1200 };   // past this a figure prints as "over ..."
+var LABEL_MAX = 24;        // a quarter's label is one line of up to this many characters
 
 var FIELDS = ['revenue', 'revenuePrior', 'smPrior', 'netNewArr', 'newArr', 'expansionArr', 'churnedArr', 'contractionArr',
   'netBurn', 'cash', 'grossMargin', 'growthYoY', 'profitMargin', 'marginBasis', 'stage', 'segment', 'currency'];
@@ -134,20 +145,56 @@ function isNum(v) { return typeof v === 'number' && isFinite(v); }
 function num(cfg, k, lo, hi, label) {
   var v = cfg[k];
   if (v == null) return null;
-  if (!isNum(v) || v < lo || v > hi) throw inputError('"' + k + '" must be a number from ' + lo + ' to ' + hi + ' (got ' + JSON.stringify(v) + ').', label);
+  if (!isNum(v) || v < lo || v > hi) throw inputError('"' + k + '" must be a number from ' + lo + ' to ' + hi + ' (got ' + got(v) + ').', label);
   return v;
 }
-function moneyFn(cur) { return function (v) { return (v < 0 ? '-' : '') + cur + Math.round(Math.abs(v)).toLocaleString('en-US'); }; }
+// Text someone typed, for a label or a message: one line, cut at n characters.
+function clean(v, n) {
+  var t = String(v).slice(0, 4000).replace(/[\s\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, ' ').trim();
+  return t.length > n ? t.slice(0, n) + '…' : t;
+}
+// A value someone gave, for a refusal: as JSON, cut short; "nothing" when it was left out.
+function got(v) {
+  if (v === undefined) return 'nothing';
+  var t; try { t = JSON.stringify(v); } catch (e) { t = String(v); }
+  t = String(t);
+  return t.length > 60 ? t.slice(0, 60) + '…' : t;
+}
+// Whole currency units. An amount under one unit keeps its cents, so a small loss is not printed as "-$0" or as
+// a bare "$0"; an amount under half a cent is 0, and 0 has no sign.
+function moneyFn(cur) {
+  return function (v) {
+    var a = Math.abs(v), t = a > 0 && a < 0.995 ? a.toFixed(2) : Math.round(a).toLocaleString('en-US');
+    return (v < 0 && +t.replace(/,/g, '') !== 0 ? '-' : '') + cur + (t === '0.00' ? '0' : t);
+  };
+}
+// A figure for print beside the reading it was given: the fewest decimals, from d0, that leave the printed
+// figure on the side of each line the reading says it is on. 1.004x read as "above 1x" prints as 1.004x, never 1.00x.
+// A small negative figure gets decimals until it shows, and is never "-0.00". Figures are tidied to 9 decimals
+// before they are judged, so 9 decimals always tell a figure from the line beside it.
+function fit(v, d0, ok) {
+  var last = 9, zero = /^-0(\.0+)?$/, t;
+  for (var d = d0; d <= last; d++) {
+    t = v.toFixed(d);
+    if (zero.test(t)) { if (d < last) continue; t = (0).toFixed(d0); }   // too small to show at all: a plain zero
+    if (ok(+t)) return t;
+  }
+  return t;
+}
+// A gap for print: never "0 points short" when there is a gap.
+function gapText(v) { for (var d = 1; d <= 4; d++) { var t = (Math.round(v * Math.pow(10, d)) / Math.pow(10, d)); if (t > 0) return String(t); } return String(v); }
 // A figure someone must reach is rounded up; a figure they must stay under is rounded down.
 function up(v) { return Math.ceil(tidy(v)); }
 function down(v) { return Math.floor(tidy(v)); }
 function pct1(v) { var r = Math.round(v * 10) / 10; return (r === 0 ? 0 : r) + '%'; }
+// A rate someone must reach is rounded up, to one decimal.
+function pctUp(v) { var r = Math.ceil(tidy(v * 10)) / 10; return (r === 0 ? 0 : r) + '%'; }
 function basisName(b) { return b === 'fcf' ? 'free cash flow' : b === 'operating' ? 'operating' : 'EBITDA'; }
 
 function normalise(cfg) {
   if (!cfg || typeof cfg !== 'object' || Array.isArray(cfg)) throw inputError('The config must be a JSON object.');
   Object.keys(cfg).forEach(function (k) {
-    if (FIELDS.indexOf(k) < 0) throw inputError('Unknown field "' + k + '".', 'Allowed: ' + FIELDS.join(', ') + '. For several quarters, use "quarters" or "table".');
+    if (FIELDS.indexOf(k) < 0) throw inputError('Unknown field "' + clean(k, 60) + '".', 'Allowed: ' + FIELDS.join(', ') + '. For several quarters, use "quarters" or "table".');
   });
   var BIG = 1e13;
   var s = {
@@ -161,13 +208,18 @@ function normalise(cfg) {
     marginBasis: cfg.marginBasis == null ? 'ebitda' : cfg.marginBasis,
     marginBasisGiven: cfg.marginBasis != null,
     stage: cfg.stage == null ? null : cfg.stage, segment: cfg.segment == null ? null : cfg.segment,
-    currency: cfg.currency == null ? '$' : String(cfg.currency).slice(0, 4)
+    currency: cfg.currency == null ? '$' : cfg.currency
   };
+  if (typeof s.currency !== 'string' || !clean(s.currency, 4)) throw inputError('"currency" must be text, like "$" or "EUR" (got ' + got(cfg.currency) + ').');
+  s.currency = clean(s.currency, 4).slice(0, 4);
+  ['revenue', 'revenuePrior', 'smPrior', 'netNewArr', 'newArr', 'expansionArr', 'churnedArr', 'contractionArr', 'netBurn', 'cash'].forEach(function (k) {
+    if (s[k] !== null && s[k] !== 0 && Math.abs(s[k]) < MIN_AMOUNT) throw inputError('"' + k + '" is under ' + MIN_AMOUNT + ', the smallest amount this engine reads (got ' + got(s[k]) + ').', 'Check the units: amounts are in whole currency, not millions.');
+  });
   if (BASES.indexOf(s.marginBasis) < 0) throw inputError('"marginBasis" must be one of ' + BASES.join(', ') + '.');
   if (s.stage !== null && STAGES.indexOf(s.stage) < 0) throw inputError('"stage" must be one of ' + STAGES.join(', ') + '.');
   if (s.segment !== null && SEGMENTS.indexOf(s.segment) < 0) throw inputError('"segment" must be one of ' + SEGMENTS.join(', ') + '.');
   if (s.smPrior === 0) throw inputError('"smPrior" must be above 0: the magic number and CAC payback divide by it.');
-  if (s.grossMargin === 0) throw inputError('"grossMargin" must be above 0: CAC payback divides by it.');
+  if (s.grossMargin !== null && s.grossMargin < MIN_MARGIN) throw inputError('"grossMargin" must be at least ' + MIN_MARGIN + ' (0.01%): CAC payback divides by it (got ' + got(s.grossMargin) + ').');
   return s;
 }
 
@@ -185,7 +237,7 @@ function run(cfg) {
   var arr = s.netNewArr !== null ? s.netNewArr : movesArr !== null ? movesArr : derivedArr;
   out.netNewArr = arr;
   out.netNewArrSource = s.netNewArr !== null ? 'entered' : movesArr !== null ? 'ARR movements' : derivedArr !== null ? 'revenue change x 4' : null;
-  if (s.netNewArr !== null && movesArr !== null && Math.abs(s.netNewArr - movesArr) > 0.5) {
+  if (s.netNewArr !== null && movesArr !== null && money(s.netNewArr) !== money(movesArr)) {   // as printed: two equal figures are never said to disagree
     out.notes.push('The net new ARR you entered (' + money(s.netNewArr) + ') and your ARR movements (' + money(movesArr) +
       ': new plus expansion, less churned and contraction) do not agree. The burn multiple and CAC payback use the figure you entered.');
   }
@@ -270,11 +322,11 @@ function run(cfg) {
     var r40 = tidy((s.growthYoY + s.profitMargin) * 100);
     out.metrics.ruleOf40 = { value: r40, growth: s.growthYoY * 100, margin: s.profitMargin * 100, basis: s.marginBasis, basisGiven: s.marginBasisGiven, source: 'ruleOf40',
       level: r40 >= RULE_OF_40 ? 'meets' : 'below', shortfall: tidy(Math.max(0, RULE_OF_40 - r40)),
-      reading: r40 >= RULE_OF_40 ? 'At or above 40: meets Feld\'s Rule of 40.' : (Math.round((RULE_OF_40 - r40) * 10) / 10) + ' points short of Feld\'s Rule of 40.' +
+      reading: r40 >= RULE_OF_40 ? 'At or above 40: meets Feld\'s Rule of 40.' : gapText(RULE_OF_40 - r40) + ' points short of Feld\'s Rule of 40.' +
         (s.marginBasis !== 'ebitda' ? ' Feld prefers EBITDA as the profit measure; you used ' + (s.marginBasis === 'fcf' ? 'free cash flow' : 'operating') + ' margin.' : '') };
     if (r40 < RULE_OF_40) {
-      out.metrics.ruleOf40.toPass = 'Reaching 40 needs growth of ' + pct1(RULE_OF_40 - s.profitMargin * 100) + ' at this margin, or ' + (s.marginBasisGiven ? (s.marginBasis === 'ebitda' ? 'an ' : 'a ') + basisName(s.marginBasis) : 'a profit') +
-        ' margin of ' + pct1(RULE_OF_40 - s.growthYoY * 100) + ' at this growth.';
+      out.metrics.ruleOf40.toPass = 'Reaching 40 needs growth of ' + pctUp(RULE_OF_40 - s.profitMargin * 100) + ' at this margin, or ' + (s.marginBasisGiven ? (s.marginBasis === 'ebitda' ? 'an ' : 'a ') + basisName(s.marginBasis) : 'a profit') +
+        ' margin of ' + pctUp(RULE_OF_40 - s.growthYoY * 100) + ' at this growth.';
     }
   } else out.missing.push({ metric: 'ruleOf40', needs: ['growthYoY', 'profitMargin'] });
 
@@ -336,6 +388,8 @@ function run(cfg) {
   }
   first.view = 'AAJ\'s view';
   out.fixFirst = first;
+  // The figure as printed, worked out once here so the read-out, the trend and any page show the same one.
+  ORDER.forEach(function (k) { if (M[k]) present(k, M[k]); });
   return out;
 }
 
@@ -343,7 +397,7 @@ function run(cfg) {
 function rowNumber(row, k, label) {
   var v = row[k];
   if (v == null) return null;
-  if (!isNum(v)) throw inputError(label + ': "' + k + '" must be a number (got ' + JSON.stringify(v) + ').');
+  if (!isNum(v)) throw inputError(label + ': "' + k + '" must be a number (got ' + got(v) + ').');
   return v;
 }
 
@@ -357,9 +411,10 @@ function runQuarters(input, opts) {
   var rows = input.map(function (row, i) {
     if (!row || typeof row !== 'object' || Array.isArray(row)) throw inputError('Quarter ' + (i + 1) + ' must be an object.');
     Object.keys(row).forEach(function (k) {
-      if (QFIELDS.indexOf(k) < 0) throw inputError('Unknown field "' + k + '" in quarter ' + (i + 1) + '.', 'Allowed: ' + QFIELDS.join(', ') + '.');
+      if (QFIELDS.indexOf(k) < 0) throw inputError('Unknown field "' + clean(k, 60) + '" in quarter ' + (i + 1) + '.', 'Allowed: ' + QFIELDS.join(', ') + '.');
     });
-    var label = row.quarter == null ? 'Quarter ' + (i + 1) : String(row.quarter).slice(0, 24);
+    if (row.quarter != null && typeof row.quarter !== 'string' && !isNum(row.quarter)) throw inputError('Quarter ' + (i + 1) + ': "quarter" must be text, like "2026-Q1" (got ' + got(row.quarter) + ').');
+    var label = (row.quarter == null ? '' : clean(row.quarter, LABEL_MAX)) || 'Quarter ' + (i + 1);
     var r = { label: label };
     QFIELDS.forEach(function (k) { if (k !== 'quarter') r[k] = rowNumber(row, k, label); });
     return r;
@@ -398,14 +453,13 @@ function runQuarters(input, opts) {
 
   // The trend: first and latest computed value of each metric, and which way it moved.
   var BETTER_UP = { magicNumber: true, burnMultiple: false, quickRatio: true, ruleOf40: true, cacPayback: false };
-  var SHOWN = { magicNumber: 2, burnMultiple: 2, quickRatio: 1, ruleOf40: 0, cacPayback: 1 };
   out.trend = {};
   ORDER.forEach(function (k) {
     var pts = out.quarters.filter(function (q) { return q.result && q.result.metrics[k] && q.result.metrics[k].value != null; })
-      .map(function (q) { return { label: q.label, value: q.result.metrics[k].value }; });
+      .map(function (q) { var m = q.result.metrics[k]; return { label: q.label, value: m.value, shown: m.shown, shownValue: m.shownValue }; });
     if (pts.length < 2) return;
-    var a = pts[0], b = pts[pts.length - 1], f = Math.pow(10, SHOWN[k]);
-    var d = Math.round(b.value * f) - Math.round(a.value * f);
+    var a = pts[0], b = pts[pts.length - 1];
+    var d = b.shownValue - a.shownValue;   // judged on the figures as printed
     out.trend[k] = { points: pts, first: a, last: b, direction: d === 0 ? 'unchanged' : (d > 0) === BETTER_UP[k] ? 'better' : 'worse' };
   });
   if (yoyUsed) out.notes.push('Where no growth figure was given, Rule of 40 growth is the quarter\'s recurring revenue against the same quarter a year before.');
@@ -526,12 +580,12 @@ function parseQuarters(text) {
       if (RATES[k]) {
         var x = readRate(cell);
         if (x.v === null) return;
-        if (!isNum(x.v)) throw inputError(label + ', ' + heads[cols[k]] + ': "' + cell + '" is not a percentage.');
+        if (!isNum(x.v)) throw inputError(clean(label, LABEL_MAX) + ', ' + clean(heads[cols[k]], 40) + ': "' + clean(cell, 40) + '" is not a percentage.');
         v = pcCols[k] ? x.v / 100 : x.v;
       } else {
         v = readMoney(cell);
         if (v === null) return;
-        if (!isNum(v)) throw inputError(label + ', ' + heads[cols[k]] + ': "' + cell + '" is not an amount.');
+        if (!isNum(v)) throw inputError(clean(label, LABEL_MAX) + ', ' + clean(heads[cols[k]], 40) + ': "' + clean(cell, 40) + '" is not an amount.');
       }
       if ((k === 'churnedArr' || k === 'contractionArr') && v < 0) { v = -v; flipped = true; }
       if (k === 'revenue') v = revUnit === 'mrr' ? v * 3 : revUnit === 'arr' ? v / 4 : v;
@@ -539,7 +593,7 @@ function parseQuarters(text) {
       row[k] = tidy(v);
     });
     if (profitAmount && row.profitMargin != null) {
-      if (!row.revenue) throw inputError(label + ': a profit amount needs recurring revenue in the same quarter to become a margin.');
+      if (!row.revenue) throw inputError(clean(label, LABEL_MAX) + ': a profit amount needs recurring revenue in the same quarter to become a margin.');
       row.profitMargin = tidy(row.profitMargin / row.revenue);
     }
     return row;
@@ -579,13 +633,43 @@ function sampleQuarters() {
 }
 
 // ---- the printed result -----------------------------------------------------------------------
-function shown(k, m) {
-  if (k === 'magicNumber') return m.value.toFixed(2) + 'x';
-  if (k === 'burnMultiple') return /^not-burning/.test(m.level) ? 'not burning' : m.value == null ? 'no value' : m.value.toFixed(2) + 'x';
-  if (k === 'quickRatio') return m.value == null ? (m.level === 'no-losses' ? 'no losses' : 'no value') : m.value.toFixed(1);
-  if (k === 'ruleOf40') return m.value.toFixed(0);
-  return m.value == null ? 'never' : m.value.toFixed(1) + ' months';
+// Sets m.shown (the figure as printed) and m.shownValue (that figure as a number, null when there is none).
+// Each figure is printed on the side of every line its reading says it is on. For the Rule of 40 the growth and
+// margin beside it are printed so that they add up to it.
+function present(k, m) {
+  var cap = SHOW_MAX[k], v = m.value, t;
+  if (k === 'ruleOf40') {
+    var meets = m.level === 'meets', g, mg;
+    for (var d = 0; d <= 3; d++) {
+      t = v.toFixed(d); g = m.growth.toFixed(d); mg = m.margin.toFixed(d);
+      if (/^-0(\.0+)?$/.test(g)) g = g.slice(1);
+      if (/^-0(\.0+)?$/.test(mg)) mg = mg.slice(1);
+      if (/^-0(\.0+)?$/.test(t)) t = t.slice(1);
+      var addsUp = Math.abs((+g) + (+mg) - (+t)) < 1e-9, zeroed = (+g === 0 && Math.abs(m.growth) >= 0.0005) || (+mg === 0 && Math.abs(m.margin) >= 0.0005);   // a part that would show at three decimals must show
+      if ((+t >= RULE_OF_40) === meets && addsUp && !zeroed) break;
+    }
+    m.shown = t; m.shownValue = +t; m.growthShown = g + '%'; m.marginShown = mg + '%';
+    return;
+  }
+  if (v == null) {
+    m.shown = k === 'burnMultiple' ? (/^not-burning/.test(m.level) ? 'not burning' : 'no value') : k === 'quickRatio' ? (m.level === 'no-losses' ? 'no losses' : 'no value') : 'never';
+    m.shownValue = null; return;
+  }
+  var unit = k === 'cacPayback' ? ' months' : k === 'quickRatio' ? '' : 'x';
+  if (v >= cap) { m.shown = 'over ' + cap.toLocaleString('en-US') + unit; m.shownValue = cap; return; }
+  if (k === 'magicNumber') t = fit(v, 2, function (x) { return m.level === 'strong' ? x > MAGIC_HIGH : m.level === 'weak' ? x < MAGIC_LOW : x >= MAGIC_LOW && x <= MAGIC_HIGH; });
+  else if (k === 'burnMultiple') t = fit(v, 2, function (x) {
+    return m.level === 'terrible' ? x >= BURN_TERRIBLE : m.level === 'high' ? x >= BURN_HIGH && x < BURN_TERRIBLE
+      : m.level === 'above-example' ? x > m.reference && x < BURN_HIGH : (m.reference == null || x <= m.reference) && x < BURN_HIGH;
+  });
+  else if (k === 'quickRatio') t = fit(v, 1, function (x) { return m.level === 'desirable' ? x >= QUICK_GOOD : m.level === 'shrinking' ? x < 1 : x >= 1 && x < QUICK_GOOD; });
+  else {
+    var top = m.segment && m.segment !== 'mid-market' ? PAYBACK[m.segment][1] : null;
+    t = fit(v, 1, function (x) { return m.level === 'too-long' ? x > PAYBACK_MAX : m.level === 'above-range' ? x > top && x <= PAYBACK_MAX : m.level === 'in-range' ? x <= top : x <= PAYBACK_MAX; });
+  }
+  m.shown = t + unit; m.shownValue = +t;
 }
+function shown(k, m) { if (m.shown === undefined) present(k, m); return m.shown; }
 
 function render(r) {
   var money = moneyFn(r.inputs.currency), M = r.metrics, L = [];
@@ -594,7 +678,7 @@ function render(r) {
     var m = M[k];
     if (!m) return;
     var head = NAMES[k] + ': ' + shown(k, m);
-    if (k === 'ruleOf40') head += ' (growth ' + m.growth.toFixed(0) + '% + ' + (m.basisGiven === false ? 'profit' : m.basis === 'fcf' ? 'FCF' : m.basis === 'operating' ? 'operating' : 'EBITDA') + ' margin ' + m.margin.toFixed(0) + '%)';
+    if (k === 'ruleOf40') head += ' (growth ' + m.growthShown + ' + ' + (m.basisGiven === false ? 'profit' : m.basis === 'fcf' ? 'FCF' : m.basis === 'operating' ? 'operating' : 'EBITDA') + ' margin ' + m.marginShown + ')';
     if (k === 'quickRatio') head += ' (gained ' + money(m.gains) + ', lost ' + money(m.losses) + ')';
     L.push(head);
     if (k === 'ruleOf40' && m.basisGiven === false) L.push("  Margin basis not stated; read as EBITDA, Feld's preferred measure.");
@@ -622,7 +706,7 @@ function renderTrend(t) {
   var L = [], cols = ORDER.filter(function (k) { return t.quarters.some(function (q) { return q.result && q.result.metrics[k]; }); });
   var SHORT = { magicNumber: 'Magic', burnMultiple: 'Burn', quickRatio: 'Quick', ruleOf40: 'Rule of 40', cacPayback: 'Payback' };
   var w0 = Math.max(7, Math.max.apply(null, t.quarters.map(function (q) { return q.label.length; }))) + 2;
-  var cell = function (s, w) { s = String(s); while (s.length < w) s = ' ' + s; return s; };
+  var cell = function (s, w) { s = '  ' + String(s); while (s.length < w) s = ' ' + s; return s; };   // always two spaces before a column
   var left = function (s, w) { s = String(s); while (s.length < w) s += ' '; return s; };
   L.push('Growth efficiency over ' + t.quarters.length + ' quarters');
   L.push(left('Quarter', w0) + cols.map(function (k) { return cell(SHORT[k], 13); }).join(''));
@@ -638,8 +722,8 @@ function renderTrend(t) {
     L.push('');
     L.push('Trend, first to latest quarter with a value');
     tk.forEach(function (k) {
-      var x = t.trend[k], fake = function (v) { return shown(k, { value: v, level: '' }); };
-      L.push('  - ' + NAMES[k] + ': ' + fake(x.first.value) + ' in ' + x.first.label + ' to ' + fake(x.last.value) + ' in ' + x.last.label + ', ' + x.direction + '.');
+      var x = t.trend[k];
+      L.push('  - ' + NAMES[k] + ': ' + x.first.shown + ' in ' + x.first.label + ' to ' + x.last.shown + ' in ' + x.last.label + ', ' + x.direction + '.');
     });
   }
   if (t.notes.length) { L.push(''); L.push('About these quarters'); t.notes.forEach(function (n) { L.push('  - ' + n); }); }
@@ -678,12 +762,16 @@ function main() {
   argv.forEach((a) => { const m = /^--(input|stage|segment|basis|currency)=(.*)$/s.exec(a); if (m) flags[m[1]] = m[2]; else rest.push(a); });
   try {
     let text;
+    // One input a run. A second one used to be dropped without a word.
+    const isJson = (a) => /^\s*[\[{]/.test(a);
+    const inputs = (flags.input != null ? 1 : 0) + (rest.includes('--example-quarters') ? 1 : 0) + (rest.includes('--demo') ? 1 : 0) + rest.filter(isJson).length;
+    if (inputs > 1) throw inputError('Give one input: --demo, --example-quarters, --input=file, or one JSON argument.', 'A shell splits JSON at its spaces unless the whole of it sits inside single quotes.');
+    const odd = rest.filter((a) => a !== '--example-quarters' && a !== '--demo' && !isJson(a));
+    if (odd.length) throw inputError(odd[0].trim() ? 'Unrecognised argument "' + clean(odd[0], 40) + '".' : 'The argument is empty.', 'Give your figures as one JSON argument, or a table with --input=file.');
     if (flags.input != null || rest.includes('--example-quarters')) {
-      const stray = rest.filter((a) => a !== '--example-quarters');
-      if (stray.length) throw inputError('Unrecognised argument "' + stray[0].slice(0, 40) + '".');
       if (flags.input != null) {
         try { text = require('fs').readFileSync(flags.input, 'utf8'); }
-        catch (e) { throw inputError('Could not read "' + flags.input + '".'); }
+        catch (e) { throw inputError('Could not read "' + clean(flags.input, 200) + '".'); }
       } else {
         text = sampleQuarters();
         if (!flags.stage) flags.stage = 'series-a';
@@ -698,11 +786,10 @@ function main() {
     let cfg;
     if (rest.length === 0 || rest.includes('--demo')) {
       cfg = DEMO;
-      console.log('(no config - demo: Example Co., a fictional company, with invented numbers)\n');
+      console.log('(' + (rest.length ? 'demo' : 'no config - demo') + ': Example Co., a fictional company, with invented numbers)\n');
     } else {
-      if (rest.length > 1) throw inputError('Unrecognised argument "' + rest[1].slice(0, 40) + '".');
       try { cfg = JSON.parse(rest[0]); }
-      catch (e) { console.error('error: Invalid JSON. Run --help for the schema.\n       ' + e.message); process.exit(1); }
+      catch (e) { console.error('error: Invalid JSON. Run --help for the schema.'); process.exit(1); }
     }
     console.log(runConfig(cfg));
   } catch (e) {
@@ -716,4 +803,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { run, runQuarters, runTable, parseQuarters, render, renderTrend, sampleQuarters, normalise, readMoney, readRate, headKey, SOURCES, QFIELDS, MAX_QUARTERS };
+module.exports = { clean, got, fit, present, gapText, pctUp, moneyFn, MIN_AMOUNT, MIN_MARGIN, SHOW_MAX, LABEL_MAX, run, runQuarters, runTable, parseQuarters, render, renderTrend, sampleQuarters, normalise, readMoney, readRate, headKey, SOURCES, QFIELDS, MAX_QUARTERS };

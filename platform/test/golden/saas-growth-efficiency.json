@@ -1,6 +1,7 @@
 {
   "engine": "saas-growth-efficiency",
   "file": "skills/saas-growth-efficiency/resources/growth-efficiency.js",
+  "anyLocale": true,
   "cases": [
     {
       "name": "built-in worked example",
@@ -10,7 +11,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "(no config - demo: Example Co., a fictional company, with invented numbers)",
+        "(demo: Example Co., a fictional company, with invented numbers)",
         "",
         "Growth efficiency",
         "Magic number: 0.86x",
@@ -1121,6 +1122,7 @@
       "stdout": [],
       "stderr": [
         "error: Unrecognised argument \"extra\".",
+        "       Give your figures as one JSON argument, or a table with --input=file.",
         "",
         "Run --help for the schema, or --demo for a worked example."
       ]
@@ -1227,6 +1229,1288 @@
         "  - Brad Feld, \"The Rule of 40% For a Healthy SaaS Company\", 2015-02-03: https://feld.com/archives/2015/02/rule-40-healthy-saas-company/"
       ],
       "stderr": []
+    },
+    {
+      "name": "magic number 1.004 reads above 1x and prints 1.004x, never 1.00x",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"revenue\":1175.7,\"revenuePrior\":1000,\"smPrior\":700}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Magic number: 1.004x",
+        "  Above 1x: Scale Venture Partners calls this a compelling business investment.",
+        "Net new ARR this quarter: $703 (revenue change x 4)",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing stands out against the sources' own readings. Keep tracking these numbers each quarter; a single quarter can mislead.",
+        "",
+        "Not computed",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Scale Venture Partners (Rory O'Driscoll), \"Magic Number Math\", 2010-04-20: https://www.scalevp.com/blog/magic-number-math"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "magic number 0.4996 reads below 0.5x and prints 0.4996x, never 0.50x",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"revenue\":1087.43,\"revenuePrior\":1000,\"smPrior\":700}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Magic number: 0.4996x",
+        "  Below 0.5x: Scale Venture Partners says a company here has not yet figured out its model.",
+        "  To get there: Above 1x needs recurring revenue this quarter above $1,175 ($175 more than last quarter) at last quarter's sales and marketing spend, or that spend below $349 for this quarter's growth. Reaching 0.5x needs at least $1,088.",
+        "Net new ARR this quarter: $350 (revenue change x 4)",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Fix go-to-market efficiency first: new revenue is not yet paying back sales and marketing spend, so spending more would raise the burn without fixing it.",
+        "",
+        "Not computed",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Scale Venture Partners (Rory O'Driscoll), \"Magic Number Math\", 2010-04-20: https://www.scalevp.com/blog/magic-number-math"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "magic number of exactly 1 is not above 1x",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"revenue\":1175,\"revenuePrior\":1000,\"smPrior\":700}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Magic number: 1.00x",
+        "  Between 0.5x and 1x: Scale Venture Partners says a company here will probably reach success and cash-flow break-even, but in a relatively capital-inefficient way.",
+        "  To get there: Above 1x needs recurring revenue this quarter above $1,175 ($175 more than last quarter) at last quarter's sales and marketing spend, or that spend below $700 for this quarter's growth.",
+        "Net new ARR this quarter: $700 (revenue change x 4)",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing stands out against the sources' own readings. Keep tracking these numbers each quarter; a single quarter can mislead.",
+        "",
+        "Not computed",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Scale Venture Partners (Rory O'Driscoll), \"Magic Number Math\", 2010-04-20: https://www.scalevp.com/blog/magic-number-math"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "a small negative magic number prints as -0.003x, never -0.00x",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"revenue\":1000,\"revenuePrior\":1000.5,\"smPrior\":700}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Magic number: -0.003x",
+        "  Below 0.5x: Scale Venture Partners says a company here has not yet figured out its model.",
+        "  To get there: Above 1x needs recurring revenue this quarter above $1,175 ($175 more than last quarter) at last quarter's sales and marketing spend. Reaching 0.5x needs at least $1,088.",
+        "Net new ARR this quarter: -$2 (revenue change x 4)",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Fix go-to-market efficiency first: new revenue is not yet paying back sales and marketing spend, so spending more would raise the burn without fixing it.",
+        "",
+        "Not computed",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Scale Venture Partners (Rory O'Driscoll), \"Magic Number Math\", 2010-04-20: https://www.scalevp.com/blog/magic-number-math"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "burn multiple 4.996 is not 5x or more and prints 4.996x",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"netBurn\":4996,\"netNewArr\":1000,\"stage\":\"seed\"}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Burn multiple: 4.996x",
+        "  3x or more: Sacks says this needs extraordinary investment and may mean product-market fit is not what it appears to be, or there is some other problem in the business.",
+        "  To get there: Under 3x needs net burn below $3,000 at this net new ARR, or net new ARR above $1,665 at this burn.",
+        "Net new ARR this quarter: $1,000 (entered)",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Bring the burn down relative to new ARR first: add revenue, revenuePrior, smPrior and grossMargin to check whether go-to-market or other spending is the cause.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - David Sacks, \"The Burn Multiple\", 2020-04-23: https://sacks.substack.com/p/the-burn-multiple-51a7e43cb200"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "burn multiple 2.996 is below 3x and prints 2.996x",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"netBurn\":2996,\"netNewArr\":1000,\"stage\":\"series-a\"}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Burn multiple: 2.996x",
+        "  Below 3x, but above the 2x after a Series A that Sacks uses as a worked example. His example is not a cut-off.",
+        "  To get there: Sacks's 2x example needs net burn of at most $2,000 at this net new ARR, or net new ARR of at least $1,498 at this burn.",
+        "Net new ARR this quarter: $1,000 (entered)",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing crosses a source's hard line, but the burn multiple is above Sacks's worked example for your stage. Watch it over the next quarters.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - David Sacks, \"The Burn Multiple\", 2020-04-23: https://sacks.substack.com/p/the-burn-multiple-51a7e43cb200"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "burn multiple 2.004 is above the 2x example and prints 2.004x",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"netBurn\":2004,\"netNewArr\":1000,\"stage\":\"series-a\"}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Burn multiple: 2.004x",
+        "  Below 3x, but above the 2x after a Series A that Sacks uses as a worked example. His example is not a cut-off.",
+        "  To get there: Sacks's 2x example needs net burn of at most $2,000 at this net new ARR, or net new ARR of at least $1,002 at this burn.",
+        "Net new ARR this quarter: $1,000 (entered)",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing crosses a source's hard line, but the burn multiple is above Sacks's worked example for your stage. Watch it over the next quarters.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - David Sacks, \"The Burn Multiple\", 2020-04-23: https://sacks.substack.com/p/the-burn-multiple-51a7e43cb200"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "burn multiple of exactly 2 is at the 2x example",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"netBurn\":2000,\"netNewArr\":1000,\"stage\":\"series-a\"}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Burn multiple: 2.00x",
+        "  Below 3x and at or under the 2x after a Series A that Sacks uses as a worked example.",
+        "Net new ARR this quarter: $1,000 (entered)",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing stands out against the sources' own readings. Keep tracking these numbers each quarter; a single quarter can mislead.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - David Sacks, \"The Burn Multiple\", 2020-04-23: https://sacks.substack.com/p/the-burn-multiple-51a7e43cb200"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "burn multiple of exactly 3 at seed is 3x or more",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"netBurn\":3000,\"netNewArr\":1000,\"stage\":\"seed\"}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Burn multiple: 3.00x",
+        "  3x or more: Sacks says this needs extraordinary investment and may mean product-market fit is not what it appears to be, or there is some other problem in the business.",
+        "  To get there: Under 3x needs net burn below $3,000 at this net new ARR, or net new ARR above $1,000 at this burn.",
+        "Net new ARR this quarter: $1,000 (entered)",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Bring the burn down relative to new ARR first: add revenue, revenuePrior, smPrior and grossMargin to check whether go-to-market or other spending is the cause.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - David Sacks, \"The Burn Multiple\", 2020-04-23: https://sacks.substack.com/p/the-burn-multiple-51a7e43cb200"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "quick ratio 3.96 is below four and prints 3.96, never 4.0",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"newArr\":3960,\"churnedArr\":1000}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Quick ratio: 3.96 (gained $3,960, lost $1,000)",
+        "  Below the four that Hamid calls quite desirable. He says a ratio sliding down close to two is trouble.",
+        "  To get there: Reaching 4 needs new and expansion ARR of at least $4,000 against this quarter's losses, or churned and contraction ARR of at most $990 against this quarter's gains.",
+        "Net new ARR this quarter: $2,960 (ARR movements)",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing crosses a source's hard line, but the quick ratio is below the four Hamid calls quite desirable. Watch it over the next quarters.",
+        "",
+        "Check",
+        "  - Expansion and contraction ARR were not given and read as 0.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Mamoon Hamid (Social Capital), \"SaaStr Annual talk, transcript published by SaaStr\", 2017-08-16: https://www.saastr.com/mamoon-hamid-social-capital-numbers-actually-matter-founders-video-transcript"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "quick ratio 0.96 is below 1 and prints 0.96, never 1.0",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"newArr\":960,\"churnedArr\":1000}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Quick ratio: 0.96 (gained $960, lost $1,000)",
+        "  Below the four that Hamid calls quite desirable. He says a ratio sliding down close to two is trouble. Below 1, more recurring revenue was lost than added.",
+        "  To get there: Reaching 4 needs new and expansion ARR of at least $4,000 against this quarter's losses, or churned and contraction ARR of at most $240 against this quarter's gains.",
+        "Net new ARR this quarter: -$40 (ARR movements)",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Fix retention first: more recurring revenue was lost this quarter than added, so new sales and marketing spend is refilling a base that is leaking.",
+        "",
+        "Check",
+        "  - Expansion and contraction ARR were not given and read as 0.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Mamoon Hamid (Social Capital), \"SaaStr Annual talk, transcript published by SaaStr\", 2017-08-16: https://www.saastr.com/mamoon-hamid-social-capital-numbers-actually-matter-founders-video-transcript"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "quick ratio of exactly 4 is desirable",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"newArr\":4000,\"churnedArr\":1000}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Quick ratio: 4.0 (gained $4,000, lost $1,000)",
+        "  4 or above: Hamid calls a quick ratio of four or above quite desirable.",
+        "Net new ARR this quarter: $3,000 (ARR movements)",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing stands out against the sources' own readings. Keep tracking these numbers each quarter; a single quarter can mislead.",
+        "",
+        "Check",
+        "  - Expansion and contraction ARR were not given and read as 0.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Mamoon Hamid (Social Capital), \"SaaStr Annual talk, transcript published by SaaStr\", 2017-08-16: https://www.saastr.com/mamoon-hamid-social-capital-numbers-actually-matter-founders-video-transcript"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "Rule of 40 at 39.6 prints 39.6 and parts that add up, never 40",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"growthYoY\":0.596,\"profitMargin\":-0.2,\"marginBasis\":\"ebitda\"}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Rule of 40: 39.6 (growth 59.6% + EBITDA margin -20.0%)",
+        "  0.4 points short of Feld's Rule of 40.",
+        "  To get there: Reaching 40 needs growth of 60% at this margin, or an EBITDA margin of -19.6% at this growth.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Close the Rule of 40 gap: growth alone clears 40, so the gap is the loss margin.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Brad Feld, \"The Rule of 40% For a Healthy SaaS Company\", 2015-02-03: https://feld.com/archives/2015/02/rule-40-healthy-saas-company/"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "Rule of 40 at 39.96 is 0.04 points short, never 0 points short",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"growthYoY\":0.5996,\"profitMargin\":-0.2,\"marginBasis\":\"ebitda\"}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Rule of 40: 39.96 (growth 59.96% + EBITDA margin -20.00%)",
+        "  0.04 points short of Feld's Rule of 40.",
+        "  To get there: Reaching 40 needs growth of 60% at this margin, or an EBITDA margin of -19.9% at this growth.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Close the Rule of 40 gap: growth alone clears 40, so the gap is the loss margin.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Brad Feld, \"The Rule of 40% For a Healthy SaaS Company\", 2015-02-03: https://feld.com/archives/2015/02/rule-40-healthy-saas-company/"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "Rule of 40: parts that rounded to -2 and 0 beside a total of -1",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"growthYoY\":-0.017,\"profitMargin\":0.0042}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Rule of 40: -1.3 (growth -1.7% + profit margin 0.4%)",
+        "  Margin basis not stated; read as EBITDA, Feld's preferred measure.",
+        "  41.3 points short of Feld's Rule of 40.",
+        "  To get there: Reaching 40 needs growth of 39.6% at this margin, or a profit margin of 41.7% at this growth.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Close the Rule of 40 gap: look at growth and margin together.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Brad Feld, \"The Rule of 40% For a Healthy SaaS Company\", 2015-02-03: https://feld.com/archives/2015/02/rule-40-healthy-saas-company/"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "Rule of 40: a small loss margin never prints as -0%",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"growthYoY\":0.5,\"profitMargin\":-0.004,\"marginBasis\":\"fcf\"}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Rule of 40: 49.6 (growth 50.0% + FCF margin -0.4%)",
+        "  At or above 40: meets Feld's Rule of 40.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing stands out against the sources' own readings. Keep tracking these numbers each quarter; a single quarter can mislead.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Brad Feld, \"The Rule of 40% For a Healthy SaaS Company\", 2015-02-03: https://feld.com/archives/2015/02/rule-40-healthy-saas-company/"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "Rule of 40: 30.4 and 10.4 print with a decimal so they add up to 40.8",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"growthYoY\":0.304,\"profitMargin\":0.104}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Rule of 40: 40.8 (growth 30.4% + profit margin 10.4%)",
+        "  Margin basis not stated; read as EBITDA, Feld's preferred measure.",
+        "  At or above 40: meets Feld's Rule of 40.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing stands out against the sources' own readings. Keep tracking these numbers each quarter; a single quarter can mislead.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Brad Feld, \"The Rule of 40% For a Healthy SaaS Company\", 2015-02-03: https://feld.com/archives/2015/02/rule-40-healthy-saas-company/"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "Rule of 40: a margin too small to show at all prints as 0%, never -0%",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"growthYoY\":0.5,\"profitMargin\":-1e-07,\"marginBasis\":\"ebitda\"}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Rule of 40: 50 (growth 50% + EBITDA margin 0%)",
+        "  At or above 40: meets Feld's Rule of 40.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing stands out against the sources' own readings. Keep tracking these numbers each quarter; a single quarter can mislead.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Brad Feld, \"The Rule of 40% For a Healthy SaaS Company\", 2015-02-03: https://feld.com/archives/2015/02/rule-40-healthy-saas-company/"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "Rule of 40: the growth needed is rounded up, not to the nearest",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"growthYoY\":0.5,\"profitMargin\":-0.2004,\"marginBasis\":\"ebitda\"}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Rule of 40: 30 (growth 50% + EBITDA margin -20%)",
+        "  10 points short of Feld's Rule of 40.",
+        "  To get there: Reaching 40 needs growth of 60.1% at this margin, or an EBITDA margin of -10% at this growth.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Close the Rule of 40 gap: growth alone clears 40, so the gap is the loss margin.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Brad Feld, \"The Rule of 40% For a Healthy SaaS Company\", 2015-02-03: https://feld.com/archives/2015/02/rule-40-healthy-saas-company/"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "CAC payback 36.04 is over 36 months and prints 36.04",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"smPrior\":36040,\"netNewArr\":12000,\"grossMargin\":1}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "CAC payback: 36.04 months",
+        "  Over 36 months: Bessemer says growth is often hard to fund here unless customer lifetime value is exceptionally high.",
+        "  To get there: Payback of 36 months needs net new ARR of at least $12,014 at last quarter's spend and this gross margin, or last quarter's sales and marketing spend of at most $36,000 for this net new ARR.",
+        "Net new ARR this quarter: $12,000 (entered)",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Fix go-to-market efficiency first: new revenue is not yet paying back sales and marketing spend, so spending more would raise the burn without fixing it.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "",
+        "Sources",
+        "  - Bessemer Venture Partners, \"10 Laws of Cloud\", 2019-06-19: https://www.bvp.com/atlas/10-laws-of-cloud"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "CAC payback 18.04 for SMB is longer than the range and prints 18.04",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"smPrior\":18040,\"netNewArr\":12000,\"grossMargin\":1,\"segment\":\"smb\"}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "CAC payback: 18.04 months",
+        "  Longer than Bessemer's 6-18 month range for SMB customers.",
+        "  To get there: Payback of 18 months (the top of Bessemer's range for SMB) needs net new ARR of at least $12,027 at last quarter's spend and this gross margin, or last quarter's sales and marketing spend of at most $18,000 for this net new ARR.",
+        "Net new ARR this quarter: $12,000 (entered)",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing crosses a source's hard line, but CAC payback is longer than Bessemer's range for your segment. Watch it over the next quarters.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "",
+        "Sources",
+        "  - Bessemer Venture Partners, \"10 Laws of Cloud\", 2019-06-19: https://www.bvp.com/atlas/10-laws-of-cloud"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "CAC payback of exactly 18 for SMB is within the range",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"smPrior\":18000,\"netNewArr\":12000,\"grossMargin\":1,\"segment\":\"smb\"}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "CAC payback: 18.0 months",
+        "  Within or under Bessemer's 6-18 month range for SMB customers.",
+        "Net new ARR this quarter: $12,000 (entered)",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing stands out against the sources' own readings. Keep tracking these numbers each quarter; a single quarter can mislead.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "",
+        "Sources",
+        "  - Bessemer Venture Partners, \"10 Laws of Cloud\", 2019-06-19: https://www.bvp.com/atlas/10-laws-of-cloud"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "a magic number past 1,000x prints as over 1,000x",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"revenue\":5000000,\"revenuePrior\":1000,\"smPrior\":0.01,\"netBurn\":90000000,\"netNewArr\":0.02,\"grossMargin\":0.5,\"newArr\":900000,\"churnedArr\":0.5}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Magic number: over 1,000x",
+        "  Above 1x: Scale Venture Partners calls this a compelling business investment.",
+        "Burn multiple: over 1,000x",
+        "  5x or more: Sacks calls this a terrible burn multiple.",
+        "  To get there: Under 3x needs net burn below $0 at this net new ARR, or net new ARR above $30,000,000 at this burn.",
+        "Quick ratio: over 1,000 (gained $900,000, lost $0.50)",
+        "  4 or above: Hamid calls a quick ratio of four or above quite desirable.",
+        "CAC payback: 12.0 months",
+        "  36 months or under. Bessemer gives about 6-18 months for SMB customers and as long as 24-36 for enterprise.",
+        "Net new ARR this quarter: $0.02 (entered)",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Bring the burn down relative to new ARR first: the go-to-market numbers are workable, but spending outside it is outrunning growth.",
+        "",
+        "Check",
+        "  - The net new ARR you entered ($0.02) and your ARR movements ($900,000: new plus expansion, less churned and contraction) do not agree. The burn multiple and CAC payback use the figure you entered.",
+        "  - The net new ARR you entered ($0.02) differs from this quarter's revenue change x 4 ($19,996,000) by more than 25%. The magic number uses revenue; burn multiple and CAC payback use your ARR. Check which is right.",
+        "  - Expansion and contraction ARR were not given and read as 0.",
+        "",
+        "Not computed",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "",
+        "Sources",
+        "  - Scale Venture Partners (Rory O'Driscoll), \"Magic Number Math\", 2010-04-20: https://www.scalevp.com/blog/magic-number-math",
+        "  - David Sacks, \"The Burn Multiple\", 2020-04-23: https://sacks.substack.com/p/the-burn-multiple-51a7e43cb200",
+        "  - Mamoon Hamid (Social Capital), \"SaaStr Annual talk, transcript published by SaaStr\", 2017-08-16: https://www.saastr.com/mamoon-hamid-social-capital-numbers-actually-matter-founders-video-transcript",
+        "  - Bessemer Venture Partners, \"10 Laws of Cloud\", 2019-06-19: https://www.bvp.com/atlas/10-laws-of-cloud"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "a payback past 1,200 months prints as over 1,200 months",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"smPrior\":5000000,\"netNewArr\":100,\"grossMargin\":0.2,\"segment\":\"enterprise\"}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "CAC payback: over 1,200 months",
+        "  Over 36 months: Bessemer says growth is often hard to fund here unless customer lifetime value is exceptionally high.",
+        "  To get there: Payback of 36 months (the top of Bessemer's range for enterprise) needs net new ARR of at least $8,333,334 at last quarter's spend and this gross margin, or last quarter's sales and marketing spend of at most $60 for this net new ARR.",
+        "Net new ARR this quarter: $100 (entered)",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Fix go-to-market efficiency first: new revenue is not yet paying back sales and marketing spend, so spending more would raise the burn without fixing it.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "",
+        "Sources",
+        "  - Bessemer Venture Partners, \"10 Laws of Cloud\", 2019-06-19: https://www.bvp.com/atlas/10-laws-of-cloud"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "refusal: an amount under a hundredth (this once printed Infinityx)",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"revenue\":1200000,\"revenuePrior\":1050000,\"smPrior\":5e-324}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"smPrior\" is under 0.01, the smallest amount this engine reads (got 5e-324).",
+        "       Check the units: amounts are in whole currency, not millions.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refusal: net new ARR under a hundredth",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"netBurn\":900000,\"netNewArr\":0.001}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"netNewArr\" is under 0.01, the smallest amount this engine reads (got 0.001).",
+        "       Check the units: amounts are in whole currency, not millions.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refusal: a gross margin too small to divide by",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"smPrior\":700000,\"netNewArr\":560000,\"grossMargin\":1e-09}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"grossMargin\" must be at least 0.0001 (0.01%): CAC payback divides by it (got 1e-9).",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "an amount that rounds to nothing prints as $0, never -$0",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"netBurn\":900000,\"netNewArr\":-0.4,\"revenue\":1200000,\"revenuePrior\":1050000,\"smPrior\":700000}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Magic number: 0.86x",
+        "  Between 0.5x and 1x: Scale Venture Partners says a company here will probably reach success and cash-flow break-even, but in a relatively capital-inefficient way.",
+        "  To get there: Above 1x needs recurring revenue this quarter above $1,225,000 ($175,000 more than last quarter) at last quarter's sales and marketing spend, or that spend below $600,000 for this quarter's growth.",
+        "Burn multiple: no value",
+        "  Burning cash while net new ARR is negative: the burn multiple has no meaningful value, and it is the worst case it measures.",
+        "  To get there: Under 3x needs net new ARR above $300,000 at this burn.",
+        "Net new ARR this quarter: -$0.40 (entered)",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Bring the burn down relative to new ARR first: the go-to-market numbers are workable, but spending outside it is outrunning growth.",
+        "",
+        "Check",
+        "  - The net new ARR you entered (-$0.40) differs from this quarter's revenue change x 4 ($600,000) by more than 25%. The magic number uses revenue; burn multiple and CAC payback use your ARR. Check which is right.",
+        "",
+        "Not computed",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Scale Venture Partners (Rory O'Driscoll), \"Magic Number Math\", 2010-04-20: https://www.scalevp.com/blog/magic-number-math",
+        "  - David Sacks, \"The Burn Multiple\", 2020-04-23: https://sacks.substack.com/p/the-burn-multiple-51a7e43cb200"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "a fall of under half a cent prints as $0, never -$0",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"revenue\":1000,\"revenuePrior\":1000.001,\"smPrior\":700}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Magic number: -0.00001x",
+        "  Below 0.5x: Scale Venture Partners says a company here has not yet figured out its model.",
+        "  To get there: Above 1x needs recurring revenue this quarter above $1,175 ($175 more than last quarter) at last quarter's sales and marketing spend. Reaching 0.5x needs at least $1,088.",
+        "Net new ARR this quarter: $0 (revenue change x 4)",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Fix go-to-market efficiency first: new revenue is not yet paying back sales and marketing spend, so spending more would raise the burn without fixing it.",
+        "",
+        "Not computed",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Scale Venture Partners (Rory O'Driscoll), \"Magic Number Math\", 2010-04-20: https://www.scalevp.com/blog/magic-number-math"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "net new ARR and ARR movements that print the same are not said to disagree",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"netNewArr\":2931.45,\"newArr\":4886.65,\"churnedArr\":1955.71,\"netBurn\":5000}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Burn multiple: 1.71x",
+        "  Below 3x and at or under the 2x for an early-stage startup (stage not stated, so read as early stage) that Sacks uses as a worked example.",
+        "Quick ratio: 2.5 (gained $4,887, lost $1,956)",
+        "  Below the four that Hamid calls quite desirable. He says a ratio sliding down close to two is trouble.",
+        "  To get there: Reaching 4 needs new and expansion ARR of at least $7,823 against this quarter's losses, or churned and contraction ARR of at most $1,221 against this quarter's gains.",
+        "Net new ARR this quarter: $2,931 (entered)",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing crosses a source's hard line, but the quick ratio is below the four Hamid calls quite desirable. Watch it over the next quarters.",
+        "",
+        "Check",
+        "  - Expansion and contraction ARR were not given and read as 0.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - David Sacks, \"The Burn Multiple\", 2020-04-23: https://sacks.substack.com/p/the-burn-multiple-51a7e43cb200",
+        "  - Mamoon Hamid (Social Capital), \"SaaStr Annual talk, transcript published by SaaStr\", 2017-08-16: https://www.saastr.com/mamoon-hamid-social-capital-numbers-actually-matter-founders-video-transcript"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "net new ARR and ARR movements a unit apart are said to disagree",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"netNewArr\":2932.4,\"newArr\":4886.65,\"churnedArr\":1955.71,\"netBurn\":5000}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Burn multiple: 1.71x",
+        "  Below 3x and at or under the 2x for an early-stage startup (stage not stated, so read as early stage) that Sacks uses as a worked example.",
+        "Quick ratio: 2.5 (gained $4,887, lost $1,956)",
+        "  Below the four that Hamid calls quite desirable. He says a ratio sliding down close to two is trouble.",
+        "  To get there: Reaching 4 needs new and expansion ARR of at least $7,823 against this quarter's losses, or churned and contraction ARR of at most $1,221 against this quarter's gains.",
+        "Net new ARR this quarter: $2,932 (entered)",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing crosses a source's hard line, but the quick ratio is below the four Hamid calls quite desirable. Watch it over the next quarters.",
+        "",
+        "Check",
+        "  - The net new ARR you entered ($2,932) and your ARR movements ($2,931: new plus expansion, less churned and contraction) do not agree. The burn multiple and CAC payback use the figure you entered.",
+        "  - Expansion and contraction ARR were not given and read as 0.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - David Sacks, \"The Burn Multiple\", 2020-04-23: https://sacks.substack.com/p/the-burn-multiple-51a7e43cb200",
+        "  - Mamoon Hamid (Social Capital), \"SaaStr Annual talk, transcript published by SaaStr\", 2017-08-16: https://www.saastr.com/mamoon-hamid-social-capital-numbers-actually-matter-founders-video-transcript"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "a currency with a line break cannot forge a line",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"revenue\":1200000,\"revenuePrior\":1050000,\"smPrior\":700000,\"currency\":\"€\\nForged: ok\"}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Magic number: 0.86x",
+        "  Between 0.5x and 1x: Scale Venture Partners says a company here will probably reach success and cash-flow break-even, but in a relatively capital-inefficient way.",
+        "  To get there: Above 1x needs recurring revenue this quarter above € Fo1,225,000 (€ Fo175,000 more than last quarter) at last quarter's sales and marketing spend, or that spend below € Fo600,000 for this quarter's growth.",
+        "Net new ARR this quarter: € Fo600,000 (revenue change x 4)",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing stands out against the sources' own readings. Keep tracking these numbers each quarter; a single quarter can mislead.",
+        "",
+        "Not computed",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Scale Venture Partners (Rory O'Driscoll), \"Magic Number Math\", 2010-04-20: https://www.scalevp.com/blog/magic-number-math"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "refusal: a currency that is not text",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"revenue\":1200000,\"revenuePrior\":1050000,\"smPrior\":700000,\"currency\":{\"a\":1}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"currency\" must be text, like \"$\" or \"EUR\" (got {\"a\":1}).",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refusal: a quarter label that is not text (this once printed [object Object])",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"quarters\":[{\"quarter\":{},\"revenue\":1050000,\"sm\":700000},{\"quarter\":\"2026-Q2\",\"revenue\":1200000,\"sm\":720000}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: Quarter 1: \"quarter\" must be text, like \"2026-Q1\" (got {}).",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "a quarter label with a line break stays on one line, and a long one is cut",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"quarters\":[{\"quarter\":\"2026-Q1\\nForged: ok\",\"revenue\":1050000,\"sm\":700000},{\"quarter\":\"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\"revenue\":1200000,\"sm\":720000},{\"quarter\":\"2026-Q3\",\"revenue\":1380000,\"sm\":760000}]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency over 3 quarters",
+        "Quarter                            Magic",
+        "2026-Q1 Forged: ok           Not enough figures for any metric (the first quarter only gives the next one its starting point).",
+        "LLLLLLLLLLLLLLLLLLLLLLLL…          0.86x",
+        "2026-Q3                            1.00x",
+        "",
+        "Trend, first to latest quarter with a value",
+        "  - Magic number: 0.86x in LLLLLLLLLLLLLLLLLLLLLLLL… to 1.00x in 2026-Q3, better.",
+        "",
+        "About these quarters",
+        "  - Only 2 quarters could be read. AAJ suggests four to eight before calling anything a trend.",
+        "",
+        "Latest quarter: 2026-Q3",
+        "Growth efficiency",
+        "Magic number: 1.00x",
+        "  Between 0.5x and 1x: Scale Venture Partners says a company here will probably reach success and cash-flow break-even, but in a relatively capital-inefficient way.",
+        "  To get there: Above 1x needs recurring revenue this quarter above $1,380,000 ($180,000 more than last quarter) at last quarter's sales and marketing spend, or that spend below $720,000 for this quarter's growth.",
+        "Net new ARR this quarter: $720,000 (revenue change x 4)",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing stands out against the sources' own readings. Keep tracking these numbers each quarter; a single quarter can mislead.",
+        "",
+        "Not computed",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Scale Venture Partners (Rory O'Driscoll), \"Magic Number Math\", 2010-04-20: https://www.scalevp.com/blog/magic-number-math"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "refusal: a 4,000 character value is echoed cut",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"revenue\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"revenue\" must be a number from 0 to 10000000000000 (got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…).",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refusal: a long unknown field with a line break is echoed cut and on one line",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"revenue\":1,\"kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk\\nForged: ok\":1}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: Unknown field \"kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk…\".",
+        "       Allowed: revenue, revenuePrior, smPrior, netNewArr, newArr, expansionArr, churnedArr, contractionArr, netBurn, cash, grossMargin, growthYoY, profitMargin, marginBasis, stage, segment, currency. For several quarters, use \"quarters\" or \"table\".",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refusal: a long table cell that is not an amount is echoed cut",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"table\":\"Quarter,Recurring revenue,Sales and marketing\\n2026-Q1,zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz,700000\\n2026-Q2,1200000,720000\"}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: 2026-Q1, Recurring revenue: \"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz…\" is not an amount.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "a very long payback does not run into the next column",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"quarters\":[{\"quarter\":\"2026-Q1\",\"revenue\":1050000,\"sm\":1000000000000,\"netBurn\":850000,\"grossMargin\":0.75},{\"quarter\":\"2026-Q2\",\"revenue\":1200000,\"sm\":720000,\"netBurn\":900000,\"grossMargin\":0.75},{\"quarter\":\"2026-Q3\",\"revenue\":1380000,\"sm\":760000,\"netBurn\":880000,\"grossMargin\":0.75}]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency over 3 quarters",
+        "Quarter          Magic         Burn      Payback",
+        "2026-Q1    Not enough figures for any metric (the first quarter only gives the next one its starting point).",
+        "2026-Q2          0.00x        1.50x  over 1,200 mo",
+        "2026-Q3          1.00x        1.22x      16.0 mo",
+        "",
+        "Trend, first to latest quarter with a value",
+        "  - Magic number: 0.00x in 2026-Q2 to 1.00x in 2026-Q3, better.",
+        "  - Burn multiple: 1.50x in 2026-Q2 to 1.22x in 2026-Q3, better.",
+        "  - CAC payback: over 1,200 months in 2026-Q2 to 16.0 months in 2026-Q3, better.",
+        "",
+        "About these quarters",
+        "  - Only 2 quarters could be read. AAJ suggests four to eight before calling anything a trend.",
+        "",
+        "Latest quarter: 2026-Q3",
+        "Growth efficiency",
+        "Magic number: 1.00x",
+        "  Between 0.5x and 1x: Scale Venture Partners says a company here will probably reach success and cash-flow break-even, but in a relatively capital-inefficient way.",
+        "  To get there: Above 1x needs recurring revenue this quarter above $1,380,000 ($180,000 more than last quarter) at last quarter's sales and marketing spend, or that spend below $720,000 for this quarter's growth.",
+        "Burn multiple: 1.22x",
+        "  Below 3x and at or under the 2x for an early-stage startup (stage not stated, so read as early stage) that Sacks uses as a worked example.",
+        "CAC payback: 16.0 months",
+        "  36 months or under. Bessemer gives about 6-18 months for SMB customers and as long as 24-36 for enterprise.",
+        "Net new ARR this quarter: $720,000 (revenue change x 4)",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing stands out against the sources' own readings. Keep tracking these numbers each quarter; a single quarter can mislead.",
+        "",
+        "Not computed",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "",
+        "Sources",
+        "  - Scale Venture Partners (Rory O'Driscoll), \"Magic Number Math\", 2010-04-20: https://www.scalevp.com/blog/magic-number-math",
+        "  - David Sacks, \"The Burn Multiple\", 2020-04-23: https://sacks.substack.com/p/the-burn-multiple-51a7e43cb200",
+        "  - Bessemer Venture Partners, \"10 Laws of Cloud\", 2019-06-19: https://www.bvp.com/atlas/10-laws-of-cloud"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "trend: a figure printed with extra decimals is the same in the table, the trend line and the latest quarter",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"quarters\":[{\"quarter\":\"Q1\",\"revenue\":1000,\"sm\":700},{\"quarter\":\"Q2\",\"revenue\":1175.7,\"sm\":700},{\"quarter\":\"Q3\",\"revenue\":1351.4,\"sm\":700}]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency over 3 quarters",
+        "Quarter          Magic",
+        "Q1         Not enough figures for any metric (the first quarter only gives the next one its starting point).",
+        "Q2              1.004x",
+        "Q3              1.004x",
+        "",
+        "Trend, first to latest quarter with a value",
+        "  - Magic number: 1.004x in Q2 to 1.004x in Q3, unchanged.",
+        "",
+        "About these quarters",
+        "  - Only 2 quarters could be read. AAJ suggests four to eight before calling anything a trend.",
+        "",
+        "Latest quarter: Q3",
+        "Growth efficiency",
+        "Magic number: 1.004x",
+        "  Above 1x: Scale Venture Partners calls this a compelling business investment.",
+        "Net new ARR this quarter: $703 (revenue change x 4)",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing stands out against the sources' own readings. Keep tracking these numbers each quarter; a single quarter can mislead.",
+        "",
+        "Not computed",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Scale Venture Partners (Rory O'Driscoll), \"Magic Number Math\", 2010-04-20: https://www.scalevp.com/blog/magic-number-math"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "trend: 1.004x to 1.00x is worse, as printed",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"quarters\":[{\"quarter\":\"Q1\",\"revenue\":1000,\"sm\":700},{\"quarter\":\"Q2\",\"revenue\":1175.7,\"sm\":700},{\"quarter\":\"Q3\",\"revenue\":1350.7,\"sm\":700}]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency over 3 quarters",
+        "Quarter          Magic",
+        "Q1         Not enough figures for any metric (the first quarter only gives the next one its starting point).",
+        "Q2              1.004x",
+        "Q3               1.00x",
+        "",
+        "Trend, first to latest quarter with a value",
+        "  - Magic number: 1.004x in Q2 to 1.00x in Q3, worse.",
+        "",
+        "About these quarters",
+        "  - Only 2 quarters could be read. AAJ suggests four to eight before calling anything a trend.",
+        "",
+        "Latest quarter: Q3",
+        "Growth efficiency",
+        "Magic number: 1.00x",
+        "  Between 0.5x and 1x: Scale Venture Partners says a company here will probably reach success and cash-flow break-even, but in a relatively capital-inefficient way.",
+        "  To get there: Above 1x needs recurring revenue this quarter above $1,350 ($175 more than last quarter) at last quarter's sales and marketing spend, or that spend below $700 for this quarter's growth.",
+        "Net new ARR this quarter: $700 (revenue change x 4)",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing stands out against the sources' own readings. Keep tracking these numbers each quarter; a single quarter can mislead.",
+        "",
+        "Not computed",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Scale Venture Partners (Rory O'Driscoll), \"Magic Number Math\", 2010-04-20: https://www.scalevp.com/blog/magic-number-math"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "trend: figures that print the same are unchanged",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"quarters\":[{\"quarter\":\"Q1\",\"revenue\":1000,\"sm\":700},{\"quarter\":\"Q2\",\"revenue\":1150,\"sm\":700},{\"quarter\":\"Q3\",\"revenue\":1300.3,\"sm\":700}]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency over 3 quarters",
+        "Quarter          Magic",
+        "Q1         Not enough figures for any metric (the first quarter only gives the next one its starting point).",
+        "Q2               0.86x",
+        "Q3               0.86x",
+        "",
+        "Trend, first to latest quarter with a value",
+        "  - Magic number: 0.86x in Q2 to 0.86x in Q3, unchanged.",
+        "",
+        "About these quarters",
+        "  - Only 2 quarters could be read. AAJ suggests four to eight before calling anything a trend.",
+        "",
+        "Latest quarter: Q3",
+        "Growth efficiency",
+        "Magic number: 0.86x",
+        "  Between 0.5x and 1x: Scale Venture Partners says a company here will probably reach success and cash-flow break-even, but in a relatively capital-inefficient way.",
+        "  To get there: Above 1x needs recurring revenue this quarter above $1,325 ($175 more than last quarter) at last quarter's sales and marketing spend, or that spend below $601 for this quarter's growth.",
+        "Net new ARR this quarter: $601 (revenue change x 4)",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing stands out against the sources' own readings. Keep tracking these numbers each quarter; a single quarter can mislead.",
+        "",
+        "Not computed",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Scale Venture Partners (Rory O'Driscoll), \"Magic Number Math\", 2010-04-20: https://www.scalevp.com/blog/magic-number-math"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "refusal: --demo with a JSON argument",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "--demo",
+        "{\"revenue\":1200000,\"revenuePrior\":1050000,\"smPrior\":700000}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: Give one input: --demo, --example-quarters, --input=file, or one JSON argument.",
+        "       A shell splits JSON at its spaces unless the whole of it sits inside single quotes.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refusal: two JSON arguments",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"revenue\":1200000,\"revenuePrior\":1050000,\"smPrior\":700000}",
+        "{\"revenue\":1200000,\"revenuePrior\":1050000,\"smPrior\":700000}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: Give one input: --demo, --example-quarters, --input=file, or one JSON argument.",
+        "       A shell splits JSON at its spaces unless the whole of it sits inside single quotes.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refusal: --example-quarters with a file",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "--example-quarters",
+        "--input=quarters.csv"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: Give one input: --demo, --example-quarters, --input=file, or one JSON argument.",
+        "       A shell splits JSON at its spaces unless the whole of it sits inside single quotes.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refusal: --demo with --example-quarters",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "--demo",
+        "--example-quarters"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: Give one input: --demo, --example-quarters, --input=file, or one JSON argument.",
+        "       A shell splits JSON at its spaces unless the whole of it sits inside single quotes.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refusal: an empty argument",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        ""
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: The argument is empty.",
+        "       Give your figures as one JSON argument, or a table with --input=file.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refusal: a stray argument with a line break is echoed on one line",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "quarters\nForged: ok"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: Unrecognised argument \"quarters Forged: ok\".",
+        "       Give your figures as one JSON argument, or a table with --input=file.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refusal: invalid JSON with a line break says so in one fixed line",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"revenue\":\n,}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: Invalid JSON. Run --help for the schema."
+      ]
+    },
+    {
+      "name": "refusal: a file path with a line break is echoed on one line",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "--input=/nope/a\nForged: ok.csv"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: Could not read \"/nope/a Forged: ok.csv\".",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
     }
   ]
 }
