@@ -21,7 +21,7 @@ metadata:
   card: >-
     Magic number, burn multiple, quick ratio, Rule of 40 and CAC payback, each
     read against its source's own words, over one quarter or a trend.
-  version: 1.1.0
+  version: 1.2.0
   topic: analytics-budget
   secondary_topics: [gtm-growth-planning, pricing-monetization]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -110,6 +110,8 @@ node resources/growth-efficiency.js --input=quarters.csv --stage=series-a --segm
 node resources/growth-efficiency.js '{"quarters":[{"quarter":"2026-Q1","revenue":1050000,"sm":700000,"netBurn":850000},{"quarter":"2026-Q2","revenue":1200000,"sm":720000,"netBurn":900000}]}'
 node resources/growth-efficiency.js --help
 ```
+
+Give one input a run: a demo, a file or one JSON argument. Each figure is printed on the side of the line its reading names: a magic number of 1.004 reads "above 1x" and prints as 1.004x, never 1.00x. The growth and margin beside the Rule of 40 are printed so that they add up to it. Amounts are whole currency units, from 0.01 up; a figure past 1,000x prints as "over 1,000x".
 
 `run(config)` returns each computed metric with its value, level, the source's reading, the source and, when short of the line, what it would take; net new ARR and where it came from; runway; the fix-first line, labelled as AAJ's view; notes; and the metrics it could not compute with the inputs they need. `runQuarters(quarters, options)` and `runTable(text, options)` run each quarter and return the trend. They reject unknown fields.
 
