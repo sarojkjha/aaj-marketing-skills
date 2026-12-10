@@ -1911,6 +1911,34 @@
       "stderr": []
     },
     {
+      "name": "a runway past 1,200 months prints as over 1,200 months",
+      "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"cash\":10000000000000,\"netBurn\":0.01,\"netNewArr\":100}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Burn multiple: 0.00x",
+        "  Below 3x and at or under the 2x for an early-stage startup (stage not stated, so read as early stage) that Sacks uses as a worked example.",
+        "Net new ARR this quarter: $100 (entered)",
+        "Runway: Over 1,200 months of cash at this quarter's net burn.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing stands out against the sources' own readings. Keep tracking these numbers each quarter; a single quarter can mislead.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - David Sacks, \"The Burn Multiple\", 2020-04-23: https://sacks.substack.com/p/the-burn-multiple-51a7e43cb200"
+      ],
+      "stderr": []
+    },
+    {
       "name": "refusal: an amount under a hundredth (this once printed Infinityx)",
       "source": "review of the SaaS Growth Efficiency Calculator, December 2026",
       "args": [

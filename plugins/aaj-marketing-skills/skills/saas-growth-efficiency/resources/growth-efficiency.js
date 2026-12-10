@@ -357,7 +357,9 @@ function run(cfg) {
     else if (s.netBurn <= 0) out.runway = { months: null, level: 'not-burning', text: 'Not burning cash this quarter, so cash is not running down.' };
     else {
       var months = tidy(s.cash / (s.netBurn / 3));
-      out.runway = { months: months, level: 'burning', text: 'About ' + (Math.round(months * 10) / 10) + ' months of cash at this quarter\'s net burn.' };
+      // shown: the months as printed; past 100 years it is "over 1,200", not a 16-digit figure
+      var far = months >= SHOW_MAX.cacPayback, mshown = far ? 'over ' + SHOW_MAX.cacPayback.toLocaleString('en-US') : String(Math.round(months * 10) / 10);
+      out.runway = { months: months, level: 'burning', shown: mshown, text: (far ? 'O' + mshown.slice(1) : 'About ' + mshown) + ' months of cash at this quarter\'s net burn.' };
     }
   }
 
