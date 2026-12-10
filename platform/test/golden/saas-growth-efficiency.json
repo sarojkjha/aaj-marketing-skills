@@ -22,6 +22,7 @@
         "Rule of 40: 30 (growth 60% + profit margin -30%)",
         "  Margin basis not stated; read as EBITDA, Feld's preferred measure.",
         "  10 points short of Feld's Rule of 40.",
+        "  The two halves: Growth adds 60 points and the profit margin subtracts 30. Growth alone clears 40, so the whole gap is the loss.",
         "  To get there: Reaching 40 needs growth of 70% at this margin, or a profit margin of -20% at this growth.",
         "CAC payback: 18.7 months",
         "  Longer than Bessemer's 6-18 month range for SMB customers.",
@@ -91,6 +92,7 @@
         "Rule of 40: -5 (growth 15% + profit margin -20%)",
         "  Margin basis not stated; read as EBITDA, Feld's preferred measure.",
         "  45 points short of Feld's Rule of 40.",
+        "  The two halves: Growth adds 15 points and the profit margin subtracts 20. Growth alone is also under 40.",
         "  To get there: Reaching 40 needs growth of 60% at this margin, or a profit margin of 25% at this growth.",
         "CAC payback: 57.1 months",
         "  Over 36 months: Bessemer says growth is often hard to fund here unless customer lifetime value is exceptionally high.",
@@ -188,6 +190,7 @@
         "Growth efficiency",
         "Rule of 40: 35 (growth 30% + FCF margin 5%)",
         "  5 points short of Feld's Rule of 40. Feld prefers EBITDA as the profit measure; you used free cash flow margin.",
+        "  The two halves: Both halves add to the score: growth 30 points and the free cash flow margin 5. The margin is the smaller half.",
         "  To get there: Reaching 40 needs growth of 35% at this margin, or a free cash flow margin of 10% at this growth.",
         "",
         "What to fix first (AAJ's view)",
@@ -258,13 +261,13 @@
       "name": "rejects an unknown field",
       "source": "strict inputs",
       "args": [
-        "{\"growthYoY\": 0.6, \"profitMargin\": -0.3, \"arr\": 5}"
+        "{\"growthYoY\": 0.6, \"profitMargin\": -0.3, \"mrr\": 5}"
       ],
       "exitCode": 1,
       "stdout": [],
       "stderr": [
-        "error: Unknown field \"arr\".",
-        "       Allowed: revenue, revenuePrior, smPrior, netNewArr, newArr, expansionArr, churnedArr, contractionArr, netBurn, cash, grossMargin, growthYoY, profitMargin, marginBasis, stage, segment, currency. For several quarters, use \"quarters\" or \"table\".",
+        "error: Unknown field \"mrr\".",
+        "       Allowed: revenue, revenuePrior, smPrior, netNewArr, newArr, expansionArr, churnedArr, contractionArr, startingArr, netBurn, cash, grossMargin, growthYoY, arr, arrYearAgo, profitMargin, revenueLtm, grossProfitLtm, operatingExpensesLtm, marginBasis, stage, segment, currency. For several quarters, use \"quarters\" or \"table\".",
         "",
         "Run --help for the schema, or --demo for a worked example."
       ]
@@ -296,6 +299,7 @@
         "Rule of 40: 40 (growth 57% + profit margin -17%)",
         "  Margin basis not stated; read as EBITDA, Feld's preferred measure.",
         "  At or above 40: meets Feld's Rule of 40.",
+        "  The two halves: Growth adds 57 points and the profit margin subtracts 17. Growth carries the score.",
         "",
         "What to fix first (AAJ's view)",
         "  Nothing stands out against the sources' own readings. Keep tracking these numbers each quarter; a single quarter can mislead.",
@@ -668,6 +672,7 @@
         "Rule of 40: 45 (growth 50% + profit margin -5%)",
         "  Margin basis not stated; read as EBITDA, Feld's preferred measure.",
         "  At or above 40: meets Feld's Rule of 40.",
+        "  The two halves: Growth adds 50 points and the profit margin subtracts 5. Growth carries the score.",
         "",
         "What to fix first (AAJ's view)",
         "  Nothing stands out against the sources' own readings. Keep tracking these numbers each quarter; a single quarter can mislead.",
@@ -726,6 +731,7 @@
         "Growth efficiency",
         "Rule of 40: 15 (growth 25% + FCF margin -10%)",
         "  25 points short of Feld's Rule of 40. Feld prefers EBITDA as the profit measure; you used free cash flow margin.",
+        "  The two halves: Growth adds 25 points and the free cash flow margin subtracts 10. Growth alone is also under 40.",
         "  To get there: Reaching 40 needs growth of 50% at this margin, or a free cash flow margin of 15% at this growth.",
         "",
         "What to fix first (AAJ's view)",
@@ -805,22 +811,24 @@
         "(demo: Example Co., a fictional company, with eight quarters of invented numbers)",
         "",
         "Growth efficiency over 8 quarters",
-        "Quarter          Magic         Burn        Quick   Rule of 40      Payback",
-        "2025-Q1              -        1.92x          4.3            -            -",
-        "2025-Q2          0.74x        2.00x          3.9            -      21.7 mo",
-        "2025-Q3          0.71x        2.07x          3.9            -      22.4 mo",
-        "2025-Q4          0.60x        2.43x          3.2            -      26.5 mo",
-        "2026-Q1          0.50x        2.77x          2.9          -25      31.6 mo",
-        "2026-Q2          0.39x        3.45x          2.4          -31      39.7 mo",
-        "2026-Q3          0.30x        4.33x          2.0          -35      51.9 mo",
-        "2026-Q4          0.23x        5.64x          1.7          -38      69.0 mo",
+        "Quarter          Magic         Burn        Quick   Rule of 40      Payback     Net ret.   Gross ret.",
+        "2025-Q1              -        1.92x          4.3            -            -        98.6%        97.3%",
+        "2025-Q2          0.74x        2.00x          3.9            -      21.7 mo        98.4%        97.0%",
+        "2025-Q3          0.71x        2.07x          3.9            -      22.4 mo        98.3%        97.0%",
+        "2025-Q4          0.60x        2.43x          3.2            -      26.5 mo        97.9%        96.7%",
+        "2026-Q1          0.50x        2.77x          2.9          -25      31.6 mo        97.5%        96.6%",
+        "2026-Q2          0.39x        3.45x          2.4        -30.5      39.7 mo        97.2%        96.3%",
+        "2026-Q3          0.30x        4.33x          2.0        -35.1      51.9 mo        96.9%        96.1%",
+        "2026-Q4          0.23x        5.64x          1.7        -38.3      69.0 mo        96.6%        96.0%",
         "",
         "Trend, first to latest quarter with a value",
         "  - Magic number: 0.74x in 2025-Q2 to 0.23x in 2026-Q4, worse.",
         "  - Burn multiple: 1.92x in 2025-Q1 to 5.64x in 2026-Q4, worse.",
         "  - Quick ratio: 4.3 in 2025-Q1 to 1.7 in 2026-Q4, worse.",
-        "  - Rule of 40: -25 in 2026-Q1 to -38 in 2026-Q4, worse.",
+        "  - Rule of 40: -25 in 2026-Q1 to -38.3 in 2026-Q4, worse.",
         "  - CAC payback: 21.7 months in 2025-Q2 to 69.0 months in 2026-Q4, worse.",
+        "  - Net retention: 98.6% in 2025-Q1 to 96.6% in 2026-Q4, worse.",
+        "  - Gross retention: 97.3% in 2025-Q1 to 96.0% in 2026-Q4, worse.",
         "",
         "About these quarters",
         "  - Where no growth figure was given, Rule of 40 growth is the quarter's recurring revenue against the same quarter a year before.",
@@ -836,13 +844,17 @@
         "Quick ratio: 1.7 (gained $330,000, lost $190,000)",
         "  Below the four that Hamid calls quite desirable. He says a ratio sliding down close to two is trouble.",
         "  To get there: Reaching 4 needs new and expansion ARR of at least $760,000 against this quarter's losses, or churned and contraction ARR of at most $82,500 against this quarter's gains.",
-        "Rule of 40: -38 (growth 20% + EBITDA margin -58%)",
+        "Rule of 40: -38.3 (growth 19.7% + EBITDA margin -58.0%)",
         "  78.3 points short of Feld's Rule of 40.",
+        "  The two halves: Growth adds 19.7 points and the EBITDA margin subtracts 58. Growth alone is also under 40.",
         "  To get there: Reaching 40 needs growth of 98% at this margin, or an EBITDA margin of 20.3% at this growth.",
         "CAC payback: 69.0 months",
         "  Over 36 months: Bessemer says growth is often hard to fund here unless customer lifetime value is exceptionally high.",
         "  To get there: Payback of 18 months (the top of Bessemer's range for SMB) needs net new ARR of at least $536,797 at last quarter's spend and this gross margin, or last quarter's sales and marketing spend of at most $161,700 for this net new ARR.",
         "Net new ARR this quarter: $140,000 (ARR movements)",
+        "Retention this quarter: net 96.6%, gross 96.0% (starting ARR $4,720,000, expansion $30,000, lost $190,000)",
+        "  Net retention below 100%: more ARR was lost than existing customers added.",
+        "  If every quarter looked like this one, that is net about 87.1% a year and gross about 84.8% a year. Published reference points for retention are annual, so one quarter is not read against them.",
         "Runway: About 16.6 months of cash at this quarter's net burn.",
         "",
         "What to fix first (AAJ's view)",
@@ -905,7 +917,7 @@
         "  - Expansion and contraction ARR were not given and read as 0.",
         "",
         "Not computed",
-        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - Rule of 40: add growthYoY",
         "",
         "Sources",
         "  - Scale Venture Partners (Rory O'Driscoll), \"Magic Number Math\", 2010-04-20: https://www.scalevp.com/blog/magic-number-math",
@@ -948,6 +960,7 @@
         "  To get there: Sacks's 2x example needs net burn of at most $800,000 at this net new ARR, or net new ARR of at least $550,000 at this burn.",
         "Rule of 40: 14 (growth 44% + FCF margin -30%)",
         "  26 points short of Feld's Rule of 40. Feld prefers EBITDA as the profit measure; you used free cash flow margin.",
+        "  The two halves: Growth adds 44 points and the free cash flow margin subtracts 30. Growth alone clears 40, so the whole gap is the loss.",
         "  To get there: Reaching 40 needs growth of 70% at this margin, or a free cash flow margin of -4% at this growth.",
         "Net new ARR this quarter: $400,000 (revenue change x 4)",
         "",
@@ -1005,7 +1018,7 @@
       "stdout": [],
       "stderr": [
         "error: Unknown field \"arr\" in quarter 2.",
-        "       Allowed: quarter, revenue, sm, netBurn, netNewArr, newArr, expansionArr, churnedArr, contractionArr, cash, grossMargin, growthYoY, profitMargin.",
+        "       Allowed: quarter, revenue, sm, netBurn, netNewArr, newArr, expansionArr, churnedArr, contractionArr, startingArr, cash, grossMargin, growthYoY, profitMargin.",
         "",
         "Run --help for the schema, or --demo for a worked example."
       ]
@@ -1170,6 +1183,7 @@
         "  Not burning cash this quarter while adding net new ARR: the burn multiple is at or below 0, the direction Sacks says it should move over time.",
         "Rule of 40: 40 (growth 58% + operating margin -18%)",
         "  At or above 40: meets Feld's Rule of 40.",
+        "  The two halves: Growth adds 58 points and the operating margin subtracts 18. Growth carries the score.",
         "CAC payback: 15.8 months",
         "  36 months or under. Bessemer gives about 6-18 months for SMB customers and as long as 24-36 for enterprise.",
         "Net new ARR this quarter: $400,000 (revenue change x 4)",
@@ -1213,6 +1227,7 @@
         "Growth efficiency",
         "Rule of 40: 20 (growth 50% + EBITDA margin -30%)",
         "  20 points short of Feld's Rule of 40.",
+        "  The two halves: Growth adds 50 points and the EBITDA margin subtracts 30. Growth alone clears 40, so the whole gap is the loss.",
         "  To get there: Reaching 40 needs growth of 70% at this margin, or an EBITDA margin of -10% at this growth.",
         "Net new ARR this quarter: $80,000 (revenue change x 4)",
         "",
@@ -1583,6 +1598,7 @@
         "Growth efficiency",
         "Rule of 40: 39.6 (growth 59.6% + EBITDA margin -20.0%)",
         "  0.4 points short of Feld's Rule of 40.",
+        "  The two halves: Growth adds 59.6 points and the EBITDA margin subtracts 20. Growth alone clears 40, so the whole gap is the loss.",
         "  To get there: Reaching 40 needs growth of 60% at this margin, or an EBITDA margin of -19.6% at this growth.",
         "",
         "What to fix first (AAJ's view)",
@@ -1610,6 +1626,7 @@
         "Growth efficiency",
         "Rule of 40: 39.96 (growth 59.96% + EBITDA margin -20.00%)",
         "  0.04 points short of Feld's Rule of 40.",
+        "  The two halves: Growth adds 59.96 points and the EBITDA margin subtracts 20. Growth alone clears 40, so the whole gap is the loss.",
         "  To get there: Reaching 40 needs growth of 60% at this margin, or an EBITDA margin of -19.9% at this growth.",
         "",
         "What to fix first (AAJ's view)",
@@ -1638,6 +1655,7 @@
         "Rule of 40: -1.3 (growth -1.7% + profit margin 0.4%)",
         "  Margin basis not stated; read as EBITDA, Feld's preferred measure.",
         "  41.3 points short of Feld's Rule of 40.",
+        "  The two halves: The profit margin adds 0.4 points and shrinking revenue subtracts 1.7. The margin alone is also under 40.",
         "  To get there: Reaching 40 needs growth of 39.6% at this margin, or a profit margin of 41.7% at this growth.",
         "",
         "What to fix first (AAJ's view)",
@@ -1665,6 +1683,7 @@
         "Growth efficiency",
         "Rule of 40: 49.6 (growth 50.0% + FCF margin -0.4%)",
         "  At or above 40: meets Feld's Rule of 40.",
+        "  The two halves: Growth adds 50 points and the free cash flow margin subtracts 0.4. Growth carries the score.",
         "",
         "What to fix first (AAJ's view)",
         "  Nothing stands out against the sources' own readings. Keep tracking these numbers each quarter; a single quarter can mislead.",
@@ -1692,6 +1711,7 @@
         "Rule of 40: 40.8 (growth 30.4% + profit margin 10.4%)",
         "  Margin basis not stated; read as EBITDA, Feld's preferred measure.",
         "  At or above 40: meets Feld's Rule of 40.",
+        "  The two halves: Both halves add to the score: growth 30.4 points and the profit margin 10.4. The margin is the smaller half.",
         "",
         "What to fix first (AAJ's view)",
         "  Nothing stands out against the sources' own readings. Keep tracking these numbers each quarter; a single quarter can mislead.",
@@ -1718,6 +1738,7 @@
         "Growth efficiency",
         "Rule of 40: 50 (growth 50% + EBITDA margin 0%)",
         "  At or above 40: meets Feld's Rule of 40.",
+        "  The two halves: Growth adds 50 points and the EBITDA margin adds nothing.",
         "",
         "What to fix first (AAJ's view)",
         "  Nothing stands out against the sources' own readings. Keep tracking these numbers each quarter; a single quarter can mislead.",
@@ -1744,6 +1765,7 @@
         "Growth efficiency",
         "Rule of 40: 30 (growth 50% + EBITDA margin -20%)",
         "  10 points short of Feld's Rule of 40.",
+        "  The two halves: Growth adds 50 points and the EBITDA margin subtracts 20. Growth alone clears 40, so the whole gap is the loss.",
         "  To get there: Reaching 40 needs growth of 60.1% at this margin, or an EBITDA margin of -10% at this growth.",
         "",
         "What to fix first (AAJ's view)",
@@ -2232,7 +2254,7 @@
       "stdout": [],
       "stderr": [
         "error: Unknown field \"kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk…\".",
-        "       Allowed: revenue, revenuePrior, smPrior, netNewArr, newArr, expansionArr, churnedArr, contractionArr, netBurn, cash, grossMargin, growthYoY, profitMargin, marginBasis, stage, segment, currency. For several quarters, use \"quarters\" or \"table\".",
+        "       Allowed: revenue, revenuePrior, smPrior, netNewArr, newArr, expansionArr, churnedArr, contractionArr, startingArr, netBurn, cash, grossMargin, growthYoY, arr, arrYearAgo, profitMargin, revenueLtm, grossProfitLtm, operatingExpensesLtm, marginBasis, stage, segment, currency. For several quarters, use \"quarters\" or \"table\".",
         "",
         "Run --help for the schema, or --demo for a worked example."
       ]
@@ -2539,6 +2561,2292 @@
         "",
         "Run --help for the schema, or --demo for a worked example."
       ]
+    },
+    {
+      "name": "halves: growth adds 60 and the loss subtracts 30; growth alone clears 40, and fix first says so",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"growthYoY\":0.6,\"profitMargin\":-0.3,\"marginBasis\":\"ebitda\"}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Rule of 40: 30 (growth 60% + EBITDA margin -30%)",
+        "  10 points short of Feld's Rule of 40.",
+        "  The two halves: Growth adds 60 points and the EBITDA margin subtracts 30. Growth alone clears 40, so the whole gap is the loss.",
+        "  To get there: Reaching 40 needs growth of 70% at this margin, or an EBITDA margin of -20% at this growth.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Close the Rule of 40 gap: growth alone clears 40, so the gap is the loss margin.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Brad Feld, \"The Rule of 40% For a Healthy SaaS Company\", 2015-02-03: https://feld.com/archives/2015/02/rule-40-healthy-saas-company/"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "halves: growth alone is also under 40",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"growthYoY\":0.3,\"profitMargin\":-0.1,\"marginBasis\":\"fcf\"}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Rule of 40: 20 (growth 30% + FCF margin -10%)",
+        "  20 points short of Feld's Rule of 40. Feld prefers EBITDA as the profit measure; you used free cash flow margin.",
+        "  The two halves: Growth adds 30 points and the free cash flow margin subtracts 10. Growth alone is also under 40.",
+        "  To get there: Reaching 40 needs growth of 50% at this margin, or a free cash flow margin of 10% at this growth.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Close the Rule of 40 gap: look at growth and margin together.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Brad Feld, \"The Rule of 40% For a Healthy SaaS Company\", 2015-02-03: https://feld.com/archives/2015/02/rule-40-healthy-saas-company/"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "halves: growth carries the score when the Rule of 40 is met",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"growthYoY\":0.9,\"profitMargin\":-0.2,\"marginBasis\":\"ebitda\"}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Rule of 40: 70 (growth 90% + EBITDA margin -20%)",
+        "  At or above 40: meets Feld's Rule of 40.",
+        "  The two halves: Growth adds 90 points and the EBITDA margin subtracts 20. Growth carries the score.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing stands out against the sources' own readings. Keep tracking these numbers each quarter; a single quarter can mislead.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Brad Feld, \"The Rule of 40% For a Healthy SaaS Company\", 2015-02-03: https://feld.com/archives/2015/02/rule-40-healthy-saas-company/"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "halves: no growth and a loss",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"growthYoY\":0,\"profitMargin\":-0.2}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Rule of 40: -20 (growth 0% + profit margin -20%)",
+        "  Margin basis not stated; read as EBITDA, Feld's preferred measure.",
+        "  60 points short of Feld's Rule of 40.",
+        "  The two halves: Growth adds nothing and the profit margin subtracts 20.",
+        "  To get there: Reaching 40 needs growth of 60% at this margin, or a profit margin of 40% at this growth.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Close the Rule of 40 gap: look at growth and margin together.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Brad Feld, \"The Rule of 40% For a Healthy SaaS Company\", 2015-02-03: https://feld.com/archives/2015/02/rule-40-healthy-saas-company/"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "halves: the margin alone clears 40, so the gap is the fall in revenue, and fix first says so",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"growthYoY\":-0.1,\"profitMargin\":0.45,\"marginBasis\":\"operating\"}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Rule of 40: 35 (growth -10% + operating margin 45%)",
+        "  5 points short of Feld's Rule of 40. Feld prefers EBITDA as the profit measure; you used operating margin.",
+        "  The two halves: The operating margin adds 45 points and shrinking revenue subtracts 10. The margin alone clears 40, so the whole gap is the fall in revenue.",
+        "  To get there: Reaching 40 needs growth of -5% at this margin, or an operating margin of 50% at this growth.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Close the Rule of 40 gap: the margin alone clears 40, so the gap is the fall in revenue.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Brad Feld, \"The Rule of 40% For a Healthy SaaS Company\", 2015-02-03: https://feld.com/archives/2015/02/rule-40-healthy-saas-company/"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "halves: the margin alone is also under 40",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"growthYoY\":-0.1,\"profitMargin\":0.2}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Rule of 40: 10 (growth -10% + profit margin 20%)",
+        "  Margin basis not stated; read as EBITDA, Feld's preferred measure.",
+        "  30 points short of Feld's Rule of 40.",
+        "  The two halves: The profit margin adds 20 points and shrinking revenue subtracts 10. The margin alone is also under 40.",
+        "  To get there: Reaching 40 needs growth of 20% at this margin, or a profit margin of 50% at this growth.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Close the Rule of 40 gap: look at growth and margin together.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Brad Feld, \"The Rule of 40% For a Healthy SaaS Company\", 2015-02-03: https://feld.com/archives/2015/02/rule-40-healthy-saas-company/"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "halves: the margin carries the score",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"growthYoY\":-0.05,\"profitMargin\":0.5}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Rule of 40: 45 (growth -5% + profit margin 50%)",
+        "  Margin basis not stated; read as EBITDA, Feld's preferred measure.",
+        "  At or above 40: meets Feld's Rule of 40.",
+        "  The two halves: The profit margin adds 50 points and shrinking revenue subtracts 5. The margin carries the score.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing stands out against the sources' own readings. Keep tracking these numbers each quarter; a single quarter can mislead.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Brad Feld, \"The Rule of 40% For a Healthy SaaS Company\", 2015-02-03: https://feld.com/archives/2015/02/rule-40-healthy-saas-company/"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "halves: shrinking revenue and a margin of zero",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"growthYoY\":-0.1,\"profitMargin\":0}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Rule of 40: -10 (growth -10% + profit margin 0%)",
+        "  Margin basis not stated; read as EBITDA, Feld's preferred measure.",
+        "  50 points short of Feld's Rule of 40.",
+        "  The two halves: The profit margin adds nothing and shrinking revenue subtracts 10.",
+        "  To get there: Reaching 40 needs growth of 40% at this margin, or a profit margin of 50% at this growth.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Close the Rule of 40 gap: look at growth and margin together.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Brad Feld, \"The Rule of 40% For a Healthy SaaS Company\", 2015-02-03: https://feld.com/archives/2015/02/rule-40-healthy-saas-company/"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "halves: both halves subtract",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"growthYoY\":-0.1,\"profitMargin\":-0.2}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Rule of 40: -30 (growth -10% + profit margin -20%)",
+        "  Margin basis not stated; read as EBITDA, Feld's preferred measure.",
+        "  70 points short of Feld's Rule of 40.",
+        "  The two halves: Both halves subtract: revenue shrank 10% and the profit margin is a loss of 20%.",
+        "  To get there: Reaching 40 needs growth of 60% at this margin, or a profit margin of 50% at this growth.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Close the Rule of 40 gap: look at growth and margin together.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Brad Feld, \"The Rule of 40% For a Healthy SaaS Company\", 2015-02-03: https://feld.com/archives/2015/02/rule-40-healthy-saas-company/"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "halves: neither half adds anything",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"growthYoY\":0,\"profitMargin\":0}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Rule of 40: 0 (growth 0% + profit margin 0%)",
+        "  Margin basis not stated; read as EBITDA, Feld's preferred measure.",
+        "  40 points short of Feld's Rule of 40.",
+        "  The two halves: Neither half adds anything: no growth and a margin of zero.",
+        "  To get there: Reaching 40 needs growth of 40% at this margin, or a profit margin of 40% at this growth.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Close the Rule of 40 gap: look at growth and margin together.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Brad Feld, \"The Rule of 40% For a Healthy SaaS Company\", 2015-02-03: https://feld.com/archives/2015/02/rule-40-healthy-saas-company/"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "halves: growth adds and the margin adds nothing",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"growthYoY\":0.5,\"profitMargin\":0}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Rule of 40: 50 (growth 50% + profit margin 0%)",
+        "  Margin basis not stated; read as EBITDA, Feld's preferred measure.",
+        "  At or above 40: meets Feld's Rule of 40.",
+        "  The two halves: Growth adds 50 points and the profit margin adds nothing.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing stands out against the sources' own readings. Keep tracking these numbers each quarter; a single quarter can mislead.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Brad Feld, \"The Rule of 40% For a Healthy SaaS Company\", 2015-02-03: https://feld.com/archives/2015/02/rule-40-healthy-saas-company/"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "halves: the margin adds and growth adds nothing",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"growthYoY\":0,\"profitMargin\":0.5}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Rule of 40: 50 (growth 0% + profit margin 50%)",
+        "  Margin basis not stated; read as EBITDA, Feld's preferred measure.",
+        "  At or above 40: meets Feld's Rule of 40.",
+        "  The two halves: The profit margin adds 50 points and growth adds nothing.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing stands out against the sources' own readings. Keep tracking these numbers each quarter; a single quarter can mislead.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Brad Feld, \"The Rule of 40% For a Healthy SaaS Company\", 2015-02-03: https://feld.com/archives/2015/02/rule-40-healthy-saas-company/"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "halves: both halves add the same",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"growthYoY\":0.2,\"profitMargin\":0.2}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Rule of 40: 40 (growth 20% + profit margin 20%)",
+        "  Margin basis not stated; read as EBITDA, Feld's preferred measure.",
+        "  At or above 40: meets Feld's Rule of 40.",
+        "  The two halves: Both halves add the same: 20 points each.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing stands out against the sources' own readings. Keep tracking these numbers each quarter; a single quarter can mislead.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Brad Feld, \"The Rule of 40% For a Healthy SaaS Company\", 2015-02-03: https://feld.com/archives/2015/02/rule-40-healthy-saas-company/"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "halves: both add and growth is the smaller half",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"growthYoY\":0.1,\"profitMargin\":0.25}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Rule of 40: 35 (growth 10% + profit margin 25%)",
+        "  Margin basis not stated; read as EBITDA, Feld's preferred measure.",
+        "  5 points short of Feld's Rule of 40.",
+        "  The two halves: Both halves add to the score: growth 10 points and the profit margin 25. Growth is the smaller half.",
+        "  To get there: Reaching 40 needs growth of 15% at this margin, or a profit margin of 30% at this growth.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Close the Rule of 40 gap: look at growth and margin together.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Brad Feld, \"The Rule of 40% For a Healthy SaaS Company\", 2015-02-03: https://feld.com/archives/2015/02/rule-40-healthy-saas-company/"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "halves: both add and the margin is the smaller half",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"growthYoY\":0.5,\"profitMargin\":0.1}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Rule of 40: 60 (growth 50% + profit margin 10%)",
+        "  Margin basis not stated; read as EBITDA, Feld's preferred measure.",
+        "  At or above 40: meets Feld's Rule of 40.",
+        "  The two halves: Both halves add to the score: growth 50 points and the profit margin 10. The margin is the smaller half.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing stands out against the sources' own readings. Keep tracking these numbers each quarter; a single quarter can mislead.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Brad Feld, \"The Rule of 40% For a Healthy SaaS Company\", 2015-02-03: https://feld.com/archives/2015/02/rule-40-healthy-saas-company/"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "Rule of 40 a hair under 40 prints 39.99996 and is 0.00004 points short, never 40.000",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026; engine 1.2.0 printed 40.000 beside a gap of 0.0000399999999985",
+      "args": [
+        "{\"growthYoY\":0.3999996,\"profitMargin\":0}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Rule of 40: 39.99996 (growth 39.99996% + profit margin 0.00000%)",
+        "  Margin basis not stated; read as EBITDA, Feld's preferred measure.",
+        "  0.00004 points short of Feld's Rule of 40.",
+        "  The two halves: Growth adds 39.99996 points and the profit margin adds nothing.",
+        "  To get there: Reaching 40 needs growth of 40% at this margin, or a profit margin of 0.1% at this growth.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Close the Rule of 40 gap: look at growth and margin together.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Brad Feld, \"The Rule of 40% For a Healthy SaaS Company\", 2015-02-03: https://feld.com/archives/2015/02/rule-40-healthy-saas-company/"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "Rule of 40 a hair under 40 with a loss: the halves still add up",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"growthYoY\":0.6999996,\"profitMargin\":-0.3}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Rule of 40: 39.99996 (growth 69.99996% + profit margin -30.00000%)",
+        "  Margin basis not stated; read as EBITDA, Feld's preferred measure.",
+        "  0.00004 points short of Feld's Rule of 40.",
+        "  The two halves: Growth adds 69.99996 points and the profit margin subtracts 30. Growth alone clears 40, so the whole gap is the loss.",
+        "  To get there: Reaching 40 needs growth of 70% at this margin, or a profit margin of -29.9% at this growth.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Close the Rule of 40 gap: growth alone clears 40, so the gap is the loss margin.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Brad Feld, \"The Rule of 40% For a Healthy SaaS Company\", 2015-02-03: https://feld.com/archives/2015/02/rule-40-healthy-saas-company/"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "growth of 39.6% prints 39.6%, never 40%, and is not said to clear 40",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"growthYoY\":0.396,\"profitMargin\":-0.05}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Rule of 40: 34.6 (growth 39.6% + profit margin -5.0%)",
+        "  Margin basis not stated; read as EBITDA, Feld's preferred measure.",
+        "  5.4 points short of Feld's Rule of 40.",
+        "  The two halves: Growth adds 39.6 points and the profit margin subtracts 5. Growth alone is also under 40.",
+        "  To get there: Reaching 40 needs growth of 45% at this margin, or a profit margin of 0.4% at this growth.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Close the Rule of 40 gap: look at growth and margin together.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Brad Feld, \"The Rule of 40% For a Healthy SaaS Company\", 2015-02-03: https://feld.com/archives/2015/02/rule-40-healthy-saas-company/"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "a margin of 39.96% prints 39.96%, never 40.0%, and is not said to clear 40",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"growthYoY\":-0.1,\"profitMargin\":0.3996}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Rule of 40: 29.96 (growth -10.00% + profit margin 39.96%)",
+        "  Margin basis not stated; read as EBITDA, Feld's preferred measure.",
+        "  10.04 points short of Feld's Rule of 40.",
+        "  The two halves: The profit margin adds 39.96 points and shrinking revenue subtracts 10. The margin alone is also under 40.",
+        "  To get there: Reaching 40 needs growth of 0.1% at this margin, or a profit margin of 50% at this growth.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Close the Rule of 40 gap: look at growth and margin together.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Brad Feld, \"The Rule of 40% For a Healthy SaaS Company\", 2015-02-03: https://feld.com/archives/2015/02/rule-40-healthy-saas-company/"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "growth of 19.7% keeps its decimal, and the gap of 78.3 is 40 less the printed -38.3",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"growthYoY\":0.197,\"profitMargin\":-0.58,\"marginBasis\":\"ebitda\"}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Rule of 40: -38.3 (growth 19.7% + EBITDA margin -58.0%)",
+        "  78.3 points short of Feld's Rule of 40.",
+        "  The two halves: Growth adds 19.7 points and the EBITDA margin subtracts 58. Growth alone is also under 40.",
+        "  To get there: Reaching 40 needs growth of 98% at this margin, or an EBITDA margin of 20.3% at this growth.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Close the Rule of 40 gap: look at growth and margin together.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Brad Feld, \"The Rule of 40% For a Healthy SaaS Company\", 2015-02-03: https://feld.com/archives/2015/02/rule-40-healthy-saas-company/"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "the gap is 40 less the printed figure: 39.65 is 0.35 points short",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"growthYoY\":0.6965,\"profitMargin\":-0.3}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Rule of 40: 39.65 (growth 69.65% + profit margin -30.00%)",
+        "  Margin basis not stated; read as EBITDA, Feld's preferred measure.",
+        "  0.35 points short of Feld's Rule of 40.",
+        "  The two halves: Growth adds 69.65 points and the profit margin subtracts 30. Growth alone clears 40, so the whole gap is the loss.",
+        "  To get there: Reaching 40 needs growth of 70% at this margin, or a profit margin of -29.6% at this growth.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Close the Rule of 40 gap: growth alone clears 40, so the gap is the loss margin.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Brad Feld, \"The Rule of 40% For a Healthy SaaS Company\", 2015-02-03: https://feld.com/archives/2015/02/rule-40-healthy-saas-company/"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "an operating margin, never a operating margin",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"growthYoY\":0.3,\"profitMargin\":-0.1,\"marginBasis\":\"operating\"}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Rule of 40: 20 (growth 30% + operating margin -10%)",
+        "  20 points short of Feld's Rule of 40. Feld prefers EBITDA as the profit measure; you used operating margin.",
+        "  The two halves: Growth adds 30 points and the operating margin subtracts 10. Growth alone is also under 40.",
+        "  To get there: Reaching 40 needs growth of 50% at this margin, or an operating margin of 10% at this growth.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Close the Rule of 40 gap: look at growth and margin together.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Brad Feld, \"The Rule of 40% For a Healthy SaaS Company\", 2015-02-03: https://feld.com/archives/2015/02/rule-40-healthy-saas-company/"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "Rule of 40 from ARR and the last 12 months' amounts",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026; hand-checked: 2,400,000 / 1,500,000 - 1 = 60%; (1,650,000 - 2,310,000) / 2,200,000 = -30%; 60 - 30 = 30",
+      "args": [
+        "{\"arr\":2400000,\"arrYearAgo\":1500000,\"revenueLtm\":2200000,\"grossProfitLtm\":1650000,\"operatingExpensesLtm\":2310000}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Rule of 40: 30 (growth 60% + operating margin -30%)",
+        "  Growth is ARR of $2,400,000 against $1,500,000 a year before.",
+        "  Operating margin is gross profit of $1,650,000 less operating expenses of $2,310,000, over revenue of $2,200,000, all for the last 12 months.",
+        "  10 points short of Feld's Rule of 40. Feld prefers EBITDA as the profit measure; you used operating margin.",
+        "  The two halves: Growth adds 60 points and the operating margin subtracts 30. Growth alone clears 40, so the whole gap is the loss.",
+        "  To get there: Reaching 40 needs growth of 70% at this margin, or an operating margin of -20% at this growth.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Close the Rule of 40 gap: growth alone clears 40, so the gap is the loss margin.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Brad Feld, \"The Rule of 40% For a Healthy SaaS Company\", 2015-02-03: https://feld.com/archives/2015/02/rule-40-healthy-saas-company/"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "growth from ARR beside a margin given as a rate",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"arr\":2400000,\"arrYearAgo\":1500000,\"profitMargin\":-0.3,\"marginBasis\":\"ebitda\"}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Rule of 40: 30 (growth 60% + EBITDA margin -30%)",
+        "  Growth is ARR of $2,400,000 against $1,500,000 a year before.",
+        "  10 points short of Feld's Rule of 40.",
+        "  The two halves: Growth adds 60 points and the EBITDA margin subtracts 30. Growth alone clears 40, so the whole gap is the loss.",
+        "  To get there: Reaching 40 needs growth of 70% at this margin, or an EBITDA margin of -20% at this growth.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Close the Rule of 40 gap: growth alone clears 40, so the gap is the loss margin.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Brad Feld, \"The Rule of 40% For a Healthy SaaS Company\", 2015-02-03: https://feld.com/archives/2015/02/rule-40-healthy-saas-company/"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "margin from amounts beside a growth rate, basis given as operating",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026; hand-checked: (70 - 50) / 100 = 20%",
+      "args": [
+        "{\"growthYoY\":0.2,\"revenueLtm\":100,\"grossProfitLtm\":70,\"operatingExpensesLtm\":50,\"marginBasis\":\"operating\"}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Rule of 40: 40 (growth 20% + operating margin 20%)",
+        "  Operating margin is gross profit of $70 less operating expenses of $50, over revenue of $100, all for the last 12 months.",
+        "  At or above 40: meets Feld's Rule of 40.",
+        "  The two halves: Both halves add the same: 20 points each.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing stands out against the sources' own readings. Keep tracking these numbers each quarter; a single quarter can mislead.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Brad Feld, \"The Rule of 40% For a Healthy SaaS Company\", 2015-02-03: https://feld.com/archives/2015/02/rule-40-healthy-saas-company/"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "a negative gross profit is read",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026; hand-checked: (-20 - 50) / 100 = -70%",
+      "args": [
+        "{\"growthYoY\":0.2,\"revenueLtm\":100,\"grossProfitLtm\":-20,\"operatingExpensesLtm\":50}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Rule of 40: -50 (growth 20% + operating margin -70%)",
+        "  Operating margin is gross profit of -$20 less operating expenses of $50, over revenue of $100, all for the last 12 months.",
+        "  90 points short of Feld's Rule of 40. Feld prefers EBITDA as the profit measure; you used operating margin.",
+        "  The two halves: Growth adds 20 points and the operating margin subtracts 70. Growth alone is also under 40.",
+        "  To get there: Reaching 40 needs growth of 110% at this margin, or an operating margin of 20% at this growth.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Close the Rule of 40 gap: look at growth and margin together.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Brad Feld, \"The Rule of 40% For a Healthy SaaS Company\", 2015-02-03: https://feld.com/archives/2015/02/rule-40-healthy-saas-company/"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "ARR that fell to zero is growth of -100%",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"arr\":0,\"arrYearAgo\":100,\"profitMargin\":0.1}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Rule of 40: -90 (growth -100% + profit margin 10%)",
+        "  Margin basis not stated; read as EBITDA, Feld's preferred measure.",
+        "  Growth is ARR of $0 against $100 a year before.",
+        "  130 points short of Feld's Rule of 40.",
+        "  The two halves: The profit margin adds 10 points and shrinking revenue subtracts 100. The margin alone is also under 40.",
+        "  To get there: Reaching 40 needs growth of 30% at this margin, or a profit margin of 140% at this growth.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Close the Rule of 40 gap: look at growth and margin together.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Brad Feld, \"The Rule of 40% For a Healthy SaaS Company\", 2015-02-03: https://feld.com/archives/2015/02/rule-40-healthy-saas-company/"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "ARR of exactly six times a year ago is growth of 500%, the most the engine reads",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"arr\":600,\"arrYearAgo\":100,\"profitMargin\":-0.5}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Rule of 40: 450 (growth 500% + profit margin -50%)",
+        "  Margin basis not stated; read as EBITDA, Feld's preferred measure.",
+        "  Growth is ARR of $600 against $100 a year before.",
+        "  At or above 40: meets Feld's Rule of 40.",
+        "  The two halves: Growth adds 500 points and the profit margin subtracts 50. Growth carries the score.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing stands out against the sources' own readings. Keep tracking these numbers each quarter; a single quarter can mislead.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Brad Feld, \"The Rule of 40% For a Healthy SaaS Company\", 2015-02-03: https://feld.com/archives/2015/02/rule-40-healthy-saas-company/"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "refusal: arr without arrYearAgo",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"arr\":5,\"profitMargin\":0.1}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"arr\" and \"arrYearAgo\" go together: growth is one against the other (missing \"arrYearAgo\").",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refusal: arrYearAgo without arr",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"arrYearAgo\":5,\"profitMargin\":0.1}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"arr\" and \"arrYearAgo\" go together: growth is one against the other (missing \"arr\").",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refusal: growth given twice",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"arr\":5,\"arrYearAgo\":4,\"growthYoY\":0.25,\"profitMargin\":0.1}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: Give growth once: \"growthYoY\", or \"arr\" with \"arrYearAgo\".",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refusal: arrYearAgo of 0",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"arr\":5,\"arrYearAgo\":0,\"profitMargin\":0.1}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"arrYearAgo\" must be above 0: growth divides by it.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refusal: ARR more than six times a year ago",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"arr\":700,\"arrYearAgo\":100,\"profitMargin\":0.1}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"arr\" (700) is more than 6 times \"arrYearAgo\" (100): growth above 500% is outside what this engine reads.",
+        "       Check that both are ARR, in the same units.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refusal: two of the three last-12-month amounts",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"growthYoY\":0.2,\"revenueLtm\":100,\"grossProfitLtm\":70}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"revenueLtm\", \"grossProfitLtm\" and \"operatingExpensesLtm\" go together: the operating margin needs all three (missing \"operatingExpensesLtm\").",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refusal: margin given twice",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"growthYoY\":0.2,\"profitMargin\":0.1,\"revenueLtm\":100,\"grossProfitLtm\":70,\"operatingExpensesLtm\":50}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: Give the margin once: \"profitMargin\", or \"revenueLtm\" with \"grossProfitLtm\" and \"operatingExpensesLtm\".",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refusal: amounts with an EBITDA basis",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"growthYoY\":0.2,\"marginBasis\":\"ebitda\",\"revenueLtm\":100,\"grossProfitLtm\":70,\"operatingExpensesLtm\":50}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: A margin worked out from gross profit and operating expenses is an operating margin: \"marginBasis\" must be \"operating\" or left out (got \"ebitda\").",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refusal: revenueLtm of 0",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"growthYoY\":0.2,\"revenueLtm\":0,\"grossProfitLtm\":0,\"operatingExpensesLtm\":50}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"revenueLtm\" must be above 0: the operating margin divides by it.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refusal: gross profit above revenue",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"growthYoY\":0.2,\"revenueLtm\":100,\"grossProfitLtm\":170,\"operatingExpensesLtm\":50}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"grossProfitLtm\" (170) cannot be more than \"revenueLtm\" (100).",
+        "       Gross profit is revenue less the cost of delivering it.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refusal: an operating margin below -500%",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"growthYoY\":0.2,\"revenueLtm\":100,\"grossProfitLtm\":70,\"operatingExpensesLtm\":5000}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: These amounts make an operating margin below -500%, outside what this engine reads (gross profit 70, operating expenses 5000, revenue 100).",
+        "       Check that all three cover the same 12 months, in the same units.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refusal: arr under the smallest amount",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"arr\":0.001,\"arrYearAgo\":1,\"profitMargin\":0}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"arr\" is under 0.01, the smallest amount this engine reads (got 0.001).",
+        "       Check the units: amounts are in whole currency, not millions.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refusal: negative operating expenses",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"growthYoY\":0.2,\"revenueLtm\":100,\"grossProfitLtm\":70,\"operatingExpensesLtm\":-5}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"operatingExpensesLtm\" must be a number from 0 to 10000000000000 (got -5).",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refusal: startingArr as text",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"startingArr\":\"4m\",\"newArr\":1,\"churnedArr\":1}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"startingArr\" must be a number from 0 to 10000000000000 (got \"4m\").",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "retention below 100% beside the other metrics",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026; hand-checked: (4,200,000 + 80,000 - 220,000) / 4,200,000 = 96.67%; (4,200,000 - 220,000) / 4,200,000 = 94.76%; to the fourth power 87.3% and 80.6%",
+      "args": [
+        "{\"revenue\":1200000,\"revenuePrior\":1050000,\"smPrior\":700000,\"startingArr\":4200000,\"netBurn\":900000,\"grossMargin\":0.75,\"growthYoY\":0.6,\"profitMargin\":-0.3,\"marginBasis\":\"ebitda\",\"stage\":\"series-a\",\"segment\":\"smb\",\"newArr\":700000,\"expansionArr\":80000,\"churnedArr\":160000,\"contractionArr\":60000}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Magic number: 0.86x",
+        "  Between 0.5x and 1x: Scale Venture Partners says a company here will probably reach success and cash-flow break-even, but in a relatively capital-inefficient way.",
+        "  To get there: Above 1x needs recurring revenue this quarter above $1,225,000 ($175,000 more than last quarter) at last quarter's sales and marketing spend, or that spend below $600,000 for this quarter's growth.",
+        "Burn multiple: 1.61x",
+        "  Below 3x and at or under the 2x after a Series A that Sacks uses as a worked example.",
+        "Quick ratio: 3.5 (gained $780,000, lost $220,000)",
+        "  Below the four that Hamid calls quite desirable. He says a ratio sliding down close to two is trouble.",
+        "  To get there: Reaching 4 needs new and expansion ARR of at least $880,000 against this quarter's losses, or churned and contraction ARR of at most $195,000 against this quarter's gains.",
+        "Rule of 40: 30 (growth 60% + EBITDA margin -30%)",
+        "  10 points short of Feld's Rule of 40.",
+        "  The two halves: Growth adds 60 points and the EBITDA margin subtracts 30. Growth alone clears 40, so the whole gap is the loss.",
+        "  To get there: Reaching 40 needs growth of 70% at this margin, or an EBITDA margin of -20% at this growth.",
+        "CAC payback: 20.0 months",
+        "  Longer than Bessemer's 6-18 month range for SMB customers.",
+        "  To get there: Payback of 18 months (the top of Bessemer's range for SMB) needs net new ARR of at least $622,223 at last quarter's spend and this gross margin, or last quarter's sales and marketing spend of at most $630,000 for this net new ARR.",
+        "Net new ARR this quarter: $560,000 (ARR movements)",
+        "Retention this quarter: net 96.7%, gross 94.8% (starting ARR $4,200,000, expansion $80,000, lost $220,000)",
+        "  Net retention below 100%: more ARR was lost than existing customers added.",
+        "  If every quarter looked like this one, that is net about 87.3% a year and gross about 80.6% a year. Published reference points for retention are annual, so one quarter is not read against them.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Close the Rule of 40 gap: growth alone clears 40, so the gap is the loss margin.",
+        "",
+        "Sources",
+        "  - Scale Venture Partners (Rory O'Driscoll), \"Magic Number Math\", 2010-04-20: https://www.scalevp.com/blog/magic-number-math",
+        "  - David Sacks, \"The Burn Multiple\", 2020-04-23: https://sacks.substack.com/p/the-burn-multiple-51a7e43cb200",
+        "  - Mamoon Hamid (Social Capital), \"SaaStr Annual talk, transcript published by SaaStr\", 2017-08-16: https://www.saastr.com/mamoon-hamid-social-capital-numbers-actually-matter-founders-video-transcript",
+        "  - Brad Feld, \"The Rule of 40% For a Healthy SaaS Company\", 2015-02-03: https://feld.com/archives/2015/02/rule-40-healthy-saas-company/",
+        "  - Bessemer Venture Partners, \"10 Laws of Cloud\", 2019-06-19: https://www.bvp.com/atlas/10-laws-of-cloud"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "retention above 100%",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026; hand-checked: (4,200,000 + 400,000 - 220,000) / 4,200,000 = 104.29%",
+      "args": [
+        "{\"newArr\":700000,\"expansionArr\":400000,\"churnedArr\":160000,\"contractionArr\":60000,\"startingArr\":4200000}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Quick ratio: 5.0 (gained $1,100,000, lost $220,000)",
+        "  4 or above: Hamid calls a quick ratio of four or above quite desirable.",
+        "Net new ARR this quarter: $880,000 (ARR movements)",
+        "Retention this quarter: net 104.3%, gross 94.8% (starting ARR $4,200,000, expansion $400,000, lost $220,000)",
+        "  Net retention above 100%: existing customers added more ARR than was lost.",
+        "  If every quarter looked like this one, that is net about 118.3% a year and gross about 80.6% a year. Published reference points for retention are annual, so one quarter is not read against them.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing stands out against the sources' own readings. Keep tracking these numbers each quarter; a single quarter can mislead.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Mamoon Hamid (Social Capital), \"SaaStr Annual talk, transcript published by SaaStr\", 2017-08-16: https://www.saastr.com/mamoon-hamid-social-capital-numbers-actually-matter-founders-video-transcript"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "net retention of exactly 100% has no 'about' before it",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"newArr\":700000,\"expansionArr\":220000,\"churnedArr\":160000,\"contractionArr\":60000,\"startingArr\":4200000}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Quick ratio: 4.2 (gained $920,000, lost $220,000)",
+        "  4 or above: Hamid calls a quick ratio of four or above quite desirable.",
+        "Net new ARR this quarter: $700,000 (ARR movements)",
+        "Retention this quarter: net 100%, gross 94.8% (starting ARR $4,200,000, expansion $220,000, lost $220,000)",
+        "  Net retention of exactly 100%: existing customers added as much ARR as was lost.",
+        "  If every quarter looked like this one, that is net 100% a year and gross about 80.6% a year. Published reference points for retention are annual, so one quarter is not read against them.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing stands out against the sources' own readings. Keep tracking these numbers each quarter; a single quarter can mislead.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Mamoon Hamid (Social Capital), \"SaaStr Annual talk, transcript published by SaaStr\", 2017-08-16: https://www.saastr.com/mamoon-hamid-social-capital-numbers-actually-matter-founders-video-transcript"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "nothing lost and nothing expanded: both rates are 100%",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"startingArr\":1000000,\"newArr\":50000,\"churnedArr\":0}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Quick ratio: no losses (gained $50,000, lost $0)",
+        "  No churned or contraction ARR this quarter, so the quick ratio has no finite value: all the recurring revenue added was kept.",
+        "Net new ARR this quarter: $50,000 (ARR movements)",
+        "Retention this quarter: net 100%, gross 100% (starting ARR $1,000,000, expansion $0, lost $0)",
+        "  No ARR was lost and none expanded, so both rates are 100%.",
+        "  If every quarter looked like this one, that is net 100% a year and gross 100% a year. Published reference points for retention are annual, so one quarter is not read against them.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing stands out against the sources' own readings. Keep tracking these numbers each quarter; a single quarter can mislead.",
+        "",
+        "Check",
+        "  - Expansion and contraction ARR were not given and read as 0.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Mamoon Hamid (Social Capital), \"SaaStr Annual talk, transcript published by SaaStr\", 2017-08-16: https://www.saastr.com/mamoon-hamid-social-capital-numbers-actually-matter-founders-video-transcript"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "nothing lost, with expansion: gross retention is 100%",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"startingArr\":1000000,\"newArr\":50000,\"churnedArr\":0,\"expansionArr\":50000}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Quick ratio: no losses (gained $100,000, lost $0)",
+        "  No churned or contraction ARR this quarter, so the quick ratio has no finite value: all the recurring revenue added was kept.",
+        "Net new ARR this quarter: $100,000 (ARR movements)",
+        "Retention this quarter: net 105.0%, gross 100% (starting ARR $1,000,000, expansion $50,000, lost $0)",
+        "  Net retention above 100%: existing customers added more ARR than was lost. No ARR was lost, so gross retention is 100%.",
+        "  If every quarter looked like this one, that is net about 121.6% a year and gross 100% a year. Published reference points for retention are annual, so one quarter is not read against them.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing stands out against the sources' own readings. Keep tracking these numbers each quarter; a single quarter can mislead.",
+        "",
+        "Check",
+        "  - Contraction ARR was not given and read as 0.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Mamoon Hamid (Social Capital), \"SaaStr Annual talk, transcript published by SaaStr\", 2017-08-16: https://www.saastr.com/mamoon-hamid-social-capital-numbers-actually-matter-founders-video-transcript"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "all ARR lost: 0%, with no 'about'",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"startingArr\":1000000,\"newArr\":50000,\"churnedArr\":1000000}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Quick ratio: 0.1 (gained $50,000, lost $1,000,000)",
+        "  Below the four that Hamid calls quite desirable. He says a ratio sliding down close to two is trouble. Below 1, more recurring revenue was lost than added.",
+        "  To get there: Reaching 4 needs new and expansion ARR of at least $4,000,000 against this quarter's losses, or churned and contraction ARR of at most $12,500 against this quarter's gains.",
+        "Net new ARR this quarter: -$950,000 (ARR movements)",
+        "Retention this quarter: net 0%, gross 0% (starting ARR $1,000,000, expansion $0, lost $1,000,000)",
+        "  Net retention below 100%: more ARR was lost than existing customers added.",
+        "  If every quarter looked like this one, that is net 0% a year and gross 0% a year. Published reference points for retention are annual, so one quarter is not read against them.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Fix retention first: more recurring revenue was lost this quarter than added, so new sales and marketing spend is refilling a base that is leaking.",
+        "",
+        "Check",
+        "  - Expansion and contraction ARR were not given and read as 0.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Mamoon Hamid (Social Capital), \"SaaStr Annual talk, transcript published by SaaStr\", 2017-08-16: https://www.saastr.com/mamoon-hamid-social-capital-numbers-actually-matter-founders-video-transcript"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "net retention 99.96% prints 99.96%, never 100.0%",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"startingArr\":1000000,\"newArr\":50000,\"churnedArr\":400}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Quick ratio: 125.0 (gained $50,000, lost $400)",
+        "  4 or above: Hamid calls a quick ratio of four or above quite desirable.",
+        "Net new ARR this quarter: $49,600 (ARR movements)",
+        "Retention this quarter: net 99.96%, gross 99.96% (starting ARR $1,000,000, expansion $0, lost $400)",
+        "  Net retention below 100%: more ARR was lost than existing customers added.",
+        "  If every quarter looked like this one, that is net about 99.8% a year and gross about 99.8% a year. Published reference points for retention are annual, so one quarter is not read against them.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing stands out against the sources' own readings. Keep tracking these numbers each quarter; a single quarter can mislead.",
+        "",
+        "Check",
+        "  - Expansion and contraction ARR were not given and read as 0.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Mamoon Hamid (Social Capital), \"SaaStr Annual talk, transcript published by SaaStr\", 2017-08-16: https://www.saastr.com/mamoon-hamid-social-capital-numbers-actually-matter-founders-video-transcript"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "net retention 100.04% prints 100.04%, never 100.0%",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"startingArr\":1000000,\"newArr\":50000,\"churnedArr\":1000,\"expansionArr\":1400}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Quick ratio: 51.4 (gained $51,400, lost $1,000)",
+        "  4 or above: Hamid calls a quick ratio of four or above quite desirable.",
+        "Net new ARR this quarter: $50,400 (ARR movements)",
+        "Retention this quarter: net 100.04%, gross 99.9% (starting ARR $1,000,000, expansion $1,400, lost $1,000)",
+        "  Net retention above 100%: existing customers added more ARR than was lost.",
+        "  If every quarter looked like this one, that is net about 100.2% a year and gross about 99.6% a year. Published reference points for retention are annual, so one quarter is not read against them.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing stands out against the sources' own readings. Keep tracking these numbers each quarter; a single quarter can mislead.",
+        "",
+        "Check",
+        "  - Contraction ARR was not given and read as 0.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Mamoon Hamid (Social Capital), \"SaaStr Annual talk, transcript published by SaaStr\", 2017-08-16: https://www.saastr.com/mamoon-hamid-social-capital-numbers-actually-matter-founders-video-transcript"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "a cent lost from ten trillion is just under 100%",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"startingArr\":10000000000000.0,\"newArr\":50000,\"churnedArr\":0.01}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Quick ratio: over 1,000 (gained $50,000, lost $0.01)",
+        "  4 or above: Hamid calls a quick ratio of four or above quite desirable.",
+        "Net new ARR this quarter: $50,000 (ARR movements)",
+        "Retention this quarter: net just under 100%, gross just under 100% (starting ARR $10,000,000,000,000, expansion $0, lost $0.01)",
+        "  Net retention below 100%: more ARR was lost than existing customers added.",
+        "  If every quarter looked like this one, that is net just under 100% a year and gross just under 100% a year. Published reference points for retention are annual, so one quarter is not read against them.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing stands out against the sources' own readings. Keep tracking these numbers each quarter; a single quarter can mislead.",
+        "",
+        "Check",
+        "  - Expansion and contraction ARR were not given and read as 0.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Mamoon Hamid (Social Capital), \"SaaStr Annual talk, transcript published by SaaStr\", 2017-08-16: https://www.saastr.com/mamoon-hamid-social-capital-numbers-actually-matter-founders-video-transcript"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "a cent gained on ten trillion is just over 100%",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"startingArr\":10000000000000.0,\"newArr\":50000,\"churnedArr\":0,\"expansionArr\":0.01}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Quick ratio: no losses (gained $50,000, lost $0)",
+        "  No churned or contraction ARR this quarter, so the quick ratio has no finite value: all the recurring revenue added was kept.",
+        "Net new ARR this quarter: $50,000 (ARR movements)",
+        "Retention this quarter: net just over 100%, gross 100% (starting ARR $10,000,000,000,000, expansion $0.01, lost $0)",
+        "  Net retention above 100%: existing customers added more ARR than was lost. No ARR was lost, so gross retention is 100%.",
+        "  If every quarter looked like this one, that is net just over 100% a year and gross 100% a year. Published reference points for retention are annual, so one quarter is not read against them.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing stands out against the sources' own readings. Keep tracking these numbers each quarter; a single quarter can mislead.",
+        "",
+        "Check",
+        "  - Contraction ARR was not given and read as 0.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Mamoon Hamid (Social Capital), \"SaaStr Annual talk, transcript published by SaaStr\", 2017-08-16: https://www.saastr.com/mamoon-hamid-social-capital-numbers-actually-matter-founders-video-transcript"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "expansion of fifty times the starting ARR prints over 1,000%",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"startingArr\":1000,\"newArr\":1,\"churnedArr\":0,\"expansionArr\":50000}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Quick ratio: no losses (gained $50,001, lost $0)",
+        "  No churned or contraction ARR this quarter, so the quick ratio has no finite value: all the recurring revenue added was kept.",
+        "Net new ARR this quarter: $50,001 (ARR movements)",
+        "Retention this quarter: net over 1,000%, gross 100% (starting ARR $1,000, expansion $50,000, lost $0)",
+        "  Net retention above 100%: existing customers added more ARR than was lost. No ARR was lost, so gross retention is 100%.",
+        "  If every quarter looked like this one, that is net over 1,000% a year and gross 100% a year. Published reference points for retention are annual, so one quarter is not read against them.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing stands out against the sources' own readings. Keep tracking these numbers each quarter; a single quarter can mislead.",
+        "",
+        "Check",
+        "  - Contraction ARR was not given and read as 0.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Mamoon Hamid (Social Capital), \"SaaStr Annual talk, transcript published by SaaStr\", 2017-08-16: https://www.saastr.com/mamoon-hamid-social-capital-numbers-actually-matter-founders-video-transcript"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "almost all ARR lost is under 0.1%, never 0%",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"startingArr\":1000000,\"newArr\":50000,\"churnedArr\":999999.9}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Quick ratio: 0.1 (gained $50,000, lost $1,000,000)",
+        "  Below the four that Hamid calls quite desirable. He says a ratio sliding down close to two is trouble. Below 1, more recurring revenue was lost than added.",
+        "  To get there: Reaching 4 needs new and expansion ARR of at least $4,000,000 against this quarter's losses, or churned and contraction ARR of at most $12,500 against this quarter's gains.",
+        "Net new ARR this quarter: -$950,000 (ARR movements)",
+        "Retention this quarter: net under 0.1%, gross under 0.1% (starting ARR $1,000,000, expansion $0, lost $1,000,000)",
+        "  Net retention below 100%: more ARR was lost than existing customers added.",
+        "  If every quarter looked like this one, that is net under 0.1% a year and gross under 0.1% a year. Published reference points for retention are annual, so one quarter is not read against them.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Fix retention first: more recurring revenue was lost this quarter than added, so new sales and marketing spend is refilling a base that is leaking.",
+        "",
+        "Check",
+        "  - Expansion and contraction ARR were not given and read as 0.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Mamoon Hamid (Social Capital), \"SaaStr Annual talk, transcript published by SaaStr\", 2017-08-16: https://www.saastr.com/mamoon-hamid-social-capital-numbers-actually-matter-founders-video-transcript"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "equal expansion and churn at a large amount is exactly 100%",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026; the rounding helper once moved one of two equal large amounts by a hair",
+      "args": [
+        "{\"startingArr\":3300000000,\"newArr\":1,\"churnedArr\":2552330441.87,\"expansionArr\":2552330441.87}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Quick ratio: 1.0 (gained $2,552,330,443, lost $2,552,330,442)",
+        "  Below the four that Hamid calls quite desirable. He says a ratio sliding down close to two is trouble.",
+        "  To get there: Reaching 4 needs new and expansion ARR of at least $10,209,321,768 against this quarter's losses, or churned and contraction ARR of at most $638,082,610 against this quarter's gains.",
+        "Net new ARR this quarter: $1 (ARR movements)",
+        "Retention this quarter: net 100%, gross 22.7% (starting ARR $3,300,000,000, expansion $2,552,330,442, lost $2,552,330,442)",
+        "  Net retention of exactly 100%: existing customers added as much ARR as was lost.",
+        "  If every quarter looked like this one, that is net 100% a year and gross about 0.3% a year. Published reference points for retention are annual, so one quarter is not read against them.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing crosses a source's hard line, but the quick ratio is below the four Hamid calls quite desirable. Watch it over the next quarters.",
+        "",
+        "Check",
+        "  - Contraction ARR was not given and read as 0.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Mamoon Hamid (Social Capital), \"SaaStr Annual talk, transcript published by SaaStr\", 2017-08-16: https://www.saastr.com/mamoon-hamid-social-capital-numbers-actually-matter-founders-video-transcript"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "starting ARR without churned ARR is listed under Not computed",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"startingArr\":1000000,\"growthYoY\":0.5,\"profitMargin\":0}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Rule of 40: 50 (growth 50% + profit margin 0%)",
+        "  Margin basis not stated; read as EBITDA, Feld's preferred measure.",
+        "  At or above 40: meets Feld's Rule of 40.",
+        "  The two halves: Growth adds 50 points and the profit margin adds nothing.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing stands out against the sources' own readings. Keep tracking these numbers each quarter; a single quarter can mislead.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - Retention: add churnedArr",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Brad Feld, \"The Rule of 40% For a Healthy SaaS Company\", 2015-02-03: https://feld.com/archives/2015/02/rule-40-healthy-saas-company/"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "retention without new ARR: expansion and contraction are read as 0 and said so",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"startingArr\":1000000,\"churnedArr\":50000,\"growthYoY\":0.5,\"profitMargin\":0}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Rule of 40: 50 (growth 50% + profit margin 0%)",
+        "  Margin basis not stated; read as EBITDA, Feld's preferred measure.",
+        "  At or above 40: meets Feld's Rule of 40.",
+        "  The two halves: Growth adds 50 points and the profit margin adds nothing.",
+        "Retention this quarter: net 95.0%, gross 95.0% (starting ARR $1,000,000, expansion $0, lost $50,000)",
+        "  Net retention below 100%: more ARR was lost than existing customers added.",
+        "  If every quarter looked like this one, that is net about 81.5% a year and gross about 81.5% a year. Published reference points for retention are annual, so one quarter is not read against them.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing stands out against the sources' own readings. Keep tracking these numbers each quarter; a single quarter can mislead.",
+        "",
+        "Check",
+        "  - Expansion and contraction ARR were not given and read as 0.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Brad Feld, \"The Rule of 40% For a Healthy SaaS Company\", 2015-02-03: https://feld.com/archives/2015/02/rule-40-healthy-saas-company/"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "a starting ARR a long way from last quarter's revenue x 4 is flagged",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"newArr\":700000,\"expansionArr\":80000,\"churnedArr\":160000,\"contractionArr\":60000,\"startingArr\":420000,\"revenue\":1200000,\"revenuePrior\":1050000,\"smPrior\":700000}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Magic number: 0.86x",
+        "  Between 0.5x and 1x: Scale Venture Partners says a company here will probably reach success and cash-flow break-even, but in a relatively capital-inefficient way.",
+        "  To get there: Above 1x needs recurring revenue this quarter above $1,225,000 ($175,000 more than last quarter) at last quarter's sales and marketing spend, or that spend below $600,000 for this quarter's growth.",
+        "Quick ratio: 3.5 (gained $780,000, lost $220,000)",
+        "  Below the four that Hamid calls quite desirable. He says a ratio sliding down close to two is trouble.",
+        "  To get there: Reaching 4 needs new and expansion ARR of at least $880,000 against this quarter's losses, or churned and contraction ARR of at most $195,000 against this quarter's gains.",
+        "Net new ARR this quarter: $560,000 (ARR movements)",
+        "Retention this quarter: net 66.7%, gross 47.6% (starting ARR $420,000, expansion $80,000, lost $220,000)",
+        "  Net retention below 100%: more ARR was lost than existing customers added.",
+        "  If every quarter looked like this one, that is net about 19.8% a year and gross about 5.1% a year. Published reference points for retention are annual, so one quarter is not read against them.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing crosses a source's hard line, but the quick ratio is below the four Hamid calls quite desirable. Watch it over the next quarters.",
+        "",
+        "Check",
+        "  - The starting ARR you gave ($420,000) differs from last quarter's recurring revenue x 4 ($4,200,000) by more than 25%. Retention uses the starting ARR you gave. Check which is right.",
+        "",
+        "Not computed",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Scale Venture Partners (Rory O'Driscoll), \"Magic Number Math\", 2010-04-20: https://www.scalevp.com/blog/magic-number-math",
+        "  - Mamoon Hamid (Social Capital), \"SaaStr Annual talk, transcript published by SaaStr\", 2017-08-16: https://www.saastr.com/mamoon-hamid-social-capital-numbers-actually-matter-founders-video-transcript"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "a starting ARR exactly 25% from last quarter's revenue x 4 is not flagged",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"newArr\":700000,\"expansionArr\":80000,\"churnedArr\":160000,\"contractionArr\":60000,\"startingArr\":5000000,\"revenue\":1100000,\"revenuePrior\":1000000,\"smPrior\":700000}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Magic number: 0.57x",
+        "  Between 0.5x and 1x: Scale Venture Partners says a company here will probably reach success and cash-flow break-even, but in a relatively capital-inefficient way.",
+        "  To get there: Above 1x needs recurring revenue this quarter above $1,175,000 ($175,000 more than last quarter) at last quarter's sales and marketing spend, or that spend below $400,000 for this quarter's growth.",
+        "Quick ratio: 3.5 (gained $780,000, lost $220,000)",
+        "  Below the four that Hamid calls quite desirable. He says a ratio sliding down close to two is trouble.",
+        "  To get there: Reaching 4 needs new and expansion ARR of at least $880,000 against this quarter's losses, or churned and contraction ARR of at most $195,000 against this quarter's gains.",
+        "Net new ARR this quarter: $560,000 (ARR movements)",
+        "Retention this quarter: net 97.2%, gross 95.6% (starting ARR $5,000,000, expansion $80,000, lost $220,000)",
+        "  Net retention below 100%: more ARR was lost than existing customers added.",
+        "  If every quarter looked like this one, that is net about 89.3% a year and gross about 83.5% a year. Published reference points for retention are annual, so one quarter is not read against them.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing crosses a source's hard line, but the quick ratio is below the four Hamid calls quite desirable. Watch it over the next quarters.",
+        "",
+        "Check",
+        "  - The net new ARR from your ARR movements ($560,000) differs from this quarter's revenue change x 4 ($400,000) by more than 25%. The magic number uses revenue; burn multiple and CAC payback use your ARR. Check which is right.",
+        "",
+        "Not computed",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Scale Venture Partners (Rory O'Driscoll), \"Magic Number Math\", 2010-04-20: https://www.scalevp.com/blog/magic-number-math",
+        "  - Mamoon Hamid (Social Capital), \"SaaStr Annual talk, transcript published by SaaStr\", 2017-08-16: https://www.saastr.com/mamoon-hamid-social-capital-numbers-actually-matter-founders-video-transcript"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "refusal: churned plus contraction above the starting ARR",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"startingArr\":100000,\"newArr\":1,\"churnedArr\":90000,\"contractionArr\":20000}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"churnedArr\" (90000) plus \"contractionArr\" (20000) is more than \"startingArr\" (100000).",
+        "       ARR lost in a quarter comes out of the ARR the quarter started on. Check that all three are ARR, in the same units.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refusal: churned ARR alone above the starting ARR",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"startingArr\":100000,\"newArr\":1,\"churnedArr\":100000.01}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"churnedArr\" (100000.01) is more than \"startingArr\" (100000).",
+        "       ARR lost in a quarter comes out of the ARR the quarter started on. Check that all three are ARR, in the same units.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refusal: startingArr of 0",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"startingArr\":0,\"newArr\":1,\"churnedArr\":5}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"startingArr\" must be above 0: net and gross retention divide by it.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refusal: retention inputs alone are not enough for a metric",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"startingArr\":1000000,\"churnedArr\":5000}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: Not enough to compute any metric.",
+        "       Give revenue, revenuePrior and smPrior for the magic number, or growthYoY and profitMargin for the Rule of 40. See --help.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "quarters with starting ARR: retention columns and a trend that got better",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026; hand-checked: Q1 (3,900,000 + 20,000 - 120,000) / 3,900,000 = 97.4%; Q3 (4,340,000 + 90,000 - 80,000) / 4,340,000 = 100.2%",
+      "args": [
+        "{\"quarters\":[{\"quarter\":\"2026-Q1\",\"revenue\":1000000,\"sm\":500000,\"startingArr\":3900000,\"newArr\":300000,\"expansionArr\":20000,\"churnedArr\":120000},{\"quarter\":\"2026-Q2\",\"revenue\":1050000,\"sm\":520000,\"startingArr\":4100000,\"newArr\":300000,\"expansionArr\":40000,\"churnedArr\":100000},{\"quarter\":\"2026-Q3\",\"revenue\":1110000,\"sm\":540000,\"startingArr\":4340000,\"newArr\":300000,\"expansionArr\":90000,\"churnedArr\":80000}]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency over 3 quarters",
+        "Quarter          Magic        Quick     Net ret.   Gross ret.",
+        "2026-Q1              -          2.7        97.4%        96.9%",
+        "2026-Q2          0.40x          3.4        98.5%        97.6%",
+        "2026-Q3          0.46x          4.9       100.2%        98.2%",
+        "",
+        "Trend, first to latest quarter with a value",
+        "  - Magic number: 0.40x in 2026-Q2 to 0.46x in 2026-Q3, better.",
+        "  - Quick ratio: 2.7 in 2026-Q1 to 4.9 in 2026-Q3, better.",
+        "  - Net retention: 97.4% in 2026-Q1 to 100.2% in 2026-Q3, better.",
+        "  - Gross retention: 96.9% in 2026-Q1 to 98.2% in 2026-Q3, better.",
+        "",
+        "About these quarters",
+        "  - Only 3 quarters could be read. AAJ suggests four to eight before calling anything a trend.",
+        "",
+        "Latest quarter: 2026-Q3",
+        "Growth efficiency",
+        "Magic number: 0.46x",
+        "  Below 0.5x: Scale Venture Partners says a company here has not yet figured out its model.",
+        "  To get there: Above 1x needs recurring revenue this quarter above $1,180,000 ($130,000 more than last quarter) at last quarter's sales and marketing spend, or that spend below $240,000 for this quarter's growth. Reaching 0.5x needs at least $1,115,000.",
+        "Quick ratio: 4.9 (gained $390,000, lost $80,000)",
+        "  4 or above: Hamid calls a quick ratio of four or above quite desirable.",
+        "Net new ARR this quarter: $310,000 (ARR movements)",
+        "Retention this quarter: net 100.2%, gross 98.2% (starting ARR $4,340,000, expansion $90,000, lost $80,000)",
+        "  Net retention above 100%: existing customers added more ARR than was lost.",
+        "  If every quarter looked like this one, that is net about 100.9% a year and gross about 92.8% a year. Published reference points for retention are annual, so one quarter is not read against them.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Fix go-to-market efficiency first: new revenue is not yet paying back sales and marketing spend, so spending more would raise the burn without fixing it.",
+        "",
+        "Check",
+        "  - The net new ARR from your ARR movements ($310,000) differs from this quarter's revenue change x 4 ($240,000) by more than 25%. The magic number uses revenue; burn multiple and CAC payback use your ARR. Check which is right.",
+        "  - Contraction ARR was not given and read as 0.",
+        "",
+        "Not computed",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Scale Venture Partners (Rory O'Driscoll), \"Magic Number Math\", 2010-04-20: https://www.scalevp.com/blog/magic-number-math",
+        "  - Mamoon Hamid (Social Capital), \"SaaStr Annual talk, transcript published by SaaStr\", 2017-08-16: https://www.saastr.com/mamoon-hamid-social-capital-numbers-actually-matter-founders-video-transcript"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "a quarter that started on no ARR has no retention; the others do",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"quarters\":[{\"quarter\":\"2026-Q1\",\"revenue\":0,\"sm\":300000,\"startingArr\":0,\"newArr\":300000,\"expansionArr\":0,\"churnedArr\":0},{\"quarter\":\"2026-Q2\",\"revenue\":75000,\"sm\":320000,\"startingArr\":300000,\"newArr\":300000,\"expansionArr\":10000,\"churnedArr\":20000},{\"quarter\":\"2026-Q3\",\"revenue\":147500,\"sm\":340000,\"startingArr\":590000,\"newArr\":300000,\"expansionArr\":30000,\"churnedArr\":30000}]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency over 3 quarters",
+        "Quarter          Magic        Quick     Net ret.   Gross ret.",
+        "2026-Q1              -    no losses            -            -",
+        "2026-Q2          1.00x         15.5        96.7%        93.3%",
+        "2026-Q3          0.91x         11.0         100%        94.9%",
+        "",
+        "Trend, first to latest quarter with a value",
+        "  - Magic number: 1.00x in 2026-Q2 to 0.91x in 2026-Q3, worse.",
+        "  - Quick ratio: 15.5 in 2026-Q2 to 11.0 in 2026-Q3, worse.",
+        "  - Net retention: 96.7% in 2026-Q2 to 100% in 2026-Q3, better.",
+        "  - Gross retention: 93.3% in 2026-Q2 to 94.9% in 2026-Q3, better.",
+        "",
+        "About these quarters",
+        "  - Only 3 quarters could be read. AAJ suggests four to eight before calling anything a trend.",
+        "",
+        "Latest quarter: 2026-Q3",
+        "Growth efficiency",
+        "Magic number: 0.91x",
+        "  Between 0.5x and 1x: Scale Venture Partners says a company here will probably reach success and cash-flow break-even, but in a relatively capital-inefficient way.",
+        "  To get there: Above 1x needs recurring revenue this quarter above $155,000 ($80,000 more than last quarter) at last quarter's sales and marketing spend, or that spend below $290,000 for this quarter's growth.",
+        "Quick ratio: 11.0 (gained $330,000, lost $30,000)",
+        "  4 or above: Hamid calls a quick ratio of four or above quite desirable.",
+        "Net new ARR this quarter: $300,000 (ARR movements)",
+        "Retention this quarter: net 100%, gross 94.9% (starting ARR $590,000, expansion $30,000, lost $30,000)",
+        "  Net retention of exactly 100%: existing customers added as much ARR as was lost.",
+        "  If every quarter looked like this one, that is net 100% a year and gross about 81.2% a year. Published reference points for retention are annual, so one quarter is not read against them.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing stands out against the sources' own readings. Keep tracking these numbers each quarter; a single quarter can mislead.",
+        "",
+        "Check",
+        "  - Contraction ARR was not given and read as 0.",
+        "  - The starting ARR you gave ($590,000) differs from last quarter's recurring revenue x 4 ($300,000) by more than 25%. Retention uses the starting ARR you gave. Check which is right.",
+        "",
+        "Not computed",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Scale Venture Partners (Rory O'Driscoll), \"Magic Number Math\", 2010-04-20: https://www.scalevp.com/blog/magic-number-math",
+        "  - Mamoon Hamid (Social Capital), \"SaaStr Annual talk, transcript published by SaaStr\", 2017-08-16: https://www.saastr.com/mamoon-hamid-social-capital-numbers-actually-matter-founders-video-transcript"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "a quarter whose lost ARR is above its starting ARR shows the refusal on its row",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"quarters\":[{\"quarter\":\"2026-Q1\",\"revenue\":1000000,\"sm\":500000,\"startingArr\":3900000,\"newArr\":300000,\"expansionArr\":20000,\"churnedArr\":120000},{\"quarter\":\"2026-Q2\",\"revenue\":1050000,\"sm\":520000,\"startingArr\":90000,\"newArr\":300000,\"expansionArr\":40000,\"churnedArr\":100000},{\"quarter\":\"2026-Q3\",\"revenue\":1110000,\"sm\":540000,\"startingArr\":4340000,\"newArr\":300000,\"expansionArr\":90000,\"churnedArr\":80000}]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency over 3 quarters",
+        "Quarter          Magic        Quick     Net ret.   Gross ret.",
+        "2026-Q1              -          2.7        97.4%        96.9%",
+        "2026-Q2    \"churnedArr\" (100000) is more than \"startingArr\" (90000).",
+        "2026-Q3          0.46x          4.9       100.2%        98.2%",
+        "",
+        "Trend, first to latest quarter with a value",
+        "  - Quick ratio: 2.7 in 2026-Q1 to 4.9 in 2026-Q3, better.",
+        "  - Net retention: 97.4% in 2026-Q1 to 100.2% in 2026-Q3, better.",
+        "  - Gross retention: 96.9% in 2026-Q1 to 98.2% in 2026-Q3, better.",
+        "",
+        "About these quarters",
+        "  - Only 2 quarters could be read. AAJ suggests four to eight before calling anything a trend.",
+        "",
+        "Latest quarter: 2026-Q3",
+        "Growth efficiency",
+        "Magic number: 0.46x",
+        "  Below 0.5x: Scale Venture Partners says a company here has not yet figured out its model.",
+        "  To get there: Above 1x needs recurring revenue this quarter above $1,180,000 ($130,000 more than last quarter) at last quarter's sales and marketing spend, or that spend below $240,000 for this quarter's growth. Reaching 0.5x needs at least $1,115,000.",
+        "Quick ratio: 4.9 (gained $390,000, lost $80,000)",
+        "  4 or above: Hamid calls a quick ratio of four or above quite desirable.",
+        "Net new ARR this quarter: $310,000 (ARR movements)",
+        "Retention this quarter: net 100.2%, gross 98.2% (starting ARR $4,340,000, expansion $90,000, lost $80,000)",
+        "  Net retention above 100%: existing customers added more ARR than was lost.",
+        "  If every quarter looked like this one, that is net about 100.9% a year and gross about 92.8% a year. Published reference points for retention are annual, so one quarter is not read against them.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Fix go-to-market efficiency first: new revenue is not yet paying back sales and marketing spend, so spending more would raise the burn without fixing it.",
+        "",
+        "Check",
+        "  - The net new ARR from your ARR movements ($310,000) differs from this quarter's revenue change x 4 ($240,000) by more than 25%. The magic number uses revenue; burn multiple and CAC payback use your ARR. Check which is right.",
+        "  - Contraction ARR was not given and read as 0.",
+        "",
+        "Not computed",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Scale Venture Partners (Rory O'Driscoll), \"Magic Number Math\", 2010-04-20: https://www.scalevp.com/blog/magic-number-math",
+        "  - Mamoon Hamid (Social Capital), \"SaaStr Annual talk, transcript published by SaaStr\", 2017-08-16: https://www.saastr.com/mamoon-hamid-social-capital-numbers-actually-matter-founders-video-transcript"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "a table with Starting MRR is read as ARR and says so",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026; hand-checked: Q1 starting 95,000 x 12 = 1,140,000; (1,140,000 + 12,000 - 60,000) / 1,140,000 = 95.8%",
+      "args": [
+        "{\"table\":\"Quarter,MRR,Sales and marketing,Starting MRR,New MRR,Expansion MRR,Churned MRR\\n2026-Q1,100000,90000,95000,9000,1000,5000\\n2026-Q2,106000,95000,100000,9000,2000,5000\\n2026-Q3,113000,99000,106000,9000,3000,5000\"}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency over 3 quarters",
+        "Quarter          Magic        Quick     Net ret.   Gross ret.",
+        "2026-Q1              -          2.0        95.8%        94.7%",
+        "2026-Q2          0.80x          2.2        97.0%        95.0%",
+        "2026-Q3          0.88x          2.4        98.1%        95.3%",
+        "",
+        "Trend, first to latest quarter with a value",
+        "  - Magic number: 0.80x in 2026-Q2 to 0.88x in 2026-Q3, better.",
+        "  - Quick ratio: 2.0 in 2026-Q1 to 2.4 in 2026-Q3, better.",
+        "  - Net retention: 95.8% in 2026-Q1 to 98.1% in 2026-Q3, better.",
+        "  - Gross retention: 94.7% in 2026-Q1 to 95.3% in 2026-Q3, better.",
+        "",
+        "About these quarters",
+        "  - The revenue column is monthly (MRR), so each quarter's recurring revenue is read as MRR x 3.",
+        "  - Columns of new, expansion, churned or contraction MRR are read as ARR: MRR x 12.",
+        "  - The starting MRR column is read as ARR: MRR x 12.",
+        "  - Only 3 quarters could be read. AAJ suggests four to eight before calling anything a trend.",
+        "",
+        "Latest quarter: 2026-Q3",
+        "Growth efficiency",
+        "Magic number: 0.88x",
+        "  Between 0.5x and 1x: Scale Venture Partners says a company here will probably reach success and cash-flow break-even, but in a relatively capital-inefficient way.",
+        "  To get there: Above 1x needs recurring revenue this quarter above $341,750 ($23,750 more than last quarter) at last quarter's sales and marketing spend, or that spend below $84,000 for this quarter's growth.",
+        "Quick ratio: 2.4 (gained $144,000, lost $60,000)",
+        "  Below the four that Hamid calls quite desirable. He says a ratio sliding down close to two is trouble.",
+        "  To get there: Reaching 4 needs new and expansion ARR of at least $240,000 against this quarter's losses, or churned and contraction ARR of at most $36,000 against this quarter's gains.",
+        "Net new ARR this quarter: $84,000 (ARR movements)",
+        "Retention this quarter: net 98.1%, gross 95.3% (starting ARR $1,272,000, expansion $36,000, lost $60,000)",
+        "  Net retention below 100%: more ARR was lost than existing customers added.",
+        "  If every quarter looked like this one, that is net about 92.7% a year and gross about 82.4% a year. Published reference points for retention are annual, so one quarter is not read against them.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing crosses a source's hard line, but the quick ratio is below the four Hamid calls quite desirable. Watch it over the next quarters.",
+        "",
+        "Check",
+        "  - Contraction ARR was not given and read as 0.",
+        "",
+        "Not computed",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Scale Venture Partners (Rory O'Driscoll), \"Magic Number Math\", 2010-04-20: https://www.scalevp.com/blog/magic-number-math",
+        "  - Mamoon Hamid (Social Capital), \"SaaStr Annual talk, transcript published by SaaStr\", 2017-08-16: https://www.saastr.com/mamoon-hamid-social-capital-numbers-actually-matter-founders-video-transcript"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "a table with Opening ARR and Ending ARR: one is the starting ARR, the other the revenue",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"table\":\"Quarter\\tOpening ARR\\tEnding ARR\\tSales and marketing\\tChurned ARR\\tExpansion ARR\\tNew ARR\\n2026-Q1\\t3900000\\t4100000\\t500000\\t120000\\t20000\\t300000\\n2026-Q2\\t4100000\\t4340000\\t520000\\t100000\\t40000\\t300000\"}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency over 2 quarters",
+        "Quarter          Magic        Quick     Net ret.   Gross ret.",
+        "2026-Q1              -          2.7        97.4%        96.9%",
+        "2026-Q2          0.48x          3.4        98.5%        97.6%",
+        "",
+        "Trend, first to latest quarter with a value",
+        "  - Quick ratio: 2.7 in 2026-Q1 to 3.4 in 2026-Q2, better.",
+        "  - Net retention: 97.4% in 2026-Q1 to 98.5% in 2026-Q2, better.",
+        "  - Gross retention: 96.9% in 2026-Q1 to 97.6% in 2026-Q2, better.",
+        "",
+        "About these quarters",
+        "  - The revenue column is annual (ARR), so each quarter's recurring revenue is read as ARR / 4.",
+        "  - Only 2 quarters could be read. AAJ suggests four to eight before calling anything a trend.",
+        "",
+        "Latest quarter: 2026-Q2",
+        "Growth efficiency",
+        "Magic number: 0.48x",
+        "  Below 0.5x: Scale Venture Partners says a company here has not yet figured out its model.",
+        "  To get there: Above 1x needs recurring revenue this quarter above $1,150,000 ($125,000 more than last quarter) at last quarter's sales and marketing spend, or that spend below $240,000 for this quarter's growth. Reaching 0.5x needs at least $1,087,500.",
+        "Quick ratio: 3.4 (gained $340,000, lost $100,000)",
+        "  Below the four that Hamid calls quite desirable. He says a ratio sliding down close to two is trouble.",
+        "  To get there: Reaching 4 needs new and expansion ARR of at least $400,000 against this quarter's losses, or churned and contraction ARR of at most $85,000 against this quarter's gains.",
+        "Net new ARR this quarter: $240,000 (ARR movements)",
+        "Retention this quarter: net 98.5%, gross 97.6% (starting ARR $4,100,000, expansion $40,000, lost $100,000)",
+        "  Net retention below 100%: more ARR was lost than existing customers added.",
+        "  If every quarter looked like this one, that is net about 94.3% a year and gross about 90.6% a year. Published reference points for retention are annual, so one quarter is not read against them.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Fix go-to-market efficiency first: new revenue is not yet paying back sales and marketing spend, so spending more would raise the burn without fixing it.",
+        "",
+        "Check",
+        "  - Contraction ARR was not given and read as 0.",
+        "",
+        "Not computed",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Scale Venture Partners (Rory O'Driscoll), \"Magic Number Math\", 2010-04-20: https://www.scalevp.com/blog/magic-number-math",
+        "  - Mamoon Hamid (Social Capital), \"SaaStr Annual talk, transcript published by SaaStr\", 2017-08-16: https://www.saastr.com/mamoon-hamid-social-capital-numbers-actually-matter-founders-video-transcript"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "a table with quarters across the columns and an 'ARR at start of quarter' row",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"table\":\"Metric,Q1,Q2,Q3\\nRecurring revenue,1000000,1050000,1110000\\nSales and marketing,500000,520000,540000\\nARR at start of quarter,3900000,4100000,4340000\\nChurned ARR,120000,100000,80000\\nNew ARR,300000,300000,300000\"}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency over 3 quarters",
+        "Quarter          Magic        Quick     Net ret.   Gross ret.",
+        "Q1                   -          2.5        96.9%        96.9%",
+        "Q2               0.40x          3.0        97.6%        97.6%",
+        "Q3               0.46x          3.8        98.2%        98.2%",
+        "",
+        "Trend, first to latest quarter with a value",
+        "  - Magic number: 0.40x in Q2 to 0.46x in Q3, better.",
+        "  - Quick ratio: 2.5 in Q1 to 3.8 in Q3, better.",
+        "  - Net retention: 96.9% in Q1 to 98.2% in Q3, better.",
+        "  - Gross retention: 96.9% in Q1 to 98.2% in Q3, better.",
+        "",
+        "About these quarters",
+        "  - Only 3 quarters could be read. AAJ suggests four to eight before calling anything a trend.",
+        "",
+        "Latest quarter: Q3",
+        "Growth efficiency",
+        "Magic number: 0.46x",
+        "  Below 0.5x: Scale Venture Partners says a company here has not yet figured out its model.",
+        "  To get there: Above 1x needs recurring revenue this quarter above $1,180,000 ($130,000 more than last quarter) at last quarter's sales and marketing spend, or that spend below $240,000 for this quarter's growth. Reaching 0.5x needs at least $1,115,000.",
+        "Quick ratio: 3.8 (gained $300,000, lost $80,000)",
+        "  Below the four that Hamid calls quite desirable. He says a ratio sliding down close to two is trouble.",
+        "  To get there: Reaching 4 needs new and expansion ARR of at least $320,000 against this quarter's losses, or churned and contraction ARR of at most $75,000 against this quarter's gains.",
+        "Net new ARR this quarter: $220,000 (ARR movements)",
+        "Retention this quarter: net 98.2%, gross 98.2% (starting ARR $4,340,000, expansion $0, lost $80,000)",
+        "  Net retention below 100%: more ARR was lost than existing customers added.",
+        "  If every quarter looked like this one, that is net about 92.8% a year and gross about 92.8% a year. Published reference points for retention are annual, so one quarter is not read against them.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Fix go-to-market efficiency first: new revenue is not yet paying back sales and marketing spend, so spending more would raise the burn without fixing it.",
+        "",
+        "Check",
+        "  - Expansion and contraction ARR were not given and read as 0.",
+        "",
+        "Not computed",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Scale Venture Partners (Rory O'Driscoll), \"Magic Number Math\", 2010-04-20: https://www.scalevp.com/blog/magic-number-math",
+        "  - Mamoon Hamid (Social Capital), \"SaaStr Annual talk, transcript published by SaaStr\", 2017-08-16: https://www.saastr.com/mamoon-hamid-social-capital-numbers-actually-matter-founders-video-transcript"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "halves: growth of exactly 40 clears 40 by itself",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"growthYoY\":0.4,\"profitMargin\":-0.1}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Rule of 40: 30 (growth 40% + profit margin -10%)",
+        "  Margin basis not stated; read as EBITDA, Feld's preferred measure.",
+        "  10 points short of Feld's Rule of 40.",
+        "  The two halves: Growth adds 40 points and the profit margin subtracts 10. Growth alone clears 40, so the whole gap is the loss.",
+        "  To get there: Reaching 40 needs growth of 50% at this margin, or a profit margin of 0% at this growth.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Close the Rule of 40 gap: growth alone clears 40, so the gap is the loss margin.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Brad Feld, \"The Rule of 40% For a Healthy SaaS Company\", 2015-02-03: https://feld.com/archives/2015/02/rule-40-healthy-saas-company/"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "churned 0.1 plus contraction 0.2 is not more than a starting ARR of 0.3",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026; 0.1 + 0.2 is 0.30000000000000004 in floating point",
+      "args": [
+        "{\"startingArr\":0.3,\"newArr\":1,\"churnedArr\":0.1,\"contractionArr\":0.2}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Quick ratio: 3.3 (gained $1, lost $0.30)",
+        "  Below the four that Hamid calls quite desirable. He says a ratio sliding down close to two is trouble.",
+        "  To get there: Reaching 4 needs new and expansion ARR of at least $2 against this quarter's losses, or churned and contraction ARR of at most $0 against this quarter's gains.",
+        "Net new ARR this quarter: $0.70 (ARR movements)",
+        "Retention this quarter: net 0%, gross 0% (starting ARR $0.30, expansion $0, lost $0.30)",
+        "  Net retention below 100%: more ARR was lost than existing customers added.",
+        "  If every quarter looked like this one, that is net 0% a year and gross 0% a year. Published reference points for retention are annual, so one quarter is not read against them.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing crosses a source's hard line, but the quick ratio is below the four Hamid calls quite desirable. Watch it over the next quarters.",
+        "",
+        "Check",
+        "  - Expansion ARR was not given and read as 0.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Mamoon Hamid (Social Capital), \"SaaStr Annual talk, transcript published by SaaStr\", 2017-08-16: https://www.saastr.com/mamoon-hamid-social-capital-numbers-actually-matter-founders-video-transcript"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "a Starting cash column is cash, not the starting ARR",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"table\":\"Quarter,Recurring revenue,Sales and marketing,Net burn,Starting cash\\n2026-Q1,1000000,500000,600000,5000000\\n2026-Q2,1050000,520000,620000,4400000\\n2026-Q3,1110000,540000,640000,3780000\"}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency over 3 quarters",
+        "Quarter          Magic         Burn",
+        "2026-Q1    Not enough figures for any metric (the first quarter only gives the next one its starting point).",
+        "2026-Q2          0.40x        3.10x",
+        "2026-Q3          0.46x        2.67x",
+        "",
+        "Trend, first to latest quarter with a value",
+        "  - Magic number: 0.40x in 2026-Q2 to 0.46x in 2026-Q3, better.",
+        "  - Burn multiple: 3.10x in 2026-Q2 to 2.67x in 2026-Q3, better.",
+        "",
+        "About these quarters",
+        "  - Only 2 quarters could be read. AAJ suggests four to eight before calling anything a trend.",
+        "",
+        "Latest quarter: 2026-Q3",
+        "Growth efficiency",
+        "Magic number: 0.46x",
+        "  Below 0.5x: Scale Venture Partners says a company here has not yet figured out its model.",
+        "  To get there: Above 1x needs recurring revenue this quarter above $1,180,000 ($130,000 more than last quarter) at last quarter's sales and marketing spend, or that spend below $240,000 for this quarter's growth. Reaching 0.5x needs at least $1,115,000.",
+        "Burn multiple: 2.67x",
+        "  Below 3x, but above the 2x for an early-stage startup (stage not stated, so read as early stage) that Sacks uses as a worked example. His example is not a cut-off.",
+        "  To get there: Sacks's 2x example needs net burn of at most $480,000 at this net new ARR, or net new ARR of at least $320,000 at this burn.",
+        "Net new ARR this quarter: $240,000 (revenue change x 4)",
+        "Runway: About 17.7 months of cash at this quarter's net burn.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Fix go-to-market efficiency first: new revenue is not yet paying back sales and marketing spend, so spending more would raise the burn without fixing it.",
+        "",
+        "Not computed",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Scale Venture Partners (Rory O'Driscoll), \"Magic Number Math\", 2010-04-20: https://www.scalevp.com/blog/magic-number-math",
+        "  - David Sacks, \"The Burn Multiple\", 2020-04-23: https://sacks.substack.com/p/the-burn-multiple-51a7e43cb200"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "growth of 39.96% prints 39.96%, never 40.0%, and is not said to clear 40",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"growthYoY\":0.3996,\"profitMargin\":-0.05}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Rule of 40: 34.96 (growth 39.96% + profit margin -5.00%)",
+        "  Margin basis not stated; read as EBITDA, Feld's preferred measure.",
+        "  5.04 points short of Feld's Rule of 40.",
+        "  The two halves: Growth adds 39.96 points and the profit margin subtracts 5. Growth alone is also under 40.",
+        "  To get there: Reaching 40 needs growth of 45% at this margin, or a profit margin of 0.1% at this growth.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Close the Rule of 40 gap: look at growth and margin together.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Brad Feld, \"The Rule of 40% For a Healthy SaaS Company\", 2015-02-03: https://feld.com/archives/2015/02/rule-40-healthy-saas-company/"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "a loss of 0.04% shows as -0.04%, never 0%",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"growthYoY\":0.5,\"profitMargin\":-0.0004}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Rule of 40: 49.96 (growth 50.00% + profit margin -0.04%)",
+        "  Margin basis not stated; read as EBITDA, Feld's preferred measure.",
+        "  At or above 40: meets Feld's Rule of 40.",
+        "  The two halves: Growth adds 50 points and the profit margin subtracts 0.04. Growth carries the score.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing stands out against the sources' own readings. Keep tracking these numbers each quarter; a single quarter can mislead.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Brad Feld, \"The Rule of 40% For a Healthy SaaS Company\", 2015-02-03: https://feld.com/archives/2015/02/rule-40-healthy-saas-company/"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "halves that are not whole keep their decimal when the score is whole, and the gap is 10, not 10.0",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"growthYoY\":0.596,\"profitMargin\":-0.296}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Rule of 40: 30.0 (growth 59.6% + profit margin -29.6%)",
+        "  Margin basis not stated; read as EBITDA, Feld's preferred measure.",
+        "  10 points short of Feld's Rule of 40.",
+        "  The two halves: Growth adds 59.6 points and the profit margin subtracts 29.6. Growth alone clears 40, so the whole gap is the loss.",
+        "  To get there: Reaching 40 needs growth of 69.6% at this margin, or a profit margin of -19.6% at this growth.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Close the Rule of 40 gap: growth alone clears 40, so the gap is the loss margin.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Brad Feld, \"The Rule of 40% For a Healthy SaaS Company\", 2015-02-03: https://feld.com/archives/2015/02/rule-40-healthy-saas-company/"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "halves: a margin of exactly 40 clears 40 by itself",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"growthYoY\":-0.1,\"profitMargin\":0.4}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Rule of 40: 30 (growth -10% + profit margin 40%)",
+        "  Margin basis not stated; read as EBITDA, Feld's preferred measure.",
+        "  10 points short of Feld's Rule of 40.",
+        "  The two halves: The profit margin adds 40 points and shrinking revenue subtracts 10. The margin alone clears 40, so the whole gap is the fall in revenue.",
+        "  To get there: Reaching 40 needs growth of 0% at this margin, or a profit margin of 50% at this growth.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Close the Rule of 40 gap: the margin alone clears 40, so the gap is the fall in revenue.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Quick ratio: add newArr, churnedArr",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Brad Feld, \"The Rule of 40% For a Healthy SaaS Company\", 2015-02-03: https://feld.com/archives/2015/02/rule-40-healthy-saas-company/"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "expansion that differs from the ARR lost only by floating-point noise is exactly 100%",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"startingArr\":1000,\"newArr\":1,\"churnedArr\":0.3,\"expansionArr\":0.30000000000000004}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Quick ratio: 4.3 (gained $1, lost $0.30)",
+        "  4 or above: Hamid calls a quick ratio of four or above quite desirable.",
+        "Net new ARR this quarter: $1 (ARR movements)",
+        "Retention this quarter: net 100%, gross 99.97% (starting ARR $1,000, expansion $0.30, lost $0.30)",
+        "  Net retention of exactly 100%: existing customers added as much ARR as was lost.",
+        "  If every quarter looked like this one, that is net 100% a year and gross about 99.9% a year. Published reference points for retention are annual, so one quarter is not read against them.",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing stands out against the sources' own readings. Keep tracking these numbers each quarter; a single quarter can mislead.",
+        "",
+        "Check",
+        "  - Contraction ARR was not given and read as 0.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Mamoon Hamid (Social Capital), \"SaaStr Annual talk, transcript published by SaaStr\", 2017-08-16: https://www.saastr.com/mamoon-hamid-social-capital-numbers-actually-matter-founders-video-transcript"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "one quarter with a starting ARR: the columns show, with no retention trend",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026",
+      "args": [
+        "{\"quarters\":[{\"quarter\":\"2026-Q1\",\"revenue\":1000000,\"sm\":500000,\"newArr\":300000,\"churnedArr\":120000},{\"quarter\":\"2026-Q2\",\"revenue\":1050000,\"sm\":520000,\"newArr\":300000,\"churnedArr\":100000,\"startingArr\":4100000},{\"quarter\":\"2026-Q3\",\"revenue\":1110000,\"sm\":540000,\"newArr\":300000,\"churnedArr\":80000}]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency over 3 quarters",
+        "Quarter          Magic        Quick     Net ret.   Gross ret.",
+        "2026-Q1              -          2.5            -            -",
+        "2026-Q2          0.40x          3.0        97.6%        97.6%",
+        "2026-Q3          0.46x          3.8            -            -",
+        "",
+        "Trend, first to latest quarter with a value",
+        "  - Magic number: 0.40x in 2026-Q2 to 0.46x in 2026-Q3, better.",
+        "  - Quick ratio: 2.5 in 2026-Q1 to 3.8 in 2026-Q3, better.",
+        "",
+        "About these quarters",
+        "  - Only 3 quarters could be read. AAJ suggests four to eight before calling anything a trend.",
+        "",
+        "Latest quarter: 2026-Q3",
+        "Growth efficiency",
+        "Magic number: 0.46x",
+        "  Below 0.5x: Scale Venture Partners says a company here has not yet figured out its model.",
+        "  To get there: Above 1x needs recurring revenue this quarter above $1,180,000 ($130,000 more than last quarter) at last quarter's sales and marketing spend, or that spend below $240,000 for this quarter's growth. Reaching 0.5x needs at least $1,115,000.",
+        "Quick ratio: 3.8 (gained $300,000, lost $80,000)",
+        "  Below the four that Hamid calls quite desirable. He says a ratio sliding down close to two is trouble.",
+        "  To get there: Reaching 4 needs new and expansion ARR of at least $320,000 against this quarter's losses, or churned and contraction ARR of at most $75,000 against this quarter's gains.",
+        "Net new ARR this quarter: $220,000 (ARR movements)",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Fix go-to-market efficiency first: new revenue is not yet paying back sales and marketing spend, so spending more would raise the burn without fixing it.",
+        "",
+        "Check",
+        "  - Expansion and contraction ARR were not given and read as 0.",
+        "",
+        "Not computed",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Scale Venture Partners (Rory O'Driscoll), \"Magic Number Math\", 2010-04-20: https://www.scalevp.com/blog/magic-number-math",
+        "  - Mamoon Hamid (Social Capital), \"SaaStr Annual talk, transcript published by SaaStr\", 2017-08-16: https://www.saastr.com/mamoon-hamid-social-capital-numbers-actually-matter-founders-video-transcript"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "large amounts: what it takes is exact to the unit",
+      "source": "competitor gaps for the SaaS Growth Efficiency Calculator, December 2026; hand-checked: 4 x 6,684,449,495 = 26,737,797,980; engine 1.2.0 printed 26,737,797,981",
+      "args": [
+        "{\"newArr\":13368899990,\"churnedArr\":6684449495,\"currency\":\"Rp\"}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Growth efficiency",
+        "Quick ratio: 2.0 (gained Rp13,368,899,990, lost Rp6,684,449,495)",
+        "  Below the four that Hamid calls quite desirable. He says a ratio sliding down close to two is trouble.",
+        "  To get there: Reaching 4 needs new and expansion ARR of at least Rp26,737,797,980 against this quarter's losses, or churned and contraction ARR of at most Rp3,342,224,997 against this quarter's gains.",
+        "Net new ARR this quarter: Rp6,684,450,495 (ARR movements)",
+        "",
+        "What to fix first (AAJ's view)",
+        "  Nothing crosses a source's hard line, but the quick ratio is below the four Hamid calls quite desirable. Watch it over the next quarters.",
+        "",
+        "Check",
+        "  - Expansion and contraction ARR were not given and read as 0.",
+        "",
+        "Not computed",
+        "  - Magic number: add revenue, revenuePrior, smPrior",
+        "  - Burn multiple: add netBurn, netNewArr (or revenue and revenuePrior)",
+        "  - Rule of 40: add growthYoY, profitMargin",
+        "  - CAC payback: add smPrior, grossMargin, netNewArr (or revenue and revenuePrior)",
+        "",
+        "Sources",
+        "  - Mamoon Hamid (Social Capital), \"SaaStr Annual talk, transcript published by SaaStr\", 2017-08-16: https://www.saastr.com/mamoon-hamid-social-capital-numbers-actually-matter-founders-video-transcript"
+      ],
+      "stderr": []
     }
   ]
 }
