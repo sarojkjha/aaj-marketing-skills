@@ -101,6 +101,62 @@
         "",
         "Run --help for the schema, or --demo for a worked example."
       ]
+    },
+    {
+      "name": "\"queries[].clicks\" over 1,000,000,000,000 is refused, not printed in e-notation",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"brand\":[\"aaj\",\"aajconsult\"],\"rivals\":[\"hubspot\"],\"queries\":[{\"query\":\"marketing budget calculator\",\"clicks\":10000000000000,\"impressions\":2000,\"position\":4.2,\"page\":\"/tools/marketing-budget-calculator\"},{\"query\":\"marketing budget template\",\"clicks\":4,\"impressions\":1500,\"position\":14.5,\"page\":\"/templates/budget\"},{\"query\":\"how to calculate cac\",\"clicks\":12,\"impressions\":900,\"position\":8.1,\"page\":\"/blog/cac\"},{\"query\":\"aaj consult\",\"clicks\":80,\"impressions\":120,\"position\":1,\"page\":\"/\"},{\"query\":\"hubspot alternative for startups\",\"clicks\":2,\"impressions\":600,\"position\":18,\"page\":\"/blog/crm\"},{\"query\":\"cac payback\",\"clicks\":6,\"impressions\":700,\"position\":11.2,\"page\":\"/blog/cac\"}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"queries[1].clicks\" is larger than this engine takes: at most 1,000,000,000,000 (got 10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"queries[].clicks\" as a fraction is refused: it is a count",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"brand\":[\"aaj\",\"aajconsult\"],\"rivals\":[\"hubspot\"],\"queries\":[{\"query\":\"marketing budget calculator\",\"clicks\":2.5,\"impressions\":2000,\"position\":4.2,\"page\":\"/tools/marketing-budget-calculator\"},{\"query\":\"marketing budget template\",\"clicks\":4,\"impressions\":1500,\"position\":14.5,\"page\":\"/templates/budget\"},{\"query\":\"how to calculate cac\",\"clicks\":12,\"impressions\":900,\"position\":8.1,\"page\":\"/blog/cac\"},{\"query\":\"aaj consult\",\"clicks\":80,\"impressions\":120,\"position\":1,\"page\":\"/\"},{\"query\":\"hubspot alternative for startups\",\"clicks\":2,\"impressions\":600,\"position\":18,\"page\":\"/blog/crm\"},{\"query\":\"cac payback\",\"clicks\":6,\"impressions\":700,\"position\":11.2,\"page\":\"/blog/cac\"}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"queries[1].clicks\" must be a whole number (got 2.5).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"queries[].clicks\" below -1,000,000,000,000 is refused",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"brand\":[\"aaj\",\"aajconsult\"],\"rivals\":[\"hubspot\"],\"queries\":[{\"query\":\"marketing budget calculator\",\"clicks\":-10000000000000,\"impressions\":2000,\"position\":4.2,\"page\":\"/tools/marketing-budget-calculator\"},{\"query\":\"marketing budget template\",\"clicks\":4,\"impressions\":1500,\"position\":14.5,\"page\":\"/templates/budget\"},{\"query\":\"how to calculate cac\",\"clicks\":12,\"impressions\":900,\"position\":8.1,\"page\":\"/blog/cac\"},{\"query\":\"aaj consult\",\"clicks\":80,\"impressions\":120,\"position\":1,\"page\":\"/\"},{\"query\":\"hubspot alternative for startups\",\"clicks\":2,\"impressions\":600,\"position\":18,\"page\":\"/blog/crm\"},{\"query\":\"cac payback\",\"clicks\":6,\"impressions\":700,\"position\":11.2,\"page\":\"/blog/cac\"}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"queries[1].clicks\" is below what this engine takes: at least -1,000,000,000,000 (got -10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "an item of \"queries\" over the limit is refused, counted from 1",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"brand\":[\"aaj\",\"aajconsult\"],\"rivals\":[\"hubspot\"],\"queries\":[{\"query\":\"marketing budget calculator\",\"clicks\":10000000000000,\"impressions\":2000,\"position\":4.2,\"page\":\"/tools/marketing-budget-calculator\"},{\"query\":\"marketing budget template\",\"clicks\":4,\"impressions\":1500,\"position\":14.5,\"page\":\"/templates/budget\"},{\"query\":\"how to calculate cac\",\"clicks\":12,\"impressions\":900,\"position\":8.1,\"page\":\"/blog/cac\"},{\"query\":\"aaj consult\",\"clicks\":80,\"impressions\":120,\"position\":1,\"page\":\"/\"},{\"query\":\"hubspot alternative for startups\",\"clicks\":2,\"impressions\":600,\"position\":18,\"page\":\"/blog/crm\"},{\"query\":\"cac payback\",\"clicks\":6,\"impressions\":700,\"position\":11.2,\"page\":\"/blog/cac\"}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"queries[1].clicks\" is larger than this engine takes: at most 1,000,000,000,000 (got 10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

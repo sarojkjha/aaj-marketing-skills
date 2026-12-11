@@ -118,6 +118,48 @@
         "",
         "Run --help for the input shape."
       ]
+    },
+    {
+      "name": "\"customers\" over 1,000,000,000,000 is refused, not printed in e-notation",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"period\":\"quarter\",\"currency\":\"$\",\"customers\":10000000000000,\"shareAsked\":0.3,\"askedToReferrer\":0.25,\"referralsPerReferrer\":2,\"referralToCustomer\":0.1,\"rewardReferrer\":150,\"rewardFriend\":150,\"referrerPaidOn\":\"customer\",\"fixedCost\":3000,\"ltv\":4800,\"otherCac\":1200,\"monthlyMargin\":200,\"monthlySpend\":400,\"assumed\":[\"askedToReferrer\",\"referralToCustomer\"]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"customers\" is larger than this engine takes: at most 1,000,000,000,000 (got 10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"customers\" as a fraction is refused: it is a count",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"period\":\"quarter\",\"currency\":\"$\",\"customers\":2.5,\"shareAsked\":0.3,\"askedToReferrer\":0.25,\"referralsPerReferrer\":2,\"referralToCustomer\":0.1,\"rewardReferrer\":150,\"rewardFriend\":150,\"referrerPaidOn\":\"customer\",\"fixedCost\":3000,\"ltv\":4800,\"otherCac\":1200,\"monthlyMargin\":200,\"monthlySpend\":400,\"assumed\":[\"askedToReferrer\",\"referralToCustomer\"]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"customers\" must be a whole number (got 2.5).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"customers\" below -1,000,000,000,000 is refused",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"period\":\"quarter\",\"currency\":\"$\",\"customers\":-10000000000000,\"shareAsked\":0.3,\"askedToReferrer\":0.25,\"referralsPerReferrer\":2,\"referralToCustomer\":0.1,\"rewardReferrer\":150,\"rewardFriend\":150,\"referrerPaidOn\":\"customer\",\"fixedCost\":3000,\"ltv\":4800,\"otherCac\":1200,\"monthlyMargin\":200,\"monthlySpend\":400,\"assumed\":[\"askedToReferrer\",\"referralToCustomer\"]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"customers\" is below what this engine takes: at least -1,000,000,000,000 (got -10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

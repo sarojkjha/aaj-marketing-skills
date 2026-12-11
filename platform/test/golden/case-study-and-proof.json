@@ -110,6 +110,34 @@
         "",
         "Run --help for the input shape."
       ]
+    },
+    {
+      "name": "\"study.beforeValue\" over 1,000,000,000,000 is refused, not printed in e-notation",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"study\":{\"customer\":\"Northwind Logistics\",\"descriptor\":\"a 40-person freight broker in the Midwest\",\"problem\":\"quotes took three days, so buyers went elsewhere\",\"beforeValue\":10000000000000,\"afterValue\":4,\"metric\":\"hours to quote\",\"periodMonths\":6,\"otherChanges\":[\"hired two ops staff\"],\"quote\":{\"text\":\"We quote the same afternoon now, and we win more of them.\",\"name\":\"Dana Ruiz\",\"role\":\"COO\"},\"verifiable\":\"reference-call\"},\"consent\":{\"written\":true,\"approver\":{\"name\":\"Dana Ruiz\",\"role\":\"COO\"},\"dated\":\"2026-03-04\",\"covers\":[\"name\",\"logo\",\"numbers\",\"quote\"],\"reviewMonths\":12,\"uses\":[\"name\",\"numbers\",\"quote\"]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"study.beforeValue\" is larger than this engine takes: at most 1,000,000,000,000 (got 10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"study.beforeValue\" below -1,000,000,000,000 is refused",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"study\":{\"customer\":\"Northwind Logistics\",\"descriptor\":\"a 40-person freight broker in the Midwest\",\"problem\":\"quotes took three days, so buyers went elsewhere\",\"beforeValue\":-10000000000000,\"afterValue\":4,\"metric\":\"hours to quote\",\"periodMonths\":6,\"otherChanges\":[\"hired two ops staff\"],\"quote\":{\"text\":\"We quote the same afternoon now, and we win more of them.\",\"name\":\"Dana Ruiz\",\"role\":\"COO\"},\"verifiable\":\"reference-call\"},\"consent\":{\"written\":true,\"approver\":{\"name\":\"Dana Ruiz\",\"role\":\"COO\"},\"dated\":\"2026-03-04\",\"covers\":[\"name\",\"logo\",\"numbers\",\"quote\"],\"reviewMonths\":12,\"uses\":[\"name\",\"numbers\",\"quote\"]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"study.beforeValue\" is below what this engine takes: at least -1,000,000,000,000 (got -10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

@@ -98,6 +98,62 @@
         "",
         "Run --help for the input shape."
       ]
+    },
+    {
+      "name": "\"activeFree\" over 1,000,000,000,000 is refused, not printed in e-notation",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"period\":\"last 30 days\",\"activeFree\":10000000000000,\"confidence\":95,\"prompts\":[{\"name\":\"Seat limit (3 users)\",\"kind\":\"limit\",\"hitLimit\":600,\"views\":540,\"clicks\":130,\"upgrades\":39},{\"name\":\"Export gate\",\"kind\":\"feature-gate\",\"hitLimit\":900,\"views\":860,\"clicks\":120,\"upgrades\":18}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"activeFree\" is larger than this engine takes: at most 1,000,000,000,000 (got 10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"activeFree\" as a fraction is refused: it is a count",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"period\":\"last 30 days\",\"activeFree\":2.5,\"confidence\":95,\"prompts\":[{\"name\":\"Seat limit (3 users)\",\"kind\":\"limit\",\"hitLimit\":600,\"views\":540,\"clicks\":130,\"upgrades\":39},{\"name\":\"Export gate\",\"kind\":\"feature-gate\",\"hitLimit\":900,\"views\":860,\"clicks\":120,\"upgrades\":18}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"activeFree\" must be a whole number (got 2.5).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"activeFree\" below -1,000,000,000,000 is refused",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"period\":\"last 30 days\",\"activeFree\":-10000000000000,\"confidence\":95,\"prompts\":[{\"name\":\"Seat limit (3 users)\",\"kind\":\"limit\",\"hitLimit\":600,\"views\":540,\"clicks\":130,\"upgrades\":39},{\"name\":\"Export gate\",\"kind\":\"feature-gate\",\"hitLimit\":900,\"views\":860,\"clicks\":120,\"upgrades\":18}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"activeFree\" is below what this engine takes: at least -1,000,000,000,000 (got -10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "an item of \"prompts\" over the limit is refused, counted from 1",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"period\":\"last 30 days\",\"activeFree\":5000,\"confidence\":95,\"prompts\":[{\"name\":\"Seat limit (3 users)\",\"kind\":\"limit\",\"hitLimit\":10000000000000,\"views\":540,\"clicks\":130,\"upgrades\":39},{\"name\":\"Export gate\",\"kind\":\"feature-gate\",\"hitLimit\":900,\"views\":860,\"clicks\":120,\"upgrades\":18}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"prompts[1].hitLimit\" is larger than this engine takes: at most 1,000,000,000,000 (got 10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

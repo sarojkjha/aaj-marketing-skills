@@ -115,6 +115,62 @@
         "",
         "Run --help for the input shape."
       ]
+    },
+    {
+      "name": "\"plan.baselineRate\" over 1,000,000,000,000 is refused, not printed in e-notation",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"metric\":\"cpi\",\"plan\":{\"baselineRate\":10000000000000,\"minDetectableLift\":0.3,\"variants\":3,\"dailyUnitsPerVariant\":20000,\"maxDays\":28},\"read\":{\"variants\":[{\"name\":\"Control - product shot\",\"change\":\"\",\"impressions\":60000,\"clicks\":540,\"conversions\":118,\"spend\":1800},{\"name\":\"Customer quote\",\"change\":\"headline is a customer quote\",\"impressions\":61000,\"clicks\":610,\"conversions\":152,\"spend\":1830},{\"name\":\"Before/after\",\"change\":\"before/after visual\",\"impressions\":59000,\"clicks\":500,\"conversions\":121,\"spend\":1770}],\"plannedUnitsPerVariant\":60000}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"plan.baselineRate\" is larger than this engine takes: at most 1,000,000,000,000 (got 10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"plan.variants\" as a fraction is refused: it is a count",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"metric\":\"cpi\",\"plan\":{\"baselineRate\":0.002,\"minDetectableLift\":0.3,\"variants\":2.5,\"dailyUnitsPerVariant\":20000,\"maxDays\":28},\"read\":{\"variants\":[{\"name\":\"Control - product shot\",\"change\":\"\",\"impressions\":60000,\"clicks\":540,\"conversions\":118,\"spend\":1800},{\"name\":\"Customer quote\",\"change\":\"headline is a customer quote\",\"impressions\":61000,\"clicks\":610,\"conversions\":152,\"spend\":1830},{\"name\":\"Before/after\",\"change\":\"before/after visual\",\"impressions\":59000,\"clicks\":500,\"conversions\":121,\"spend\":1770}],\"plannedUnitsPerVariant\":60000}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"plan.variants\" must be a whole number (got 2.5).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"plan.baselineRate\" below -1,000,000,000,000 is refused",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"metric\":\"cpi\",\"plan\":{\"baselineRate\":-10000000000000,\"minDetectableLift\":0.3,\"variants\":3,\"dailyUnitsPerVariant\":20000,\"maxDays\":28},\"read\":{\"variants\":[{\"name\":\"Control - product shot\",\"change\":\"\",\"impressions\":60000,\"clicks\":540,\"conversions\":118,\"spend\":1800},{\"name\":\"Customer quote\",\"change\":\"headline is a customer quote\",\"impressions\":61000,\"clicks\":610,\"conversions\":152,\"spend\":1830},{\"name\":\"Before/after\",\"change\":\"before/after visual\",\"impressions\":59000,\"clicks\":500,\"conversions\":121,\"spend\":1770}],\"plannedUnitsPerVariant\":60000}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"plan.baselineRate\" is below what this engine takes: at least -1,000,000,000,000 (got -10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "an item of \"read.variants\" over the limit is refused, counted from 1",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"metric\":\"cpi\",\"plan\":{\"baselineRate\":0.002,\"minDetectableLift\":0.3,\"variants\":3,\"dailyUnitsPerVariant\":20000,\"maxDays\":28},\"read\":{\"variants\":[{\"name\":\"Control - product shot\",\"change\":\"\",\"impressions\":10000000000000,\"clicks\":540,\"conversions\":118,\"spend\":1800},{\"name\":\"Customer quote\",\"change\":\"headline is a customer quote\",\"impressions\":61000,\"clicks\":610,\"conversions\":152,\"spend\":1830},{\"name\":\"Before/after\",\"change\":\"before/after visual\",\"impressions\":59000,\"clicks\":500,\"conversions\":121,\"spend\":1770}],\"plannedUnitsPerVariant\":60000}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"read.variants[1].impressions\" is larger than this engine takes: at most 1,000,000,000,000 (got 10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

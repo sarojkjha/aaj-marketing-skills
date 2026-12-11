@@ -624,6 +624,62 @@
         "",
         "Run --help for the schema, or --demo for a worked example."
       ]
+    },
+    {
+      "name": "\"targetCpa\" over 1,000,000,000,000 is refused, not printed in e-notation",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"targetCpa\":10000000000000,\"weeklyBudget\":2500,\"leadToCustomer\":0.1,\"channels\":[{\"name\":\"Google Search\",\"cpc\":6,\"clickToLead\":0.035}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"targetCpa\" is larger than this engine takes: at most 1,000,000,000,000 (got 10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"channels[].progress.leads\" as a fraction is refused: it is a count",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"targetCpa\":3000,\"weeklyBudget\":2500,\"leadToCustomer\":0.1,\"channels\":[{\"name\":\"G\",\"cpc\":6,\"clickToLead\":0.035,\"progress\":{\"spent\":1000,\"leads\":2.5}}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"channels[1].progress.leads\" must be a whole number (got 2.5).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"targetCpa\" below -1,000,000,000,000 is refused",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"targetCpa\":-10000000000000,\"weeklyBudget\":2500,\"leadToCustomer\":0.1,\"channels\":[{\"name\":\"Google Search\",\"cpc\":6,\"clickToLead\":0.035}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"targetCpa\" is below what this engine takes: at least -1,000,000,000,000 (got -10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "an item of \"channels\" over the limit is refused, counted from 1",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"targetCpa\":3000,\"weeklyBudget\":2500,\"leadToCustomer\":0.1,\"channels\":[{\"name\":\"Google Search\",\"cpc\":10000000000000,\"clickToLead\":0.035}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"channels[1].cpc\" is larger than this engine takes: at most 1,000,000,000,000 (got 10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

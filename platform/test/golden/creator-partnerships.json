@@ -117,6 +117,62 @@
         "",
         "Run --help for the input shape."
       ]
+    },
+    {
+      "name": "\"shortlist[].followers\" over 1,000,000,000,000 is refused, not printed in e-notation",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"shortlist\":[{\"name\":\"Creator A\",\"platform\":\"YouTube\",\"followers\":10000000000000,\"avgViews\":42000,\"avgEngagements\":1900,\"audienceMatchShare\":0.35,\"audienceMatchSource\":\"creator's analytics screenshot, Sep 2026\",\"recentPosts\":20,\"sponsoredPosts\":6,\"disclosesSponsorships\":true,\"fee\":4000},{\"name\":\"Creator B\",\"platform\":\"LinkedIn\",\"followers\":25000,\"avgViews\":9000,\"avgEngagements\":600,\"audienceMatchShare\":0.7,\"audienceMatchSource\":\"creator's analytics screenshot, Sep 2026\",\"recentPosts\":20,\"sponsoredPosts\":2,\"disclosesSponsorships\":\"unknown\",\"fee\":1500}],\"contract\":{\"deliverables\":true,\"disclosure\":true,\"approval\":true,\"usageRights\":false,\"exclusivity\":false,\"tracking\":true,\"payment\":true,\"underperformance\":false},\"results\":{\"targetCpa\":250,\"creators\":[{\"name\":\"Creator A\",\"fee\":4000,\"trackedConversions\":11,\"surveyMentions\":6},{\"name\":\"Creator B\",\"fee\":1500,\"trackedConversions\":7,\"surveyMentions\":2}]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"shortlist[1].followers\" is larger than this engine takes: at most 1,000,000,000,000 (got 10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"shortlist[].followers\" as a fraction is refused: it is a count",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"shortlist\":[{\"name\":\"Creator A\",\"platform\":\"YouTube\",\"followers\":2.5,\"avgViews\":42000,\"avgEngagements\":1900,\"audienceMatchShare\":0.35,\"audienceMatchSource\":\"creator's analytics screenshot, Sep 2026\",\"recentPosts\":20,\"sponsoredPosts\":6,\"disclosesSponsorships\":true,\"fee\":4000},{\"name\":\"Creator B\",\"platform\":\"LinkedIn\",\"followers\":25000,\"avgViews\":9000,\"avgEngagements\":600,\"audienceMatchShare\":0.7,\"audienceMatchSource\":\"creator's analytics screenshot, Sep 2026\",\"recentPosts\":20,\"sponsoredPosts\":2,\"disclosesSponsorships\":\"unknown\",\"fee\":1500}],\"contract\":{\"deliverables\":true,\"disclosure\":true,\"approval\":true,\"usageRights\":false,\"exclusivity\":false,\"tracking\":true,\"payment\":true,\"underperformance\":false},\"results\":{\"targetCpa\":250,\"creators\":[{\"name\":\"Creator A\",\"fee\":4000,\"trackedConversions\":11,\"surveyMentions\":6},{\"name\":\"Creator B\",\"fee\":1500,\"trackedConversions\":7,\"surveyMentions\":2}]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"shortlist[1].followers\" must be a whole number (got 2.5).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"shortlist[].followers\" below -1,000,000,000,000 is refused",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"shortlist\":[{\"name\":\"Creator A\",\"platform\":\"YouTube\",\"followers\":-10000000000000,\"avgViews\":42000,\"avgEngagements\":1900,\"audienceMatchShare\":0.35,\"audienceMatchSource\":\"creator's analytics screenshot, Sep 2026\",\"recentPosts\":20,\"sponsoredPosts\":6,\"disclosesSponsorships\":true,\"fee\":4000},{\"name\":\"Creator B\",\"platform\":\"LinkedIn\",\"followers\":25000,\"avgViews\":9000,\"avgEngagements\":600,\"audienceMatchShare\":0.7,\"audienceMatchSource\":\"creator's analytics screenshot, Sep 2026\",\"recentPosts\":20,\"sponsoredPosts\":2,\"disclosesSponsorships\":\"unknown\",\"fee\":1500}],\"contract\":{\"deliverables\":true,\"disclosure\":true,\"approval\":true,\"usageRights\":false,\"exclusivity\":false,\"tracking\":true,\"payment\":true,\"underperformance\":false},\"results\":{\"targetCpa\":250,\"creators\":[{\"name\":\"Creator A\",\"fee\":4000,\"trackedConversions\":11,\"surveyMentions\":6},{\"name\":\"Creator B\",\"fee\":1500,\"trackedConversions\":7,\"surveyMentions\":2}]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"shortlist[1].followers\" is below what this engine takes: at least -1,000,000,000,000 (got -10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "an item of \"shortlist\" over the limit is refused, counted from 1",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"shortlist\":[{\"name\":\"Creator A\",\"platform\":\"YouTube\",\"followers\":10000000000000,\"avgViews\":42000,\"avgEngagements\":1900,\"audienceMatchShare\":0.35,\"audienceMatchSource\":\"creator's analytics screenshot, Sep 2026\",\"recentPosts\":20,\"sponsoredPosts\":6,\"disclosesSponsorships\":true,\"fee\":4000},{\"name\":\"Creator B\",\"platform\":\"LinkedIn\",\"followers\":25000,\"avgViews\":9000,\"avgEngagements\":600,\"audienceMatchShare\":0.7,\"audienceMatchSource\":\"creator's analytics screenshot, Sep 2026\",\"recentPosts\":20,\"sponsoredPosts\":2,\"disclosesSponsorships\":\"unknown\",\"fee\":1500}],\"contract\":{\"deliverables\":true,\"disclosure\":true,\"approval\":true,\"usageRights\":false,\"exclusivity\":false,\"tracking\":true,\"payment\":true,\"underperformance\":false},\"results\":{\"targetCpa\":250,\"creators\":[{\"name\":\"Creator A\",\"fee\":4000,\"trackedConversions\":11,\"surveyMentions\":6},{\"name\":\"Creator B\",\"fee\":1500,\"trackedConversions\":7,\"surveyMentions\":2}]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"shortlist[1].followers\" is larger than this engine takes: at most 1,000,000,000,000 (got 10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

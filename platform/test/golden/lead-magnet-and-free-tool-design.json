@@ -117,6 +117,62 @@
         "",
         "Run --help for the input shape."
       ]
+    },
+    {
+      "name": "\"ideas[].minutesToValue\" over 1,000,000,000,000 is refused, not printed in e-notation",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"ideas\":[{\"name\":\"Churn & NRR calculator\",\"kind\":\"tool\",\"problem\":\"Founders cannot tell whether their retention is good\",\"minutesToValue\":10000000000000,\"reusable\":true,\"icpOnly\":true,\"qualifyingInputs\":true,\"nextStep\":\"Retention audit call\",\"gated\":false,\"buildHours\":30},{\"name\":\"State of SaaS marketing report\",\"kind\":\"report\",\"problem\":\"Marketers want to know what peers spend\",\"minutesToValue\":45,\"reusable\":false,\"icpOnly\":false,\"qualifyingInputs\":false,\"nextStep\":\"\",\"gated\":true,\"buildHours\":80}],\"results\":{\"targetCostPerQualified\":60,\"magnets\":[{\"name\":\"Churn & NRR calculator\",\"visitors\":1400,\"starts\":610,\"completions\":480,\"emails\":130,\"qualified\":61,\"meetings\":7,\"cost\":2400}]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"ideas[1].minutesToValue\" is larger than this engine takes: at most 1,000,000,000,000 (got 10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"results.magnets[].visitors\" as a fraction is refused: it is a count",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"ideas\":[{\"name\":\"Churn & NRR calculator\",\"kind\":\"tool\",\"problem\":\"Founders cannot tell whether their retention is good\",\"minutesToValue\":5,\"reusable\":true,\"icpOnly\":true,\"qualifyingInputs\":true,\"nextStep\":\"Retention audit call\",\"gated\":false,\"buildHours\":30},{\"name\":\"State of SaaS marketing report\",\"kind\":\"report\",\"problem\":\"Marketers want to know what peers spend\",\"minutesToValue\":45,\"reusable\":false,\"icpOnly\":false,\"qualifyingInputs\":false,\"nextStep\":\"\",\"gated\":true,\"buildHours\":80}],\"results\":{\"targetCostPerQualified\":60,\"magnets\":[{\"name\":\"Churn & NRR calculator\",\"visitors\":2.5,\"starts\":610,\"completions\":480,\"emails\":130,\"qualified\":61,\"meetings\":7,\"cost\":2400}]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"results.magnets[1].visitors\" must be a whole number (got 2.5).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"ideas[].minutesToValue\" below -1,000,000,000,000 is refused",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"ideas\":[{\"name\":\"Churn & NRR calculator\",\"kind\":\"tool\",\"problem\":\"Founders cannot tell whether their retention is good\",\"minutesToValue\":-10000000000000,\"reusable\":true,\"icpOnly\":true,\"qualifyingInputs\":true,\"nextStep\":\"Retention audit call\",\"gated\":false,\"buildHours\":30},{\"name\":\"State of SaaS marketing report\",\"kind\":\"report\",\"problem\":\"Marketers want to know what peers spend\",\"minutesToValue\":45,\"reusable\":false,\"icpOnly\":false,\"qualifyingInputs\":false,\"nextStep\":\"\",\"gated\":true,\"buildHours\":80}],\"results\":{\"targetCostPerQualified\":60,\"magnets\":[{\"name\":\"Churn & NRR calculator\",\"visitors\":1400,\"starts\":610,\"completions\":480,\"emails\":130,\"qualified\":61,\"meetings\":7,\"cost\":2400}]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"ideas[1].minutesToValue\" is below what this engine takes: at least -1,000,000,000,000 (got -10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "an item of \"ideas\" over the limit is refused, counted from 1",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"ideas\":[{\"name\":\"Churn & NRR calculator\",\"kind\":\"tool\",\"problem\":\"Founders cannot tell whether their retention is good\",\"minutesToValue\":10000000000000,\"reusable\":true,\"icpOnly\":true,\"qualifyingInputs\":true,\"nextStep\":\"Retention audit call\",\"gated\":false,\"buildHours\":30},{\"name\":\"State of SaaS marketing report\",\"kind\":\"report\",\"problem\":\"Marketers want to know what peers spend\",\"minutesToValue\":45,\"reusable\":false,\"icpOnly\":false,\"qualifyingInputs\":false,\"nextStep\":\"\",\"gated\":true,\"buildHours\":80}],\"results\":{\"targetCostPerQualified\":60,\"magnets\":[{\"name\":\"Churn & NRR calculator\",\"visitors\":1400,\"starts\":610,\"completions\":480,\"emails\":130,\"qualified\":61,\"meetings\":7,\"cost\":2400}]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"ideas[1].minutesToValue\" is larger than this engine takes: at most 1,000,000,000,000 (got 10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

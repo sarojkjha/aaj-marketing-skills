@@ -543,6 +543,51 @@
         "",
         "Run --help for the input shape."
       ]
+    },
+    {
+      "name": "\"people\" over 1,000,000,000,000 is refused, not printed in e-notation",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "plan",
+        "{\"startDate\":\"2026-11-02\",\"people\":10000000000000,\"hoursPerWeek\":3,\"goalDate\":\"2027-06-01\",\"rampMonths\":4,\"clusters\":[{\"name\":\"Unit economics\",\"pillar\":true,\"pieces\":[{\"title\":\"LTV:CAC without the theatre\",\"format\":\"pillar\",\"stage\":\"MOFU\"},{\"title\":\"Payback period explained\",\"format\":\"blog\",\"stage\":\"TOFU\"},{\"title\":\"CAC by channel template\",\"format\":\"guide\",\"stage\":\"BOFU\"}]}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"people\" is larger than this engine takes: at most 1,000,000,000,000 (got 10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"people\" as a fraction is refused: it is a count",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "plan",
+        "{\"startDate\":\"2026-11-02\",\"people\":2.5,\"hoursPerWeek\":3,\"goalDate\":\"2027-06-01\",\"rampMonths\":4,\"clusters\":[{\"name\":\"Unit economics\",\"pillar\":true,\"pieces\":[{\"title\":\"LTV:CAC without the theatre\",\"format\":\"pillar\",\"stage\":\"MOFU\"},{\"title\":\"Payback period explained\",\"format\":\"blog\",\"stage\":\"TOFU\"},{\"title\":\"CAC by channel template\",\"format\":\"guide\",\"stage\":\"BOFU\"}]}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"people\" must be a whole number (got 2.5).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"people\" below -1,000,000,000,000 is refused",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "plan",
+        "{\"startDate\":\"2026-11-02\",\"people\":-10000000000000,\"hoursPerWeek\":3,\"goalDate\":\"2027-06-01\",\"rampMonths\":4,\"clusters\":[{\"name\":\"Unit economics\",\"pillar\":true,\"pieces\":[{\"title\":\"LTV:CAC without the theatre\",\"format\":\"pillar\",\"stage\":\"MOFU\"},{\"title\":\"Payback period explained\",\"format\":\"blog\",\"stage\":\"TOFU\"},{\"title\":\"CAC by channel template\",\"format\":\"guide\",\"stage\":\"BOFU\"}]}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"people\" is below what this engine takes: at least -1,000,000,000,000 (got -10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

@@ -81,6 +81,64 @@
         "",
         "Run --help for the schema, or --demo for a worked example."
       ]
+    },
+    {
+      "name": "\"testPlan.currentPrice\" over 1,000,000,000,000 is refused, not printed in e-notation",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"testPlan\":{\"currentPrice\":10000000000000,\"testPrice\":59,\"conversion\":0.02,\"guessConversion\":0.018,\"visitorsPerWeek\":3000,\"shareInTest\":1,\"alpha\":0.05,\"power\":0.8,\"weeksAvailable\":8}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"testPlan.currentPrice\" is larger than this engine takes: at most 1,000,000,000,000 (got 10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"testPlan.visitorsPerWeek\" as a fraction is refused: it is a count",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"testPlan\":{\"currentPrice\":49,\"testPrice\":59,\"conversion\":0.02,\"guessConversion\":0.018,\"visitorsPerWeek\":2.5,\"shareInTest\":1,\"alpha\":0.05,\"power\":0.8,\"weeksAvailable\":8}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"testPlan.visitorsPerWeek\" must be a whole number (got 2.5).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"testPlan.currentPrice\" below -1,000,000,000,000 is refused",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"testPlan\":{\"currentPrice\":-10000000000000,\"testPrice\":59,\"conversion\":0.02,\"guessConversion\":0.018,\"visitorsPerWeek\":3000,\"shareInTest\":1,\"alpha\":0.05,\"power\":0.8,\"weeksAvailable\":8}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"testPlan.currentPrice\" is below what this engine takes: at least -1,000,000,000,000 (got -10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "a test that needs one week says 1 week",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"testPlan\":{\"currentPrice\":49,\"testPrice\":59,\"conversion\":0.02,\"guessConversion\":0.018,\"visitorsPerWeek\":1000000,\"shareInTest\":1,\"alpha\":0.05,\"power\":0.8,\"weeksAvailable\":8}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "PRICE-TEST PLAN",
+        "  Price change 20.4%; break-even conversion 1.66% (-16.9% on conversion); revenue per visitor 0.980 now vs 1.062 on your guess (8.4%)",
+        "  Needs 126,757 visitors per arm = about 1 week at your traffic (alpha 0.05, power 0.8). In 8 weeks you could detect a change of about 1%.",
+        "  TESTABLE: A live test can answer this in about 1 weeks. Run it to the full planned size, and do not stop early because it looks good.",
+        ""
+      ],
+      "stderr": []
     }
   ]
 }

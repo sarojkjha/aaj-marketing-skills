@@ -119,6 +119,62 @@
         "",
         "Run --help for the input shape."
       ]
+    },
+    {
+      "name": "\"segments[].accounts\" over 1,000,000,000,000 is refused, not printed in e-notation",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"segments\":[{\"name\":\"US logistics brokers, 20-200 staff\",\"accounts\":10000000000000,\"accountsSource\":\"industry register, 2026 export\",\"fitShare\":0.4,\"fitSource\":\"sample of 50 checked by hand\",\"reachableShare\":0.7,\"reachSource\":\"share with a named ops lead on LinkedIn\",\"acv\":9000}],\"acvBasis\":\"current-pricing\",\"capacity\":{\"type\":\"sales\",\"reps\":2,\"dealsPerRepPerYear\":20},\"topDown\":{\"value\":1200000000,\"source\":\"analyst report, 2025\",\"scope\":\"all freight software\"},\"currency\":\"USD\"}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"segments[1].accounts\" is larger than this engine takes: at most 1,000,000,000,000 (got 10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"segments[].accounts\" as a fraction is refused: it is a count",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"segments\":[{\"name\":\"US logistics brokers, 20-200 staff\",\"accounts\":2.5,\"accountsSource\":\"industry register, 2026 export\",\"fitShare\":0.4,\"fitSource\":\"sample of 50 checked by hand\",\"reachableShare\":0.7,\"reachSource\":\"share with a named ops lead on LinkedIn\",\"acv\":9000}],\"acvBasis\":\"current-pricing\",\"capacity\":{\"type\":\"sales\",\"reps\":2,\"dealsPerRepPerYear\":20},\"topDown\":{\"value\":1200000000,\"source\":\"analyst report, 2025\",\"scope\":\"all freight software\"},\"currency\":\"USD\"}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"segments[1].accounts\" must be a whole number (got 2.5).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"segments[].accounts\" below -1,000,000,000,000 is refused",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"segments\":[{\"name\":\"US logistics brokers, 20-200 staff\",\"accounts\":-10000000000000,\"accountsSource\":\"industry register, 2026 export\",\"fitShare\":0.4,\"fitSource\":\"sample of 50 checked by hand\",\"reachableShare\":0.7,\"reachSource\":\"share with a named ops lead on LinkedIn\",\"acv\":9000}],\"acvBasis\":\"current-pricing\",\"capacity\":{\"type\":\"sales\",\"reps\":2,\"dealsPerRepPerYear\":20},\"topDown\":{\"value\":1200000000,\"source\":\"analyst report, 2025\",\"scope\":\"all freight software\"},\"currency\":\"USD\"}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"segments[1].accounts\" is below what this engine takes: at least -1,000,000,000,000 (got -10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "an item of \"segments\" over the limit is refused, counted from 1",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"segments\":[{\"name\":\"US logistics brokers, 20-200 staff\",\"accounts\":10000000000000,\"accountsSource\":\"industry register, 2026 export\",\"fitShare\":0.4,\"fitSource\":\"sample of 50 checked by hand\",\"reachableShare\":0.7,\"reachSource\":\"share with a named ops lead on LinkedIn\",\"acv\":9000}],\"acvBasis\":\"current-pricing\",\"capacity\":{\"type\":\"sales\",\"reps\":2,\"dealsPerRepPerYear\":20},\"topDown\":{\"value\":1200000000,\"source\":\"analyst report, 2025\",\"scope\":\"all freight software\"},\"currency\":\"USD\"}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"segments[1].accounts\" is larger than this engine takes: at most 1,000,000,000,000 (got 10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

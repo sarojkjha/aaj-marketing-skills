@@ -358,16 +358,18 @@ function plan(c){
 }
 
 function pct(x){ return (Math.round(x * 1000) / 10) + '%'; }
-function fmtP(p){ return p < 0.0001 ? p.toExponential(1) : p.toFixed(4); }
+// A p below 0.0001 prints as "p < 0.0001": in e-notation it read as 8.5e-20, and as 0.0e+0 once it underflowed.
+function fmtP(p){ return p < 0.0001 ? '< 0.0001' : p.toFixed(4); }
+function pText(p){ return p < 0.0001 ? 'p < 0.0001' : 'p = ' + p.toFixed(4); }
 function num(x){ return (Math.round(x * 100) / 100).toLocaleString(); }
 
 function srmLines(c, counts){
   const split = c.plannedSplit || counts.map(() => 50);
   const s = sampleRatio(counts, split);
   const plan = split.map((v) => +(+v).toFixed(2)).join('/');
-  const head = `Sample ratio   ${counts.map((n) => n.toLocaleString()).join(' / ')} visitors, planned ${plan}: chi-square ${s.chiSquare.toFixed(2)}, p = ${fmtP(s.pValue)}`;
+  const head = `Sample ratio   ${counts.map((n) => n.toLocaleString()).join(' / ')} visitors, planned ${plan}: chi-square ${s.chiSquare.toFixed(2)}, ${pText(s.pValue)}`;
   const line = s.mismatch
-    ? `⚠ SAMPLE RATIO MISMATCH: p = ${fmtP(s.pValue)} is below ${SRM_P}, Microsoft ExP's threshold. The split is not what was planned; find out why (redirects, bots, tracking) before trusting this result.`
+    ? `⚠ SAMPLE RATIO MISMATCH: ${pText(s.pValue)} is below ${SRM_P}, Microsoft ExP's threshold. The split is not what was planned; find out why (redirects, bots, tracking) before trusting this result.`
     : `No sample ratio mismatch (Microsoft ExP flags p below ${SRM_P}).`;
   return { s, lines: [head, line] };
 }
@@ -394,7 +396,7 @@ function render(c){
     out.push(`Control   ${num(r.A.mean)} per visitor   (sd ${num(r.A.sd)}, ${r.A.n.toLocaleString()} visitors)`);
     out.push(`Variant   ${num(r.B.mean)} per visitor   (sd ${num(r.B.sd)}, ${r.B.n.toLocaleString()} visitors)`);
     out.push(`Difference  ${(r.diff >= 0 ? '+' : '')}${num(r.diff)}${r.relLift === null ? '' : `   (${r.relLift >= 0 ? '+' : ''}${pct(r.relLift)} relative)`}`);
-    out.push(`t = ${r.t.toFixed(2)}   df = ${r.df.toFixed(1)}   p = ${fmtP(r.pValue)}   (${r.tail}-tailed${r.tail === 'one' ? ', variant better than control' : ''}, ${r.conf}% threshold)`);
+    out.push(`t = ${r.t.toFixed(2)}   df = ${r.df.toFixed(1)}   ${pText(r.pValue)}   (${r.tail}-tailed${r.tail === 'one' ? ', variant better than control' : ''}, ${r.conf}% threshold)`);
     const srm = srmLines(c, [r.A.n, r.B.n]);
     srm.lines.forEach((l) => out.push(l));
     out.push('');
@@ -419,7 +421,7 @@ function render(c){
     if (g.fromRate !== undefined) out.push(`  ${arm}: ${g.conversions} conversions worked out from rate ${g.fromRate} (read as ${(g.fromRate * 100).toFixed(2)}%) x ${g.visitors} visitors`);
   }
   out.push(`Relative lift  ${(r.relLift>=0?'+':'')}${pct(r.relLift)}   (abs ${(r.absLift>=0?'+':'')}${pct(r.absLift)})`);
-  out.push(`z = ${r.z.toFixed(2)}   p = ${r.pValue.toFixed(4)}   (${r.tail}-tailed${r.tail === 'one' ? ', variant better than control' : ''}, ${r.conf}% threshold)`);
+  out.push(`z = ${r.z.toFixed(2)}   ${pText(r.pValue)}   (${r.tail}-tailed${r.tail === 'one' ? ', variant better than control' : ''}, ${r.conf}% threshold)`);
   const srm = srmLines(c, [c.control.visitors, c.variant.visitors]);
   srm.lines.forEach((l) => out.push(l));
   out.push('');
@@ -439,6 +441,42 @@ if (arg === '--help' || arg === '-h'){ console.log(require('fs').readFileSync(__
 let cfg;
 if (arg){ try { cfg = JSON.parse(arg); } catch(e){ console.error('Invalid JSON. Run --help.\n'+e.message); process.exit(1);} }
 else { cfg = { control:{visitors:4000,conversions:200}, variant:{visitors:4050,conversions:250}, confidence:95 }; console.log('(no config, demo: 5.0% vs 6.2%, n≈4000 each, 95%)'); }
+strictLimits(cfg, limitRules());
 const problems = validate(cfg);
 if (problems.length){ console.error(problems.join('\n') + '\nRun --help for the input shape.'); process.exit(1); }
 console.log(render(cfg));
+
+// Number limits (AAJ engine audit, Dec 11, 2026). No number in the input may be larger than
+// 1,000,000,000,000, or smaller than minus that: past it the arithmetic is not readable. A count
+// named in limitRules().whole must be a whole number, and a field in limitRules().caps has its own
+// limit. Anything else is refused by name. "list[]" is each item of a list; "*" is each key.
+function limitRules() {
+  return { whole: ['control.visitors', 'variant.visitors', 'control.conversions', 'variant.conversions'] };
+}
+function strictLimits(cfg, rules, fail) {
+  var MAX = 1e12, whole = {}, caps = {}, skip = {};
+  (rules.whole || []).forEach(function (p) { whole[p] = true; });
+  (rules.caps || []).forEach(function (c) { caps[c[0]] = c; });
+  (rules.skip || []).forEach(function (p) { skip[p] = true; });
+  function named(set, rule) { return set[rule] || set[rule.replace(/[^.\[\]]+$/, '*')]; }
+  function refuse(msg) {
+    msg = 'error: ' + msg + '\n\nRun --help for the input shape.';
+    if (fail) fail(msg);
+    console.error(msg);
+    process.exit(1);
+  }
+  (function walk(v, rule, at) {
+    if (typeof v === 'number') {
+      if (named(skip, rule)) return;
+      if (v > MAX) refuse('"' + at + '" is larger than this engine takes: at most 1,000,000,000,000 (got ' + JSON.stringify(v) + ').');
+      if (v < -MAX) refuse('"' + at + '" is below what this engine takes: at least -1,000,000,000,000 (got ' + JSON.stringify(v) + ').');
+      var c = named(caps, rule);
+      if (c && v > c[1]) refuse('"' + at + '" must be ' + c[2] + ' (got ' + JSON.stringify(v) + ').');
+      if (named(whole, rule) && v !== Math.floor(v)) refuse('"' + at + '" must be a whole number (got ' + JSON.stringify(v) + ').');
+      return;
+    }
+    if (Array.isArray(v)) { v.forEach(function (x, j) { walk(x, rule + '[]', at + '[' + (j + 1) + ']'); }); return; }
+    if (v && typeof v === 'object') Object.keys(v).forEach(function (k) { walk(v[k], rule ? rule + '.' + k : k, at ? at + '.' + k : k); });
+  })(cfg, '', '');
+  return cfg;
+}

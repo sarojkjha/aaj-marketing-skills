@@ -130,6 +130,76 @@
         "",
         "Run --help for the input shape."
       ]
+    },
+    {
+      "name": "\"map[].namedByBuyers\" over 1,000,000,000,000 is refused, not printed in e-notation",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"map\":[{\"name\":\"RevOps Co-op (Slack)\",\"kind\":\"community\",\"namedByBuyers\":10000000000000,\"selfReportedMentions\":4,\"present\":true,\"answering\":true,\"pitched\":false,\"crossPosted\":false},{\"name\":\"Demand Gen Weekly\",\"kind\":\"newsletter\",\"namedByBuyers\":3,\"selfReportedMentions\":1,\"present\":false,\"answering\":false,\"pitched\":false,\"crossPosted\":false}],\"community\":{\"recurringConversation\":\"Weekly: what broke in your funnel this week\",\"host\":\"Saroj\",\"hostHoursPerWeek\":3,\"quietPlan\":\"Month-three plan: bring in two guest practitioners\",\"membersAsking\":14,\"roleOrProblem\":\"heads of marketing at seed-stage SaaS\"},\"measure\":{\"periods\":[{\"label\":\"Jun\",\"leads\":40,\"selfReported\":{\"person\":3,\"community\":2,\"podcast\":1,\"newsletter\":0,\"brandName\":4,\"search\":12,\"paid\":9,\"other\":5,\"unknown\":4},\"brandedSearchImpressions\":1200,\"directSessions\":900,\"directDeepPageSessions\":240,\"pipeline\":60000},{\"label\":\"Jul\",\"leads\":46,\"selfReported\":{\"person\":5,\"community\":4,\"podcast\":1,\"newsletter\":1,\"brandName\":6,\"search\":12,\"paid\":9,\"other\":4,\"unknown\":4},\"brandedSearchImpressions\":1450,\"directSessions\":980,\"directDeepPageSessions\":300,\"pipeline\":72000}]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"map[1].namedByBuyers\" is larger than this engine takes: at most 1,000,000,000,000 (got 10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"map[].namedByBuyers\" as a fraction is refused: it is a count",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"map\":[{\"name\":\"RevOps Co-op (Slack)\",\"kind\":\"community\",\"namedByBuyers\":2.5,\"selfReportedMentions\":4,\"present\":true,\"answering\":true,\"pitched\":false,\"crossPosted\":false},{\"name\":\"Demand Gen Weekly\",\"kind\":\"newsletter\",\"namedByBuyers\":3,\"selfReportedMentions\":1,\"present\":false,\"answering\":false,\"pitched\":false,\"crossPosted\":false}],\"community\":{\"recurringConversation\":\"Weekly: what broke in your funnel this week\",\"host\":\"Saroj\",\"hostHoursPerWeek\":3,\"quietPlan\":\"Month-three plan: bring in two guest practitioners\",\"membersAsking\":14,\"roleOrProblem\":\"heads of marketing at seed-stage SaaS\"},\"measure\":{\"periods\":[{\"label\":\"Jun\",\"leads\":40,\"selfReported\":{\"person\":3,\"community\":2,\"podcast\":1,\"newsletter\":0,\"brandName\":4,\"search\":12,\"paid\":9,\"other\":5,\"unknown\":4},\"brandedSearchImpressions\":1200,\"directSessions\":900,\"directDeepPageSessions\":240,\"pipeline\":60000},{\"label\":\"Jul\",\"leads\":46,\"selfReported\":{\"person\":5,\"community\":4,\"podcast\":1,\"newsletter\":1,\"brandName\":6,\"search\":12,\"paid\":9,\"other\":4,\"unknown\":4},\"brandedSearchImpressions\":1450,\"directSessions\":980,\"directDeepPageSessions\":300,\"pipeline\":72000}]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"map[1].namedByBuyers\" must be a whole number (got 2.5).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"map[].namedByBuyers\" below -1,000,000,000,000 is refused",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"map\":[{\"name\":\"RevOps Co-op (Slack)\",\"kind\":\"community\",\"namedByBuyers\":-10000000000000,\"selfReportedMentions\":4,\"present\":true,\"answering\":true,\"pitched\":false,\"crossPosted\":false},{\"name\":\"Demand Gen Weekly\",\"kind\":\"newsletter\",\"namedByBuyers\":3,\"selfReportedMentions\":1,\"present\":false,\"answering\":false,\"pitched\":false,\"crossPosted\":false}],\"community\":{\"recurringConversation\":\"Weekly: what broke in your funnel this week\",\"host\":\"Saroj\",\"hostHoursPerWeek\":3,\"quietPlan\":\"Month-three plan: bring in two guest practitioners\",\"membersAsking\":14,\"roleOrProblem\":\"heads of marketing at seed-stage SaaS\"},\"measure\":{\"periods\":[{\"label\":\"Jun\",\"leads\":40,\"selfReported\":{\"person\":3,\"community\":2,\"podcast\":1,\"newsletter\":0,\"brandName\":4,\"search\":12,\"paid\":9,\"other\":5,\"unknown\":4},\"brandedSearchImpressions\":1200,\"directSessions\":900,\"directDeepPageSessions\":240,\"pipeline\":60000},{\"label\":\"Jul\",\"leads\":46,\"selfReported\":{\"person\":5,\"community\":4,\"podcast\":1,\"newsletter\":1,\"brandName\":6,\"search\":12,\"paid\":9,\"other\":4,\"unknown\":4},\"brandedSearchImpressions\":1450,\"directSessions\":980,\"directDeepPageSessions\":300,\"pipeline\":72000}]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"map[1].namedByBuyers\" is below what this engine takes: at least -1,000,000,000,000 (got -10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "an item of \"map\" over the limit is refused, counted from 1",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"map\":[{\"name\":\"RevOps Co-op (Slack)\",\"kind\":\"community\",\"namedByBuyers\":10000000000000,\"selfReportedMentions\":4,\"present\":true,\"answering\":true,\"pitched\":false,\"crossPosted\":false},{\"name\":\"Demand Gen Weekly\",\"kind\":\"newsletter\",\"namedByBuyers\":3,\"selfReportedMentions\":1,\"present\":false,\"answering\":false,\"pitched\":false,\"crossPosted\":false}],\"community\":{\"recurringConversation\":\"Weekly: what broke in your funnel this week\",\"host\":\"Saroj\",\"hostHoursPerWeek\":3,\"quietPlan\":\"Month-three plan: bring in two guest practitioners\",\"membersAsking\":14,\"roleOrProblem\":\"heads of marketing at seed-stage SaaS\"},\"measure\":{\"periods\":[{\"label\":\"Jun\",\"leads\":40,\"selfReported\":{\"person\":3,\"community\":2,\"podcast\":1,\"newsletter\":0,\"brandName\":4,\"search\":12,\"paid\":9,\"other\":5,\"unknown\":4},\"brandedSearchImpressions\":1200,\"directSessions\":900,\"directDeepPageSessions\":240,\"pipeline\":60000},{\"label\":\"Jul\",\"leads\":46,\"selfReported\":{\"person\":5,\"community\":4,\"podcast\":1,\"newsletter\":1,\"brandName\":6,\"search\":12,\"paid\":9,\"other\":4,\"unknown\":4},\"brandedSearchImpressions\":1450,\"directSessions\":980,\"directDeepPageSessions\":300,\"pipeline\":72000}]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"map[1].namedByBuyers\" is larger than this engine takes: at most 1,000,000,000,000 (got 10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"measure.periods[].selfReported.person\" as a fraction is refused: it is a count",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"map\":[{\"name\":\"RevOps Co-op (Slack)\",\"kind\":\"community\",\"namedByBuyers\":6,\"selfReportedMentions\":4,\"present\":true,\"answering\":true,\"pitched\":false,\"crossPosted\":false},{\"name\":\"Demand Gen Weekly\",\"kind\":\"newsletter\",\"namedByBuyers\":3,\"selfReportedMentions\":1,\"present\":false,\"answering\":false,\"pitched\":false,\"crossPosted\":false}],\"community\":{\"recurringConversation\":\"Weekly: what broke in your funnel this week\",\"host\":\"Saroj\",\"hostHoursPerWeek\":3,\"quietPlan\":\"Month-three plan: bring in two guest practitioners\",\"membersAsking\":14,\"roleOrProblem\":\"heads of marketing at seed-stage SaaS\"},\"measure\":{\"periods\":[{\"label\":\"Jun\",\"leads\":40,\"selfReported\":{\"person\":2.5,\"community\":2,\"podcast\":1,\"newsletter\":0,\"brandName\":4,\"search\":12,\"paid\":9,\"other\":5,\"unknown\":4},\"brandedSearchImpressions\":1200,\"directSessions\":900,\"directDeepPageSessions\":240,\"pipeline\":60000},{\"label\":\"Jul\",\"leads\":46,\"selfReported\":{\"person\":5,\"community\":4,\"podcast\":1,\"newsletter\":1,\"brandName\":6,\"search\":12,\"paid\":9,\"other\":4,\"unknown\":4},\"brandedSearchImpressions\":1450,\"directSessions\":980,\"directDeepPageSessions\":300,\"pipeline\":72000}]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"measure.periods[1].selfReported.person\" must be a whole number (got 2.5).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

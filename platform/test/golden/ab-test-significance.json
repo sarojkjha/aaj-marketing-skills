@@ -212,8 +212,8 @@
         "Variant   3.6%   (400/11000)",
         "Relative lift  +3.9%   (abs +0.1%)",
         "z = 0.56   p = 0.5774   (two-tailed, 95% threshold)",
-        "Sample ratio   12,000 / 11,000 visitors, planned 50/50: chi-square 43.48, p = 4.3e-11",
-        "⚠ SAMPLE RATIO MISMATCH: p = 4.3e-11 is below 0.0005, Microsoft ExP's threshold. The split is not what was planned; find out why (redirects, bots, tracking) before trusting this result.",
+        "Sample ratio   12,000 / 11,000 visitors, planned 50/50: chi-square 43.48, p < 0.0001",
+        "⚠ SAMPLE RATIO MISMATCH: p < 0.0001 is below 0.0005, Microsoft ExP's threshold. The split is not what was planned; find out why (redirects, bots, tracking) before trusting this result.",
         "",
         "✗ NOT significant at 95% (p 0.577 ≥ 0.05). Keep running or treat as no detected difference.",
         "",
@@ -434,6 +434,119 @@
       "stdout": [],
       "stderr": [
         "control: give \"conversions\" or \"rate\", not both.",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"baselineRate\" over 1,000,000,000,000 is refused, not printed in e-notation",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"plan\":true,\"baselineRate\":10000000000000,\"mde\":1,\"confidence\":95,\"power\":80}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"baselineRate\" is larger than this engine takes: at most 1,000,000,000,000 (got 10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"control.visitors\" as a fraction is refused: it is a count",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"metric\":\"mean\",\"control\":{\"visitors\":2.5,\"mean\":2.31,\"sd\":11.8},\"variant\":{\"visitors\":4050,\"mean\":2.87,\"sd\":13.1}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"control.visitors\" must be a whole number (got 2.5).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "a tiny p prints as p < 0.0001, never in e-notation",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"metric\":\"mean\",\"confidence\":90,\"tail\":\"one\",\"control\":{\"values\":[0,0,12,0,30,0,0,8,0,0]},\"variant\":{\"values\":[1000,1000,1012,1000,1030,1000,1000,1008,1000,1000]}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "",
+        "AAJ A/B Test: difference in averages (Welch's t-test)",
+        "----------------------------------------------",
+        "Control   5 per visitor   (sd 9.76, 10 visitors)",
+        "Variant   1,005 per visitor   (sd 9.76, 10 visitors)",
+        "Difference  +1,000   (+20000% relative)",
+        "t = 229.01   df = 18.0   p < 0.0001   (one-tailed, variant better than control, 90% threshold)",
+        "Sample ratio   10 / 10 visitors, planned 50/50: chi-square 0.00, p = 1.0000",
+        "No sample ratio mismatch (Microsoft ExP flags p below 0.0005).",
+        "",
+        "✓ SIGNIFICANT at 90%: variant wins. 90% one-sided interval on the difference: at least 994.19.",
+        "",
+        "--- JSON ---",
+        "{",
+        "  \"metric\": \"mean\",",
+        "  \"controlMean\": 5,",
+        "  \"variantMean\": 1005,",
+        "  \"difference\": 1000,",
+        "  \"relativeLift\": 200,",
+        "  \"t\": 229.014,",
+        "  \"df\": 18,",
+        "  \"pValue\": 0,",
+        "  \"significant\": true,",
+        "  \"confidence\": 90,",
+        "  \"winner\": \"variant\",",
+        "  \"differenceInterval\": {",
+        "    \"low\": 994.1908,",
+        "    \"high\": null,",
+        "    \"method\": \"Welch's t, Welch-Satterthwaite df (NIST/SEMATECH 1.3.5.3)\"",
+        "  },",
+        "  \"sampleRatio\": {",
+        "    \"visitors\": [",
+        "      10,",
+        "      10",
+        "    ],",
+        "    \"plannedSplit\": [",
+        "      50,",
+        "      50",
+        "    ],",
+        "    \"chiSquare\": 0,",
+        "    \"pValue\": 1,",
+        "    \"mismatch\": false,",
+        "    \"threshold\": 0.0005,",
+        "    \"source\": \"Fabijan et al., Diagnosing Sample Ratio Mismatch in A/B Testing, Microsoft Research (2020)\"",
+        "  }",
+        "}"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "\"baselineRate\" below -1,000,000,000,000 is refused",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"plan\":true,\"baselineRate\":-10000000000000,\"mde\":1,\"confidence\":95,\"power\":80}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"baselineRate\" is below what this engine takes: at least -1,000,000,000,000 (got -10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "an item of \"control.values\" over the limit is refused, counted from 1",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"metric\":\"mean\",\"confidence\":90,\"tail\":\"one\",\"control\":{\"values\":[10000000000000,0,12,0,30,0,0,8,0,0]},\"variant\":{\"values\":[0,15,0,0,40,0,22,0,0,0,9]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"control.values[1]\" is larger than this engine takes: at most 1,000,000,000,000 (got 10000000000000).",
+        "",
         "Run --help for the input shape."
       ]
     }

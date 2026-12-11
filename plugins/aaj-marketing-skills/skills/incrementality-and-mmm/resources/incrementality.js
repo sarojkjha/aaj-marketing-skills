@@ -50,6 +50,8 @@ const DEFAULTS = {
 const num = v => (typeof v === "number" ? v : parseFloat(v));
 
 /** Abramowitz & Stegun 7.1.26 — plenty accurate for p-values. */
+// Days print in full with thousands separators, never in e-notation (a tiny --mde needs astronomically many).
+const fmtDays = (d) => Math.round(d).toLocaleString('en-US');
 function erf(x) {
   const s = x < 0 ? -1 : 1; x = Math.abs(x);
   const p = 0.3275911, t = 1 / (1 + p * x);
@@ -153,14 +155,14 @@ function reportDesign(o, r) {
   L.push(`  Sample per group        ${int(r.nPerGroup)}`);
   L.push(`  Total sample            ${int(r.totalN)}`);
   L.push(`  Daily traffic           ${int(num(o.daily))}  (${o.split}% control / ${100 - num(o.split)}% treatment)`);
-  L.push(`  Test duration           ${r.days === Infinity ? "never: no traffic in one group" : r.days + " days"}`);
+  L.push(`  Test duration           ${r.days === Infinity ? "never: no traffic in one group" : fmtDays(r.days) + " days"}`);
   L.push("");
   L.push("COST OF THE HOLDOUT");
   L.push(`  Lift withheld           ~${int(r.withheld)} conversions (the extra ones the treatment would add)`);
   L.push(r.holdoutCost == null ? "  Value forgone           not shown: no value per conversion was given (pass --value)" : `  Value forgone          ~${money(r.holdoutCost)}`);
   L.push("");
   if (r.days > 42) {
-    L.push(`  ${r.days} days is long. Seasonality and competing changes will contaminate it.`);
+    L.push(`  ${fmtDays(r.days)} days is long. Seasonality and competing changes will contaminate it.`);
     L.push("  Either accept a larger detectable lift, or run a geo test where whole");
     L.push("  markets are held out rather than a share of traffic.");
   } else if (r.days < 7) {
@@ -321,6 +323,7 @@ function parseArgs(argv) {
     let j;
     try { j = JSON.parse(first); } catch (e) { fail("Invalid JSON: " + e.message); }
     if (!j || typeof j !== "object" || Array.isArray(j)) fail("The input must be a JSON object.");
+    strictLimits(j, limitRules());
     const bad = Object.keys(j).filter(k => !FIELD_NAMES.includes(k));
     if (bad.length) fail(`Unrecognised field${bad.length > 1 ? "s" : ""}: ${bad.map(k => '"' + k + '"').join(", ")}. Expected: ${FIELD_NAMES.join(", ")}.`);
     for (const k of Object.keys(j)) set(k, j[k]);
@@ -387,6 +390,41 @@ function main() {
   }
   if (demo) console.log("\n(demo with built-in numbers: pass options or --help)");
   console.log(reportDesign(o, r));
+}
+
+// Number limits (AAJ engine audit, Dec 11, 2026). No number in the input may be larger than
+// 1,000,000,000,000, or smaller than minus that: past it the arithmetic is not readable. A count
+// named in limitRules().whole must be a whole number, and a field in limitRules().caps has its own
+// limit. Anything else is refused by name. "list[]" is each item of a list; "*" is each key.
+function limitRules() {
+  return { whole: ['controlN', 'controlConv', 'treatN', 'treatConv'] };
+}
+function strictLimits(cfg, rules, fail) {
+  var MAX = 1e12, whole = {}, caps = {}, skip = {};
+  (rules.whole || []).forEach(function (p) { whole[p] = true; });
+  (rules.caps || []).forEach(function (c) { caps[c[0]] = c; });
+  (rules.skip || []).forEach(function (p) { skip[p] = true; });
+  function named(set, rule) { return set[rule] || set[rule.replace(/[^.\[\]]+$/, '*')]; }
+  function refuse(msg) {
+    msg = 'error: ' + msg + '\n\nRun --help for the input shape.';
+    if (fail) fail(msg);
+    console.error(msg);
+    process.exit(1);
+  }
+  (function walk(v, rule, at) {
+    if (typeof v === 'number') {
+      if (named(skip, rule)) return;
+      if (v > MAX) refuse('"' + at + '" is larger than this engine takes: at most 1,000,000,000,000 (got ' + JSON.stringify(v) + ').');
+      if (v < -MAX) refuse('"' + at + '" is below what this engine takes: at least -1,000,000,000,000 (got ' + JSON.stringify(v) + ').');
+      var c = named(caps, rule);
+      if (c && v > c[1]) refuse('"' + at + '" must be ' + c[2] + ' (got ' + JSON.stringify(v) + ').');
+      if (named(whole, rule) && v !== Math.floor(v)) refuse('"' + at + '" must be a whole number (got ' + JSON.stringify(v) + ').');
+      return;
+    }
+    if (Array.isArray(v)) { v.forEach(function (x, j) { walk(x, rule + '[]', at + '[' + (j + 1) + ']'); }); return; }
+    if (v && typeof v === 'object') Object.keys(v).forEach(function (k) { walk(v[k], rule ? rule + '.' + k : k, at ? at + '.' + k : k); });
+  })(cfg, '', '');
+  return cfg;
 }
 
 if (require.main === module) main();

@@ -139,6 +139,114 @@
         "",
         "Run --help for the input shape."
       ]
+    },
+    {
+      "name": "\"model.mqlThreshold\" over 1,000,000,000,000 is refused, not printed in e-notation",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"model\":{\"mqlThreshold\":10000000000000,\"fit\":[{\"name\":\"Company size 50-500\",\"points\":15},{\"name\":\"Target industry\",\"points\":15},{\"name\":\"Uses a CRM\",\"points\":10}],\"behavior\":[{\"name\":\"Demo request\",\"points\":30},{\"name\":\"Pricing page visit\",\"points\":10}]},\"sla\":{\"responseHours\":4,\"acceptWindowHours\":48,\"promisedMqlsPerWeek\":2},\"asOf\":\"2026-10-05 09:00\",\"period\":{\"start\":\"2026-09-07\",\"end\":\"2026-10-05\"},\"leads\":[{\"id\":\"L-01\",\"createdAt\":\"2026-09-07 22:00\",\"fit\":30,\"behavior\":20,\"mqlAt\":\"2026-09-07 22:40\",\"firstTouchAt\":\"2026-09-08 09:40\",\"outcome\":\"rejected\",\"decidedAt\":\"2026-09-11 07:40\",\"reason\":\"No budget\"},{\"id\":\"L-02\",\"createdAt\":\"2026-09-09 10:00\",\"fit\":40,\"behavior\":30,\"mqlAt\":\"2026-09-09 10:05\",\"firstTouchAt\":\"2026-09-09 11:00\",\"outcome\":\"converted\",\"decidedAt\":\"2026-09-10 09:00\"},{\"id\":\"L-03\",\"createdAt\":\"2026-09-15 14:00\",\"fit\":25,\"behavior\":30,\"mqlAt\":\"2026-09-15 14:10\",\"firstTouchAt\":\"2026-09-15 16:00\",\"outcome\":\"accepted\",\"decidedAt\":\"2026-09-16 10:00\"},{\"id\":\"L-04\",\"createdAt\":\"2026-09-22 09:00\",\"fit\":20,\"behavior\":30,\"mqlAt\":\"2026-09-22 09:30\",\"outcome\":\"open\"},{\"id\":\"L-05\",\"createdAt\":\"2026-09-29 13:00\",\"fit\":10,\"behavior\":10,\"outcome\":\"open\"}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"model.mqlThreshold\" is larger than this engine takes: at most 1,000,000,000,000 (got 10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"sla.promisedMqlsPerWeek\" as a fraction is refused: it is a count",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"model\":{\"mqlThreshold\":50,\"fit\":[{\"name\":\"Company size 50-500\",\"points\":15},{\"name\":\"Target industry\",\"points\":15},{\"name\":\"Uses a CRM\",\"points\":10}],\"behavior\":[{\"name\":\"Demo request\",\"points\":30},{\"name\":\"Pricing page visit\",\"points\":10}]},\"sla\":{\"responseHours\":4,\"acceptWindowHours\":48,\"promisedMqlsPerWeek\":2.5},\"asOf\":\"2026-10-05 09:00\",\"period\":{\"start\":\"2026-09-07\",\"end\":\"2026-10-05\"},\"leads\":[{\"id\":\"L-01\",\"createdAt\":\"2026-09-07 22:00\",\"fit\":30,\"behavior\":20,\"mqlAt\":\"2026-09-07 22:40\",\"firstTouchAt\":\"2026-09-08 09:40\",\"outcome\":\"rejected\",\"decidedAt\":\"2026-09-11 07:40\",\"reason\":\"No budget\"},{\"id\":\"L-02\",\"createdAt\":\"2026-09-09 10:00\",\"fit\":40,\"behavior\":30,\"mqlAt\":\"2026-09-09 10:05\",\"firstTouchAt\":\"2026-09-09 11:00\",\"outcome\":\"converted\",\"decidedAt\":\"2026-09-10 09:00\"},{\"id\":\"L-03\",\"createdAt\":\"2026-09-15 14:00\",\"fit\":25,\"behavior\":30,\"mqlAt\":\"2026-09-15 14:10\",\"firstTouchAt\":\"2026-09-15 16:00\",\"outcome\":\"accepted\",\"decidedAt\":\"2026-09-16 10:00\"},{\"id\":\"L-04\",\"createdAt\":\"2026-09-22 09:00\",\"fit\":20,\"behavior\":30,\"mqlAt\":\"2026-09-22 09:30\",\"outcome\":\"open\"},{\"id\":\"L-05\",\"createdAt\":\"2026-09-29 13:00\",\"fit\":10,\"behavior\":10,\"outcome\":\"open\"}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"sla.promisedMqlsPerWeek\" must be a whole number (got 2.5).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "a fractional MQL threshold prints with at most 2 decimals",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"model\":{\"mqlThreshold\":33.333333333333336,\"fit\":[{\"name\":\"Company size 50-500\",\"points\":15},{\"name\":\"Target industry\",\"points\":15},{\"name\":\"Uses a CRM\",\"points\":10}],\"behavior\":[{\"name\":\"Demo request\",\"points\":30},{\"name\":\"Pricing page visit\",\"points\":10}]},\"sla\":{\"responseHours\":4,\"acceptWindowHours\":48,\"promisedMqlsPerWeek\":2},\"asOf\":\"2026-10-05 09:00\",\"period\":{\"start\":\"2026-09-07\",\"end\":\"2026-10-05\"},\"leads\":[{\"id\":\"L-01\",\"createdAt\":\"2026-09-07 22:00\",\"fit\":30,\"behavior\":20,\"mqlAt\":\"2026-09-07 22:40\",\"firstTouchAt\":\"2026-09-08 09:40\",\"outcome\":\"rejected\",\"decidedAt\":\"2026-09-11 07:40\",\"reason\":\"No budget\"},{\"id\":\"L-02\",\"createdAt\":\"2026-09-09 10:00\",\"fit\":40,\"behavior\":30,\"mqlAt\":\"2026-09-09 10:05\",\"firstTouchAt\":\"2026-09-09 11:00\",\"outcome\":\"converted\",\"decidedAt\":\"2026-09-10 09:00\"},{\"id\":\"L-03\",\"createdAt\":\"2026-09-15 14:00\",\"fit\":25,\"behavior\":30,\"mqlAt\":\"2026-09-15 14:10\",\"firstTouchAt\":\"2026-09-15 16:00\",\"outcome\":\"accepted\",\"decidedAt\":\"2026-09-16 10:00\"},{\"id\":\"L-04\",\"createdAt\":\"2026-09-22 09:00\",\"fit\":20,\"behavior\":30,\"mqlAt\":\"2026-09-22 09:30\",\"outcome\":\"open\"},{\"id\":\"L-05\",\"createdAt\":\"2026-09-29 13:00\",\"fit\":10,\"behavior\":10,\"outcome\":\"open\"}]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "",
+        "AAJ - LEAD HANDOFF & SLA CHECK",
+        "------------------------------------------------------------------",
+        "  THE HANDOFF IS LEAKING - 1 MQL never touched; 50% touched within 4 h against a 90% target; 1 MQL waiting past the acceptance window; 1 MQLs a week against 2 promised. Directional: 4 due MQLs is fewer than 30 (AAJ's rule of thumb).",
+        "  5 leads, 4 MQLs, 4 due for a first touch (as of 2026-10-05 09:00)",
+        "  The 90% compliance goal is the AAJ sheet's starting value, not one you set (sla.complianceTarget).",
+        "",
+        "RESPONSE TIME (target 4 h, calendar hours)",
+        "  Touched within target (goal 90%): 50% (2 of 4; 90% range 18% to 82%) - directional, n < 30",
+        "  Median time to first touch: 1.8 h across 3 touched MQLs",
+        "  Slowest touched: L-01 at 11 h (1 lead)",
+        "  Never touched, past target: 1 - L-04",
+        "",
+        "ACCEPTANCE AND CONVERSION",
+        "  Sales accepted: 67% (2 of 3; 90% range 25% to 92%) - directional, n < 30",
+        "  accepted 1 | converted 1 | rejected 1 | open 1",
+        "  Decided within 2 days: 67% (2 of 3; 90% range 25% to 92%) - directional, n < 30",
+        "  Open past the window: 1 - L-04",
+        "  Rejection reasons: No budget (1)",
+        "  Accepted MQLs that converted: 50% (1 of 2; 90% range 12% to 88%) - directional, n < 30",
+        "",
+        "THRESHOLD CHECK (MQL at 33.33; conversion of leads with a sales decision)",
+        "  Under 33.33           1 lead  no decisions",
+        "  33.33 to under 43.33   0 leads  no decisions",
+        "  43.33 to under 53.33   2 leads    0% converted (0 of 1; 0%-73%) directional",
+        "  53.33 and up         2 leads   50% converted (1 of 2; 12%-88%) directional",
+        "  No MQLs scoring 33.33 to under 43.33 have a sales decision yet. That band, just above the line, is the one that tests the threshold.",
+        "",
+        "VOLUME (2026-09-07 to 2026-10-05, 4 weeks)",
+        "  4 MQLs = 1 a week against 2 promised - missed; 3 of 4 full weeks fell short",
+        "  2026-09-07: 2  2026-09-14: 1  2026-09-21: 1  2026-09-28: 0",
+        "",
+        "THREE FIXES",
+        "  1. Work the 1 MQL nobody has touched",
+        "     L-04 became an MQL more than 4 h ago and has no sales touch. Give it a named owner today, then find where routing dropped it: no owner, no alert, or an alert nobody reads.",
+        "  2. Lift response-time compliance from 50% to 90%",
+        "     2 of 4 due MQLs were touched within 4 h. The slowest touched lead was L-01 at 11 h. Look at when the late leads arrived and who owned them before you change any scores.",
+        "  3. Get a decision on 1 MQL waiting past the acceptance window (2 days)",
+        "     L-04 has no accept-or-reject decision. An MQL in limbo is invisible to both teams: marketing thinks it was handed over, and sales has not said yes or no.",
+        "",
+        "Rules: rates on fewer than 30 leads are directional (AAJ's rule of thumb); ranges are 90% Wilson intervals; times are calendar hours."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "\"model.mqlThreshold\" below -1,000,000,000,000 is refused",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"model\":{\"mqlThreshold\":-10000000000000,\"fit\":[{\"name\":\"Company size 50-500\",\"points\":15},{\"name\":\"Target industry\",\"points\":15},{\"name\":\"Uses a CRM\",\"points\":10}],\"behavior\":[{\"name\":\"Demo request\",\"points\":30},{\"name\":\"Pricing page visit\",\"points\":10}]},\"sla\":{\"responseHours\":4,\"acceptWindowHours\":48,\"promisedMqlsPerWeek\":2},\"asOf\":\"2026-10-05 09:00\",\"period\":{\"start\":\"2026-09-07\",\"end\":\"2026-10-05\"},\"leads\":[{\"id\":\"L-01\",\"createdAt\":\"2026-09-07 22:00\",\"fit\":30,\"behavior\":20,\"mqlAt\":\"2026-09-07 22:40\",\"firstTouchAt\":\"2026-09-08 09:40\",\"outcome\":\"rejected\",\"decidedAt\":\"2026-09-11 07:40\",\"reason\":\"No budget\"},{\"id\":\"L-02\",\"createdAt\":\"2026-09-09 10:00\",\"fit\":40,\"behavior\":30,\"mqlAt\":\"2026-09-09 10:05\",\"firstTouchAt\":\"2026-09-09 11:00\",\"outcome\":\"converted\",\"decidedAt\":\"2026-09-10 09:00\"},{\"id\":\"L-03\",\"createdAt\":\"2026-09-15 14:00\",\"fit\":25,\"behavior\":30,\"mqlAt\":\"2026-09-15 14:10\",\"firstTouchAt\":\"2026-09-15 16:00\",\"outcome\":\"accepted\",\"decidedAt\":\"2026-09-16 10:00\"},{\"id\":\"L-04\",\"createdAt\":\"2026-09-22 09:00\",\"fit\":20,\"behavior\":30,\"mqlAt\":\"2026-09-22 09:30\",\"outcome\":\"open\"},{\"id\":\"L-05\",\"createdAt\":\"2026-09-29 13:00\",\"fit\":10,\"behavior\":10,\"outcome\":\"open\"}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"model.mqlThreshold\" is below what this engine takes: at least -1,000,000,000,000 (got -10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "an item of \"model.fit\" over the limit is refused, counted from 1",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"model\":{\"mqlThreshold\":50,\"fit\":[{\"name\":\"Company size 50-500\",\"points\":10000000000000},{\"name\":\"Target industry\",\"points\":15},{\"name\":\"Uses a CRM\",\"points\":10}],\"behavior\":[{\"name\":\"Demo request\",\"points\":30},{\"name\":\"Pricing page visit\",\"points\":10}]},\"sla\":{\"responseHours\":4,\"acceptWindowHours\":48,\"promisedMqlsPerWeek\":2},\"asOf\":\"2026-10-05 09:00\",\"period\":{\"start\":\"2026-09-07\",\"end\":\"2026-10-05\"},\"leads\":[{\"id\":\"L-01\",\"createdAt\":\"2026-09-07 22:00\",\"fit\":30,\"behavior\":20,\"mqlAt\":\"2026-09-07 22:40\",\"firstTouchAt\":\"2026-09-08 09:40\",\"outcome\":\"rejected\",\"decidedAt\":\"2026-09-11 07:40\",\"reason\":\"No budget\"},{\"id\":\"L-02\",\"createdAt\":\"2026-09-09 10:00\",\"fit\":40,\"behavior\":30,\"mqlAt\":\"2026-09-09 10:05\",\"firstTouchAt\":\"2026-09-09 11:00\",\"outcome\":\"converted\",\"decidedAt\":\"2026-09-10 09:00\"},{\"id\":\"L-03\",\"createdAt\":\"2026-09-15 14:00\",\"fit\":25,\"behavior\":30,\"mqlAt\":\"2026-09-15 14:10\",\"firstTouchAt\":\"2026-09-15 16:00\",\"outcome\":\"accepted\",\"decidedAt\":\"2026-09-16 10:00\"},{\"id\":\"L-04\",\"createdAt\":\"2026-09-22 09:00\",\"fit\":20,\"behavior\":30,\"mqlAt\":\"2026-09-22 09:30\",\"outcome\":\"open\"},{\"id\":\"L-05\",\"createdAt\":\"2026-09-29 13:00\",\"fit\":10,\"behavior\":10,\"outcome\":\"open\"}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"model.fit[1].points\" is larger than this engine takes: at most 1,000,000,000,000 (got 10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

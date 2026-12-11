@@ -95,6 +95,34 @@
         "",
         "Run --help for the input shape."
       ]
+    },
+    {
+      "name": "\"compare.horizonMonths\" over 1,000,000,000,000 is refused, not printed in e-notation",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"compare\":{\"horizonMonths\":10000000000000,\"ownHourly\":150,\"toolsMonthly\":400,\"inHouse\":{\"salary\":180000,\"loadPct\":30,\"recruitPct\":20,\"searchMonths\":2,\"rampMonths\":3,\"mgmtHoursPerWeek\":2},\"fractional\":{\"retainer\":10000,\"executionMonthly\":3000,\"rampMonths\":1,\"mgmtHoursPerWeek\":2,\"noticeMonths\":1},\"agency\":{\"retainer\":12000,\"setupFee\":5000,\"rampMonths\":2,\"mgmtHoursPerWeek\":4,\"minTermMonths\":6}},\"fit\":{\"leadershipHoursPerWeek\":10,\"executionHoursPerWeek\":25,\"executionInHouse\":false,\"channelSpecialism\":[\"paid search\"],\"founderHoursPerWeek\":3,\"monthsToDecide\":12}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"compare.horizonMonths\" is larger than this engine takes: at most 1,000,000,000,000 (got 10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"compare.horizonMonths\" below -1,000,000,000,000 is refused",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"compare\":{\"horizonMonths\":-10000000000000,\"ownHourly\":150,\"toolsMonthly\":400,\"inHouse\":{\"salary\":180000,\"loadPct\":30,\"recruitPct\":20,\"searchMonths\":2,\"rampMonths\":3,\"mgmtHoursPerWeek\":2},\"fractional\":{\"retainer\":10000,\"executionMonthly\":3000,\"rampMonths\":1,\"mgmtHoursPerWeek\":2,\"noticeMonths\":1},\"agency\":{\"retainer\":12000,\"setupFee\":5000,\"rampMonths\":2,\"mgmtHoursPerWeek\":4,\"minTermMonths\":6}},\"fit\":{\"leadershipHoursPerWeek\":10,\"executionHoursPerWeek\":25,\"executionInHouse\":false,\"channelSpecialism\":[\"paid search\"],\"founderHoursPerWeek\":3,\"monthsToDecide\":12}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"compare.horizonMonths\" is below what this engine takes: at least -1,000,000,000,000 (got -10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }
