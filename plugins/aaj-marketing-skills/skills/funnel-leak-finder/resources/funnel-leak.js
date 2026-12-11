@@ -70,6 +70,11 @@
  *   fraction (40% is 0.4). It needs the revenue field, and turns revenue lost
  *   into profit lost as well.
  *
+ *   LIMITS. A stage count is a whole number up to 1,000,000,000,000. The
+ *   revenue field goes up to 1,000,000,000. "currency" is text ("$", "EUR"); a
+ *   currency written in letters is printed with a space before the figure. A
+ *   label ("period", "targetSource") is one line: line breaks become spaces.
+ *
  * COUNTS FROM CRM CONTACTS (b2b only) - in place of the stage counts, give the contacts and
  * two date ranges, and the engine counts the stages itself. Use this when an
  * agent reads a CRM: it passes each contact's stage dates as the CRM returns
@@ -82,17 +87,22 @@
  *     "dates": { "from": "2026-07-01", "to": "2026-09-30" },        // this period, both days included
  *     "priorDates": { "from": "2026-04-01", "to": "2026-06-30" },   // optional: becomes the "prior" baseline
  *     "sessions": 120000, "priorSessions": 110000,                  // optional: sessions are not in a CRM
- *     "revenuePerWin": 18000, "currency": "$", "targets": { ... }   // as above
+ *     "revenuePerWin": 18000, "margin": 0.4, "currency": "$", "targets": { ... }   // as above
  *   }
  *
  *   A date is YYYY-MM-DD, an ISO date-time (the date as written is used), or
- *   epoch milliseconds (read as a UTC date). Stages are leads, mqls, sqls, opps
+ *   epoch milliseconds (read as a UTC date, between 1973 and 2100). A number
+ *   outside that range is epoch seconds, a date written as a number (20260703)
+ *   or microseconds: it is rejected with a hint, not read as a wrong date.
+ *   Stages are leads, mqls, sqls, opps
  *   and wins; give at least 3 in a row across the contacts (2 with sessions).
  *   How it counts: a contact belongs to a period if its first stage date falls
  *   in it, and it counts for a stage if it entered that stage or a later one on
  *   or before the period's last day. So both periods get the same time to
  *   progress, a skipped stage counts as passed, and no stage is larger than the
  *   one before it. A contact with no stage dates is left out and reported.
+ *   The result says how many contacts fell in each period and how many fell
+ *   in neither. A period with no contacts in it stops the run.
  *
  * HOW A LEAK IS NAMED
  *   For each transition (one stage to the next): rate now = next / this.
@@ -102,6 +112,14 @@
  *   baseline are holding. The stage with the most wins lost is the leak. Each
  *   stage's figure holds the others still, so the figures do not add up to
  *   the total change.
+ *
+ * HOW FIGURES ARE PRINTED
+ *   A figure that is not zero never prints as zero, and two rates that differ
+ *   never print as the same rate: each is shown with as many decimals as that
+ *   takes (29.99% against 30.00%). A printed 1 takes the singular (1 more win).
+ *   The arithmetic is in double precision. With counts in the hundreds of
+ *   billions, two rates closer than about one part in a quadrillion are equal
+ *   to the engine, and the stage is holding.
  *
  * IS THE CHANGE REAL? (the noise check)
  *   Against a prior period: two-proportion z-test, pooled (NIST/SEMATECH
@@ -134,17 +152,20 @@ process.argv = process.argv.map((a, i) =>
 // A funnel sets the stage names, their order, the revenue field and the wording. The arithmetic is
 // the same for all three. No rates or benchmarks live here: every rate the engine judges against
 // comes from the user's prior period or the user's targets.
-// units: a stage's name inside a sentence ("9.3 more wins", "62.5 more MQLs").
+// units: a stage's name inside a sentence ("9.3 more wins", "62.5 more MQLs"); ones: its singular, for a printed 1 ("1 more win").
 // optional: stages that may be left out in the middle of a run; the step then runs across them.
 var FUNNELS = {
   b2b: { label: 'B2B', stages: [['sessions', 'Sessions'], ['leads', 'Leads'], ['mqls', 'MQLs'], ['sqls', 'SQLs'], ['opps', 'Opportunities'], ['wins', 'Wins']],
     units: { sessions: 'sessions', leads: 'leads', mqls: 'MQLs', sqls: 'SQLs', opps: 'opportunities', wins: 'wins' },
+    ones: { sessions: 'session', leads: 'lead', mqls: 'MQL', sqls: 'SQL', opps: 'opportunity', wins: 'win' },
     revenueField: 'revenuePerWin', counts: 'people or deals', exampleTarget: 'mqlsToSqls' },
   ecommerce: { label: 'Ecommerce', stages: [['sessions', 'Sessions'], ['views', 'Product page views'], ['carts', 'Add to cart'], ['checkouts', 'Checkout'], ['purchases', 'Purchases']],
     units: { sessions: 'sessions', views: 'product page view sessions', carts: 'add-to-cart sessions', checkouts: 'checkout sessions', purchases: 'purchases' },
+    ones: { sessions: 'session', views: 'product page view session', carts: 'add-to-cart session', checkouts: 'checkout session', purchases: 'purchase' },
     optional: ['views'], revenueField: 'revenuePerPurchase', counts: 'sessions or orders', exampleTarget: 'checkoutsToPurchases' },
   app: { label: 'Subscription app', stages: [['installs', 'Installs'], ['signups', 'Sign-ups'], ['activated', 'Activated'], ['trials', 'Started trial'], ['paid', 'Paid']],
     units: { installs: 'installs', signups: 'sign-ups', activated: 'activated users', trials: 'started trials', paid: 'paid subscribers' },
+    ones: { installs: 'install', signups: 'sign-up', activated: 'activated user', trials: 'started trial', paid: 'paid subscriber' },
     optional: ['trials'], revenueField: 'revenuePerPaid', counts: 'people', exampleTarget: 'activatedToPaid' }
 };
 var FUNNEL_KEYS = Object.keys(FUNNELS);
@@ -152,6 +173,10 @@ var DEFAULT_FUNNEL = 'b2b';
 var MIN_STAGES = 3;
 var Z_CRIT = 1.96;   // AAJ's choice: 95%, two-sided
 var MIN_COUNT = 5;   // NIST 7.2.4's condition for the normal approximation; AAJ applies it to both periods
+// Limits on what is read, so every figure printed is a real number: a stage count up to a trillion, and
+// revenue per win, purchase or paid subscriber up to a billion. A JavaScript number holds a whole number
+// exactly up to about 9 quadrillion; these keep every count far inside that.
+var MAX_COUNT = 1e12, MAX_REVENUE = 1e9;
 var SOURCES = {
   twoProportion: { who: 'NIST/SEMATECH e-Handbook of Statistical Methods', title: '7.3.3. How can we determine whether two processes produce the same proportion of defectives?', url: 'https://www.itl.nist.gov/div898/handbook/prc/section3/prc33.htm' },
   oneProportion: { who: 'NIST/SEMATECH e-Handbook of Statistical Methods', title: '7.2.4. Does the proportion of defectives meet requirements?', url: 'https://www.itl.nist.gov/div898/handbook/prc/section2/prc24.htm' }
@@ -182,7 +207,24 @@ var STAGES = FUNNELS.b2b.stages, STAGE_KEYS = FUNNELS.b2b.stageKeys, TRANSITION_
 
 function inputError(msg, hint) { var e = new Error(msg); e.hint = hint; e.isInputError = true; return e; }
 function isNum(v) { return typeof v === 'number' && isFinite(v); }
-function tidy(v) { return Math.round(v * 1e9) / 1e9; }
+// What was given, for an error message: short, on one line, and never "undefined" or a thrown error.
+function show(v) {
+  if (v === undefined) return 'nothing';
+  if (typeof v === 'number' && !isFinite(v)) return 'a number that is not finite';
+  var t; try { t = JSON.stringify(v); } catch (e) { t = null; }
+  if (typeof t !== 'string') t = typeof v === 'bigint' ? String(v) + 'n' : 'a value that cannot be read';
+  return t.length > 80 ? t.slice(0, 77) + '...' : t;
+}
+// Round off floating-point noise: to 9 decimals for a figure under a million, and to 15 significant digits
+// above that. (Multiplying a large figure by 1e9 to round it moves it by a hair.)
+function tidy(v) {
+  var a = Math.abs(v);
+  if (a < 1e6) return Math.round(v * 1e9) / 1e9 + 0;   // + 0: never minus zero
+  return a < 1e15 ? +v.toFixed(15 - String(Math.floor(a)).length) : v;
+}
+// A label is one line of plain text: line breaks, tabs and control characters become a space, so a label
+// cannot add lines of its own to the printed result.
+function clean(v, max) { return String(v).replace(/[\s\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, ' ').trim().slice(0, max); }
 
 // Reads the stage counts of one block (this period, or prior). Returns [{key,label,count}] in order.
 function readStages(c, where, F) {
@@ -190,24 +232,25 @@ function readStages(c, where, F) {
   STAGE_KEYS.forEach(function (k, n) {
     if (c[k] == null) return;
     var v = c[k];
-    if (!isNum(v)) throw inputError(where + '"' + k + '" must be a number (got ' + JSON.stringify(v) + ').');
+    if (!isNum(v)) throw inputError(where + '"' + k + '" must be a number (got ' + show(v) + ').');
     if (v < 0 || Math.floor(v) !== v) throw inputError(where + '"' + k + '" must be a whole number, 0 or more (got ' + v + ').', 'Stage counts are counts of ' + F.counts + '.');
-    got.push({ key: k, label: F.stages[n][1], count: v });
+    if (v > MAX_COUNT) throw inputError(where + '"' + k + '" is too large to read (got ' + v + ').', 'A stage count can be up to ' + MAX_COUNT.toLocaleString('en-US') + '.');
+    got.push({ key: k, label: F.stages[n][1], count: v + 0 });   // + 0: minus zero is zero
   });
   if (got.length < MIN_STAGES) throw inputError(where + 'Give at least ' + MIN_STAGES + ' funnel stages (got ' + got.length + ').', 'Stages, in order: ' + STAGE_KEYS.join(', ') + '.');
   for (var i = 1; i < got.length; i++) {
     var a = STAGE_KEYS.indexOf(got[i - 1].key), b = STAGE_KEYS.indexOf(got[i].key);
     var gap = STAGE_KEYS.slice(a + 1, b).filter(function (k) { return F.optional.indexOf(k) < 0; });
     if (gap.length) throw inputError(where + 'Stages must be consecutive: "' + got[i - 1].key + '" is followed by "' + got[i].key + '" but "' + gap.join('", "') + '" is missing.', 'Stages, in order: ' + STAGE_KEYS.join(', ') + '. Give a run of them with no gaps' + (F.optional.length ? ' (' + F.optional.join(', ') + ' may be left out)' : '') + '.');
-    if (got[i].count > got[i - 1].count) throw inputError(where + got[i].label + ' (' + got[i].count + ') is more than ' + got[i - 1].label + ' (' + got[i - 1].count + '); each stage must be no larger than the one before it.');
+    if (got[i].count > got[i - 1].count) throw inputError(where + got[i].label + ' (' + fmtCount(got[i].count) + ') is more than ' + got[i - 1].label + ' (' + fmtCount(got[i - 1].count) + '); each stage must be no larger than the one before it.');
     if (got[i - 1].count === 0) throw inputError(where + got[i - 1].label + ' is 0, so the rate to ' + got[i].label + ' cannot be computed.', 'Every stage except the last must be above 0.');
   }
   return got;
 }
 function readLabel(c, k, where) {
   if (c[k] == null) return null;
-  if (typeof c[k] !== 'string') throw inputError(where + '"' + k + '" must be text (got ' + JSON.stringify(c[k]) + ').');
-  return c[k].trim().slice(0, 120) || null;
+  if (typeof c[k] !== 'string') throw inputError(where + '"' + k + '" must be text (got ' + show(c[k]) + ').');
+  return clean(c[k], 120) || null;
 }
 // A field that belongs to another funnel gets a hint that names the funnel to set.
 function otherFunnel(k, F) {
@@ -216,16 +259,18 @@ function otherFunnel(k, F) {
   var hit = FUNNEL_KEYS.filter(function (n) { return n !== F.key && FUNNELS[n].stageKeys.indexOf(k) >= 0; })[0];
   return hit ? '"' + k + '" belongs to the ' + hit + ' funnel: set "funnel": "' + hit + '" to use it.' : null;
 }
+// Fields that are read only beside "contacts" (the engine's own CRM counting, outside this core).
+var CONTACT_ONLY = ['dates', 'priorDates', 'priorSessions'];
 function checkFields(c, allowed, where, F) {
   if (!c || typeof c !== 'object' || Array.isArray(c)) throw inputError(where ? where.replace(/: $/, '') + ' must be a JSON object.' : 'The config must be a JSON object.');
   Object.keys(c).forEach(function (k) {
-    if (allowed.indexOf(k) < 0) throw inputError(where + 'Unknown field "' + k + '".', otherFunnel(k, F) || 'Allowed: ' + allowed.join(', ') + '.');
+    if (allowed.indexOf(k) < 0) throw inputError(where + 'Unknown field "' + k + '".', otherFunnel(k, F) || (!where && CONTACT_ONLY.indexOf(k) >= 0 ? '"' + k + '" is read only with "contacts". With stage counts, give last period\'s counts in "prior".' : 'Allowed: ' + allowed.join(', ') + '.'));
   });
 }
 function readFunnel(cfg) {
   var v = cfg && typeof cfg === 'object' && !Array.isArray(cfg) ? cfg.funnel : null;
   if (v == null) return FUNNELS[DEFAULT_FUNNEL];
-  if (typeof v !== 'string' || FUNNEL_KEYS.indexOf(v) < 0) throw inputError('"funnel" must be one of: ' + FUNNEL_KEYS.join(', ') + ' (got ' + JSON.stringify(v) + ').', 'Leave it out for the b2b funnel.');
+  if (typeof v !== 'string' || FUNNEL_KEYS.indexOf(v) < 0) throw inputError('"funnel" must be one of: ' + FUNNEL_KEYS.join(', ') + ' (got ' + show(v) + ').', 'Leave it out for the b2b funnel.');
   return FUNNELS[v];
 }
 
@@ -235,16 +280,18 @@ function normalise(cfg) {
   var s = { period: readLabel(cfg, 'period', ''), stages: readStages(cfg, '', F) };
   // The revenue field keeps its funnel's name: revenuePerWin, revenuePerPurchase or revenuePerPaid.
   s[REV] = null;
-  s.currency = cfg.currency == null ? '$' : String(cfg.currency).slice(0, 4); s.prior = null; s.targets = null; s.targetSource = null; s.funnel = F.key;
+  if (cfg.currency != null && typeof cfg.currency !== 'string') throw inputError('"currency" must be text, such as "$" or "EUR" (got ' + show(cfg.currency) + ').');
+  s.currency = cfg.currency == null ? '$' : clean(cfg.currency, 4); s.prior = null; s.targets = null; s.targetSource = null; s.funnel = F.key;
   if (cfg[REV] != null) {
     var lastKey = F.stageKeys[F.stageKeys.length - 1], lastUnit = F.units[lastKey];
-    if (!isNum(cfg[REV]) || cfg[REV] < 0) throw inputError('"' + REV + '" must be a number, 0 or more (got ' + JSON.stringify(cfg[REV]) + ').');
+    if (!isNum(cfg[REV]) || cfg[REV] < 0) throw inputError('"' + REV + '" must be a number, 0 or more (got ' + show(cfg[REV]) + ').');
+    if (cfg[REV] > MAX_REVENUE) throw inputError('"' + REV + '" is too large to read (got ' + cfg[REV] + ').', 'It can be up to ' + MAX_REVENUE.toLocaleString('en-US') + '.');
     if (s.stages[s.stages.length - 1].key !== lastKey) throw inputError('"' + REV + '" needs "' + lastKey + '" as the last stage you give.', 'Without ' + lastUnit + ', the engine counts what is lost in your last stage, not in ' + lastUnit + '.');
-    s[REV] = cfg[REV];
+    s[REV] = cfg[REV] + 0;
   }
   s.margin = null;
   if (cfg.margin != null) {
-    if (!isNum(cfg.margin) || cfg.margin <= 0 || cfg.margin > 1) throw inputError('"margin" must be a fraction above 0 and up to 1 (got ' + JSON.stringify(cfg.margin) + ').', 'Write 40% as 0.4.');
+    if (!isNum(cfg.margin) || cfg.margin <= 0 || cfg.margin > 1) throw inputError('"margin" must be a fraction above 0 and up to 1 (got ' + show(cfg.margin) + ').', 'Write 40% as 0.4.');
     if (s[REV] === null) throw inputError('"margin" needs "' + REV + '": it is your margin on that revenue.');
     s.margin = cfg.margin;
   }
@@ -266,7 +313,7 @@ function normalise(cfg) {
     Object.keys(cfg.targets).forEach(function (k) {
       if (allowedT.indexOf(k) < 0) throw inputError('targets: unknown or unused transition "' + k + '".', 'For the stages you gave, the transitions are: ' + allowedT.join(', ') + '.');
       var v = cfg.targets[k];
-      if (!isNum(v) || v <= 0 || v > 1) throw inputError('targets: "' + k + '" must be a rate above 0 and up to 1 (got ' + JSON.stringify(v) + ').', 'Write 30% as 0.3.');
+      if (!isNum(v) || v <= 0 || v > 1) throw inputError('targets: "' + k + '" must be a rate above 0 and up to 1 (got ' + show(v) + ').', 'Write 30% as 0.3.');
       t[k] = v;
     });
     if (!Object.keys(t).length) throw inputError('"targets" is empty.', 'Give a target rate for at least one of: ' + allowedT.join(', ') + '.');
@@ -294,21 +341,61 @@ function noiseVsTarget(x, n, p0) {
 }
 
 // Display helpers, shared by the CLI and any page that runs this engine, so both print the same figures.
-function fmtRate(r) { var v = r * 100; return (v < 1 && v > 0 ? v.toFixed(2) : v.toFixed(1)) + '%'; }
-function fmtPts(d) { var v = d * 100, a = Math.abs(v); return (v > 0 ? '+' : v < 0 ? '-' : '') + (a < 1 && a > 0 ? a.toFixed(2) : a.toFixed(1)) + ' pts'; }
-function fmtRel(x) { if (x === null) return 'n/a'; var v = x * 100; return (v > 0 ? '+' : v < 0 ? '-' : '') + Math.abs(v).toFixed(1) + '%'; }
-function fmtCount(v) { return (Math.round(v * 10) / 10).toLocaleString('en-US'); }
-function fmtMoney(v, cur) { return (v < 0 ? '-' : '') + (cur == null ? '$' : cur) + Math.round(Math.abs(v)).toLocaleString('en-US'); }
+// Two rules hold for every figure: a figure that is not zero never prints as zero, and two rates that
+// differ never print as the same rate. Each is printed with as many decimals as that takes.
+var MAX_DECIMALS = 20;
+function isZeroText(t) { return /^[0.]*$/.test(t); }
+// v with at least `least` decimals, and more while it would print as zero.
+function shown(v, least) {
+  var a = Math.abs(v), d = least, t = a.toFixed(d);
+  while (a > 0 && isZeroText(t) && d < MAX_DECIMALS) t = a.toFixed(++d);
+  return { text: t, decimals: d };
+}
+function rateDecimals(r) {
+  var v = r * 100, d = shown(v, v < 1 && v > 0 ? 2 : 1).decimals;
+  while (r < 1 && d < MAX_DECIMALS && Number(v.toFixed(d)) >= 100) d++;   // under 100% never prints as 100%
+  return d;
+}
+function fmtRate(r) { return (r * 100).toFixed(rateDecimals(r)) + '%'; }
+// A rate beside its baseline: the same number of decimals for both, enough to tell them apart.
+function fmtRates(r, base) {
+  var d = Math.max(rateDecimals(r), rateDecimals(base));
+  while (r !== base && d < MAX_DECIMALS && (r * 100).toFixed(d) === (base * 100).toFixed(d)) d++;
+  return { rate: (r * 100).toFixed(d) + '%', base: (base * 100).toFixed(d) + '%' };
+}
+function fmtPts(d) { var v = d * 100, a = Math.abs(v); return (v > 0 ? '+' : v < 0 ? '-' : '') + shown(a, a < 1 && a > 0 ? 2 : 1).text + ' pts'; }
+function fmtRel(x) { if (x === null) return 'n/a'; var v = x * 100; return (v > 0 ? '+' : v < 0 ? '-' : '') + shown(Math.abs(v), 1).text + '%'; }
+// A count to one decimal, with separators. A count above zero that would round to 0 keeps its first digits (0.04).
+function fmtCount(v) {
+  var a = Math.abs(v), t = (Math.round(a * 10) / 10 + 0).toLocaleString('en-US');
+  if (a > 0 && t === '0') t = shown(a, 2).text;
+  return (v < 0 && !isZeroText(t) ? '-' : '') + t;
+}
+// A count with its unit: "9.3 wins", "1 win", "0.04 wins". unit is { unit, one } (the result's outcome).
+function fmtUnits(v, unit) { var t = fmtCount(v); return t + ' ' + (t === '1' && unit.one ? unit.one : unit.unit); }
+// z to two decimals. A z under the cut-off never prints as the cut-off: 1.9596 is "1.9596", not "1.96".
+function fmtZ(z) {
+  var d = 2, t = z.toFixed(d);
+  while (Math.abs(z) < Z_CRIT && Math.abs(Number(t)) >= Z_CRIT && d < MAX_DECIMALS) t = z.toFixed(++d);
+  return isZeroText(t.replace('-', '')) ? '0.00' : t;
+}
+// The currency sign sits against the figure ($18,000); a currency written in letters gets a space (EUR 18,000).
+// Whole units. An amount above zero that would round to 0 is "under $1", by the same rule as every other figure.
+function fmtMoney(v, cur) {
+  var c = (cur == null ? '$' : cur), a = Math.abs(v), sign = c + (/[A-Za-z]$/.test(c) ? ' ' : '');
+  if (a > 0 && Math.round(a) === 0) return 'under ' + sign + '1';
+  return (v < 0 ? '-' : '') + sign + Math.round(a).toLocaleString('en-US');
+}
 
 function run(cfg) {
   // UNITS here is this funnel's wording, not the b2b names.
   var s = normalise(cfg), F = FUNNELS[s.funnel], UNITS = F.units, revenue = s[F.revenueField];
   var st = s.stages, last = st[st.length - 1];
-  var out = { inputs: s, funnel: F.key, funnelLabel: F.label, revenueField: F.revenueField, period: s.period, stages: st, outcome: { key: last.key, label: last.label, unit: UNITS[last.key], count: last.count },
+  var out = { inputs: s, funnel: F.key, funnelLabel: F.label, revenueField: F.revenueField, period: s.period, stages: st, outcome: { key: last.key, label: last.label, unit: UNITS[last.key], one: F.ones[last.key], count: last.count },
     baseline: s.prior ? 'prior' : s.targets ? 'targets' : null,
     baselineLabel: s.prior ? (s.prior.period || 'the prior period') : s.targets ? (s.targetSource ? 'your targets (' + s.targetSource + ')' : 'your targets') : null,
     targetSource: s.targetSource, transitions: [], leak: null, firmLeak: null, volume: null, notes: [], view: [], sources: SOURCES,
-    rules: { Z_CRIT: Z_CRIT, MIN_COUNT: MIN_COUNT, MIN_STAGES: MIN_STAGES } };
+    rules: { Z_CRIT: Z_CRIT, MIN_COUNT: MIN_COUNT, MIN_STAGES: MIN_STAGES, MAX_COUNT: MAX_COUNT, MAX_REVENUE: MAX_REVENUE } };
 
   var rates = [];
   for (var i = 1; i < st.length; i++) rates.push(st[i].count / st[i - 1].count);
@@ -327,16 +414,22 @@ function run(cfg) {
       t.noise = noiseVsTarget(b.count, a.count, t.baselineRate);
     }
     if (t.baselineRate !== null) {
-      t.changePts = tidy(r - t.baselineRate);
-      t.changeRel = t.baselineRate > 0 ? tidy(r / t.baselineRate - 1) : null;
+      // The noise in a difference is rounded off; a real difference too small to survive that is kept as it is,
+      // so two rates that differ never show a change of zero.
+      var diff = r - t.baselineRate;
+      t.changePts = tidy(diff) || diff;
+      t.changeRel = t.baselineRate > 0 ? (tidy(diff / t.baselineRate) || diff / t.baselineRate) : null;
       if (r >= t.baselineRate) { t.status = 'holding'; t.lost = 0; }
       else {
-        // The last stage with this one stage at baseline and every other stage as it is now.
-        var counterfactual = st[0].count;
-        for (var j = 0; j < rates.length; j++) counterfactual *= (j === i - 1 ? t.baselineRate : rates[j]);
-        t.lost = tidy(counterfactual - last.count);
+        // The last stage with this one stage at baseline and every other stage as it is now, minus what it
+        // was. With every other rate held, that is the last stage times (baseline - rate) / rate; for a
+        // stage that converted none, it is the stage's own count times the baseline. Written this way
+        // the figure does not come from subtracting two large, nearly equal numbers.
+        var laterNone = false;
+        for (var j = 0; j < rates.length; j++) if (j !== i - 1 && rates[j] === 0) laterNone = true;
         // Below baseline but costing nothing: a later stage converted none, so no rate here changes the outcome.
-        t.status = t.lost > 0 ? 'leaking' : 'below-no-effect';
+        if (laterNone) { t.status = 'below-no-effect'; t.lost = 0; }
+        else { t.status = 'leaking'; var loss = r > 0 ? last.count * (t.baselineRate - r) / r : a.count * t.baselineRate; t.lost = tidy(loss) || loss; }
         if (revenue !== null) t.revenueLost = tidy(t.lost * revenue);
         if (s.margin !== null) t.profitLost = tidy(t.revenueLost * s.margin);
       }
@@ -365,7 +458,7 @@ function run(cfg) {
     var atCurrent = 1; rates.forEach(function (x) { atCurrent *= x; });
     out.volume = { key: top.key, label: top.label, count: top.count, priorCount: pTop, changeRel: pTop > 0 ? tidy(top.count / pTop - 1) : null,
       effect: tidy((top.count - pTop) * atCurrent) };
-    if (top.count < pTop) out.notes.push(top.label + ' fell from ' + fmtCount(pTop) + ' to ' + fmtCount(top.count) + ': at this period\'s rates that is ' + fmtCount(-out.volume.effect) + ' fewer ' + unit + '. That is volume, not conversion, so it is not ranked as a leak.');
+    if (top.count < pTop) out.notes.push(top.label + ' fell from ' + fmtCount(pTop) + ' to ' + fmtCount(top.count) + ': at this period\'s rates that is ' + fmtCount(-out.volume.effect) + ' fewer ' + (fmtCount(-out.volume.effect) === '1' ? out.outcome.one : unit) + '. That is volume, not conversion, so it is not ranked as a leak.');
   }
 
   var below = judged.filter(function (t) { return t.status === 'below-no-effect'; });
@@ -380,16 +473,24 @@ function run(cfg) {
     out.firmLeak = firm ? firm.key : null;
     var money = L.revenueLost === null ? '' : L.profitLost === null ? ' (' + fmtMoney(L.revenueLost, s.currency) + ')'
       : ' (' + fmtMoney(L.revenueLost, s.currency) + ' of revenue, ' + fmtMoney(L.profitLost, s.currency) + ' of profit)';
-    var against = s.prior ? fmtRate(L.baselineRate) + ' in ' + out.baselineLabel : 'your target of ' + fmtRate(L.baselineRate) + (s.targetSource ? ' (' + s.targetSource + ')' : '');
-    var txt = L.fromLabel + ' to ' + L.toLabel + ' converted at ' + fmtRate(L.rate) + ' against ' + against + '. At the baseline rate, with every other stage as it is, this period would have had ' + fmtCount(L.lost) + ' more ' + unit + money + '.';
+    var pair = fmtRates(L.rate, L.baselineRate), lostText = fmtCount(L.lost);
+    var against = s.prior ? pair.base + ' in ' + out.baselineLabel : 'your target of ' + pair.base + (s.targetSource ? ' (' + s.targetSource + ')' : '');
+    var txt = L.fromLabel + ' to ' + L.toLabel + ' converted at ' + pair.rate + ' against ' + against + '. At the baseline rate, with every other stage as it is, this period would have had ' + lostText + ' more ' + (lostText === '1' ? out.outcome.one : unit) + money + '.';
     if (L.noise.verdict === 'may-be-noise') {
       txt += ' The change may be noise (' + (L.noise.reason === 'too-few' ? 'too few to test' : 'not significant at 95%') + '): confirm it next period before acting.';
-      if (firm) txt += ' The largest shortfall that clears the noise check is ' + firm.fromLabel + ' to ' + firm.toLabel + ' (' + fmtCount(firm.lost) + ' ' + unit + ').';
+      if (firm) txt += ' The largest shortfall that clears the noise check is ' + firm.fromLabel + ' to ' + firm.toLabel + ' (' + fmtUnits(firm.lost, out.outcome) + ').';
     }
     out.verdict = { level: L.noise.verdict === 'clear' ? 'leak' : 'leak-may-be-noise', headline: 'Leak: ' + L.fromLabel + ' to ' + L.toLabel, text: txt };
     if (leaking.length > 1) out.notes.push('Each stage\'s figure holds the other stages at this period\'s rates, so the figures do not add up to the total change.');
   }
-  if (out.leak) out.view.push('In AAJ\'s view, fix the named leak before adding volume at the top: more volume through a stage that is below baseline buys fewer ' + unit + ' per unit of spend than it did at baseline.');
+  // The advice follows the noise check: a leak that may be noise is confirmed before it is fixed.
+  if (out.leak) {
+    var named = out.transitions.filter(function (t) { return t.key === out.leak; })[0], firmT = out.firmLeak ? out.transitions.filter(function (t) { return t.key === out.firmLeak; })[0] : null;
+    var why = 'more volume through a stage that is below baseline buys fewer ' + unit + ' per unit of spend than it did at baseline.';
+    if (out.firmLeak === out.leak) out.view.push('In AAJ\'s view, fix the named leak before adding volume at the top: ' + why);
+    else if (firmT) out.view.push('In AAJ\'s view, start with ' + firmT.fromLabel + ' to ' + firmT.toLabel + ', the shortfall that clears the noise check, and confirm ' + named.fromLabel + ' to ' + named.toLabel + ' next period. Fix a confirmed shortfall before adding volume at the top: ' + why);
+    else out.view.push('In AAJ\'s view, confirm the named leak next period before spending on a fix: one period of counts cannot yet tell it from chance. If it holds, fix it before adding volume at the top: ' + why);
+  }
   out.view.push(s.prior
     ? 'The noise check uses 95% (two-sided) and needs at least ' + MIN_COUNT + ' conversions and ' + MIN_COUNT + ' non-conversions in each period; those cut-offs are AAJ\'s choice.'
     : 'The noise check uses 95% (two-sided) and needs the stage count times the target, and times one minus the target, to be at least ' + MIN_COUNT + ' (NIST 7.2.4); the 95% level is AAJ\'s choice.');
@@ -402,7 +503,10 @@ function run(cfg) {
 // an agent that reads the CRM live. It turns { contacts, dates, priorDates } into the stage counts
 // the core takes, so run() and its checks are unchanged.
 const CONTACT_STAGES = STAGE_KEYS.filter((k) => k !== 'sessions');
-const CONTACT_FIELDS = ['contacts', 'dates', 'priorDates', 'sessions', 'priorSessions', 'period', 'revenuePerWin', 'currency', 'targets', 'targetSource', 'funnel'];
+const CONTACT_FIELDS = ['contacts', 'dates', 'priorDates', 'sessions', 'priorSessions', 'period', 'revenuePerWin', 'margin', 'currency', 'targets', 'targetSource', 'funnel'];
+// Epoch milliseconds are read between 1973 and 2100. A smaller number is epoch seconds or a date written
+// as a number (20260703), and a larger one is microseconds; read as milliseconds each would be a wrong date.
+const EPOCH_MS_MIN = 1e11, EPOCH_MS_MAX = Date.UTC(2100, 0, 1);
 
 function validYmd(y, mo, d) { return mo >= 1 && mo <= 12 && d >= 1 && d <= new Date(Date.UTC(y, mo, 0)).getUTCDate(); }
 // -> "YYYY-MM-DD", "" for empty, or null if it cannot be read.
@@ -410,7 +514,7 @@ function toDay(v) {
   if (v === null || v === undefined || v === '') return '';
   if (typeof v === 'number' || (typeof v === 'string' && /^\d{11,14}$/.test(v.trim()))) {
     const n = Number(v);
-    if (!isFinite(n) || n < 0 || Math.floor(n) !== n) return null;
+    if (!isFinite(n) || n < EPOCH_MS_MIN || n >= EPOCH_MS_MAX || Math.floor(n) !== n) return null;
     const d = new Date(n);
     return isNaN(d.getTime()) ? null : d.toISOString().slice(0, 10);
   }
@@ -423,12 +527,12 @@ function readRange(r, name) {
   Object.keys(r).forEach((k) => { if (k !== 'from' && k !== 'to') throw inputError(name + ': unknown field "' + k + '".', 'Allowed: from, to.'); });
   const ymd = (v) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && toDay(v)) || null;
   const from = ymd(r.from), to = ymd(r.to);
-  if (!from || !to) throw inputError(name + ': "from" and "to" must be dates written YYYY-MM-DD (got ' + JSON.stringify(r.from) + ' and ' + JSON.stringify(r.to) + ').');
+  if (!from || !to) throw inputError(name + ': "from" and "to" must be dates written YYYY-MM-DD (got ' + show(r.from) + ' and ' + show(r.to) + ').');
   if (from > to) throw inputError(name + ' ends before it starts (' + from + ' to ' + to + ').');
   return { from, to };
 }
 function fromContacts(cfg) {
-  if (cfg.funnel != null && cfg.funnel !== 'b2b') throw inputError('"contacts" works with the b2b funnel only (got "funnel": ' + JSON.stringify(cfg.funnel) + ').', 'For the ecommerce and app funnels, give the stage counts.');
+  if (cfg.funnel != null && cfg.funnel !== 'b2b') throw inputError('"contacts" works with the b2b funnel only (got "funnel": ' + show(cfg.funnel) + ').', 'For the ecommerce and app funnels, give the stage counts.');
   STAGE_KEYS.concat(['prior']).forEach((k) => {
     if (k !== 'sessions' && cfg[k] != null) throw inputError('Give "contacts" or the stage counts, not both (got "' + k + '").', 'With contacts the engine counts the stages. Sessions are the exception: give "sessions" and "priorSessions".');
   });
@@ -450,35 +554,47 @@ function fromContacts(cfg) {
       if (CONTACT_STAGES.indexOf(k) < 0) throw inputError(where + ': unknown stage "' + k + '".', 'Stages: ' + CONTACT_STAGES.join(', ') + '.');
       seen[k] = true;
       const d = toDay(c[k]);
-      if (d === null) throw inputError(where + '.' + k + ' is not a date this engine reads (got ' + JSON.stringify(c[k]) + ').', 'Use YYYY-MM-DD, an ISO date-time, or epoch milliseconds.');
+      if (d === null) {
+        const n = typeof c[k] === 'number' || (typeof c[k] === 'string' && /^\d+$/.test(c[k].trim())) ? Number(c[k]) : NaN;
+        throw inputError(where + '.' + k + ' is not a date this engine reads (got ' + show(c[k]) + ').',
+          n >= 0 && n < EPOCH_MS_MIN ? 'A number is read as epoch milliseconds, and this one is too small to be that. If it is epoch seconds, multiply it by 1,000; if it is a date written as a number, write it as YYYY-MM-DD.'
+            : n >= EPOCH_MS_MAX ? 'A number is read as epoch milliseconds, and this one is past the year 2100. If it is microseconds, divide it by 1,000.'
+              : 'Use YYYY-MM-DD, an ISO date-time, or epoch milliseconds.');
+      }
       if (d) days[k] = d;
     });
     if (Object.keys(days).length) people.push(days); else empty++;
   });
   const keys = CONTACT_STAGES.filter((k) => seen[k]);
   if (!people.length) throw inputError('No contact has a stage date.');
-  const cohort = (p) => {
+  const inPeriod = { now: 0, prior: 0 };
+  const cohort = (p, name) => {
     const out = {}; keys.forEach((k) => { out[k] = 0; });
     people.forEach((c) => {
       const first = keys.map((k) => c[k]).filter(Boolean).sort()[0];
       if (first < p.from || first > p.to) return;
+      inPeriod[name]++;
       keys.forEach((k, i) => {
         for (let j = i; j < keys.length; j++) if (c[keys[j]] && c[keys[j]] <= p.to) { out[k]++; break; }
       });
     });
     return out;
   };
-  const out = Object.assign({ period: cfg.period != null ? cfg.period : now.from + ' to ' + now.to }, cohort(now));
+  const out = Object.assign({ period: cfg.period != null ? cfg.period : now.from + ' to ' + now.to }, cohort(now, 'now'));
+  if (!inPeriod.now) throw inputError('No contact\'s first stage date falls in "dates" (' + now.from + ' to ' + now.to + ').', 'Read ' + people.length.toLocaleString('en-US') + ' contact' + (people.length === 1 ? '' : 's') + ' with stage dates, the first on ' + people.map((c) => keys.map((k) => c[k]).filter(Boolean).sort()[0]).sort()[0] + ' and the last on ' + people.map((c) => keys.map((k) => c[k]).filter(Boolean).sort()[0]).sort().pop() + '. Check the period, and that dates are YYYY-MM-DD or epoch milliseconds.');
   if (cfg.sessions != null) out.sessions = cfg.sessions;
-  ['revenuePerWin', 'currency', 'targets', 'targetSource', 'funnel'].forEach((k) => { if (cfg[k] != null) out[k] = cfg[k]; });
+  ['revenuePerWin', 'margin', 'currency', 'targets', 'targetSource', 'funnel'].forEach((k) => { if (cfg[k] != null) out[k] = cfg[k]; });
   if (prior) {
-    out.prior = Object.assign({ period: prior.from + ' to ' + prior.to }, cohort(prior));
+    out.prior = Object.assign({ period: prior.from + ' to ' + prior.to }, cohort(prior, 'prior'));
+    if (!inPeriod.prior) throw inputError('No contact\'s first stage date falls in "priorDates" (' + prior.from + ' to ' + prior.to + ').', 'Leave "priorDates" out to see this period\'s rates alone, or give target rates as the baseline.');
     if (cfg.priorSessions != null) out.prior.sessions = cfg.priorSessions;
   }
-  const note = 'Counted from ' + people.length.toLocaleString('en-US') + ' contact' + (people.length === 1 ? '' : 's') + ' with stage dates' +
-    (empty ? ' (' + empty.toLocaleString('en-US') + ' with none left out)' : '') + '. A contact belongs to a period if its first stage date falls in it, ' +
-    'and counts for a stage if it entered that stage or a later one by the period\'s last day.';
-  return { cfg: out, note, contacts: people.length, empty };
+  // Who was counted: a contact whose first stage date is in neither period is read but not counted.
+  const n = (v) => v.toLocaleString('en-US'), outside = people.length - inPeriod.now - inPeriod.prior;
+  const note = 'Read ' + n(people.length) + ' contact' + (people.length === 1 ? '' : 's') + ' with stage dates' + (empty ? ' (' + n(empty) + ' with none left out)' : '') + ': ' +
+    n(inPeriod.now) + ' in this period' + (prior ? ', ' + n(inPeriod.prior) + ' in the prior period' : '') + (outside ? ', and ' + n(outside) + ' in ' + (prior ? 'neither' : 'another period') + ', not counted' : '') +
+    '. A contact belongs to a period if its first stage date falls in it, and counts for a stage if it entered that stage or a later one by the period\'s last day.';
+  return { cfg: out, note, contacts: people.length, empty, counted: { now: inPeriod.now, prior: prior ? inPeriod.prior : null, outside } };
 }
 
 /* ─────────────────────────── render ─────────────────────────── */
@@ -491,17 +607,22 @@ function render(r) {
   L.push(r.baseline ? 'Baseline: ' + r.baselineLabel : 'Baseline: none');
   L.push('');
   L.push('STAGES');
-  r.stages.forEach((s) => L.push('  ' + (s.label + ':').padEnd(16) + fmtCount(s.count).padStart(10) + (s.priorCount != null ? '   (prior ' + fmtCount(s.priorCount) + ')' : '')));
+  // Columns are as wide as the longest name and figure, and no narrower than they were for the B2B funnel.
+  const labelW = Math.max(16, ...r.stages.map((s) => s.label.length + 1));
+  const countW = Math.max(9, ...r.stages.map((s) => fmtCount(s.count).length));
+  r.stages.forEach((s) => L.push('  ' + (s.label + ':').padEnd(labelW) + ' ' + fmtCount(s.count).padStart(countW) + (s.priorCount != null ? '   (prior ' + fmtCount(s.priorCount) + ')' : '')));
   L.push('');
   L.push('TRANSITIONS');
+  const nameW = Math.max(26, ...r.transitions.map((t) => (t.fromLabel + ' -> ' + t.toLabel).length));
   r.transitions.forEach((t) => {
-    const name = (t.fromLabel + ' -> ' + t.toLabel).padEnd(26);
-    if (t.status === 'no-baseline') { L.push('  ' + name + fmtRate(t.rate).padStart(8) + '   no baseline'); return; }
-    const z = t.noise.reason === 'too-few' ? 'too few to test' : 'z ' + t.noise.z.toFixed(2) + (t.noise.verdict === 'clear' || t.status === 'holding' ? '' : ', may be noise');
-    L.push('  ' + name + fmtRate(t.rate).padStart(8) + ' vs ' + fmtRate(t.baselineRate).padStart(7) + '  ' + fmtPts(t.changePts) + ' (' + fmtRel(t.changeRel) + ')');
+    const name = (t.fromLabel + ' -> ' + t.toLabel).padEnd(nameW);
+    if (t.status === 'no-baseline') { L.push('  ' + name + ' ' + fmtRate(t.rate).padStart(7) + '   no baseline'); return; }
+    const z = t.noise.reason === 'too-few' ? 'too few to test' : 'z ' + fmtZ(t.noise.z) + (t.noise.verdict === 'clear' || t.status === 'holding' ? '' : ', may be noise');
+    const pair = fmtRates(t.rate, t.baselineRate);
+    L.push('  ' + name + ' ' + pair.rate.padStart(7) + ' vs ' + pair.base.padStart(7) + '  ' + fmtPts(t.changePts) + ' (' + fmtRel(t.changeRel) + ')');
     if (t.status === 'holding') L.push('      holding' + ' [' + z + ']');
     else if (t.status === 'below-no-effect') L.push('      below baseline, 0 ' + unit + ' lost: a later stage converted none [' + z + ']');
-    else L.push('      ' + fmtCount(t.lost) + ' ' + unit + ' lost' + (t.revenueLost !== null ? ', ' + fmtMoney(t.revenueLost, cur) : '') + (t.profitLost !== null ? ' (' + fmtMoney(t.profitLost, cur) + ' profit)' : '') + '  #' + t.rank + ' [' + z + ']');
+    else L.push('      ' + fmtUnits(t.lost, r.outcome) + ' lost' + (t.revenueLost !== null ? ', ' + fmtMoney(t.revenueLost, cur) : '') + (t.profitLost !== null ? ' (' + fmtMoney(t.profitLost, cur) + ' profit)' : '') + '  #' + t.rank + ' [' + z + ']');
   });
   L.push('');
   if (r.volume) L.push(r.volume.label + ' (volume, not ranked): ' + fmtCount(r.volume.count) + ' vs ' + fmtCount(r.volume.priorCount) + ' (' + fmtRel(r.volume.changeRel) + ')');
@@ -557,4 +678,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { run, render, normalise, fromContacts, FUNNELS, SOURCES, fmtRate, fmtPts, fmtRel, fmtCount, fmtMoney };
+module.exports = { run, render, normalise, fromContacts, FUNNELS, SOURCES, fmtRate, fmtRates, fmtPts, fmtRel, fmtCount, fmtUnits, fmtZ, fmtMoney, MAX_COUNT, MAX_REVENUE };

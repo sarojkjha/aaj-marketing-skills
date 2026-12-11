@@ -22,7 +22,7 @@ metadata:
   card: >-
     Names the stage that cost the most wins against your own baseline, never
     from raw drop-off, and flags changes that may be noise.
-  version: 1.1.0
+  version: 1.2.0
   topic: analytics-budget
   secondary_topics: [sales-pipeline, website-conversion]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -80,7 +80,9 @@ This ranks stages by relative shortfall, not points: a 1-point drop on a 3% rate
 
 **The noise check.** Against a prior period: a pooled two-proportion z-test (NIST/SEMATECH e-Handbook of Statistical Methods, section 7.3.3). Against a target: a one-proportion z-test (section 7.2.4). A change "may be noise" when |z| is below 1.96 (95%, two-sided), or when the counts are too small for the test: fewer than 5 conversions or 5 non-conversions in either period, or, against a target, the stage count times the target or times one minus the target below 5 (NIST 7.2.4's condition). The 95% level and applying the 5-count condition to both periods are AAJ's choices. When the top-ranked leak may be noise, the engine says so and names the largest shortfall that clears the check, if there is one.
 
-**What to do first (AAJ's view).** Fix the named leak before adding top-of-funnel volume: more volume through a stage that is below baseline buys fewer wins per unit of spend.
+**What to do first (AAJ's view).** Fix the named leak before adding top-of-funnel volume: more volume through a stage that is below baseline buys fewer wins per unit of spend. The advice follows the noise check. When the named leak may be noise, the engine says to confirm it next period before spending on a fix, and to start with the shortfall that clears the check when there is one.
+
+**How figures are printed.** Two rules hold for every figure. A figure that is not zero never prints as zero, and two rates that differ never print as the same rate: each is shown with as many decimals as that takes (29.99% against 30.00%). A printed 1 takes the singular (1 more win).
 
 ## Workflow
 
@@ -115,13 +117,17 @@ Transition keys for `targets`, as fractions (30% is 0.3):
 | `ecommerce` | `sessionsToCarts`, `cartsToCheckouts`, `checkoutsToPurchases`; with `views`: `sessionsToViews`, `viewsToCarts` | `revenuePerPurchase` |
 | `app` | `installsToSignups`, `signupsToActivated`, `activatedToPaid`; with `trials`: `activatedToTrials`, `trialsToPaid` | `revenuePerPaid` |
 
-Any funnel also takes `margin`, a fraction, with its revenue field.
+Any funnel also takes `margin`, a fraction, with its revenue field, and `currency`, as text (`"$"`, `"EUR"`). A currency written in letters is printed with a space before the figure.
+
+Limits: a stage count is a whole number up to 1,000,000,000,000, and the revenue field goes up to 1,000,000,000. A label (`period`, `targetSource`) is one line of text; line breaks in it become spaces.
 
 A stage or revenue field from another funnel is rejected, with a hint naming the funnel it belongs to.
 
-**Counts from CRM contacts (B2B only).** When the numbers come from a CRM, do not count them yourself. Give `contacts` (one object per contact, with the date it entered each stage: `leads`, `mqls`, `sqls`, `opps`, `wins`), `dates` and, for a prior-period baseline, `priorDates`. The engine counts each period as a cohort: a contact belongs to a period if its first stage date falls in it, and counts for a stage if it entered that stage or a later one by the period's last day. Sessions are not in a CRM; add `sessions` and `priorSessions` if you have them.
+**Counts from CRM contacts (B2B only).** When the numbers come from a CRM, do not count them yourself. Give `contacts` (one object per contact, with the date it entered each stage: `leads`, `mqls`, `sqls`, `opps`, `wins`), `dates` and, for a prior-period baseline, `priorDates`. The engine counts each period as a cohort: a contact belongs to a period if its first stage date falls in it, and counts for a stage if it entered that stage or a later one by the period's last day. Sessions are not in a CRM; add `sessions` and `priorSessions` if you have them. `revenuePerWin`, `margin`, `currency` and `targets` work as they do with stage counts.
 
-`run(config)` returns each transition with its rate, baseline rate, change in points and relative terms, status (leaking, holding, no baseline), wins and revenue lost, rank and noise check; the leak, and the firmest leak when the top one may be noise; top-of-funnel volume against the prior period; the verdict; notes; and AAJ's view, labelled. It rejects unknown fields, non-numbers, counts that are not whole numbers, gaps between stages, a stage larger than the one before it, both baselines at once, and rates written as whole percentages.
+A date is `YYYY-MM-DD`, an ISO date-time, or epoch milliseconds. A number too small or too large to be epoch milliseconds (epoch seconds, a date written as `20260703`, microseconds) is rejected with a hint, not read as a wrong date. The engine reports how many contacts fell in each period and how many fell in neither, and it stops when a period has no contacts in it.
+
+`run(config)` returns each transition with its rate, baseline rate, change in points and relative terms, status (leaking, holding, no baseline), wins and revenue lost, rank and noise check; the leak, and the firmest leak when the top one may be noise; top-of-funnel volume against the prior period; the verdict; notes; and AAJ's view, labelled. It rejects unknown fields, non-numbers, counts that are not whole numbers or are past the limit, gaps between stages, a stage larger than the one before it, both baselines at once, a currency that is not text, and rates written as whole percentages.
 
 ## Reference
 

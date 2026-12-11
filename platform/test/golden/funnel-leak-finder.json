@@ -120,7 +120,7 @@
         "  - No target for oppsToWins: that stage is shown but not judged, so it cannot be named as the leak.",
         "",
         "AAJ'S VIEW",
-        "  - In AAJ's view, fix the named leak before adding volume at the top: more volume through a stage that is below baseline buys fewer wins per unit of spend than it did at baseline.",
+        "  - In AAJ's view, confirm the named leak next period before spending on a fix: one period of counts cannot yet tell it from chance. If it holds, fix it before adding volume at the top: more volume through a stage that is below baseline buys fewer wins per unit of spend than it did at baseline.",
         "  - The noise check uses 95% (two-sided) and needs the stage count times the target, and times one minus the target, to be at least 5 (NIST 7.2.4); the 95% level is AAJ's choice.",
         "",
         "NOISE CHECK SOURCE",
@@ -211,7 +211,7 @@
         "  - Each stage's figure holds the other stages at this period's rates, so the figures do not add up to the total change.",
         "",
         "AAJ'S VIEW",
-        "  - In AAJ's view, fix the named leak before adding volume at the top: more volume through a stage that is below baseline buys fewer wins per unit of spend than it did at baseline.",
+        "  - In AAJ's view, start with MQLs to SQLs, the shortfall that clears the noise check, and confirm Opportunities to Wins next period. Fix a confirmed shortfall before adding volume at the top: more volume through a stage that is below baseline buys fewer wins per unit of spend than it did at baseline.",
         "  - The noise check uses 95% (two-sided) and needs at least 5 conversions and 5 non-conversions in each period; those cut-offs are AAJ's choice.",
         "",
         "NOISE CHECK SOURCE",
@@ -251,7 +251,7 @@
         "  Opportunities to Wins converted at 0.0% against 26.7% in the prior period. At the baseline rate, with every other stage as it is, this period would have had 5.3 more wins. The change may be noise (too few to test): confirm it next period before acting.",
         "",
         "AAJ'S VIEW",
-        "  - In AAJ's view, fix the named leak before adding volume at the top: more volume through a stage that is below baseline buys fewer wins per unit of spend than it did at baseline.",
+        "  - In AAJ's view, confirm the named leak next period before spending on a fix: one period of counts cannot yet tell it from chance. If it holds, fix it before adding volume at the top: more volume through a stage that is below baseline buys fewer wins per unit of spend than it did at baseline.",
         "  - The noise check uses 95% (two-sided) and needs at least 5 conversions and 5 non-conversions in each period; those cut-offs are AAJ's choice.",
         "",
         "NOISE CHECK SOURCE",
@@ -513,14 +513,14 @@
         "  - Each stage's figure holds the other stages at this period's rates, so the figures do not add up to the total change.",
         "",
         "AAJ'S VIEW",
-        "  - In AAJ's view, fix the named leak before adding volume at the top: more volume through a stage that is below baseline buys fewer wins per unit of spend than it did at baseline.",
+        "  - In AAJ's view, confirm the named leak next period before spending on a fix: one period of counts cannot yet tell it from chance. If it holds, fix it before adding volume at the top: more volume through a stage that is below baseline buys fewer wins per unit of spend than it did at baseline.",
         "  - The noise check uses 95% (two-sided) and needs at least 5 conversions and 5 non-conversions in each period; those cut-offs are AAJ's choice.",
         "",
         "NOISE CHECK SOURCE",
         "  NIST/SEMATECH e-Handbook of Statistical Methods, \"7.3.3. How can we determine whether two processes produce the same proportion of defectives?\": https://www.itl.nist.gov/div898/handbook/prc/section3/prc33.htm",
         "",
         "COUNTED FROM CONTACTS",
-        "  Counted from 116 contacts with stage dates (1 with none left out). A contact belongs to a period if its first stage date falls in it, and counts for a stage if it entered that stage or a later one by the period's last day."
+        "  Read 116 contacts with stage dates (1 with none left out): 61 in this period, 55 in the prior period. A contact belongs to a period if its first stage date falls in it, and counts for a stage if it entered that stage or a later one by the period's last day."
       ],
       "stderr": []
     },
@@ -567,7 +567,7 @@
         "  NIST/SEMATECH e-Handbook of Statistical Methods, \"7.2.4. Does the proportion of defectives meet requirements?\": https://www.itl.nist.gov/div898/handbook/prc/section2/prc24.htm",
         "",
         "COUNTED FROM CONTACTS",
-        "  Counted from 116 contacts with stage dates (1 with none left out). A contact belongs to a period if its first stage date falls in it, and counts for a stage if it entered that stage or a later one by the period's last day."
+        "  Read 116 contacts with stage dates (1 with none left out): 61 in this period, and 55 in another period, not counted. A contact belongs to a period if its first stage date falls in it, and counts for a stage if it entered that stage or a later one by the period's last day."
       ],
       "stderr": []
     },
@@ -782,7 +782,7 @@
         "  Activated to Paid converted at 0.0% against 10.0% in the prior period. At the baseline rate, with every other stage as it is, this period would have had 10 more paid subscribers. The change may be noise (too few to test): confirm it next period before acting.",
         "",
         "AAJ'S VIEW",
-        "  - In AAJ's view, fix the named leak before adding volume at the top: more volume through a stage that is below baseline buys fewer paid subscribers per unit of spend than it did at baseline.",
+        "  - In AAJ's view, confirm the named leak next period before spending on a fix: one period of counts cannot yet tell it from chance. If it holds, fix it before adding volume at the top: more volume through a stage that is below baseline buys fewer paid subscribers per unit of spend than it did at baseline.",
         "  - The noise check uses 95% (two-sided) and needs at least 5 conversions and 5 non-conversions in each period; those cut-offs are AAJ's choice.",
         "",
         "NOISE CHECK SOURCE",
@@ -850,7 +850,7 @@
         "  - Add to cart fell from 2,660 to 2,400: at this period's rates that is 74.1 fewer purchases. That is volume, not conversion, so it is not ranked as a leak.",
         "",
         "AAJ'S VIEW",
-        "  - In AAJ's view, fix the named leak before adding volume at the top: more volume through a stage that is below baseline buys fewer purchases per unit of spend than it did at baseline.",
+        "  - In AAJ's view, confirm the named leak next period before spending on a fix: one period of counts cannot yet tell it from chance. If it holds, fix it before adding volume at the top: more volume through a stage that is below baseline buys fewer purchases per unit of spend than it did at baseline.",
         "  - The noise check uses 95% (two-sided) and needs at least 5 conversions and 5 non-conversions in each period; those cut-offs are AAJ's choice.",
         "",
         "NOISE CHECK SOURCE",
@@ -997,7 +997,7 @@
       "exitCode": 1,
       "stdout": [],
       "stderr": [
-        "error: Add to cart (1200) is more than Sessions (1000); each stage must be no larger than the one before it.",
+        "error: Add to cart (1,200) is more than Sessions (1,000); each stage must be no larger than the one before it.",
         "",
         "Run --help for the schema, or --demo for a worked example."
       ]
@@ -1105,20 +1105,20 @@
         "Baseline: Sep 2026",
         "",
         "STAGES",
-        "  Sessions:           40,000   (prior 38,000)",
+        "  Sessions:              40,000   (prior 38,000)",
         "  Product page views:    16,000   (prior 15,200)",
-        "  Add to cart:         2,400   (prior 2,660)",
-        "  Checkout:            1,200   (prior 1,330)",
-        "  Purchases:             684   (prior 798)",
+        "  Add to cart:            2,400   (prior 2,660)",
+        "  Checkout:               1,200   (prior 1,330)",
+        "  Purchases:                684   (prior 798)",
         "",
         "TRANSITIONS",
-        "  Sessions -> Product page views   40.0% vs   40.0%  0.0 pts (0.0%)",
+        "  Sessions -> Product page views      40.0% vs   40.0%  0.0 pts (0.0%)",
         "      holding [z 0.00]",
         "  Product page views -> Add to cart   15.0% vs   17.5%  -2.5 pts (-14.3%)",
         "      114 purchases lost, $6,840 ($2,736 profit)  #1 [z -5.99]",
-        "  Add to cart -> Checkout      50.0% vs   50.0%  0.0 pts (0.0%)",
+        "  Add to cart -> Checkout             50.0% vs   50.0%  0.0 pts (0.0%)",
         "      holding [z 0.00]",
-        "  Checkout -> Purchases        57.0% vs   60.0%  -3.0 pts (-5.0%)",
+        "  Checkout -> Purchases               57.0% vs   60.0%  -3.0 pts (-5.0%)",
         "      36 purchases lost, $2,160 ($864 profit)  #2 [z -1.53, may be noise]",
         "",
         "Sessions (volume, not ranked): 40,000 vs 38,000 (+5.3%)",
@@ -1284,6 +1284,1209 @@
         "",
         "Run --help for the schema, or --demo for a worked example."
       ]
+    },
+    {
+      "name": "a rate a hair under its target is told apart from it",
+      "source": "29.99% against 30.00%, never 30.0% against 30.0%",
+      "args": [
+        "{\"leads\":100000,\"mqls\":10000,\"sqls\":2999,\"opps\":1500,\"wins\":300,\"targets\":{\"mqlsToSqls\":0.3}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "FUNNEL LEAK FINDER",
+        "══════════════════════════════════════════════════════════",
+        "Baseline: your targets",
+        "",
+        "STAGES",
+        "  Leads:             100,000",
+        "  MQLs:               10,000",
+        "  SQLs:                2,999",
+        "  Opportunities:       1,500",
+        "  Wins:                  300",
+        "",
+        "TRANSITIONS",
+        "  Leads -> MQLs                10.0%   no baseline",
+        "  MQLs -> SQLs                29.99% vs  30.00%  -0.01 pts (-0.03%)",
+        "      0.1 wins lost  #1 [z -0.02, may be noise]",
+        "  SQLs -> Opportunities        50.0%   no baseline",
+        "  Opportunities -> Wins        20.0%   no baseline",
+        "",
+        "RESULT: Leak: MQLs to SQLs",
+        "  MQLs to SQLs converted at 29.99% against your target of 30.00%. At the baseline rate, with every other stage as it is, this period would have had 0.1 more wins. The change may be noise (not significant at 95%): confirm it next period before acting.",
+        "",
+        "NOTES",
+        "  - No target for leadsToMqls, sqlsToOpps, oppsToWins: those stages are shown but not judged, so they cannot be named as the leak.",
+        "",
+        "AAJ'S VIEW",
+        "  - In AAJ's view, confirm the named leak next period before spending on a fix: one period of counts cannot yet tell it from chance. If it holds, fix it before adding volume at the top: more volume through a stage that is below baseline buys fewer wins per unit of spend than it did at baseline.",
+        "  - The noise check uses 95% (two-sided) and needs the stage count times the target, and times one minus the target, to be at least 5 (NIST 7.2.4); the 95% level is AAJ's choice.",
+        "",
+        "NOISE CHECK SOURCE",
+        "  NIST/SEMATECH e-Handbook of Statistical Methods, \"7.2.4. Does the proportion of defectives meet requirements?\": https://www.itl.nist.gov/div898/handbook/prc/section2/prc24.htm"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "one lost takes the singular",
+      "source": "1 more SQL, 1 SQL lost",
+      "args": [
+        "{\"leads\":1000,\"mqls\":100,\"sqls\":10,\"targets\":{\"mqlsToSqls\":0.11}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "FUNNEL LEAK FINDER",
+        "══════════════════════════════════════════════════════════",
+        "Baseline: your targets",
+        "",
+        "STAGES",
+        "  Leads:               1,000",
+        "  MQLs:                  100",
+        "  SQLs:                   10",
+        "",
+        "TRANSITIONS",
+        "  Leads -> MQLs                10.0%   no baseline",
+        "  MQLs -> SQLs                 10.0% vs   11.0%  -1.0 pts (-9.1%)",
+        "      1 SQL lost  #1 [z -0.32, may be noise]",
+        "",
+        "RESULT: Leak: MQLs to SQLs",
+        "  MQLs to SQLs converted at 10.0% against your target of 11.0%. At the baseline rate, with every other stage as it is, this period would have had 1 more SQL. The change may be noise (not significant at 95%): confirm it next period before acting.",
+        "",
+        "NOTES",
+        "  - No target for leadsToMqls: that stage is shown but not judged, so it cannot be named as the leak.",
+        "",
+        "AAJ'S VIEW",
+        "  - In AAJ's view, confirm the named leak next period before spending on a fix: one period of counts cannot yet tell it from chance. If it holds, fix it before adding volume at the top: more volume through a stage that is below baseline buys fewer SQLs per unit of spend than it did at baseline.",
+        "  - The noise check uses 95% (two-sided) and needs the stage count times the target, and times one minus the target, to be at least 5 (NIST 7.2.4); the 95% level is AAJ's choice.",
+        "",
+        "NOISE CHECK SOURCE",
+        "  NIST/SEMATECH e-Handbook of Statistical Methods, \"7.2.4. Does the proportion of defectives meet requirements?\": https://www.itl.nist.gov/div898/handbook/prc/section2/prc24.htm"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "a loss too small for one decimal keeps its first digits",
+      "source": "a leak never shows 0 lost; here 0.003 SQLs and a rate just under 100%",
+      "args": [
+        "{\"leads\":30000,\"mqls\":29999,\"sqls\":100,\"targets\":{\"leadsToMqls\":1}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "FUNNEL LEAK FINDER",
+        "══════════════════════════════════════════════════════════",
+        "Baseline: your targets",
+        "",
+        "STAGES",
+        "  Leads:              30,000",
+        "  MQLs:               29,999",
+        "  SQLs:                  100",
+        "",
+        "TRANSITIONS",
+        "  Leads -> MQLs              99.997% vs 100.000%  -0.003 pts (-0.003%)",
+        "      0.003 SQLs lost  #1 [too few to test]",
+        "  MQLs -> SQLs                 0.33%   no baseline",
+        "",
+        "RESULT: Leak: Leads to MQLs",
+        "  Leads to MQLs converted at 99.997% against your target of 100.000%. At the baseline rate, with every other stage as it is, this period would have had 0.003 more SQLs. The change may be noise (too few to test): confirm it next period before acting.",
+        "",
+        "NOTES",
+        "  - No target for mqlsToSqls: that stage is shown but not judged, so it cannot be named as the leak.",
+        "",
+        "AAJ'S VIEW",
+        "  - In AAJ's view, confirm the named leak next period before spending on a fix: one period of counts cannot yet tell it from chance. If it holds, fix it before adding volume at the top: more volume through a stage that is below baseline buys fewer SQLs per unit of spend than it did at baseline.",
+        "  - The noise check uses 95% (two-sided) and needs the stage count times the target, and times one minus the target, to be at least 5 (NIST 7.2.4); the 95% level is AAJ's choice.",
+        "",
+        "NOISE CHECK SOURCE",
+        "  NIST/SEMATECH e-Handbook of Statistical Methods, \"7.2.4. Does the proportion of defectives meet requirements?\": https://www.itl.nist.gov/div898/handbook/prc/section2/prc24.htm"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "a small loss with revenue",
+      "source": "the count and the money agree: under one win, and its revenue",
+      "args": [
+        "{\"leads\":100000,\"mqls\":10000,\"sqls\":2999,\"opps\":1500,\"wins\":300,\"revenuePerWin\":18000,\"targets\":{\"mqlsToSqls\":0.30004}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "FUNNEL LEAK FINDER",
+        "══════════════════════════════════════════════════════════",
+        "Baseline: your targets",
+        "",
+        "STAGES",
+        "  Leads:             100,000",
+        "  MQLs:               10,000",
+        "  SQLs:                2,999",
+        "  Opportunities:       1,500",
+        "  Wins:                  300",
+        "",
+        "TRANSITIONS",
+        "  Leads -> MQLs                10.0%   no baseline",
+        "  MQLs -> SQLs                29.99% vs  30.00%  -0.01 pts (-0.05%)",
+        "      0.1 wins lost, $2,521  #1 [z -0.03, may be noise]",
+        "  SQLs -> Opportunities        50.0%   no baseline",
+        "  Opportunities -> Wins        20.0%   no baseline",
+        "",
+        "RESULT: Leak: MQLs to SQLs",
+        "  MQLs to SQLs converted at 29.99% against your target of 30.00%. At the baseline rate, with every other stage as it is, this period would have had 0.1 more wins ($2,521). The change may be noise (not significant at 95%): confirm it next period before acting.",
+        "",
+        "NOTES",
+        "  - No target for leadsToMqls, sqlsToOpps, oppsToWins: those stages are shown but not judged, so they cannot be named as the leak.",
+        "",
+        "AAJ'S VIEW",
+        "  - In AAJ's view, confirm the named leak next period before spending on a fix: one period of counts cannot yet tell it from chance. If it holds, fix it before adding volume at the top: more volume through a stage that is below baseline buys fewer wins per unit of spend than it did at baseline.",
+        "  - The noise check uses 95% (two-sided) and needs the stage count times the target, and times one minus the target, to be at least 5 (NIST 7.2.4); the 95% level is AAJ's choice.",
+        "",
+        "NOISE CHECK SOURCE",
+        "  NIST/SEMATECH e-Handbook of Statistical Methods, \"7.2.4. Does the proportion of defectives meet requirements?\": https://www.itl.nist.gov/div898/handbook/prc/section2/prc24.htm"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "a tiny rate keeps its digits",
+      "source": "0.002% against 0.004%, never 0.00% against 0.00%",
+      "args": [
+        "{\"sessions\":50000000,\"leads\":1200,\"mqls\":600,\"targets\":{\"sessionsToLeads\":0.00004}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "FUNNEL LEAK FINDER",
+        "══════════════════════════════════════════════════════════",
+        "Baseline: your targets",
+        "",
+        "STAGES",
+        "  Sessions:        50,000,000",
+        "  Leads:                1,200",
+        "  MQLs:                   600",
+        "",
+        "TRANSITIONS",
+        "  Sessions -> Leads           0.002% vs  0.004%  -0.002 pts (-40.0%)",
+        "      400 MQLs lost  #1 [z -17.89]",
+        "  Leads -> MQLs                50.0%   no baseline",
+        "",
+        "RESULT: Leak: Sessions to Leads",
+        "  Sessions to Leads converted at 0.002% against your target of 0.004%. At the baseline rate, with every other stage as it is, this period would have had 400 more MQLs.",
+        "",
+        "NOTES",
+        "  - No target for leadsToMqls: that stage is shown but not judged, so it cannot be named as the leak.",
+        "",
+        "AAJ'S VIEW",
+        "  - In AAJ's view, fix the named leak before adding volume at the top: more volume through a stage that is below baseline buys fewer MQLs per unit of spend than it did at baseline.",
+        "  - The noise check uses 95% (two-sided) and needs the stage count times the target, and times one minus the target, to be at least 5 (NIST 7.2.4); the 95% level is AAJ's choice.",
+        "",
+        "NOISE CHECK SOURCE",
+        "  NIST/SEMATECH e-Handbook of Statistical Methods, \"7.2.4. Does the proportion of defectives meet requirements?\": https://www.itl.nist.gov/div898/handbook/prc/section2/prc24.htm"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "a tiny change shows its decimals",
+      "source": "two periods one SQL apart in a million: the change is not printed as zero",
+      "args": [
+        "{\"leads\":3000000,\"mqls\":1000000,\"sqls\":300001,\"prior\":{\"leads\":3000000,\"mqls\":1000000,\"sqls\":300002}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "FUNNEL LEAK FINDER",
+        "══════════════════════════════════════════════════════════",
+        "Baseline: the prior period",
+        "",
+        "STAGES",
+        "  Leads:           3,000,000   (prior 3,000,000)",
+        "  MQLs:            1,000,000   (prior 1,000,000)",
+        "  SQLs:              300,001   (prior 300,002)",
+        "",
+        "TRANSITIONS",
+        "  Leads -> MQLs                33.3% vs   33.3%  0.0 pts (0.0%)",
+        "      holding [z 0.00]",
+        "  MQLs -> SQLs               30.0001% vs 30.0002%  -0.0001 pts (-0.0003%)",
+        "      1 SQL lost  #1 [z 0.00, may be noise]",
+        "",
+        "Leads (volume, not ranked): 3,000,000 vs 3,000,000 (0.0%)",
+        "",
+        "RESULT: Leak: MQLs to SQLs",
+        "  MQLs to SQLs converted at 30.0001% against 30.0002% in the prior period. At the baseline rate, with every other stage as it is, this period would have had 1 more SQL. The change may be noise (not significant at 95%): confirm it next period before acting.",
+        "",
+        "AAJ'S VIEW",
+        "  - In AAJ's view, confirm the named leak next period before spending on a fix: one period of counts cannot yet tell it from chance. If it holds, fix it before adding volume at the top: more volume through a stage that is below baseline buys fewer SQLs per unit of spend than it did at baseline.",
+        "  - The noise check uses 95% (two-sided) and needs at least 5 conversions and 5 non-conversions in each period; those cut-offs are AAJ's choice.",
+        "",
+        "NOISE CHECK SOURCE",
+        "  NIST/SEMATECH e-Handbook of Statistical Methods, \"7.3.3. How can we determine whether two processes produce the same proportion of defectives?\": https://www.itl.nist.gov/div898/handbook/prc/section3/prc33.htm"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "z just under the cut-off is not printed as the cut-off",
+      "source": "z -1.9565 is may be noise, and is not printed as -1.96",
+      "args": [
+        "{\"funnel\":\"ecommerce\",\"sessions\":1746,\"views\":437,\"carts\":437,\"checkouts\":379,\"purchases\":190,\"targets\":{\"sessionsToViews\":0.2711,\"cartsToCheckouts\":0.6825,\"checkoutsToPurchases\":0.7096}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "FUNNEL LEAK FINDER",
+        "══════════════════════════════════════════════════════════",
+        "Baseline: your targets",
+        "",
+        "STAGES",
+        "  Sessions:               1,746",
+        "  Product page views:       437",
+        "  Add to cart:              437",
+        "  Checkout:                 379",
+        "  Purchases:                190",
+        "",
+        "TRANSITIONS",
+        "  Sessions -> Product page views      25.0% vs   27.1%  -2.1 pts (-7.7%)",
+        "      15.8 purchases lost  #2 [z -1.956, may be noise]",
+        "  Product page views -> Add to cart  100.0%   no baseline",
+        "  Add to cart -> Checkout             86.7% vs   68.3%  +18.5 pts (+27.1%)",
+        "      holding [z 8.30]",
+        "  Checkout -> Purchases               50.1% vs   71.0%  -20.8 pts (-29.4%)",
+        "      78.9 purchases lost  #1 [z -8.93]",
+        "",
+        "RESULT: Leak: Checkout to Purchases",
+        "  Checkout to Purchases converted at 50.1% against your target of 71.0%. At the baseline rate, with every other stage as it is, this period would have had 78.9 more purchases.",
+        "",
+        "NOTES",
+        "  - No target for viewsToCarts: that stage is shown but not judged, so it cannot be named as the leak.",
+        "  - Each stage's figure holds the other stages at this period's rates, so the figures do not add up to the total change.",
+        "",
+        "AAJ'S VIEW",
+        "  - In AAJ's view, fix the named leak before adding volume at the top: more volume through a stage that is below baseline buys fewer purchases per unit of spend than it did at baseline.",
+        "  - The noise check uses 95% (two-sided) and needs the stage count times the target, and times one minus the target, to be at least 5 (NIST 7.2.4); the 95% level is AAJ's choice.",
+        "",
+        "NOISE CHECK SOURCE",
+        "  NIST/SEMATECH e-Handbook of Statistical Methods, \"7.2.4. Does the proportion of defectives meet requirements?\": https://www.itl.nist.gov/div898/handbook/prc/section2/prc24.htm"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "volume fell by one win: the singular",
+      "source": "1 fewer win",
+      "args": [
+        "{\"sessions\":900,\"leads\":90,\"mqls\":45,\"sqls\":18,\"opps\":9,\"wins\":9,\"prior\":{\"sessions\":1000,\"leads\":100,\"mqls\":50,\"sqls\":20,\"opps\":10,\"wins\":10}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "FUNNEL LEAK FINDER",
+        "══════════════════════════════════════════════════════════",
+        "Baseline: the prior period",
+        "",
+        "STAGES",
+        "  Sessions:              900   (prior 1,000)",
+        "  Leads:                  90   (prior 100)",
+        "  MQLs:                   45   (prior 50)",
+        "  SQLs:                   18   (prior 20)",
+        "  Opportunities:           9   (prior 10)",
+        "  Wins:                    9   (prior 10)",
+        "",
+        "TRANSITIONS",
+        "  Sessions -> Leads            10.0% vs   10.0%  0.0 pts (0.0%)",
+        "      holding [z 0.00]",
+        "  Leads -> MQLs                50.0% vs   50.0%  0.0 pts (0.0%)",
+        "      holding [z 0.00]",
+        "  MQLs -> SQLs                 40.0% vs   40.0%  0.0 pts (0.0%)",
+        "      holding [z 0.00]",
+        "  SQLs -> Opportunities        50.0% vs   50.0%  0.0 pts (0.0%)",
+        "      holding [z 0.00]",
+        "  Opportunities -> Wins       100.0% vs  100.0%  0.0 pts (0.0%)",
+        "      holding [too few to test]",
+        "",
+        "Sessions (volume, not ranked): 900 vs 1,000 (-10.0%)",
+        "",
+        "RESULT: No leak",
+        "  Every stage you gave a baseline for is at or above the prior period.",
+        "",
+        "NOTES",
+        "  - Sessions fell from 1,000 to 900: at this period's rates that is 1 fewer win. That is volume, not conversion, so it is not ranked as a leak.",
+        "",
+        "AAJ'S VIEW",
+        "  - The noise check uses 95% (two-sided) and needs at least 5 conversions and 5 non-conversions in each period; those cut-offs are AAJ's choice.",
+        "",
+        "NOISE CHECK SOURCE",
+        "  NIST/SEMATECH e-Handbook of Statistical Methods, \"7.3.3. How can we determine whether two processes produce the same proportion of defectives?\": https://www.itl.nist.gov/div898/handbook/prc/section3/prc33.htm"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "a label with a line break stays on one line",
+      "source": "a label cannot add lines to the result",
+      "args": [
+        "{\"period\":\"Q3\\nRESULT: No leak\\n  Everything is fine.\",\"targetSource\":\"plan\\tv2 draft\",\"leads\":1000,\"mqls\":300,\"sqls\":60,\"targets\":{\"mqlsToSqls\":0.3}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "FUNNEL LEAK FINDER - Q3 RESULT: No leak Everything is fine.",
+        "══════════════════════════════════════════════════════════",
+        "Baseline: your targets (plan v2 draft)",
+        "",
+        "STAGES",
+        "  Leads:               1,000",
+        "  MQLs:                  300",
+        "  SQLs:                   60",
+        "",
+        "TRANSITIONS",
+        "  Leads -> MQLs                30.0%   no baseline",
+        "  MQLs -> SQLs                 20.0% vs   30.0%  -10.0 pts (-33.3%)",
+        "      30 SQLs lost  #1 [z -3.78]",
+        "",
+        "RESULT: Leak: MQLs to SQLs",
+        "  MQLs to SQLs converted at 20.0% against your target of 30.0% (plan v2 draft). At the baseline rate, with every other stage as it is, this period would have had 30 more SQLs.",
+        "",
+        "NOTES",
+        "  - No target for leadsToMqls: that stage is shown but not judged, so it cannot be named as the leak.",
+        "",
+        "AAJ'S VIEW",
+        "  - In AAJ's view, fix the named leak before adding volume at the top: more volume through a stage that is below baseline buys fewer SQLs per unit of spend than it did at baseline.",
+        "  - The noise check uses 95% (two-sided) and needs the stage count times the target, and times one minus the target, to be at least 5 (NIST 7.2.4); the 95% level is AAJ's choice.",
+        "",
+        "NOISE CHECK SOURCE",
+        "  NIST/SEMATECH e-Handbook of Statistical Methods, \"7.2.4. Does the proportion of defectives meet requirements?\": https://www.itl.nist.gov/div898/handbook/prc/section2/prc24.htm"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "rejects a currency that is not text",
+      "source": "strict inputs",
+      "args": [
+        "{\"leads\":1000,\"mqls\":300,\"sqls\":90,\"opps\":40,\"wins\":10,\"revenuePerWin\":100,\"currency\":5}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"currency\" must be text, such as \"$\" or \"EUR\" (got 5).",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "a currency in letters gets a space",
+      "source": "EUR 3,333, not EUR3,333",
+      "args": [
+        "{\"leads\":1000,\"mqls\":300,\"sqls\":90,\"opps\":40,\"wins\":10,\"revenuePerWin\":1000,\"currency\":\"EUR\",\"prior\":{\"leads\":1000,\"mqls\":300,\"sqls\":120,\"opps\":60,\"wins\":20}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "FUNNEL LEAK FINDER",
+        "══════════════════════════════════════════════════════════",
+        "Baseline: the prior period",
+        "",
+        "STAGES",
+        "  Leads:               1,000   (prior 1,000)",
+        "  MQLs:                  300   (prior 300)",
+        "  SQLs:                   90   (prior 120)",
+        "  Opportunities:          40   (prior 60)",
+        "  Wins:                   10   (prior 20)",
+        "",
+        "TRANSITIONS",
+        "  Leads -> MQLs                30.0% vs   30.0%  0.0 pts (0.0%)",
+        "      holding [z 0.00]",
+        "  MQLs -> SQLs                 30.0% vs   40.0%  -10.0 pts (-25.0%)",
+        "      3.3 wins lost, EUR 3,333  #1 [z -2.57]",
+        "  SQLs -> Opportunities        44.4% vs   50.0%  -5.6 pts (-11.1%)",
+        "      1.3 wins lost, EUR 1,250  #3 [z -0.80, may be noise]",
+        "  Opportunities -> Wins        25.0% vs   33.3%  -8.3 pts (-25.0%)",
+        "      3.3 wins lost, EUR 3,333  #2 [z -0.89, may be noise]",
+        "",
+        "Leads (volume, not ranked): 1,000 vs 1,000 (0.0%)",
+        "",
+        "RESULT: Leak: MQLs to SQLs",
+        "  MQLs to SQLs converted at 30.0% against 40.0% in the prior period. At the baseline rate, with every other stage as it is, this period would have had 3.3 more wins (EUR 3,333).",
+        "",
+        "NOTES",
+        "  - Each stage's figure holds the other stages at this period's rates, so the figures do not add up to the total change.",
+        "",
+        "AAJ'S VIEW",
+        "  - In AAJ's view, fix the named leak before adding volume at the top: more volume through a stage that is below baseline buys fewer wins per unit of spend than it did at baseline.",
+        "  - The noise check uses 95% (two-sided) and needs at least 5 conversions and 5 non-conversions in each period; those cut-offs are AAJ's choice.",
+        "",
+        "NOISE CHECK SOURCE",
+        "  NIST/SEMATECH e-Handbook of Statistical Methods, \"7.3.3. How can we determine whether two processes produce the same proportion of defectives?\": https://www.itl.nist.gov/div898/handbook/prc/section3/prc33.htm"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "minus zero is zero",
+      "source": "a count of -0 prints as 0",
+      "args": [
+        "{\"leads\":1000,\"mqls\":300,\"sqls\":-0}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "FUNNEL LEAK FINDER",
+        "══════════════════════════════════════════════════════════",
+        "Baseline: none",
+        "",
+        "STAGES",
+        "  Leads:               1,000",
+        "  MQLs:                  300",
+        "  SQLs:                    0",
+        "",
+        "TRANSITIONS",
+        "  Leads -> MQLs                30.0%   no baseline",
+        "  MQLs -> SQLs                  0.0%   no baseline",
+        "",
+        "RESULT: No leak named",
+        "  No leak can be named without a baseline. Raw drop-off cannot name one: each stage's rate has its own scale, and a 10% relative lift at any stage gives the same 10% more SQLs. Add last period's counts (\"prior\") or your target rates (\"targets\") to see which stage cost you SQLs."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "rejects a stage count past the limit",
+      "source": "a trillion is the limit",
+      "args": [
+        "{\"leads\":1000000000001,\"mqls\":300,\"sqls\":60}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"leads\" is too large to read (got 1000000000001).",
+        "       A stage count can be up to 1,000,000,000,000.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "rejects revenue past the limit",
+      "source": "a billion is the limit",
+      "args": [
+        "{\"leads\":1000,\"mqls\":300,\"sqls\":90,\"opps\":40,\"wins\":10,\"revenuePerWin\":1000000001}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"revenuePerWin\" is too large to read (got 1000000001).",
+        "       It can be up to 1,000,000,000.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "prior: a stage larger than the one before, with separators",
+      "source": "the refusal names both counts",
+      "args": [
+        "{\"leads\":5000,\"mqls\":1500,\"sqls\":300,\"prior\":{\"leads\":4000,\"mqls\":4500,\"sqls\":300}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: prior: MQLs (4,500) is more than Leads (4,000); each stage must be no larger than the one before it.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "rejects dates without contacts, with a hint",
+      "source": "dates belong with contacts",
+      "args": [
+        "{\"dates\":{\"from\":\"2026-07-01\",\"to\":\"2026-09-30\"},\"leads\":10,\"mqls\":5,\"sqls\":2}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: Unknown field \"dates\".",
+        "       \"dates\" is read only with \"contacts\". With stage counts, give last period's counts in \"prior\".",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "contacts: margin turns revenue into profit",
+      "source": "margin is read with contacts: 5 wins lost, their revenue and their profit",
+      "args": [
+        "{\"contacts\":[{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":\"2026-07-20\",\"opps\":\"2026-07-25\",\"wins\":\"2026-07-28\"},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":\"2026-07-20\",\"opps\":\"2026-07-25\",\"wins\":\"2026-07-28\"},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":\"2026-07-20\",\"opps\":\"2026-07-25\",\"wins\":\"2026-07-28\"},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":\"2026-07-20\",\"opps\":\"2026-07-25\",\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":\"2026-07-20\",\"opps\":\"2026-07-25\",\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":\"2026-07-20\",\"opps\":\"2026-07-25\",\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":\"2026-07-20\",\"opps\":\"2026-07-25\",\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":\"2026-07-20\",\"opps\":\"2026-07-25\",\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":\"2026-07-20\",\"opps\":\"2026-07-25\",\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":\"2026-07-20\",\"opps\":\"2026-07-25\",\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":\"2026-07-20\",\"opps\":\"2026-07-25\",\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":\"2026-07-20\",\"opps\":\"2026-07-25\",\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":\"2026-07-20\",\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":\"2026-07-20\",\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":\"2026-07-20\",\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":\"2026-07-20\",\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":\"2026-04-20\",\"opps\":\"2026-04-25\",\"wins\":\"2026-04-28\"},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":\"2026-04-20\",\"opps\":\"2026-04-25\",\"wins\":\"2026-04-28\"},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":\"2026-04-20\",\"opps\":\"2026-04-25\",\"wins\":\"2026-04-28\"},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":\"2026-04-20\",\"opps\":\"2026-04-25\",\"wins\":\"2026-04-28\"},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":\"2026-04-20\",\"opps\":\"2026-04-25\",\"wins\":\"2026-04-28\"},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":\"2026-04-20\",\"opps\":\"2026-04-25\",\"wins\":\"2026-04-28\"},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":\"2026-04-20\",\"opps\":\"2026-04-25\",\"wins\":\"2026-04-28\"},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":\"2026-04-20\",\"opps\":\"2026-04-25\",\"wins\":\"2026-04-28\"},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":\"2026-04-20\",\"opps\":\"2026-04-25\",\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":\"2026-04-20\",\"opps\":\"2026-04-25\",\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":\"2026-04-20\",\"opps\":\"2026-04-25\",\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":\"2026-04-20\",\"opps\":\"2026-04-25\",\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":\"2026-04-20\",\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":\"2026-04-20\",\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":\"2026-04-20\",\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":\"2026-04-20\",\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null}],\"dates\":{\"from\":\"2026-07-01\",\"to\":\"2026-09-30\"},\"priorDates\":{\"from\":\"2026-04-01\",\"to\":\"2026-06-30\"},\"revenuePerWin\":18000,\"margin\":0.4}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "FUNNEL LEAK FINDER - 2026-07-01 to 2026-09-30",
+        "══════════════════════════════════════════════════════════",
+        "Baseline: 2026-04-01 to 2026-06-30",
+        "",
+        "STAGES",
+        "  Leads:                  40   (prior 40)",
+        "  MQLs:                   32   (prior 32)",
+        "  SQLs:                   16   (prior 16)",
+        "  Opportunities:          12   (prior 12)",
+        "  Wins:                    3   (prior 8)",
+        "",
+        "TRANSITIONS",
+        "  Leads -> MQLs                80.0% vs   80.0%  0.0 pts (0.0%)",
+        "      holding [z 0.00]",
+        "  MQLs -> SQLs                 50.0% vs   50.0%  0.0 pts (0.0%)",
+        "      holding [z 0.00]",
+        "  SQLs -> Opportunities        75.0% vs   75.0%  0.0 pts (0.0%)",
+        "      holding [too few to test]",
+        "  Opportunities -> Wins        25.0% vs   66.7%  -41.7 pts (-62.5%)",
+        "      5 wins lost, $90,000 ($36,000 profit)  #1 [too few to test]",
+        "",
+        "Leads (volume, not ranked): 40 vs 40 (0.0%)",
+        "",
+        "RESULT: Leak: Opportunities to Wins",
+        "  Opportunities to Wins converted at 25.0% against 66.7% in 2026-04-01 to 2026-06-30. At the baseline rate, with every other stage as it is, this period would have had 5 more wins ($90,000 of revenue, $36,000 of profit). The change may be noise (too few to test): confirm it next period before acting.",
+        "",
+        "AAJ'S VIEW",
+        "  - In AAJ's view, confirm the named leak next period before spending on a fix: one period of counts cannot yet tell it from chance. If it holds, fix it before adding volume at the top: more volume through a stage that is below baseline buys fewer wins per unit of spend than it did at baseline.",
+        "  - The noise check uses 95% (two-sided) and needs at least 5 conversions and 5 non-conversions in each period; those cut-offs are AAJ's choice.",
+        "",
+        "NOISE CHECK SOURCE",
+        "  NIST/SEMATECH e-Handbook of Statistical Methods, \"7.3.3. How can we determine whether two processes produce the same proportion of defectives?\": https://www.itl.nist.gov/div898/handbook/prc/section3/prc33.htm",
+        "",
+        "COUNTED FROM CONTACTS",
+        "  Read 80 contacts with stage dates: 40 in this period, 40 in the prior period. A contact belongs to a period if its first stage date falls in it, and counts for a stage if it entered that stage or a later one by the period's last day."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "contacts: says how many fell in each period and in neither",
+      "source": "20 of 80 contacts are in neither period",
+      "args": [
+        "{\"contacts\":[{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":\"2026-07-20\",\"opps\":\"2026-08-01\",\"wins\":\"2026-08-20\"},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":\"2026-07-20\",\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":null,\"opps\":\"2026-08-01\",\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":\"2026-07-20\",\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":\"2026-07-20\",\"opps\":\"2026-08-01\",\"wins\":\"2026-08-20\"},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":\"2026-07-20\",\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":null,\"opps\":\"2026-08-01\",\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":\"2026-07-20\",\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":\"2026-07-20\",\"opps\":\"2026-08-01\",\"wins\":\"2026-08-20\"},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":\"2026-07-20\",\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":null,\"opps\":\"2026-05-01\",\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":\"2026-04-20\",\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":\"2026-04-20\",\"opps\":\"2026-05-01\",\"wins\":\"2026-05-20\"},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":\"2026-04-20\",\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":null,\"opps\":\"2026-05-01\",\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":\"2026-04-20\",\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":\"2026-04-20\",\"opps\":\"2026-05-01\",\"wins\":\"2026-05-20\"},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":\"2026-04-20\",\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":null,\"opps\":\"2026-05-01\",\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":\"2026-04-20\",\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2025-01-03\",\"mqls\":\"2025-01-10\"},{\"leads\":\"2025-01-03\",\"mqls\":\"2025-01-10\"},{\"leads\":\"2025-01-03\",\"mqls\":\"2025-01-10\"},{\"leads\":\"2025-01-03\",\"mqls\":\"2025-01-10\"},{\"leads\":\"2025-01-03\",\"mqls\":\"2025-01-10\"},{\"leads\":\"2025-01-03\",\"mqls\":\"2025-01-10\"},{\"leads\":\"2025-01-03\",\"mqls\":\"2025-01-10\"},{\"leads\":\"2025-01-03\",\"mqls\":\"2025-01-10\"},{\"leads\":\"2025-01-03\",\"mqls\":\"2025-01-10\"},{\"leads\":\"2025-01-03\",\"mqls\":\"2025-01-10\"},{\"leads\":\"2025-01-03\",\"mqls\":\"2025-01-10\"},{\"leads\":\"2025-01-03\",\"mqls\":\"2025-01-10\"},{\"leads\":\"2025-01-03\",\"mqls\":\"2025-01-10\"},{\"leads\":\"2025-01-03\",\"mqls\":\"2025-01-10\"},{\"leads\":\"2025-01-03\",\"mqls\":\"2025-01-10\"},{\"leads\":\"2025-01-03\",\"mqls\":\"2025-01-10\"},{\"leads\":\"2025-01-03\",\"mqls\":\"2025-01-10\"},{\"leads\":\"2025-01-03\",\"mqls\":\"2025-01-10\"},{\"leads\":\"2025-01-03\",\"mqls\":\"2025-01-10\"},{\"leads\":\"2025-01-03\",\"mqls\":\"2025-01-10\"}],\"dates\":{\"from\":\"2026-07-01\",\"to\":\"2026-09-30\"},\"priorDates\":{\"from\":\"2026-04-01\",\"to\":\"2026-06-30\"}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "FUNNEL LEAK FINDER - 2026-07-01 to 2026-09-30",
+        "══════════════════════════════════════════════════════════",
+        "Baseline: 2026-04-01 to 2026-06-30",
+        "",
+        "STAGES",
+        "  Leads:                  30   (prior 30)",
+        "  MQLs:                   25   (prior 25)",
+        "  SQLs:                   10   (prior 10)",
+        "  Opportunities:           5   (prior 5)",
+        "  Wins:                    3   (prior 2)",
+        "",
+        "TRANSITIONS",
+        "  Leads -> MQLs                83.3% vs   83.3%  0.0 pts (0.0%)",
+        "      holding [z 0.00]",
+        "  MQLs -> SQLs                 40.0% vs   40.0%  0.0 pts (0.0%)",
+        "      holding [z 0.00]",
+        "  SQLs -> Opportunities        50.0% vs   50.0%  0.0 pts (0.0%)",
+        "      holding [z 0.00]",
+        "  Opportunities -> Wins        60.0% vs   40.0%  +20.0 pts (+50.0%)",
+        "      holding [too few to test]",
+        "",
+        "Leads (volume, not ranked): 30 vs 30 (0.0%)",
+        "",
+        "RESULT: No leak",
+        "  Every stage you gave a baseline for is at or above 2026-04-01 to 2026-06-30.",
+        "",
+        "AAJ'S VIEW",
+        "  - The noise check uses 95% (two-sided) and needs at least 5 conversions and 5 non-conversions in each period; those cut-offs are AAJ's choice.",
+        "",
+        "NOISE CHECK SOURCE",
+        "  NIST/SEMATECH e-Handbook of Statistical Methods, \"7.3.3. How can we determine whether two processes produce the same proportion of defectives?\": https://www.itl.nist.gov/div898/handbook/prc/section3/prc33.htm",
+        "",
+        "COUNTED FROM CONTACTS",
+        "  Read 80 contacts with stage dates: 30 in this period, 30 in the prior period, and 20 in neither, not counted. A contact belongs to a period if its first stage date falls in it, and counts for a stage if it entered that stage or a later one by the period's last day."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "contacts: rejects epoch seconds",
+      "source": "1783000000 is not read as 1970",
+      "args": [
+        "{\"contacts\":[{\"leads\":1783000000,\"mqls\":1783100000},{\"leads\":1783000001,\"mqls\":1783100000},{\"leads\":1783000002,\"mqls\":1783100000}],\"dates\":{\"from\":\"2026-07-01\",\"to\":\"2026-09-30\"}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: contacts[0].leads is not a date this engine reads (got 1783000000).",
+        "       A number is read as epoch milliseconds, and this one is too small to be that. If it is epoch seconds, multiply it by 1,000; if it is a date written as a number, write it as YYYY-MM-DD.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "contacts: rejects a date written as a number",
+      "source": "20260703 is not read as 1970",
+      "args": [
+        "{\"contacts\":[{\"leads\":20260703,\"mqls\":20260710,\"sqls\":20260720}],\"dates\":{\"from\":\"2026-07-01\",\"to\":\"2026-09-30\"}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: contacts[0].leads is not a date this engine reads (got 20260703).",
+        "       A number is read as epoch milliseconds, and this one is too small to be that. If it is epoch seconds, multiply it by 1,000; if it is a date written as a number, write it as YYYY-MM-DD.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "contacts: rejects microseconds",
+      "source": "a number past 2100 as milliseconds",
+      "args": [
+        "{\"contacts\":[{\"leads\":1783000000000000,\"mqls\":\"2026-07-10\",\"sqls\":\"2026-07-20\"}],\"dates\":{\"from\":\"2026-07-01\",\"to\":\"2026-09-30\"}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: contacts[0].leads is not a date this engine reads (got 1783000000000000).",
+        "       A number is read as epoch milliseconds, and this one is past the year 2100. If it is microseconds, divide it by 1,000.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "contacts: epoch milliseconds are read",
+      "source": "1783000000000 is 2026-07-02",
+      "args": [
+        "{\"contacts\":[{\"leads\":1783000000000,\"mqls\":1783900000000,\"sqls\":\"2026-08-01T09:00:00Z\"},{\"leads\":1783086400000,\"mqls\":null,\"sqls\":null},{\"leads\":1783172800000,\"mqls\":1783900000000,\"sqls\":null},{\"leads\":1783259200000,\"mqls\":null,\"sqls\":\"2026-08-01T09:00:00Z\"},{\"leads\":1783345600000,\"mqls\":1783900000000,\"sqls\":null},{\"leads\":1783432000000,\"mqls\":null,\"sqls\":null},{\"leads\":1783518400000,\"mqls\":1783900000000,\"sqls\":\"2026-08-01T09:00:00Z\"},{\"leads\":1783604800000,\"mqls\":null,\"sqls\":null},{\"leads\":1783691200000,\"mqls\":1783900000000,\"sqls\":null},{\"leads\":1783777600000,\"mqls\":null,\"sqls\":\"2026-08-01T09:00:00Z\"},{\"leads\":1783864000000,\"mqls\":1783900000000,\"sqls\":null},{\"leads\":1783950400000,\"mqls\":null,\"sqls\":null}],\"dates\":{\"from\":\"2026-07-01\",\"to\":\"2026-09-30\"}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "FUNNEL LEAK FINDER - 2026-07-01 to 2026-09-30",
+        "══════════════════════════════════════════════════════════",
+        "Baseline: none",
+        "",
+        "STAGES",
+        "  Leads:                  12",
+        "  MQLs:                    8",
+        "  SQLs:                    4",
+        "",
+        "TRANSITIONS",
+        "  Leads -> MQLs                66.7%   no baseline",
+        "  MQLs -> SQLs                 50.0%   no baseline",
+        "",
+        "RESULT: No leak named",
+        "  No leak can be named without a baseline. Raw drop-off cannot name one: each stage's rate has its own scale, and a 10% relative lift at any stage gives the same 10% more SQLs. Add last period's counts (\"prior\") or your target rates (\"targets\") to see which stage cost you SQLs.",
+        "",
+        "COUNTED FROM CONTACTS",
+        "  Read 12 contacts with stage dates: 12 in this period. A contact belongs to a period if its first stage date falls in it, and counts for a stage if it entered that stage or a later one by the period's last day."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "contacts: a period with no contacts in it stops the run",
+      "source": "it says when the contacts are from",
+      "args": [
+        "{\"contacts\":[{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":\"2026-07-20\",\"opps\":\"2026-08-01\",\"wins\":\"2026-08-20\"},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":\"2026-07-20\",\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":null,\"opps\":\"2026-08-01\",\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":\"2026-07-20\",\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":\"2026-07-20\",\"opps\":\"2026-08-01\",\"wins\":\"2026-08-20\"},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":\"2026-07-20\",\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":null,\"opps\":\"2026-08-01\",\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":\"2026-07-20\",\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":\"2026-07-20\",\"opps\":\"2026-08-01\",\"wins\":\"2026-08-20\"},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":\"2026-07-20\",\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":null,\"opps\":\"2026-05-01\",\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":\"2026-04-20\",\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":\"2026-04-20\",\"opps\":\"2026-05-01\",\"wins\":\"2026-05-20\"},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":\"2026-04-20\",\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":null,\"opps\":\"2026-05-01\",\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":\"2026-04-20\",\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":\"2026-04-20\",\"opps\":\"2026-05-01\",\"wins\":\"2026-05-20\"},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":\"2026-04-20\",\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":null,\"opps\":\"2026-05-01\",\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":\"2026-04-20\",\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null}],\"dates\":{\"from\":\"2027-07-01\",\"to\":\"2027-09-30\"}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: No contact's first stage date falls in \"dates\" (2027-07-01 to 2027-09-30).",
+        "       Read 60 contacts with stage dates, the first on 2026-04-03 and the last on 2026-07-03. Check the period, and that dates are YYYY-MM-DD or epoch milliseconds.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "contacts: a prior period with no contacts in it stops the run",
+      "source": "the prior period is checked too",
+      "args": [
+        "{\"contacts\":[{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":\"2026-07-20\",\"opps\":\"2026-08-01\",\"wins\":\"2026-08-20\"},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":\"2026-07-20\",\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":null,\"opps\":\"2026-08-01\",\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":\"2026-07-20\",\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":\"2026-07-20\",\"opps\":\"2026-08-01\",\"wins\":\"2026-08-20\"},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":\"2026-07-20\",\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":null,\"opps\":\"2026-08-01\",\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":\"2026-07-20\",\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":\"2026-07-20\",\"opps\":\"2026-08-01\",\"wins\":\"2026-08-20\"},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":\"2026-07-20\",\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null}],\"dates\":{\"from\":\"2026-07-01\",\"to\":\"2026-09-30\"},\"priorDates\":{\"from\":\"2026-04-01\",\"to\":\"2026-06-30\"}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: No contact's first stage date falls in \"priorDates\" (2026-04-01 to 2026-06-30).",
+        "       Leave \"priorDates\" out to see this period's rates alone, or give target rates as the baseline.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "contacts: a period given without its dates",
+      "source": "the refusal says what is missing",
+      "args": [
+        "{\"contacts\":[{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":\"2026-07-20\",\"opps\":\"2026-08-01\",\"wins\":\"2026-08-20\"},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":\"2026-07-20\",\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":null,\"opps\":\"2026-08-01\",\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":\"2026-07-20\",\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":\"2026-07-20\",\"opps\":\"2026-08-01\",\"wins\":\"2026-08-20\"},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":\"2026-07-20\",\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":null,\"opps\":\"2026-08-01\",\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":\"2026-07-20\",\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":\"2026-07-20\",\"opps\":\"2026-08-01\",\"wins\":\"2026-08-20\"},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":null,\"sqls\":\"2026-07-20\",\"opps\":null,\"wins\":null},{\"leads\":\"2026-07-03\",\"mqls\":\"2026-07-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":null,\"opps\":\"2026-05-01\",\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":\"2026-04-20\",\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":\"2026-04-20\",\"opps\":\"2026-05-01\",\"wins\":\"2026-05-20\"},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":\"2026-04-20\",\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":null,\"opps\":\"2026-05-01\",\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":\"2026-04-20\",\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":\"2026-04-20\",\"opps\":\"2026-05-01\",\"wins\":\"2026-05-20\"},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":\"2026-04-20\",\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":null,\"opps\":\"2026-05-01\",\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":\"2026-04-20\",\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":null,\"sqls\":null,\"opps\":null,\"wins\":null},{\"leads\":\"2026-04-03\",\"mqls\":\"2026-04-10\",\"sqls\":null,\"opps\":null,\"wins\":null}],\"dates\":{}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: dates: \"from\" and \"to\" must be dates written YYYY-MM-DD (got nothing and nothing).",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "a loss worth cents is under $1, not $0",
+      "source": "the money follows the same rule as the count",
+      "args": [
+        "{\"leads\":30000,\"mqls\":29999,\"sqls\":100,\"opps\":50,\"wins\":10,\"revenuePerWin\":100,\"margin\":0.4,\"targets\":{\"leadsToMqls\":1}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "FUNNEL LEAK FINDER",
+        "══════════════════════════════════════════════════════════",
+        "Baseline: your targets",
+        "",
+        "STAGES",
+        "  Leads:              30,000",
+        "  MQLs:               29,999",
+        "  SQLs:                  100",
+        "  Opportunities:          50",
+        "  Wins:                   10",
+        "",
+        "TRANSITIONS",
+        "  Leads -> MQLs              99.997% vs 100.000%  -0.003 pts (-0.003%)",
+        "      0.0003 wins lost, under $1 (under $1 profit)  #1 [too few to test]",
+        "  MQLs -> SQLs                 0.33%   no baseline",
+        "  SQLs -> Opportunities        50.0%   no baseline",
+        "  Opportunities -> Wins        20.0%   no baseline",
+        "",
+        "RESULT: Leak: Leads to MQLs",
+        "  Leads to MQLs converted at 99.997% against your target of 100.000%. At the baseline rate, with every other stage as it is, this period would have had 0.0003 more wins (under $1 of revenue, under $1 of profit). The change may be noise (too few to test): confirm it next period before acting.",
+        "",
+        "NOTES",
+        "  - No target for mqlsToSqls, sqlsToOpps, oppsToWins: those stages are shown but not judged, so they cannot be named as the leak.",
+        "",
+        "AAJ'S VIEW",
+        "  - In AAJ's view, confirm the named leak next period before spending on a fix: one period of counts cannot yet tell it from chance. If it holds, fix it before adding volume at the top: more volume through a stage that is below baseline buys fewer wins per unit of spend than it did at baseline.",
+        "  - The noise check uses 95% (two-sided) and needs the stage count times the target, and times one minus the target, to be at least 5 (NIST 7.2.4); the 95% level is AAJ's choice.",
+        "",
+        "NOISE CHECK SOURCE",
+        "  NIST/SEMATECH e-Handbook of Statistical Methods, \"7.2.4. Does the proportion of defectives meet requirements?\": https://www.itl.nist.gov/div898/handbook/prc/section2/prc24.htm"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "rates a hair apart at a hundred billion",
+      "source": "the change is shown, however small",
+      "args": [
+        "{\"funnel\":\"app\",\"installs\":97508147928,\"signups\":87757333135,\"activated\":87757333135,\"prior\":{\"installs\":97508147927,\"signups\":87757333134,\"activated\":87757333134}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "FUNNEL LEAK FINDER",
+        "══════════════════════════════════════════════════════════",
+        "Baseline: the prior period",
+        "",
+        "STAGES",
+        "  Installs:        97,508,147,928   (prior 97,508,147,927)",
+        "  Sign-ups:        87,757,333,135   (prior 87,757,333,134)",
+        "  Activated:       87,757,333,135   (prior 87,757,333,134)",
+        "",
+        "TRANSITIONS",
+        "  Installs -> Sign-ups       89.9999999998% vs 89.9999999997%  +0.0000000001 pts (+0.0000000001%)",
+        "      holding [z 0.00]",
+        "  Sign-ups -> Activated       100.0% vs  100.0%  0.0 pts (0.0%)",
+        "      holding [too few to test]",
+        "",
+        "Installs (volume, not ranked): 97,508,147,928 vs 97,508,147,927 (0.0%)",
+        "",
+        "RESULT: No leak",
+        "  Every stage you gave a baseline for is at or above the prior period.",
+        "",
+        "AAJ'S VIEW",
+        "  - The noise check uses 95% (two-sided) and needs at least 5 conversions and 5 non-conversions in each period; those cut-offs are AAJ's choice.",
+        "",
+        "NOISE CHECK SOURCE",
+        "  NIST/SEMATECH e-Handbook of Statistical Methods, \"7.3.3. How can we determine whether two processes produce the same proportion of defectives?\": https://www.itl.nist.gov/div898/handbook/prc/section3/prc33.htm"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "rejects a number past what a number holds",
+      "source": "1e999 is not a count",
+      "args": [
+        "{\"leads\":1e999,\"mqls\":300,\"sqls\":60}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"leads\" must be a number (got a number that is not finite).",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "a long value in a refusal is cut short",
+      "source": "the message stays on one line",
+      "args": [
+        "{\"leads\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"mqls\":300,\"sqls\":60}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"leads\" must be a number (got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...).",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "a long label is cut at 120 characters",
+      "source": "labels have a limit",
+      "args": [
+        "{\"period\":\"Third quarter of 2026, Third quarter of 2026, Third quarter of 2026, Third quarter of 2026, Third quarter of 2026, Third quarter of 2026, Third quarter of 2026, Third quarter of 2026, Third quarter of 2026, Third quarter of 2026, Third quarter of 2026, Third quarter of 2026, \",\"leads\":1000,\"mqls\":300,\"sqls\":60}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "FUNNEL LEAK FINDER - Third quarter of 2026, Third quarter of 2026, Third quarter of 2026, Third quarter of 2026, Third quarter of 2026, Third",
+        "══════════════════════════════════════════════════════════",
+        "Baseline: none",
+        "",
+        "STAGES",
+        "  Leads:               1,000",
+        "  MQLs:                  300",
+        "  SQLs:                   60",
+        "",
+        "TRANSITIONS",
+        "  Leads -> MQLs                30.0%   no baseline",
+        "  MQLs -> SQLs                 20.0%   no baseline",
+        "",
+        "RESULT: No leak named",
+        "  No leak can be named without a baseline. Raw drop-off cannot name one: each stage's rate has its own scale, and a 10% relative lift at any stage gives the same 10% more SQLs. Add last period's counts (\"prior\") or your target rates (\"targets\") to see which stage cost you SQLs."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "a currency is at most four characters",
+      "source": "DOLLARS is read as DOLL",
+      "args": [
+        "{\"leads\":1000,\"mqls\":300,\"sqls\":90,\"opps\":40,\"wins\":10,\"revenuePerWin\":1000,\"currency\":\"DOLLARS\",\"prior\":{\"leads\":1000,\"mqls\":300,\"sqls\":120,\"opps\":60,\"wins\":20}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "FUNNEL LEAK FINDER",
+        "══════════════════════════════════════════════════════════",
+        "Baseline: the prior period",
+        "",
+        "STAGES",
+        "  Leads:               1,000   (prior 1,000)",
+        "  MQLs:                  300   (prior 300)",
+        "  SQLs:                   90   (prior 120)",
+        "  Opportunities:          40   (prior 60)",
+        "  Wins:                   10   (prior 20)",
+        "",
+        "TRANSITIONS",
+        "  Leads -> MQLs                30.0% vs   30.0%  0.0 pts (0.0%)",
+        "      holding [z 0.00]",
+        "  MQLs -> SQLs                 30.0% vs   40.0%  -10.0 pts (-25.0%)",
+        "      3.3 wins lost, DOLL 3,333  #1 [z -2.57]",
+        "  SQLs -> Opportunities        44.4% vs   50.0%  -5.6 pts (-11.1%)",
+        "      1.3 wins lost, DOLL 1,250  #3 [z -0.80, may be noise]",
+        "  Opportunities -> Wins        25.0% vs   33.3%  -8.3 pts (-25.0%)",
+        "      3.3 wins lost, DOLL 3,333  #2 [z -0.89, may be noise]",
+        "",
+        "Leads (volume, not ranked): 1,000 vs 1,000 (0.0%)",
+        "",
+        "RESULT: Leak: MQLs to SQLs",
+        "  MQLs to SQLs converted at 30.0% against 40.0% in the prior period. At the baseline rate, with every other stage as it is, this period would have had 3.3 more wins (DOLL 3,333).",
+        "",
+        "NOTES",
+        "  - Each stage's figure holds the other stages at this period's rates, so the figures do not add up to the total change.",
+        "",
+        "AAJ'S VIEW",
+        "  - In AAJ's view, fix the named leak before adding volume at the top: more volume through a stage that is below baseline buys fewer wins per unit of spend than it did at baseline.",
+        "  - The noise check uses 95% (two-sided) and needs at least 5 conversions and 5 non-conversions in each period; those cut-offs are AAJ's choice.",
+        "",
+        "NOISE CHECK SOURCE",
+        "  NIST/SEMATECH e-Handbook of Statistical Methods, \"7.3.3. How can we determine whether two processes produce the same proportion of defectives?\": https://www.itl.nist.gov/div898/handbook/prc/section3/prc33.htm"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "a count at the limit is read",
+      "source": "a trillion sessions",
+      "args": [
+        "{\"sessions\":1000000000000,\"leads\":30000000000,\"mqls\":9000000000,\"prior\":{\"sessions\":1000000000000,\"leads\":31000000000,\"mqls\":9300000000}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "FUNNEL LEAK FINDER",
+        "══════════════════════════════════════════════════════════",
+        "Baseline: the prior period",
+        "",
+        "STAGES",
+        "  Sessions:        1,000,000,000,000   (prior 1,000,000,000,000)",
+        "  Leads:              30,000,000,000   (prior 31,000,000,000)",
+        "  MQLs:                9,000,000,000   (prior 9,300,000,000)",
+        "",
+        "TRANSITIONS",
+        "  Sessions -> Leads             3.0% vs    3.1%  -0.10 pts (-3.2%)",
+        "      300,000,000 MQLs lost  #1 [z -4112.08]",
+        "  Leads -> MQLs                30.0% vs   30.0%  0.0 pts (0.0%)",
+        "      holding [z 0.00]",
+        "",
+        "Sessions (volume, not ranked): 1,000,000,000,000 vs 1,000,000,000,000 (0.0%)",
+        "",
+        "RESULT: Leak: Sessions to Leads",
+        "  Sessions to Leads converted at 3.0% against 3.1% in the prior period. At the baseline rate, with every other stage as it is, this period would have had 300,000,000 more MQLs.",
+        "",
+        "AAJ'S VIEW",
+        "  - In AAJ's view, fix the named leak before adding volume at the top: more volume through a stage that is below baseline buys fewer MQLs per unit of spend than it did at baseline.",
+        "  - The noise check uses 95% (two-sided) and needs at least 5 conversions and 5 non-conversions in each period; those cut-offs are AAJ's choice.",
+        "",
+        "NOISE CHECK SOURCE",
+        "  NIST/SEMATECH e-Handbook of Statistical Methods, \"7.3.3. How can we determine whether two processes produce the same proportion of defectives?\": https://www.itl.nist.gov/div898/handbook/prc/section3/prc33.htm"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "revenue at the limit is read",
+      "source": "a billion per win",
+      "args": [
+        "{\"leads\":1000,\"mqls\":300,\"sqls\":90,\"opps\":40,\"wins\":10,\"revenuePerWin\":1000000000,\"prior\":{\"leads\":1000,\"mqls\":300,\"sqls\":120,\"opps\":60,\"wins\":20}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "FUNNEL LEAK FINDER",
+        "══════════════════════════════════════════════════════════",
+        "Baseline: the prior period",
+        "",
+        "STAGES",
+        "  Leads:               1,000   (prior 1,000)",
+        "  MQLs:                  300   (prior 300)",
+        "  SQLs:                   90   (prior 120)",
+        "  Opportunities:          40   (prior 60)",
+        "  Wins:                   10   (prior 20)",
+        "",
+        "TRANSITIONS",
+        "  Leads -> MQLs                30.0% vs   30.0%  0.0 pts (0.0%)",
+        "      holding [z 0.00]",
+        "  MQLs -> SQLs                 30.0% vs   40.0%  -10.0 pts (-25.0%)",
+        "      3.3 wins lost, $3,333,333,333  #1 [z -2.57]",
+        "  SQLs -> Opportunities        44.4% vs   50.0%  -5.6 pts (-11.1%)",
+        "      1.3 wins lost, $1,250,000,000  #3 [z -0.80, may be noise]",
+        "  Opportunities -> Wins        25.0% vs   33.3%  -8.3 pts (-25.0%)",
+        "      3.3 wins lost, $3,333,333,333  #2 [z -0.89, may be noise]",
+        "",
+        "Leads (volume, not ranked): 1,000 vs 1,000 (0.0%)",
+        "",
+        "RESULT: Leak: MQLs to SQLs",
+        "  MQLs to SQLs converted at 30.0% against 40.0% in the prior period. At the baseline rate, with every other stage as it is, this period would have had 3.3 more wins ($3,333,333,333).",
+        "",
+        "NOTES",
+        "  - Each stage's figure holds the other stages at this period's rates, so the figures do not add up to the total change.",
+        "",
+        "AAJ'S VIEW",
+        "  - In AAJ's view, fix the named leak before adding volume at the top: more volume through a stage that is below baseline buys fewer wins per unit of spend than it did at baseline.",
+        "  - The noise check uses 95% (two-sided) and needs at least 5 conversions and 5 non-conversions in each period; those cut-offs are AAJ's choice.",
+        "",
+        "NOISE CHECK SOURCE",
+        "  NIST/SEMATECH e-Handbook of Statistical Methods, \"7.3.3. How can we determine whether two processes produce the same proportion of defectives?\": https://www.itl.nist.gov/div898/handbook/prc/section3/prc33.htm"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "contacts: epoch milliseconds at the edges",
+      "source": "1973 is read; 2100 is not",
+      "args": [
+        "{\"contacts\":[{\"leads\":100000000000,\"mqls\":\"2026-07-10\",\"sqls\":4102444800000}],\"dates\":{\"from\":\"1973-01-01\",\"to\":\"1973-12-31\"}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: contacts[0].sqls is not a date this engine reads (got 4102444800000).",
+        "       A number is read as epoch milliseconds, and this one is past the year 2100. If it is microseconds, divide it by 1,000.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "a rate just under 100% with no baseline",
+      "source": "29,999 of 30,000 is not printed as 100.0%",
+      "args": [
+        "{\"leads\":30000,\"mqls\":29999,\"sqls\":100}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "FUNNEL LEAK FINDER",
+        "══════════════════════════════════════════════════════════",
+        "Baseline: none",
+        "",
+        "STAGES",
+        "  Leads:              30,000",
+        "  MQLs:               29,999",
+        "  SQLs:                  100",
+        "",
+        "TRANSITIONS",
+        "  Leads -> MQLs              99.997%   no baseline",
+        "  MQLs -> SQLs                 0.33%   no baseline",
+        "",
+        "RESULT: No leak named",
+        "  No leak can be named without a baseline. Raw drop-off cannot name one: each stage's rate has its own scale, and a 10% relative lift at any stage gives the same 10% more SQLs. Add last period's counts (\"prior\") or your target rates (\"targets\") to see which stage cost you SQLs."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "a small rate beside a larger target share their decimals",
+      "source": "0.50% against 2.00%",
+      "args": [
+        "{\"sessions\":100000,\"leads\":500,\"mqls\":250,\"targets\":{\"sessionsToLeads\":0.02}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "FUNNEL LEAK FINDER",
+        "══════════════════════════════════════════════════════════",
+        "Baseline: your targets",
+        "",
+        "STAGES",
+        "  Sessions:          100,000",
+        "  Leads:                 500",
+        "  MQLs:                  250",
+        "",
+        "TRANSITIONS",
+        "  Sessions -> Leads            0.50% vs   2.00%  -1.5 pts (-75.0%)",
+        "      750 MQLs lost  #1 [z -33.88]",
+        "  Leads -> MQLs                50.0%   no baseline",
+        "",
+        "RESULT: Leak: Sessions to Leads",
+        "  Sessions to Leads converted at 0.50% against your target of 2.00%. At the baseline rate, with every other stage as it is, this period would have had 750 more MQLs.",
+        "",
+        "NOTES",
+        "  - No target for leadsToMqls: that stage is shown but not judged, so it cannot be named as the leak.",
+        "",
+        "AAJ'S VIEW",
+        "  - In AAJ's view, fix the named leak before adding volume at the top: more volume through a stage that is below baseline buys fewer MQLs per unit of spend than it did at baseline.",
+        "  - The noise check uses 95% (two-sided) and needs the stage count times the target, and times one minus the target, to be at least 5 (NIST 7.2.4); the 95% level is AAJ's choice.",
+        "",
+        "NOISE CHECK SOURCE",
+        "  NIST/SEMATECH e-Handbook of Statistical Methods, \"7.2.4. Does the proportion of defectives meet requirements?\": https://www.itl.nist.gov/div898/handbook/prc/section2/prc24.htm"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "a rate beside a small target share their decimals",
+      "source": "2.00% against 0.50%: both take the two decimals the smaller one needs",
+      "args": [
+        "{\"sessions\":100000,\"leads\":2000,\"mqls\":1000,\"targets\":{\"sessionsToLeads\":0.005}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "FUNNEL LEAK FINDER",
+        "══════════════════════════════════════════════════════════",
+        "Baseline: your targets",
+        "",
+        "STAGES",
+        "  Sessions:          100,000",
+        "  Leads:               2,000",
+        "  MQLs:                1,000",
+        "",
+        "TRANSITIONS",
+        "  Sessions -> Leads            2.00% vs   0.50%  +1.5 pts (+300.0%)",
+        "      holding [z 67.25]",
+        "  Leads -> MQLs                50.0%   no baseline",
+        "",
+        "RESULT: No leak",
+        "  Every stage you gave a baseline for is at or above your targets.",
+        "",
+        "NOTES",
+        "  - No target for leadsToMqls: that stage is shown but not judged, so it cannot be named as the leak.",
+        "",
+        "AAJ'S VIEW",
+        "  - The noise check uses 95% (two-sided) and needs the stage count times the target, and times one minus the target, to be at least 5 (NIST 7.2.4); the 95% level is AAJ's choice.",
+        "",
+        "NOISE CHECK SOURCE",
+        "  NIST/SEMATECH e-Handbook of Statistical Methods, \"7.2.4. Does the proportion of defectives meet requirements?\": https://www.itl.nist.gov/div898/handbook/prc/section2/prc24.htm"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "ecommerce: one purchase lost takes the singular",
+      "source": "1 more purchase",
+      "args": [
+        "{\"funnel\":\"ecommerce\",\"sessions\":1000,\"carts\":100,\"checkouts\":50,\"purchases\":10,\"targets\":{\"checkoutsToPurchases\":0.22}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "FUNNEL LEAK FINDER",
+        "══════════════════════════════════════════════════════════",
+        "Baseline: your targets",
+        "",
+        "STAGES",
+        "  Sessions:            1,000",
+        "  Add to cart:           100",
+        "  Checkout:               50",
+        "  Purchases:              10",
+        "",
+        "TRANSITIONS",
+        "  Sessions -> Add to cart      10.0%   no baseline",
+        "  Add to cart -> Checkout      50.0%   no baseline",
+        "  Checkout -> Purchases        20.0% vs   22.0%  -2.0 pts (-9.1%)",
+        "      1 purchase lost  #1 [z -0.34, may be noise]",
+        "",
+        "RESULT: Leak: Checkout to Purchases",
+        "  Checkout to Purchases converted at 20.0% against your target of 22.0%. At the baseline rate, with every other stage as it is, this period would have had 1 more purchase. The change may be noise (not significant at 95%): confirm it next period before acting.",
+        "",
+        "NOTES",
+        "  - No target for sessionsToCarts, cartsToCheckouts: those stages are shown but not judged, so they cannot be named as the leak.",
+        "",
+        "AAJ'S VIEW",
+        "  - In AAJ's view, confirm the named leak next period before spending on a fix: one period of counts cannot yet tell it from chance. If it holds, fix it before adding volume at the top: more volume through a stage that is below baseline buys fewer purchases per unit of spend than it did at baseline.",
+        "  - The noise check uses 95% (two-sided) and needs the stage count times the target, and times one minus the target, to be at least 5 (NIST 7.2.4); the 95% level is AAJ's choice.",
+        "",
+        "NOISE CHECK SOURCE",
+        "  NIST/SEMATECH e-Handbook of Statistical Methods, \"7.2.4. Does the proportion of defectives meet requirements?\": https://www.itl.nist.gov/div898/handbook/prc/section2/prc24.htm"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "app: one paid subscriber lost takes the singular",
+      "source": "1 more paid subscriber",
+      "args": [
+        "{\"funnel\":\"app\",\"installs\":1000,\"signups\":100,\"activated\":50,\"paid\":10,\"targets\":{\"activatedToPaid\":0.22}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "FUNNEL LEAK FINDER",
+        "══════════════════════════════════════════════════════════",
+        "Baseline: your targets",
+        "",
+        "STAGES",
+        "  Installs:            1,000",
+        "  Sign-ups:              100",
+        "  Activated:              50",
+        "  Paid:                   10",
+        "",
+        "TRANSITIONS",
+        "  Installs -> Sign-ups         10.0%   no baseline",
+        "  Sign-ups -> Activated        50.0%   no baseline",
+        "  Activated -> Paid            20.0% vs   22.0%  -2.0 pts (-9.1%)",
+        "      1 paid subscriber lost  #1 [z -0.34, may be noise]",
+        "",
+        "RESULT: Leak: Activated to Paid",
+        "  Activated to Paid converted at 20.0% against your target of 22.0%. At the baseline rate, with every other stage as it is, this period would have had 1 more paid subscriber. The change may be noise (not significant at 95%): confirm it next period before acting.",
+        "",
+        "NOTES",
+        "  - No target for installsToSignups, signupsToActivated: those stages are shown but not judged, so they cannot be named as the leak.",
+        "",
+        "AAJ'S VIEW",
+        "  - In AAJ's view, confirm the named leak next period before spending on a fix: one period of counts cannot yet tell it from chance. If it holds, fix it before adding volume at the top: more volume through a stage that is below baseline buys fewer paid subscribers per unit of spend than it did at baseline.",
+        "  - The noise check uses 95% (two-sided) and needs the stage count times the target, and times one minus the target, to be at least 5 (NIST 7.2.4); the 95% level is AAJ's choice.",
+        "",
+        "NOISE CHECK SOURCE",
+        "  NIST/SEMATECH e-Handbook of Statistical Methods, \"7.2.4. Does the proportion of defectives meet requirements?\": https://www.itl.nist.gov/div898/handbook/prc/section2/prc24.htm"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "a target one step of a double above the rate",
+      "source": "the smallest difference a number can hold still shows a loss above zero",
+      "args": [
+        "{\"leads\":10,\"mqls\":3,\"sqls\":1,\"targets\":{\"mqlsToSqls\":0.33333333333333337}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "FUNNEL LEAK FINDER",
+        "══════════════════════════════════════════════════════════",
+        "Baseline: your targets",
+        "",
+        "STAGES",
+        "  Leads:                  10",
+        "  MQLs:                    3",
+        "  SQLs:                    1",
+        "",
+        "TRANSITIONS",
+        "  Leads -> MQLs                30.0%   no baseline",
+        "  MQLs -> SQLs               33.33333333333333% vs 33.33333333333334%  -0.00000000000001 pts (-0.00000000000002%)",
+        "      0.0000000000000002 SQLs lost  #1 [too few to test]",
+        "",
+        "RESULT: Leak: MQLs to SQLs",
+        "  MQLs to SQLs converted at 33.33333333333333% against your target of 33.33333333333334%. At the baseline rate, with every other stage as it is, this period would have had 0.0000000000000002 more SQLs. The change may be noise (too few to test): confirm it next period before acting.",
+        "",
+        "NOTES",
+        "  - No target for leadsToMqls: that stage is shown but not judged, so it cannot be named as the leak.",
+        "",
+        "AAJ'S VIEW",
+        "  - In AAJ's view, confirm the named leak next period before spending on a fix: one period of counts cannot yet tell it from chance. If it holds, fix it before adding volume at the top: more volume through a stage that is below baseline buys fewer SQLs per unit of spend than it did at baseline.",
+        "  - The noise check uses 95% (two-sided) and needs the stage count times the target, and times one minus the target, to be at least 5 (NIST 7.2.4); the 95% level is AAJ's choice.",
+        "",
+        "NOISE CHECK SOURCE",
+        "  NIST/SEMATECH e-Handbook of Statistical Methods, \"7.2.4. Does the proportion of defectives meet requirements?\": https://www.itl.nist.gov/div898/handbook/prc/section2/prc24.htm"
+      ],
+      "stderr": []
     }
-  ]
+  ],
+  "anyLocale": true
 }
