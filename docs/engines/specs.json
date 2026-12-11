@@ -1733,11 +1733,11 @@
       "id": "funnel-leak-finder",
       "slug": "funnel-leak-finder",
       "title": "Funnel Leak Finder",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "phase": "Diagnose",
       "category": "Analytics & Experimentation",
       "decision": "Which funnel stage cost us the most wins, purchases or paid subscribers this period, against last period or our own targets, and is that change real or noise?",
-      "inputs": "This period's funnel counts for one of three funnels - B2B (sessions, leads, MQLs, SQLs, opportunities, wins), ecommerce (sessions, product page views if you have them, add to cart, checkout, purchases) or subscription app (installs, sign-ups, activated, started trial if you have it, paid); at least 3 consecutive stages - and a baseline, which is last period's counts or your target rate per stage, with where the targets come from; optionally revenue per win, purchase or paid subscriber, and your margin on it",
+      "inputs": "This period's funnel counts for one of three funnels - B2B (sessions, leads, MQLs, SQLs, opportunities, wins), ecommerce (sessions, product page views if you have them, add to cart, checkout, purchases) or subscription app (installs, sign-ups, activated, started trial if you have it, paid), or 3 to 8 stages with your own names; at least 3 consecutive stages - and a baseline, which is last period's counts or your target rate per stage, with where the targets come from; optionally revenue per win, purchase, paid subscriber or one of your own last stage, and your margin on it",
       "outputs": "Each stage's rate against its baseline in points and relative terms, the wins, purchases or paid subscribers (and revenue and profit) each shortfall cost, the stages ranked, the leak named, a noise check per stage, and a plain statement when no baseline was given",
       "engine": "skills/funnel-leak-finder/resources/funnel-leak.js",
       "setup": {

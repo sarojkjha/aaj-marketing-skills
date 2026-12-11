@@ -22,11 +22,11 @@ metadata:
   card: >-
     Names the stage that cost the most wins against your own baseline, never
     from raw drop-off, and flags changes that may be noise.
-  version: 1.3.0
+  version: 1.4.0
   topic: analytics-budget
   secondary_topics: [sales-pipeline, website-conversion]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
-  inputs: This period's funnel counts for one of three funnels - B2B (sessions, leads, MQLs, SQLs, opportunities, wins), ecommerce (sessions, product page views if you have them, add to cart, checkout, purchases) or subscription app (installs, sign-ups, activated, started trial if you have it, paid); at least 3 consecutive stages - and a baseline, which is last period's counts or your target rate per stage, with where the targets come from; optionally revenue per win, purchase or paid subscriber, and your margin on it
+  inputs: This period's funnel counts for one of three funnels - B2B (sessions, leads, MQLs, SQLs, opportunities, wins), ecommerce (sessions, product page views if you have them, add to cart, checkout, purchases) or subscription app (installs, sign-ups, activated, started trial if you have it, paid), or 3 to 8 stages with your own names; at least 3 consecutive stages - and a baseline, which is last period's counts or your target rate per stage, with where the targets come from; optionally revenue per win, purchase, paid subscriber or one of your own last stage, and your margin on it
   outputs: Each stage's rate against its baseline in points and relative terms, the wins, purchases or paid subscribers (and revenue and profit) each shortfall cost, the stages ranked, the leak named, a noise check per stage, and a plain statement when no baseline was given
   related_aaj:
     - https://aajconsult.com/tools/funnel-leak-finder
@@ -40,7 +40,7 @@ metadata:
 
 Names the funnel stage that cost the most wins this period, measured against a baseline the user gives. It never names a leak from raw drop-off.
 
-It reads three funnels: B2B (the default), an ecommerce store and a subscription app. The method is the same for all three. Below, "wins" means the last stage of the funnel: wins, purchases or paid subscribers.
+It reads three funnels: B2B (the default), an ecommerce store and a subscription app, and a funnel with the user's own stage names. The method is the same for all of them. Below, "wins" means the last stage of the funnel: wins, purchases, paid subscribers or the user's own last stage.
 
 Raw drop-off misleads for two reasons. Each stage's rate has its own scale: sessions to leads might be 2% while opportunities to wins is 25%, so the top of the funnel will show the biggest drop whether or not anything is wrong there. And in a funnel, wins are the top-of-funnel count times every stage rate, so a 10% relative lift at any stage gives the same 10% more wins. The only useful question is which stage fell short of what it should have done, and what that shortfall cost.
 
@@ -118,6 +118,12 @@ Transition keys for `targets`, as fractions (30% is 0.3):
 | `b2b` (default) | `sessionsToLeads`, `leadsToMqls`, `mqlsToSqls`, `sqlsToOpps`, `oppsToWins` | `revenuePerWin` |
 | `ecommerce` | `sessionsToCarts`, `cartsToCheckouts`, `checkoutsToPurchases`; with `views`: `sessionsToViews`, `viewsToCarts` | `revenuePerPurchase` |
 | `app` | `installsToSignups`, `signupsToActivated`, `activatedToPaid`; with `trials`: `activatedToTrials`, `trialsToPaid` | `revenuePerPaid` |
+
+**Your own stages.** When the funnel is none of the three, use `"funnel": "custom"` with `stages`, a list of 3 to 8 stages in order, each `{"name", "count"}` and optionally `"one"`, the name of one of them (`"customer"`), so that a printed 1 reads right. Last period is `"prior": {"counts": [...]}` and targets are `"targets": [0.3, null, ...]`, both in stage order. The revenue field is `revenuePerOutcome`, revenue per one of the last stage. Every check and figure is the same as for the built-in funnels. Use the user's own stage names; never invent stages or rename theirs.
+
+```
+node resources/funnel-leak.js '{"funnel":"custom","stages":[{"name":"Visitors","count":40000},{"name":"Demo requests","count":600,"one":"demo request"},{"name":"Customers","count":30,"one":"customer"}],"prior":{"counts":[38000,570,36]},"revenuePerOutcome":24000}'
+```
 
 Any funnel also takes `margin`, a fraction, with its revenue field, and `currency`, as text (`"$"`, `"EUR"`). A currency written in letters is printed with a space before the figure.
 

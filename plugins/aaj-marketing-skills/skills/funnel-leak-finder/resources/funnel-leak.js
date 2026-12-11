@@ -66,6 +66,23 @@
  *   signupsToActivated, activatedToPaid, and with trials, activatedToTrials
  *   and trialsToPaid.
  *
+ *   YOUR OWN STAGES ("funnel": "custom"): 3 to 8 stages, each with a name, in
+ *   order. Last period's counts and target rates are lists in the same order.
+ *   {
+ *     "funnel": "custom", "period": "Q3 2026",
+ *     "stages": [ { "name": "Visitors", "count": 40000 },
+ *                 { "name": "Demo requests", "count": 600, "one": "demo request" },
+ *                 { "name": "Customers", "count": 30, "one": "customer" } ],
+ *     "prior": { "period": "Q2 2026", "counts": [38000, 570, 36] },   // or
+ *     "targets": [0.016, null],               // one per step, null for none
+ *     "revenuePerOutcome": 24000              // revenue per one of the last stage
+ *   }
+ *   A name is one line, up to 40 characters, and each is used once. In a
+ *   sentence it is written with a small first letter ("9.3 more demo
+ *   requests") unless its first word is an abbreviation (MQLs). "one" is the
+ *   name of one of them, so a printed 1 reads right ("1 more customer");
+ *   without it, a 1 keeps the name as given.
+ *
  *   "margin" (optional, any funnel): your margin on the revenue field, as a
  *   fraction (40% is 0.4). It needs the revenue field, and turns revenue lost
  *   into profit lost as well.
@@ -194,9 +211,9 @@ var SOURCES = {
 
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 function transitionKey(a, b) { return a + 'To' + cap(b); }
-// Each funnel's stage keys, transition keys and allowed fields, worked out once from its stages.
-FUNNEL_KEYS.forEach(function (name) {
-  var F = FUNNELS[name];
+// Each funnel's stage keys, transition keys and allowed fields, worked out from its stages: once for the
+// three built-in funnels, and for each run of a funnel with the reader's own stage names.
+function prepare(F, name) {
   F.key = name;
   F.stageKeys = F.stages.map(function (s) { return s[0]; });
   F.optional = F.optional || [];
@@ -211,7 +228,83 @@ FUNNEL_KEYS.forEach(function (name) {
   }
   F.fields = ['period'].concat(F.stageKeys, [F.revenueField, 'margin', 'currency', 'prior', 'targets', 'targetSource', 'funnel']);
   F.priorFields = ['period'].concat(F.stageKeys);
-});
+  return F;
+}
+FUNNEL_KEYS.forEach(function (name) { prepare(FUNNELS[name], name); });
+
+// A funnel with the reader's own stage names ("funnel": "custom"): 3 to 8 stages, each named, in order.
+// Inside, the stages are s1, s2, ... and the steps s1ToS2, s2ToS3, ...; every check and figure is the
+// same as for the built-in funnels. A stage's name is its label, and in a sentence it is the name with
+// its first letter lower case ("Demo requests" -> "9.3 more demo requests"), unless the first word is
+// an abbreviation (MQLs, QA). "one", optional, is the name of one of them ("demo request"), so a
+// printed 1 reads right; without it a 1 keeps the name as given.
+var CUSTOM = 'custom', MAX_CUSTOM = 8, NAME_MAX = 40, REV_CUSTOM = 'revenuePerOutcome';
+var CUSTOM_FIELDS = ['funnel', 'period', 'stages', REV_CUSTOM, 'margin', 'currency', 'prior', 'targets', 'targetSource'];
+function unitOf(name) {
+  var first = name.split(' ')[0];
+  return /[A-Z].*[A-Z]/.test(first) ? name : name.charAt(0).toLowerCase() + name.slice(1);
+}
+function customFunnel(stages) {
+  var F = { label: 'Your own', stages: [], units: {}, ones: {}, optional: [], revenueField: REV_CUSTOM, counts: 'whatever each stage counts', exampleTarget: 's1ToS2', custom: true };
+  stages.forEach(function (x, i) {
+    var k = 's' + (i + 1);
+    F.stages.push([k, x.name]); F.units[k] = unitOf(x.name); F.ones[k] = x.one ? unitOf(x.one) : F.units[k];
+  });
+  return prepare(F, CUSTOM);
+}
+// A custom stage's count, checked under the stage's own name (the shared checks would name it s2).
+function customCount(v, name, where) {
+  if (!isNum(v)) throw inputError(where + 'the count for "' + name + '" must be a number (got ' + show(v) + ').');
+  if (v < 0 || Math.floor(v) !== v) throw inputError(where + 'the count for "' + name + '" must be a whole number, 0 or more (got ' + v + ').');
+  if (v > MAX_COUNT) throw inputError(where + 'the count for "' + name + '" is too large to read (got ' + v + ').', 'A stage count can be up to ' + MAX_COUNT.toLocaleString('en-US') + '.');
+  return v;
+}
+// Reads { stages: [{ name, count, one? }], prior: { period?, counts: [...] }, targets: [rate or null, ...] }
+// and returns the funnel and the same config in the engine's own form, keyed s1, s2, ...
+function readCustom(cfg) {
+  Object.keys(cfg).forEach(function (k) {
+    if (CUSTOM_FIELDS.indexOf(k) < 0) throw inputError('Unknown field "' + k + '".', k === 'revenuePerWin' || k === 'revenuePerPurchase' || k === 'revenuePerPaid' ? 'For a funnel with your own stages the revenue field is "' + REV_CUSTOM + '": revenue per one of the last stage.' : 'Allowed with "funnel": "custom": ' + CUSTOM_FIELDS.join(', ') + '.');
+  });
+  var list = cfg.stages;
+  if (!Array.isArray(list)) throw inputError('"stages" must be a list of your stages, in order, such as [{"name": "Visitors", "count": 12000}, ...] (got ' + show(list) + ').');
+  if (list.length < MIN_STAGES || list.length > MAX_CUSTOM) throw inputError('Give ' + MIN_STAGES + ' to ' + MAX_CUSTOM + ' stages (got ' + list.length + ').');
+  var seen = {}, out = { funnel: CUSTOM };
+  var stages = list.map(function (x, i) {
+    var where = 'stages[' + i + ']: ';
+    if (!x || typeof x !== 'object' || Array.isArray(x)) throw inputError(where + 'must be an object such as {"name": "Visitors", "count": 12000} (got ' + show(x) + ').');
+    Object.keys(x).forEach(function (k) { if (['name', 'count', 'one'].indexOf(k) < 0) throw inputError(where + 'unknown field "' + k + '".', 'Allowed: name, count, one.'); });
+    if (typeof x.name !== 'string' || !clean(x.name, NAME_MAX)) throw inputError(where + '"name" must be text, such as "Demo requests" (got ' + show(x.name) + ').');
+    var name = clean(x.name, NAME_MAX), lower = name.toLowerCase();
+    if (seen[lower]) throw inputError(where + 'the name "' + name + '" is used twice.', 'Give each stage its own name.');
+    seen[lower] = true;
+    if (x.one != null && (typeof x.one !== 'string' || !clean(x.one, NAME_MAX))) throw inputError(where + '"one" must be text, such as "demo request" (got ' + show(x.one) + ').');
+    if (x.count == null) throw inputError(where + '"count" is missing for "' + name + '".', 'Every stage you name needs a count.');
+    out['s' + (i + 1)] = customCount(x.count, name, where);
+    return { name: name, one: x.one == null ? null : clean(x.one, NAME_MAX) };
+  });
+  var F = customFunnel(stages);
+  ['period', REV_CUSTOM, 'margin', 'currency', 'targetSource'].forEach(function (k) { if (cfg[k] !== undefined) out[k] = cfg[k]; });
+  if (cfg.prior != null) {
+    var p = cfg.prior;
+    if (!p || typeof p !== 'object' || Array.isArray(p)) throw inputError('prior must be {"counts": [...]}, one count per stage, in the same order (got ' + show(p) + ').');
+    Object.keys(p).forEach(function (k) { if (k !== 'period' && k !== 'counts') throw inputError('prior: unknown field "' + k + '".', 'Allowed: period, counts.'); });
+    if (!Array.isArray(p.counts) || p.counts.length !== stages.length) throw inputError('prior: "counts" must list one count per stage (' + stages.length + '), in the same order (got ' + show(p.counts) + ').');
+    out.prior = {}; if (p.period !== undefined) out.prior.period = p.period;
+    p.counts.forEach(function (v, i) { if (v == null) throw inputError('prior: the count for "' + stages[i].name + '" is missing.'); out.prior['s' + (i + 1)] = customCount(v, stages[i].name, 'prior: '); });
+  }
+  if (cfg.targets != null) {
+    var t = cfg.targets;
+    if (!Array.isArray(t) || t.length !== stages.length - 1) throw inputError('"targets" must list one target rate per step (' + (stages.length - 1) + '), as fractions, with null for a step that has none, such as [0.3, null, 0.5] (got ' + show(t) + ').');
+    out.targets = {};
+    t.forEach(function (v, i) {
+      if (v === null) return;
+      if (!isNum(v) || v <= 0 || v > 1) throw inputError('targets: the rate for ' + stages[i].name + ' to ' + stages[i + 1].name + ' must be above 0 and up to 1 (got ' + show(v) + ').', 'Write 30% as 0.3.');
+      out.targets['s' + (i + 1) + 'ToS' + (i + 2)] = v;
+    });
+    if (!Object.keys(out.targets).length) throw inputError('"targets" has no rate.', 'Give a target rate for at least one step, or leave "targets" out.');
+  }
+  return { F: F, cfg: out };
+}
 // The b2b names under their first names, for the code outside the core that reads a CRM.
 var STAGES = FUNNELS.b2b.stages, STAGE_KEYS = FUNNELS.b2b.stageKeys, TRANSITION_KEYS = FUNNELS.b2b.transitionKeys, UNITS = FUNNELS.b2b.units;
 
@@ -280,18 +373,21 @@ function checkFields(c, allowed, where, F) {
 function readFunnel(cfg) {
   var v = cfg && typeof cfg === 'object' && !Array.isArray(cfg) ? cfg.funnel : null;
   if (v == null) return FUNNELS[DEFAULT_FUNNEL];
-  if (typeof v !== 'string' || FUNNEL_KEYS.indexOf(v) < 0) throw inputError('"funnel" must be one of: ' + FUNNEL_KEYS.join(', ') + ' (got ' + show(v) + ').', 'Leave it out for the b2b funnel.');
-  return FUNNELS[v];
+  if (typeof v !== 'string' || (FUNNEL_KEYS.indexOf(v) < 0 && v !== CUSTOM)) throw inputError('"funnel" must be one of: ' + FUNNEL_KEYS.concat([CUSTOM]).join(', ') + ' (got ' + show(v) + ').', 'Leave it out for the b2b funnel.');
+  return FUNNELS[v] || null;
 }
 
 function normalise(cfg) {
-  var F = readFunnel(cfg), REV = F.revenueField;
+  var F = readFunnel(cfg);
+  if (!F) { var c = readCustom(cfg); F = c.F; cfg = c.cfg; }
+  var REV = F.revenueField;
   checkFields(cfg, F.fields, '', F);
   var s = { period: readLabel(cfg, 'period', ''), stages: readStages(cfg, '', F) };
   // The revenue field keeps its funnel's name: revenuePerWin, revenuePerPurchase or revenuePerPaid.
   s[REV] = null;
   if (cfg.currency != null && typeof cfg.currency !== 'string') throw inputError('"currency" must be text, such as "$" or "EUR" (got ' + show(cfg.currency) + ').');
   s.currency = cfg.currency == null ? '$' : clean(cfg.currency, 4); s.prior = null; s.targets = null; s.targetSource = null; s.funnel = F.key;
+  Object.defineProperty(s, 'F', { value: F, enumerable: false });   // the funnel itself, for run(); not part of the result's JSON
   if (cfg[REV] != null) {
     var lastKey = F.stageKeys[F.stageKeys.length - 1], lastUnit = F.units[lastKey];
     if (!isNum(cfg[REV]) || cfg[REV] < 0) throw inputError('"' + REV + '" must be a number, 0 or more (got ' + show(cfg[REV]) + ').');
@@ -416,7 +512,7 @@ function pointView(out) {
 }
 function run(cfg) {
   // UNITS here is this funnel's wording, not the b2b names.
-  var s = normalise(cfg), F = FUNNELS[s.funnel], UNITS = F.units, revenue = s[F.revenueField];
+  var s = normalise(cfg), F = s.F, UNITS = F.units, revenue = s[F.revenueField];
   var st = s.stages, last = st[st.length - 1];
   st.forEach(function (x) { x.unit = UNITS[x.key]; x.one = F.ones[x.key]; });
   var out = { inputs: s, funnel: F.key, funnelLabel: F.label, revenueField: F.revenueField, period: s.period, stages: st, outcome: { key: last.key, label: last.label, unit: UNITS[last.key], one: F.ones[last.key], count: last.count },
@@ -501,7 +597,8 @@ function run(cfg) {
   leaking.forEach(function (t, n) { t.rank = n + 1; });
   var unit = UNITS[last.key];
   if (s.targets) {
-    var missing = out.transitions.filter(function (t) { return t.status === 'no-baseline'; }).map(function (t) { return t.key; });
+    // A built-in funnel names a step by its key, as "targets" spells it; a funnel with your own stages, by its names.
+    var missing = out.transitions.filter(function (t) { return t.status === 'no-baseline'; }).map(function (t) { return F.custom ? t.fromLabel + ' to ' + t.toLabel : t.key; });
     if (missing.length) out.notes.push('No target for ' + missing.join(', ') + ': ' + (missing.length > 1 ? 'those stages are' : 'that stage is') + ' shown but not judged, so ' + (missing.length > 1 ? 'they' : 'it') + ' cannot be named as the leak.');
   }
 
@@ -751,4 +848,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { run, render, normalise, fromContacts, FUNNELS, SOURCES, fmtRate, fmtRates, fmtPts, fmtRel, fmtCount, fmtUnits, fmtZ, fmtMoney, fmtMoneyEach, MAX_COUNT, MAX_REVENUE };
+module.exports = { run, render, normalise, fromContacts, customFunnel, MAX_CUSTOM, FUNNELS, SOURCES, fmtRate, fmtRates, fmtPts, fmtRel, fmtCount, fmtUnits, fmtZ, fmtMoney, fmtMoneyEach, MAX_COUNT, MAX_REVENUE };
