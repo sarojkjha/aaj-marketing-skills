@@ -1320,7 +1320,7 @@
       "exitCode": 1,
       "stdout": [],
       "stderr": [
-        "error: \"funnel\" must be one of: b2b, ecommerce, app (got \"dtc\").",
+        "error: \"funnel\" must be one of: b2b, ecommerce, app, custom (got \"dtc\").",
         "       Leave it out for the b2b funnel.",
         "",
         "Run --help for the schema, or --demo for a worked example."
@@ -3496,6 +3496,748 @@
         "  - In AAJ's view, what one more point is worth is not a ranking of where to act: a point is worth the most where the rate is lowest, and it is also the largest relative lift there. Here one point at Opportunities to Wins is a 100.8% lift on its 0.99%, and at Sessions to Leads a 100.0% lift on its 1.00%. The figures say what a point is worth, not how hard it is to win."
       ],
       "stderr": []
+    },
+    {
+      "name": "custom: your own stages against last period",
+      "source": "Example Co., invented numbers: the leak is named in the stages' own words",
+      "args": [
+        "{\"funnel\":\"custom\",\"period\":\"Q3 2026\",\"stages\":[{\"name\":\"Visitors\",\"count\":40000},{\"name\":\"Demo requests\",\"count\":600,\"one\":\"demo request\"},{\"name\":\"Demos held\",\"count\":420,\"one\":\"demo held\"},{\"name\":\"Proposals\",\"count\":120,\"one\":\"proposal\"},{\"name\":\"Customers\",\"count\":30,\"one\":\"customer\"}],\"revenuePerOutcome\":24000,\"prior\":{\"period\":\"Q2 2026\",\"counts\":[38000,570,430,150,36]}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "FUNNEL LEAK FINDER - Q3 2026",
+        "══════════════════════════════════════════════════════════",
+        "Baseline: Q2 2026",
+        "",
+        "STAGES",
+        "  Visitors:           40,000   (prior 38,000)",
+        "  Demo requests:         600   (prior 570)",
+        "  Demos held:            420   (prior 430)",
+        "  Proposals:             120   (prior 150)",
+        "  Customers:              30   (prior 36)",
+        "",
+        "TRANSITIONS",
+        "  Visitors -> Demo requests      1.5% vs    1.5%  0.0 pts (0.0%)",
+        "      holding [z 0.00]",
+        "  Demo requests -> Demos held   70.0% vs   75.4%  -5.4 pts (-7.2%)",
+        "      2.3 customers lost, $55,940  #2 [z -2.09]",
+        "  Demos held -> Proposals       28.6% vs   34.9%  -6.3 pts (-18.1%)",
+        "      6.6 customers lost, $159,070  #1 [z -1.98]",
+        "  Proposals -> Customers        25.0% vs   24.0%  +1.0 pts (+4.2%)",
+        "      holding [z 0.19]",
+        "",
+        "Visitors (volume, not ranked): 40,000 vs 38,000 (+5.3%)",
+        "",
+        "RESULT: Leak: Demos held to Proposals",
+        "  Demos held to Proposals converted at 28.6% against 34.9% in Q2 2026. At the baseline rate, with every other stage as it is, this period would have had 6.6 more customers ($159,070).",
+        "",
+        "NOTES",
+        "  - Each stage's figure holds the other stages at this period's rates, so the figures do not add up to the total change.",
+        "",
+        "WHAT ONE MORE POINT IS WORTH (this period's counts, every other step as it is)",
+        "  Visitors -> Demo requests      1.5% to    2.5%  +20 customers, $480,000  [+66.7% on this rate]",
+        "  Demo requests -> Demos held   70.0% to   71.0%  +0.4 customers, $10,286  [+1.4% on this rate]",
+        "  Demos held -> Proposals       28.6% to   29.6%  +1.1 customers, $25,200  [+3.5% on this rate]",
+        "  Proposals -> Customers        25.0% to   26.0%  +1.2 customers, $28,800  [+4.0% on this rate]",
+        "  Visitors +10% (volume)                          +3 customers, $72,000",
+        "",
+        "WHAT EACH STAGE IS WORTH (at this period's rates)",
+        "  Visitors:           0.07% reach customers;  1 customer takes 1,333.3 visitors;  $18.00 each",
+        "  Demo requests:       5.0% reach customers;  1 customer takes 20 demo requests;  $1,200 each",
+        "  Demos held:          7.1% reach customers;  1 customer takes 14 demos held;  $1,714 each",
+        "  Proposals:          25.0% reach customers;  1 customer takes 4 proposals;  $6,000 each",
+        "",
+        "AAJ'S VIEW",
+        "  - In AAJ's view, fix the named leak before adding volume at the top: more volume through a stage that is below baseline buys fewer customers per unit of spend than it did at baseline.",
+        "  - In AAJ's view, what one more point is worth is not a ranking of where to act: a point is worth the most where the rate is lowest, and it is also the largest relative lift there. Here one point at Visitors to Demo requests is a 66.7% lift on its 1.5%, and at Demo requests to Demos held a 1.4% lift on its 70.0%. The figures say what a point is worth, not how hard it is to win.",
+        "  - The noise check uses 95% (two-sided) and needs at least 5 conversions and 5 non-conversions in each period; those cut-offs are AAJ's choice.",
+        "",
+        "NOISE CHECK SOURCE",
+        "  NIST/SEMATECH e-Handbook of Statistical Methods, \"7.3.3. How can we determine whether two processes produce the same proportion of defectives?\": https://www.itl.nist.gov/div898/handbook/prc/section3/prc33.htm"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "custom: targets in stage order, null for none",
+      "source": "a step without a target is named in the note",
+      "args": [
+        "{\"funnel\":\"custom\",\"stages\":[{\"name\":\"Visitors\",\"count\":40000},{\"name\":\"Demo requests\",\"count\":600,\"one\":\"demo request\"},{\"name\":\"Demos held\",\"count\":420,\"one\":\"demo held\"},{\"name\":\"Proposals\",\"count\":120,\"one\":\"proposal\"},{\"name\":\"Customers\",\"count\":30,\"one\":\"customer\"}],\"targets\":[0.02,null,0.35,null],\"targetSource\":\"2026 plan\"}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "FUNNEL LEAK FINDER",
+        "══════════════════════════════════════════════════════════",
+        "Baseline: your targets (2026 plan)",
+        "",
+        "STAGES",
+        "  Visitors:           40,000",
+        "  Demo requests:         600",
+        "  Demos held:            420",
+        "  Proposals:             120",
+        "  Customers:              30",
+        "",
+        "TRANSITIONS",
+        "  Visitors -> Demo requests      1.5% vs    2.0%  -0.50 pts (-25.0%)",
+        "      10 customers lost  #1 [z -7.14]",
+        "  Demo requests -> Demos held   70.0%   no baseline",
+        "  Demos held -> Proposals       28.6% vs   35.0%  -6.4 pts (-18.4%)",
+        "      6.8 customers lost  #2 [z -2.76]",
+        "  Proposals -> Customers        25.0%   no baseline",
+        "",
+        "RESULT: Leak: Visitors to Demo requests",
+        "  Visitors to Demo requests converted at 1.5% against your target of 2.0% (2026 plan). At the baseline rate, with every other stage as it is, this period would have had 10 more customers.",
+        "",
+        "NOTES",
+        "  - No target for Demo requests to Demos held, Proposals to Customers: those stages are shown but not judged, so they cannot be named as the leak.",
+        "  - Each stage's figure holds the other stages at this period's rates, so the figures do not add up to the total change.",
+        "",
+        "WHAT ONE MORE POINT IS WORTH (this period's counts, every other step as it is)",
+        "  Visitors -> Demo requests      1.5% to    2.5%  +20 customers  [+66.7% on this rate]",
+        "  Demo requests -> Demos held   70.0% to   71.0%  +0.4 customers  [+1.4% on this rate]",
+        "  Demos held -> Proposals       28.6% to   29.6%  +1.1 customers  [+3.5% on this rate]",
+        "  Proposals -> Customers        25.0% to   26.0%  +1.2 customers  [+4.0% on this rate]",
+        "  Visitors +10% (volume)                          +3 customers",
+        "",
+        "WHAT EACH STAGE IS WORTH (at this period's rates)",
+        "  Visitors:           0.07% reach customers;  1 customer takes 1,333.3 visitors",
+        "  Demo requests:       5.0% reach customers;  1 customer takes 20 demo requests",
+        "  Demos held:          7.1% reach customers;  1 customer takes 14 demos held",
+        "  Proposals:          25.0% reach customers;  1 customer takes 4 proposals",
+        "",
+        "AAJ'S VIEW",
+        "  - In AAJ's view, fix the named leak before adding volume at the top: more volume through a stage that is below baseline buys fewer customers per unit of spend than it did at baseline.",
+        "  - In AAJ's view, what one more point is worth is not a ranking of where to act: a point is worth the most where the rate is lowest, and it is also the largest relative lift there. Here one point at Visitors to Demo requests is a 66.7% lift on its 1.5%, and at Demo requests to Demos held a 1.4% lift on its 70.0%. The figures say what a point is worth, not how hard it is to win.",
+        "  - The noise check uses 95% (two-sided) and needs the stage count times the target, and times one minus the target, to be at least 5 (NIST 7.2.4); the 95% level is AAJ's choice.",
+        "",
+        "NOISE CHECK SOURCE",
+        "  NIST/SEMATECH e-Handbook of Statistical Methods, \"7.2.4. Does the proportion of defectives meet requirements?\": https://www.itl.nist.gov/div898/handbook/prc/section2/prc24.htm"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "custom: no baseline",
+      "source": "rates, point values and stage values only",
+      "args": [
+        "{\"funnel\":\"custom\",\"stages\":[{\"name\":\"Visitors\",\"count\":40000},{\"name\":\"Demo requests\",\"count\":600,\"one\":\"demo request\"},{\"name\":\"Demos held\",\"count\":420,\"one\":\"demo held\"},{\"name\":\"Proposals\",\"count\":120,\"one\":\"proposal\"},{\"name\":\"Customers\",\"count\":30,\"one\":\"customer\"}]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "FUNNEL LEAK FINDER",
+        "══════════════════════════════════════════════════════════",
+        "Baseline: none",
+        "",
+        "STAGES",
+        "  Visitors:           40,000",
+        "  Demo requests:         600",
+        "  Demos held:            420",
+        "  Proposals:             120",
+        "  Customers:              30",
+        "",
+        "TRANSITIONS",
+        "  Visitors -> Demo requests      1.5%   no baseline",
+        "  Demo requests -> Demos held   70.0%   no baseline",
+        "  Demos held -> Proposals       28.6%   no baseline",
+        "  Proposals -> Customers        25.0%   no baseline",
+        "",
+        "RESULT: No leak named",
+        "  No leak can be named without a baseline. Raw drop-off cannot name one: each stage's rate has its own scale, and a 10% relative lift at any stage gives the same 10% more customers. Add last period's counts (\"prior\") or your target rates (\"targets\") to see which stage cost you customers.",
+        "",
+        "WHAT ONE MORE POINT IS WORTH (this period's counts, every other step as it is)",
+        "  Visitors -> Demo requests      1.5% to    2.5%  +20 customers  [+66.7% on this rate]",
+        "  Demo requests -> Demos held   70.0% to   71.0%  +0.4 customers  [+1.4% on this rate]",
+        "  Demos held -> Proposals       28.6% to   29.6%  +1.1 customers  [+3.5% on this rate]",
+        "  Proposals -> Customers        25.0% to   26.0%  +1.2 customers  [+4.0% on this rate]",
+        "  Visitors +10% (volume)                          +3 customers",
+        "",
+        "WHAT EACH STAGE IS WORTH (at this period's rates)",
+        "  Visitors:           0.07% reach customers;  1 customer takes 1,333.3 visitors",
+        "  Demo requests:       5.0% reach customers;  1 customer takes 20 demo requests",
+        "  Demos held:          7.1% reach customers;  1 customer takes 14 demos held",
+        "  Proposals:          25.0% reach customers;  1 customer takes 4 proposals",
+        "",
+        "AAJ'S VIEW",
+        "  - In AAJ's view, what one more point is worth is not a ranking of where to act: a point is worth the most where the rate is lowest, and it is also the largest relative lift there. Here one point at Visitors to Demo requests is a 66.7% lift on its 1.5%, and at Demo requests to Demos held a 1.4% lift on its 70.0%. The figures say what a point is worth, not how hard it is to win."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "custom: a printed 1 with and without a singular",
+      "source": "1 more customer, then 1 more Customers kept as given",
+      "args": [
+        "{\"funnel\":\"custom\",\"stages\":[{\"name\":\"Leads\",\"count\":1000},{\"name\":\"Calls\",\"count\":100},{\"name\":\"Customers\",\"count\":10,\"one\":\"customer\"}],\"targets\":[null,0.11]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "FUNNEL LEAK FINDER",
+        "══════════════════════════════════════════════════════════",
+        "Baseline: your targets",
+        "",
+        "STAGES",
+        "  Leads:               1,000",
+        "  Calls:                 100",
+        "  Customers:              10",
+        "",
+        "TRANSITIONS",
+        "  Leads -> Calls               10.0%   no baseline",
+        "  Calls -> Customers           10.0% vs   11.0%  -1.0 pts (-9.1%)",
+        "      1 customer lost  #1 [z -0.32, may be noise]",
+        "",
+        "RESULT: Leak: Calls to Customers",
+        "  Calls to Customers converted at 10.0% against your target of 11.0%. At the baseline rate, with every other stage as it is, this period would have had 1 more customer. The change may be noise (not significant at 95%): confirm it next period before acting.",
+        "",
+        "NOTES",
+        "  - No target for Leads to Calls: that stage is shown but not judged, so it cannot be named as the leak.",
+        "",
+        "WHAT ONE MORE POINT IS WORTH (this period's counts, every other step as it is)",
+        "  Leads -> Calls               10.0% to   11.0%  +1 customer  [+10.0% on this rate]",
+        "  Calls -> Customers           10.0% to   11.0%  +1 customer  [+10.0% on this rate]",
+        "  Leads +10% (volume)                            +1 customer",
+        "",
+        "WHAT EACH STAGE IS WORTH (at this period's rates)",
+        "  Leads:               1.0% reach customers;  1 customer takes 100 leads",
+        "  Calls:              10.0% reach customers;  1 customer takes 10 calls",
+        "",
+        "AAJ'S VIEW",
+        "  - In AAJ's view, confirm the named leak next period before spending on a fix: one period of counts cannot yet tell it from chance. If it holds, fix it before adding volume at the top: more volume through a stage that is below baseline buys fewer customers per unit of spend than it did at baseline.",
+        "  - In AAJ's view, what one more point is worth is not a ranking of where to act: a point is worth the most where the rate is lowest, and it is also the largest relative lift there. The figures say what a point is worth, not how hard it is to win.",
+        "  - The noise check uses 95% (two-sided) and needs the stage count times the target, and times one minus the target, to be at least 5 (NIST 7.2.4); the 95% level is AAJ's choice.",
+        "",
+        "NOISE CHECK SOURCE",
+        "  NIST/SEMATECH e-Handbook of Statistical Methods, \"7.2.4. Does the proportion of defectives meet requirements?\": https://www.itl.nist.gov/div898/handbook/prc/section2/prc24.htm"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "custom: no singular, the name is kept",
+      "source": "documented: give one for a 1 to read right",
+      "args": [
+        "{\"funnel\":\"custom\",\"stages\":[{\"name\":\"Leads\",\"count\":1000},{\"name\":\"Calls\",\"count\":100},{\"name\":\"Customers\",\"count\":10}],\"targets\":[null,0.11]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "FUNNEL LEAK FINDER",
+        "══════════════════════════════════════════════════════════",
+        "Baseline: your targets",
+        "",
+        "STAGES",
+        "  Leads:               1,000",
+        "  Calls:                 100",
+        "  Customers:              10",
+        "",
+        "TRANSITIONS",
+        "  Leads -> Calls               10.0%   no baseline",
+        "  Calls -> Customers           10.0% vs   11.0%  -1.0 pts (-9.1%)",
+        "      1 customers lost  #1 [z -0.32, may be noise]",
+        "",
+        "RESULT: Leak: Calls to Customers",
+        "  Calls to Customers converted at 10.0% against your target of 11.0%. At the baseline rate, with every other stage as it is, this period would have had 1 more customers. The change may be noise (not significant at 95%): confirm it next period before acting.",
+        "",
+        "NOTES",
+        "  - No target for Leads to Calls: that stage is shown but not judged, so it cannot be named as the leak.",
+        "",
+        "WHAT ONE MORE POINT IS WORTH (this period's counts, every other step as it is)",
+        "  Leads -> Calls               10.0% to   11.0%  +1 customers  [+10.0% on this rate]",
+        "  Calls -> Customers           10.0% to   11.0%  +1 customers  [+10.0% on this rate]",
+        "  Leads +10% (volume)                            +1 customers",
+        "",
+        "WHAT EACH STAGE IS WORTH (at this period's rates)",
+        "  Leads:               1.0% reach customers;  1 customers takes 100 leads",
+        "  Calls:              10.0% reach customers;  1 customers takes 10 calls",
+        "",
+        "AAJ'S VIEW",
+        "  - In AAJ's view, confirm the named leak next period before spending on a fix: one period of counts cannot yet tell it from chance. If it holds, fix it before adding volume at the top: more volume through a stage that is below baseline buys fewer customers per unit of spend than it did at baseline.",
+        "  - In AAJ's view, what one more point is worth is not a ranking of where to act: a point is worth the most where the rate is lowest, and it is also the largest relative lift there. The figures say what a point is worth, not how hard it is to win.",
+        "  - The noise check uses 95% (two-sided) and needs the stage count times the target, and times one minus the target, to be at least 5 (NIST 7.2.4); the 95% level is AAJ's choice.",
+        "",
+        "NOISE CHECK SOURCE",
+        "  NIST/SEMATECH e-Handbook of Statistical Methods, \"7.2.4. Does the proportion of defectives meet requirements?\": https://www.itl.nist.gov/div898/handbook/prc/section2/prc24.htm"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "custom: an abbreviation keeps its capitals",
+      "source": "MQLs, SQLs passed",
+      "args": [
+        "{\"funnel\":\"custom\",\"stages\":[{\"name\":\"Leads\",\"count\":1000},{\"name\":\"MQLs\",\"count\":300},{\"name\":\"SQLs passed\",\"count\":90}],\"targets\":[null,0.4]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "FUNNEL LEAK FINDER",
+        "══════════════════════════════════════════════════════════",
+        "Baseline: your targets",
+        "",
+        "STAGES",
+        "  Leads:               1,000",
+        "  MQLs:                  300",
+        "  SQLs passed:            90",
+        "",
+        "TRANSITIONS",
+        "  Leads -> MQLs                30.0%   no baseline",
+        "  MQLs -> SQLs passed          30.0% vs   40.0%  -10.0 pts (-25.0%)",
+        "      30 SQLs passed lost  #1 [z -3.54]",
+        "",
+        "RESULT: Leak: MQLs to SQLs passed",
+        "  MQLs to SQLs passed converted at 30.0% against your target of 40.0%. At the baseline rate, with every other stage as it is, this period would have had 30 more SQLs passed.",
+        "",
+        "NOTES",
+        "  - No target for Leads to MQLs: that stage is shown but not judged, so it cannot be named as the leak.",
+        "",
+        "WHAT ONE MORE POINT IS WORTH (this period's counts, every other step as it is)",
+        "  Leads -> MQLs                30.0% to   31.0%  +3 SQLs passed  [+3.3% on this rate]",
+        "  MQLs -> SQLs passed          30.0% to   31.0%  +3 SQLs passed  [+3.3% on this rate]",
+        "  Leads +10% (volume)                            +9 SQLs passed",
+        "",
+        "WHAT EACH STAGE IS WORTH (at this period's rates)",
+        "  Leads:               9.0% reach SQLs passed;  1 SQLs passed takes 11.1 leads",
+        "  MQLs:               30.0% reach SQLs passed;  1 SQLs passed takes 3.3 MQLs",
+        "",
+        "AAJ'S VIEW",
+        "  - In AAJ's view, fix the named leak before adding volume at the top: more volume through a stage that is below baseline buys fewer SQLs passed per unit of spend than it did at baseline.",
+        "  - In AAJ's view, what one more point is worth is not a ranking of where to act: a point is worth the most where the rate is lowest, and it is also the largest relative lift there. The figures say what a point is worth, not how hard it is to win.",
+        "  - The noise check uses 95% (two-sided) and needs the stage count times the target, and times one minus the target, to be at least 5 (NIST 7.2.4); the 95% level is AAJ's choice.",
+        "",
+        "NOISE CHECK SOURCE",
+        "  NIST/SEMATECH e-Handbook of Statistical Methods, \"7.2.4. Does the proportion of defectives meet requirements?\": https://www.itl.nist.gov/div898/handbook/prc/section2/prc24.htm"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "custom: eight stages",
+      "source": "the most a funnel takes",
+      "args": [
+        "{\"funnel\":\"custom\",\"stages\":[{\"name\":\"Stage 1\",\"count\":100000},{\"name\":\"Stage 2\",\"count\":50000},{\"name\":\"Stage 3\",\"count\":25000},{\"name\":\"Stage 4\",\"count\":12500},{\"name\":\"Stage 5\",\"count\":6250},{\"name\":\"Stage 6\",\"count\":3125},{\"name\":\"Stage 7\",\"count\":1563},{\"name\":\"Stage 8\",\"count\":781}],\"prior\":{\"counts\":[100000,52632,27701,14579,7673,4039,2126,1119]}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "FUNNEL LEAK FINDER",
+        "══════════════════════════════════════════════════════════",
+        "Baseline: the prior period",
+        "",
+        "STAGES",
+        "  Stage 1:           100,000   (prior 100,000)",
+        "  Stage 2:            50,000   (prior 52,632)",
+        "  Stage 3:            25,000   (prior 27,701)",
+        "  Stage 4:            12,500   (prior 14,579)",
+        "  Stage 5:             6,250   (prior 7,673)",
+        "  Stage 6:             3,125   (prior 4,039)",
+        "  Stage 7:             1,563   (prior 2,126)",
+        "  Stage 8:               781   (prior 1,119)",
+        "",
+        "TRANSITIONS",
+        "  Stage 1 -> Stage 2           50.0% vs   52.6%  -2.6 pts (-5.0%)",
+        "      41.1 stage 8 lost  #3 [z -11.77]",
+        "  Stage 2 -> Stage 3           50.0% vs   52.6%  -2.6 pts (-5.0%)",
+        "      41.1 stage 8 lost  #4 [z -8.43]",
+        "  Stage 3 -> Stage 4           50.0% vs   52.6%  -2.6 pts (-5.0%)",
+        "      41.1 stage 8 lost  #6 [z -6.03]",
+        "  Stage 4 -> Stage 5           50.0% vs   52.6%  -2.6 pts (-5.0%)",
+        "      41.1 stage 8 lost  #5 [z -4.32]",
+        "  Stage 5 -> Stage 6           50.0% vs   52.6%  -2.6 pts (-5.0%)",
+        "      41.2 stage 8 lost  #2 [z -3.10]",
+        "  Stage 6 -> Stage 7           50.0% vs   52.6%  -2.6 pts (-5.0%)",
+        "      40.9 stage 8 lost  #7 [z -2.20]",
+        "  Stage 7 -> Stage 8           50.0% vs   52.6%  -2.7 pts (-5.1%)",
+        "      41.7 stage 8 lost  #1 [z -1.60, may be noise]",
+        "",
+        "Stage 1 (volume, not ranked): 100,000 vs 100,000 (0.0%)",
+        "",
+        "RESULT: Leak: Stage 7 to Stage 8",
+        "  Stage 7 to Stage 8 converted at 50.0% against 52.6% in the prior period. At the baseline rate, with every other stage as it is, this period would have had 41.7 more stage 8. The change may be noise (not significant at 95%): confirm it next period before acting. The largest shortfall that clears the noise check is Stage 5 to Stage 6 (41.2 stage 8).",
+        "",
+        "NOTES",
+        "  - Each stage's figure holds the other stages at this period's rates, so the figures do not add up to the total change.",
+        "",
+        "WHAT ONE MORE POINT IS WORTH (this period's counts, every other step as it is)",
+        "  Stage 1 -> Stage 2           50.0% to   51.0%  +15.6 stage 8  [+2.0% on this rate]",
+        "  Stage 2 -> Stage 3           50.0% to   51.0%  +15.6 stage 8  [+2.0% on this rate]",
+        "  Stage 3 -> Stage 4           50.0% to   51.0%  +15.6 stage 8  [+2.0% on this rate]",
+        "  Stage 4 -> Stage 5           50.0% to   51.0%  +15.6 stage 8  [+2.0% on this rate]",
+        "  Stage 5 -> Stage 6           50.0% to   51.0%  +15.6 stage 8  [+2.0% on this rate]",
+        "  Stage 6 -> Stage 7           50.0% to   51.0%  +15.6 stage 8  [+2.0% on this rate]",
+        "  Stage 7 -> Stage 8           50.0% to   51.0%  +15.6 stage 8  [+2.0% on this rate]",
+        "  Stage 1 +10% (volume)                          +78.1 stage 8",
+        "",
+        "WHAT EACH STAGE IS WORTH (at this period's rates)",
+        "  Stage 1:            0.78% reach stage 8;  1 stage 8 takes 128 stage 1",
+        "  Stage 2:             1.6% reach stage 8;  1 stage 8 takes 64 stage 2",
+        "  Stage 3:             3.1% reach stage 8;  1 stage 8 takes 32 stage 3",
+        "  Stage 4:             6.2% reach stage 8;  1 stage 8 takes 16 stage 4",
+        "  Stage 5:            12.5% reach stage 8;  1 stage 8 takes 8 stage 5",
+        "  Stage 6:            25.0% reach stage 8;  1 stage 8 takes 4 stage 6",
+        "  Stage 7:            50.0% reach stage 8;  1 stage 8 takes 2 stage 7",
+        "",
+        "AAJ'S VIEW",
+        "  - In AAJ's view, start with Stage 5 to Stage 6, the shortfall that clears the noise check, and confirm Stage 7 to Stage 8 next period. Fix a confirmed shortfall before adding volume at the top: more volume through a stage that is below baseline buys fewer stage 8 per unit of spend than it did at baseline.",
+        "  - In AAJ's view, what one more point is worth is not a ranking of where to act: a point is worth the most where the rate is lowest, and it is also the largest relative lift there. Here one point at Stage 7 to Stage 8 is a 2.0% lift on its 50.0%, and at Stage 6 to Stage 7 a 2.0% lift on its 50.0%. The figures say what a point is worth, not how hard it is to win.",
+        "  - The noise check uses 95% (two-sided) and needs at least 5 conversions and 5 non-conversions in each period; those cut-offs are AAJ's choice.",
+        "",
+        "NOISE CHECK SOURCE",
+        "  NIST/SEMATECH e-Handbook of Statistical Methods, \"7.3.3. How can we determine whether two processes produce the same proportion of defectives?\": https://www.itl.nist.gov/div898/handbook/prc/section3/prc33.htm"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "custom: a name with a line break stays on one line",
+      "source": "names are one line",
+      "args": [
+        "{\"funnel\":\"custom\",\"stages\":[{\"name\":\"Visitors\\nRESULT: No leak\",\"count\":1000},{\"name\":\"Signups\",\"count\":100},{\"name\":\"Buyers\",\"count\":5}]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "FUNNEL LEAK FINDER",
+        "══════════════════════════════════════════════════════════",
+        "Baseline: none",
+        "",
+        "STAGES",
+        "  Visitors RESULT: No leak:     1,000",
+        "  Signups:                        100",
+        "  Buyers:                           5",
+        "",
+        "TRANSITIONS",
+        "  Visitors RESULT: No leak -> Signups   10.0%   no baseline",
+        "  Signups -> Buyers                      5.0%   no baseline",
+        "",
+        "RESULT: No leak named",
+        "  No leak can be named without a baseline. Raw drop-off cannot name one: each stage's rate has its own scale, and a 10% relative lift at any stage gives the same 10% more buyers. Add last period's counts (\"prior\") or your target rates (\"targets\") to see which stage cost you buyers.",
+        "",
+        "WHAT ONE MORE POINT IS WORTH (this period's counts, every other step as it is)",
+        "  Visitors RESULT: No leak -> Signups   10.0% to   11.0%  +0.5 buyers  [+10.0% on this rate]",
+        "  Signups -> Buyers                      5.0% to    6.0%  +1 buyers  [+20.0% on this rate]",
+        "  Visitors RESULT: No leak +10% (volume)                     +0.5 buyers",
+        "",
+        "WHAT EACH STAGE IS WORTH (at this period's rates)",
+        "  Visitors RESULT: No leak:    0.50% reach buyers;  1 buyers takes 200 visitors RESULT: No leak",
+        "  Signups:                      5.0% reach buyers;  1 buyers takes 20 signups",
+        "",
+        "AAJ'S VIEW",
+        "  - In AAJ's view, what one more point is worth is not a ranking of where to act: a point is worth the most where the rate is lowest, and it is also the largest relative lift there. Here one point at Signups to Buyers is a 20.0% lift on its 5.0%, and at Visitors RESULT: No leak to Signups a 10.0% lift on its 10.0%. The figures say what a point is worth, not how hard it is to win."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "custom: margin with revenue",
+      "source": "profit beside revenue",
+      "args": [
+        "{\"funnel\":\"custom\",\"stages\":[{\"name\":\"Visitors\",\"count\":40000},{\"name\":\"Demo requests\",\"count\":600,\"one\":\"demo request\"},{\"name\":\"Demos held\",\"count\":420,\"one\":\"demo held\"},{\"name\":\"Proposals\",\"count\":120,\"one\":\"proposal\"},{\"name\":\"Customers\",\"count\":30,\"one\":\"customer\"}],\"revenuePerOutcome\":24000,\"margin\":0.4,\"targets\":[null,null,0.35,null]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "FUNNEL LEAK FINDER",
+        "══════════════════════════════════════════════════════════",
+        "Baseline: your targets",
+        "",
+        "STAGES",
+        "  Visitors:           40,000",
+        "  Demo requests:         600",
+        "  Demos held:            420",
+        "  Proposals:             120",
+        "  Customers:              30",
+        "",
+        "TRANSITIONS",
+        "  Visitors -> Demo requests      1.5%   no baseline",
+        "  Demo requests -> Demos held   70.0%   no baseline",
+        "  Demos held -> Proposals       28.6% vs   35.0%  -6.4 pts (-18.4%)",
+        "      6.8 customers lost, $162,000 ($64,800 profit)  #1 [z -2.76]",
+        "  Proposals -> Customers        25.0%   no baseline",
+        "",
+        "RESULT: Leak: Demos held to Proposals",
+        "  Demos held to Proposals converted at 28.6% against your target of 35.0%. At the baseline rate, with every other stage as it is, this period would have had 6.8 more customers ($162,000 of revenue, $64,800 of profit).",
+        "",
+        "NOTES",
+        "  - No target for Visitors to Demo requests, Demo requests to Demos held, Proposals to Customers: those stages are shown but not judged, so they cannot be named as the leak.",
+        "",
+        "WHAT ONE MORE POINT IS WORTH (this period's counts, every other step as it is)",
+        "  Visitors -> Demo requests      1.5% to    2.5%  +20 customers, $480,000 ($192,000 profit)  [+66.7% on this rate]",
+        "  Demo requests -> Demos held   70.0% to   71.0%  +0.4 customers, $10,286 ($4,114 profit)  [+1.4% on this rate]",
+        "  Demos held -> Proposals       28.6% to   29.6%  +1.1 customers, $25,200 ($10,080 profit)  [+3.5% on this rate]",
+        "  Proposals -> Customers        25.0% to   26.0%  +1.2 customers, $28,800 ($11,520 profit)  [+4.0% on this rate]",
+        "  Visitors +10% (volume)                          +3 customers, $72,000 ($28,800 profit)",
+        "",
+        "WHAT EACH STAGE IS WORTH (at this period's rates)",
+        "  Visitors:           0.07% reach customers;  1 customer takes 1,333.3 visitors;  $18.00 each ($7.20 profit)",
+        "  Demo requests:       5.0% reach customers;  1 customer takes 20 demo requests;  $1,200 each ($480 profit)",
+        "  Demos held:          7.1% reach customers;  1 customer takes 14 demos held;  $1,714 each ($686 profit)",
+        "  Proposals:          25.0% reach customers;  1 customer takes 4 proposals;  $6,000 each ($2,400 profit)",
+        "",
+        "AAJ'S VIEW",
+        "  - In AAJ's view, fix the named leak before adding volume at the top: more volume through a stage that is below baseline buys fewer customers per unit of spend than it did at baseline.",
+        "  - In AAJ's view, what one more point is worth is not a ranking of where to act: a point is worth the most where the rate is lowest, and it is also the largest relative lift there. Here one point at Visitors to Demo requests is a 66.7% lift on its 1.5%, and at Demo requests to Demos held a 1.4% lift on its 70.0%. The figures say what a point is worth, not how hard it is to win.",
+        "  - The noise check uses 95% (two-sided) and needs the stage count times the target, and times one minus the target, to be at least 5 (NIST 7.2.4); the 95% level is AAJ's choice.",
+        "",
+        "NOISE CHECK SOURCE",
+        "  NIST/SEMATECH e-Handbook of Statistical Methods, \"7.2.4. Does the proportion of defectives meet requirements?\": https://www.itl.nist.gov/div898/handbook/prc/section2/prc24.htm"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "custom: rejects two stages",
+      "source": "3 to 8",
+      "args": [
+        "{\"funnel\":\"custom\",\"stages\":[{\"name\":\"A\",\"count\":10},{\"name\":\"B\",\"count\":5}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: Give 3 to 8 stages (got 2).",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "custom: rejects nine stages",
+      "source": "3 to 8",
+      "args": [
+        "{\"funnel\":\"custom\",\"stages\":[{\"name\":\"S0\",\"count\":100},{\"name\":\"S1\",\"count\":99},{\"name\":\"S2\",\"count\":98},{\"name\":\"S3\",\"count\":97},{\"name\":\"S4\",\"count\":96},{\"name\":\"S5\",\"count\":95},{\"name\":\"S6\",\"count\":94},{\"name\":\"S7\",\"count\":93},{\"name\":\"S8\",\"count\":92}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: Give 3 to 8 stages (got 9).",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "custom: rejects a name used twice",
+      "source": "names are unique, whatever their case",
+      "args": [
+        "{\"funnel\":\"custom\",\"stages\":[{\"name\":\"Leads\",\"count\":10},{\"name\":\"leads\",\"count\":5},{\"name\":\"C\",\"count\":1}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: stages[1]: the name \"leads\" is used twice.",
+        "       Give each stage its own name.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "custom: rejects a blank name",
+      "source": "every stage is named",
+      "args": [
+        "{\"funnel\":\"custom\",\"stages\":[{\"name\":\" \",\"count\":10},{\"name\":\"B\",\"count\":5},{\"name\":\"C\",\"count\":1}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: stages[0]: \"name\" must be text, such as \"Demo requests\" (got \" \").",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "custom: rejects a count that is not whole, by name",
+      "source": "the refusal names the stage",
+      "args": [
+        "{\"funnel\":\"custom\",\"stages\":[{\"name\":\"A\",\"count\":10},{\"name\":\"Trials\",\"count\":5.5},{\"name\":\"C\",\"count\":1}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: stages[1]: the count for \"Trials\" must be a whole number, 0 or more (got 5.5).",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "custom: rejects a missing count",
+      "source": "every named stage has a count",
+      "args": [
+        "{\"funnel\":\"custom\",\"stages\":[{\"name\":\"A\",\"count\":10},{\"name\":\"B\"},{\"name\":\"C\",\"count\":1}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: stages[1]: \"count\" is missing for \"B\".",
+        "       Every stage you name needs a count.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "custom: rejects a stage larger than the one before",
+      "source": "the shared check, in the stages' names",
+      "args": [
+        "{\"funnel\":\"custom\",\"stages\":[{\"name\":\"Visitors\",\"count\":10},{\"name\":\"Trials\",\"count\":50},{\"name\":\"C\",\"count\":1}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: Trials (50) is more than Visitors (10); each stage must be no larger than the one before it.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "custom: rejects last period of another length",
+      "source": "one count per stage",
+      "args": [
+        "{\"funnel\":\"custom\",\"stages\":[{\"name\":\"Visitors\",\"count\":40000},{\"name\":\"Demo requests\",\"count\":600,\"one\":\"demo request\"},{\"name\":\"Demos held\",\"count\":420,\"one\":\"demo held\"},{\"name\":\"Proposals\",\"count\":120,\"one\":\"proposal\"},{\"name\":\"Customers\",\"count\":30,\"one\":\"customer\"}],\"prior\":{\"counts\":[1,2]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: prior: \"counts\" must list one count per stage (5), in the same order (got [1,2]).",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "custom: rejects targets of another length",
+      "source": "one rate per step",
+      "args": [
+        "{\"funnel\":\"custom\",\"stages\":[{\"name\":\"Visitors\",\"count\":40000},{\"name\":\"Demo requests\",\"count\":600,\"one\":\"demo request\"},{\"name\":\"Demos held\",\"count\":420,\"one\":\"demo held\"},{\"name\":\"Proposals\",\"count\":120,\"one\":\"proposal\"},{\"name\":\"Customers\",\"count\":30,\"one\":\"customer\"}],\"targets\":[0.1]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"targets\" must list one target rate per step (4), as fractions, with null for a step that has none, such as [0.3, null, 0.5] (got [0.1]).",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "custom: rejects a target written as a percentage",
+      "source": "fractions, as for every funnel",
+      "args": [
+        "{\"funnel\":\"custom\",\"stages\":[{\"name\":\"Visitors\",\"count\":40000},{\"name\":\"Demo requests\",\"count\":600,\"one\":\"demo request\"},{\"name\":\"Demos held\",\"count\":420,\"one\":\"demo held\"},{\"name\":\"Proposals\",\"count\":120,\"one\":\"proposal\"},{\"name\":\"Customers\",\"count\":30,\"one\":\"customer\"}],\"targets\":[2,null,null,null]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: targets: the rate for Visitors to Demo requests must be above 0 and up to 1 (got 2).",
+        "       Write 30% as 0.3.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "custom: rejects a field of another funnel",
+      "source": "the revenue field for your own stages",
+      "args": [
+        "{\"funnel\":\"custom\",\"stages\":[{\"name\":\"Visitors\",\"count\":40000},{\"name\":\"Demo requests\",\"count\":600,\"one\":\"demo request\"},{\"name\":\"Demos held\",\"count\":420,\"one\":\"demo held\"},{\"name\":\"Proposals\",\"count\":120,\"one\":\"proposal\"},{\"name\":\"Customers\",\"count\":30,\"one\":\"customer\"}],\"revenuePerWin\":100}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: Unknown field \"revenuePerWin\".",
+        "       For a funnel with your own stages the revenue field is \"revenuePerOutcome\": revenue per one of the last stage.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "custom: rejects stage counts given as fields",
+      "source": "stages are a list",
+      "args": [
+        "{\"funnel\":\"custom\",\"stages\":[{\"name\":\"Visitors\",\"count\":40000},{\"name\":\"Demo requests\",\"count\":600,\"one\":\"demo request\"},{\"name\":\"Demos held\",\"count\":420,\"one\":\"demo held\"},{\"name\":\"Proposals\",\"count\":120,\"one\":\"proposal\"},{\"name\":\"Customers\",\"count\":30,\"one\":\"customer\"}],\"leads\":100}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: Unknown field \"leads\".",
+        "       Allowed with \"funnel\": \"custom\": funnel, period, stages, revenuePerOutcome, margin, currency, prior, targets, targetSource.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "custom: a long name is cut at 40 characters",
+      "source": "names have a limit",
+      "args": [
+        "{\"funnel\":\"custom\",\"stages\":[{\"name\":\"Visitors who read the whole pricing page and the FAQ\",\"count\":1000},{\"name\":\"Trials\",\"count\":100},{\"name\":\"Buyers\",\"count\":5}]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "FUNNEL LEAK FINDER",
+        "══════════════════════════════════════════════════════════",
+        "Baseline: none",
+        "",
+        "STAGES",
+        "  Visitors who read the whole pricing page:     1,000",
+        "  Trials:                                         100",
+        "  Buyers:                                           5",
+        "",
+        "TRANSITIONS",
+        "  Visitors who read the whole pricing page -> Trials   10.0%   no baseline",
+        "  Trials -> Buyers                                      5.0%   no baseline",
+        "",
+        "RESULT: No leak named",
+        "  No leak can be named without a baseline. Raw drop-off cannot name one: each stage's rate has its own scale, and a 10% relative lift at any stage gives the same 10% more buyers. Add last period's counts (\"prior\") or your target rates (\"targets\") to see which stage cost you buyers.",
+        "",
+        "WHAT ONE MORE POINT IS WORTH (this period's counts, every other step as it is)",
+        "  Visitors who read the whole pricing page -> Trials   10.0% to   11.0%  +0.5 buyers  [+10.0% on this rate]",
+        "  Trials -> Buyers                                      5.0% to    6.0%  +1 buyers  [+20.0% on this rate]",
+        "  Visitors who read the whole pricing page +10% (volume)                     +0.5 buyers",
+        "",
+        "WHAT EACH STAGE IS WORTH (at this period's rates)",
+        "  Visitors who read the whole pricing page:    0.50% reach buyers;  1 buyers takes 200 visitors who read the whole pricing page",
+        "  Trials:                                       5.0% reach buyers;  1 buyers takes 20 trials",
+        "",
+        "AAJ'S VIEW",
+        "  - In AAJ's view, what one more point is worth is not a ranking of where to act: a point is worth the most where the rate is lowest, and it is also the largest relative lift there. Here one point at Trials to Buyers is a 20.0% lift on its 5.0%, and at Visitors who read the whole pricing page to Trials a 10.0% lift on its 10.0%. The figures say what a point is worth, not how hard it is to win."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "custom: rejects an unknown field on a stage",
+      "source": "name, count and one only",
+      "args": [
+        "{\"funnel\":\"custom\",\"stages\":[{\"name\":\"A\",\"count\":10,\"rate\":0.5},{\"name\":\"B\",\"count\":5},{\"name\":\"C\",\"count\":1}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: stages[0]: unknown field \"rate\".",
+        "       Allowed: name, count, one.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "custom: rejects a last-period count that is not whole, by name",
+      "source": "prior counts are checked like this period's",
+      "args": [
+        "{\"funnel\":\"custom\",\"stages\":[{\"name\":\"Visitors\",\"count\":1000},{\"name\":\"Trials\",\"count\":100},{\"name\":\"Buyers\",\"count\":5}],\"prior\":{\"counts\":[1000,-1,5]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: prior: the count for \"Trials\" must be a whole number, 0 or more (got -1).",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "custom: rejects targets with no rate",
+      "source": "at least one",
+      "args": [
+        "{\"funnel\":\"custom\",\"stages\":[{\"name\":\"Visitors\",\"count\":1000},{\"name\":\"Trials\",\"count\":100},{\"name\":\"Buyers\",\"count\":5}],\"targets\":[null,null]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"targets\" has no rate.",
+        "       Give a target rate for at least one step, or leave \"targets\" out.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "custom: rejects a count past the limit, by name",
+      "source": "a trillion is the limit",
+      "args": [
+        "{\"funnel\":\"custom\",\"stages\":[{\"name\":\"Impressions\",\"count\":2000000000000},{\"name\":\"Clicks\",\"count\":100},{\"name\":\"Buyers\",\"count\":5}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: stages[0]: the count for \"Impressions\" is too large to read (got 2000000000000).",
+        "       A stage count can be up to 1,000,000,000,000.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
     }
   ],
   "anyLocale": true
