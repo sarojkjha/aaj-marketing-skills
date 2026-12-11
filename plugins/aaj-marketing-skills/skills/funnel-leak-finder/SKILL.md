@@ -22,7 +22,7 @@ metadata:
   card: >-
     Names the stage that cost the most wins against your own baseline, never
     from raw drop-off, and flags changes that may be noise.
-  version: 1.2.0
+  version: 1.3.0
   topic: analytics-budget
   secondary_topics: [sales-pipeline, website-conversion]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -82,13 +82,15 @@ This ranks stages by relative shortfall, not points: a 1-point drop on a 3% rate
 
 **What to do first (AAJ's view).** Fix the named leak before adding top-of-funnel volume: more volume through a stage that is below baseline buys fewer wins per unit of spend. The advice follows the noise check. When the named leak may be noise, the engine says to confirm it next period before spending on a fix, and to start with the shortfall that clears the check when there is one.
 
+**What a point and a stage are worth.** Two more readings need no baseline and rank nothing. One more point at a step, with every other step as it is, is worth the last stage times one point over that step's rate. A point is always worth the most where the rate is lowest, which is the top of the funnel whether or not anything is wrong there, so the engine prints the relative lift a point stands for beside it and never ranks the steps by it. Each stage also gets the share of it that reached the last stage, how many of it one win takes, and, with a revenue figure, what one of it is worth at this period's rates. Never present either as where the leak is: the leak is named only against a baseline.
+
 **How figures are printed.** Two rules hold for every figure. A figure that is not zero never prints as zero, and two rates that differ never print as the same rate: each is shown with as many decimals as that takes (29.99% against 30.00%). A printed 1 takes the singular (1 more win).
 
 ## Workflow
 
 **Step 1 - Gather the counts.** This period, and the baseline period or targets. Same stage definitions, same period length.
 
-**Step 2 - Run the engine.** With no baseline it shows the rates and says plainly that no leak can be named; it computes nothing else.
+**Step 2 - Run the engine.** With no baseline it shows the rates and says plainly that no leak can be named. It still shows what a point and a stage are worth, which need no baseline and name no leak.
 
 **Step 3 - Read the leak and its noise check.** If the leak may be noise, say so and suggest confirming it next period, or acting on the firm shortfall the engine names.
 
@@ -127,7 +129,7 @@ A stage or revenue field from another funnel is rejected, with a hint naming the
 
 A date is `YYYY-MM-DD`, an ISO date-time, or epoch milliseconds. A number too small or too large to be epoch milliseconds (epoch seconds, a date written as `20260703`, microseconds) is rejected with a hint, not read as a wrong date. The engine reports how many contacts fell in each period and how many fell in neither, and it stops when a period has no contacts in it.
 
-`run(config)` returns each transition with its rate, baseline rate, change in points and relative terms, status (leaking, holding, no baseline), wins and revenue lost, rank and noise check; the leak, and the firmest leak when the top one may be noise; top-of-funnel volume against the prior period; the verdict; notes; and AAJ's view, labelled. It rejects unknown fields, non-numbers, counts that are not whole numbers or are past the limit, gaps between stages, a stage larger than the one before it, both baselines at once, a currency that is not text, and rates written as whole percentages.
+`run(config)` returns each transition with its rate, baseline rate, change in points and relative terms, status (leaking, holding, no baseline), wins and revenue lost, rank and noise check, and what one more point there is worth (`point`); each stage with the share that reached the last stage, how many of it one win takes and what one of it is worth; the leak, and the firmest leak when the top one may be noise; top-of-funnel volume against the prior period; the verdict; notes; and AAJ's view, labelled. It rejects unknown fields, non-numbers, counts that are not whole numbers or are past the limit, gaps between stages, a stage larger than the one before it, both baselines at once, a currency that is not text, and rates written as whole percentages.
 
 ## Reference
 

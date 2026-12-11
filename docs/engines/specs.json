@@ -1733,7 +1733,7 @@
       "id": "funnel-leak-finder",
       "slug": "funnel-leak-finder",
       "title": "Funnel Leak Finder",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "phase": "Diagnose",
       "category": "Analytics & Experimentation",
       "decision": "Which funnel stage cost us the most wins, purchases or paid subscribers this period, against last period or our own targets, and is that change real or noise?",
@@ -1777,7 +1777,7 @@
       ],
       "limitations": [
         "No baseline, no leak: without last period's counts or your own target rates the engine shows the stage rates and names nothing, because raw drop-off cannot say where wins were lost.",
-        "Each stage's wins lost holds the other stages at this period's rates, so the figures do not add up to the total change in wins.",
+        "Each stage's wins lost holds the other stages still, so the figures do not add up. What a point or a lead is worth is arithmetic on this period's counts: not a forecast, and not a ranking of where to act.",
         "Counts in one period are not one cohort: wins this quarter partly come from opportunities created earlier, and people who installed an app late in the period have had less time to pay. With a long cycle, compare longer or lagged periods.",
         "The noise check treats each count as an independent trial. Sessions are not people, so for steps that start from sessions it overstates certainty. The 95% level and the 5-count minimum are AAJ's choices."
       ],

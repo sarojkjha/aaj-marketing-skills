@@ -113,6 +113,16 @@
  *   stage's figure holds the others still, so the figures do not add up to
  *   the total change.
  *
+ * WHAT A POINT AND A STAGE ARE WORTH (no baseline needed, nothing ranked)
+ *   One more point at a step, every other step as it is: the last stage times
+ *   one point over the step's rate (a rate above 99% can only rise to 100%).
+ *   It is not a ranking of where to act: a point is always worth the most where
+ *   the rate is lowest, so the relative lift it stands for is printed beside it.
+ *   10% more at the top, at this period's rates, is 10% more at the bottom.
+ *   Each stage, at this period's rates: the share of it that reached the last
+ *   stage, how many of it one of the last stage takes, and, with the revenue
+ *   field, what one of it is worth (revenue x that share).
+ *
  * HOW FIGURES ARE PRINTED
  *   A figure that is not zero never prints as zero, and two rates that differ
  *   never print as the same rate: each is shown with as many decimals as that
@@ -381,16 +391,34 @@ function fmtZ(z) {
 }
 // The currency sign sits against the figure ($18,000); a currency written in letters gets a space (EUR 18,000).
 // Whole units. An amount above zero that would round to 0 is "under $1", by the same rule as every other figure.
+// The value of one unit (one lead, one session): cents under 100, whole units from there. Never 0 for an amount above zero.
+function fmtMoneyEach(v, cur) {
+  var c = (cur == null ? '$' : cur), a = Math.abs(v), sign = c + (/[A-Za-z]$/.test(c) ? ' ' : '');
+  if (a >= 100 || a === 0) return fmtMoney(v, cur);
+  if (Number(a.toFixed(2)) === 0) return 'under ' + sign + '0.01';
+  return (v < 0 ? '-' : '') + sign + a.toFixed(2);
+}
 function fmtMoney(v, cur) {
   var c = (cur == null ? '$' : cur), a = Math.abs(v), sign = c + (/[A-Za-z]$/.test(c) ? ' ' : '');
   if (a > 0 && Math.round(a) === 0) return 'under ' + sign + '1';
   return (v < 0 ? '-' : '') + sign + Math.round(a).toLocaleString('en-US');
 }
 
+// How to read the one-point figures, in AAJ's view, with the two ends of this funnel as the example.
+function pointView(out) {
+  var ts = out.transitions.filter(function (t) { return t.rate > 0 && t.point.lift !== null; });
+  var text = 'In AAJ\'s view, what one more point is worth is not a ranking of where to act: a point is worth the most where the rate is lowest, and it is also the largest relative lift there.';
+  if (ts.length > 1) {
+    var lo = ts.reduce(function (a, b) { return b.rate < a.rate ? b : a; }), hi = ts.reduce(function (a, b) { return b.rate > a.rate ? b : a; });
+    if (lo.rate < hi.rate) text += ' Here one point at ' + lo.fromLabel + ' to ' + lo.toLabel + ' is a ' + fmtRel(lo.point.lift).replace('+', '') + ' lift on its ' + fmtRate(lo.rate) + ', and at ' + hi.fromLabel + ' to ' + hi.toLabel + ' a ' + fmtRel(hi.point.lift).replace('+', '') + ' lift on its ' + fmtRate(hi.rate) + '.';
+  }
+  return text + ' The figures say what a point is worth, not how hard it is to win.';
+}
 function run(cfg) {
   // UNITS here is this funnel's wording, not the b2b names.
   var s = normalise(cfg), F = FUNNELS[s.funnel], UNITS = F.units, revenue = s[F.revenueField];
   var st = s.stages, last = st[st.length - 1];
+  st.forEach(function (x) { x.unit = UNITS[x.key]; x.one = F.ones[x.key]; });
   var out = { inputs: s, funnel: F.key, funnelLabel: F.label, revenueField: F.revenueField, period: s.period, stages: st, outcome: { key: last.key, label: last.label, unit: UNITS[last.key], one: F.ones[last.key], count: last.count },
     baseline: s.prior ? 'prior' : s.targets ? 'targets' : null,
     baselineLabel: s.prior ? (s.prior.period || 'the prior period') : s.targets ? (s.targetSource ? 'your targets (' + s.targetSource + ')' : 'your targets') : null,
@@ -437,8 +465,32 @@ function run(cfg) {
     out.transitions.push(t);
   }
 
+  // What each stage is worth and what one more point at each step is worth. Both are arithmetic on this
+  // period's counts alone, so they need no baseline. Neither is ranked and neither names a leak: a point is
+  // always worth the most where the rate is lowest, which is the top of the funnel whether or not anything
+  // is wrong there. The relative lift a point stands for is given beside it for that reason.
+  st.forEach(function (x) {
+    x.reach = x.count > 0 ? last.count / x.count : null;                       // the share of this stage that reached the last one
+    x.perOutcome = last.count > 0 ? tidy(x.count / last.count) : null;         // how many of this stage one of the last stage takes
+    // A value too small to survive the rounding is kept as it is: one session can be worth a millionth of a cent.
+    var each = revenue !== null && x.count > 0 ? revenue * last.count / x.count : null;
+    x.valueEach = each === null ? null : tidy(each) || each;
+    x.profitEach = s.margin !== null && each !== null ? tidy(each * s.margin) || each * s.margin : null;
+  });
+  out.transitions.forEach(function (t) {
+    var r = t.rate, pts = r <= 0.99 ? 0.01 : 1 - r;   // a rate above 99% can only rise to 100%
+    // Only the last stage can be 0. Then every earlier step gains 0 (the last stage is 0), and the last step,
+    // at 0%, gains its own stage times the point.
+    var gain = r > 0 ? last.count * pts / r : t.fromCount * pts;
+    t.point = { points: tidy(pts), to: Math.min(1, r + pts), lift: r > 0 ? tidy(pts / r) : null, gain: tidy(gain) || gain,
+      revenue: revenue !== null ? tidy(gain * revenue) : null, profit: s.margin !== null ? tidy(gain * revenue * s.margin) : null };
+  });
+  // The same for volume: 10% more at the top, at this period's rates, is 10% more at the bottom.
+  out.volumeLift = { share: 0.1, gain: tidy(last.count * 0.1), revenue: revenue !== null ? tidy(last.count * 0.1 * revenue) : null, profit: s.margin !== null ? tidy(last.count * 0.1 * revenue * s.margin) : null };
+
   if (!out.baseline) {
     out.verdict = { level: 'no-baseline', headline: 'No leak named', text: 'No leak can be named without a baseline. Raw drop-off cannot name one: each stage\'s rate has its own scale, and a 10% relative lift at any stage gives the same 10% more ' + UNITS[last.key] + '. Add last period\'s counts ("prior") or your target rates ("targets") to see which stage cost you ' + UNITS[last.key] + '.' };
+    out.view.push(pointView(out));
     return out;
   }
 
@@ -491,6 +543,7 @@ function run(cfg) {
     else if (firmT) out.view.push('In AAJ\'s view, start with ' + firmT.fromLabel + ' to ' + firmT.toLabel + ', the shortfall that clears the noise check, and confirm ' + named.fromLabel + ' to ' + named.toLabel + ' next period. Fix a confirmed shortfall before adding volume at the top: ' + why);
     else out.view.push('In AAJ\'s view, confirm the named leak next period before spending on a fix: one period of counts cannot yet tell it from chance. If it holds, fix it before adding volume at the top: ' + why);
   }
+  out.view.push(pointView(out));
   out.view.push(s.prior
     ? 'The noise check uses 95% (two-sided) and needs at least ' + MIN_COUNT + ' conversions and ' + MIN_COUNT + ' non-conversions in each period; those cut-offs are AAJ\'s choice.'
     : 'The noise check uses 95% (two-sided) and needs the stage count times the target, and times one minus the target, to be at least ' + MIN_COUNT + ' (NIST 7.2.4); the 95% level is AAJ\'s choice.');
@@ -630,6 +683,26 @@ function render(r) {
   L.push('RESULT: ' + r.verdict.headline);
   L.push('  ' + r.verdict.text);
   if (r.notes.length) { L.push(''); L.push('NOTES'); r.notes.forEach((n) => L.push('  - ' + n)); }
+  // What one more point is worth: not ranked, with the relative lift a point stands for beside it.
+  L.push(''); L.push('WHAT ONE MORE POINT IS WORTH (this period\'s counts, every other step as it is)');
+  r.transitions.forEach((t) => {
+    const p = t.point, name = (t.fromLabel + ' -> ' + t.toLabel).padEnd(nameW);
+    if (!(p.points > 0)) { L.push('  ' + name + ' already at 100%'); return; }
+    const pair = fmtRates(t.rate, p.to);
+    if (p.gain === 0) { L.push('  ' + name + ' ' + pair.rate.padStart(7) + ' to ' + pair.base.padStart(7) + '  +0 ' + unit + ': a later stage converted none'); return; }
+    L.push('  ' + name + ' ' + pair.rate.padStart(7) + ' to ' + pair.base.padStart(7) + '  +' + fmtUnits(p.gain, r.outcome) + (p.revenue !== null ? ', ' + fmtMoney(p.revenue, cur) : '') + (p.profit !== null ? ' (' + fmtMoney(p.profit, cur) + ' profit)' : '') +
+      (p.lift !== null ? '  [' + fmtRel(p.lift) + ' on this rate]' : ''));
+  });
+  L.push('  ' + (r.stages[0].label + ' +10% (volume)').padEnd(nameW) + ' '.repeat(21) + '+' + fmtUnits(r.volumeLift.gain, r.outcome) + (r.volumeLift.revenue !== null ? ', ' + fmtMoney(r.volumeLift.revenue, cur) : '') + (r.volumeLift.profit !== null ? ' (' + fmtMoney(r.volumeLift.profit, cur) + ' profit)' : ''));
+  // What each stage is worth, at this period's rates. Needs at least one in the last stage.
+  if (r.outcome.count > 0) {
+    L.push(''); L.push('WHAT EACH STAGE IS WORTH (at this period\'s rates)');
+    r.stages.slice(0, -1).forEach((s) => {
+      const per = fmtCount(s.perOutcome);
+      L.push('  ' + (s.label + ':').padEnd(labelW) + ' ' + fmtRate(s.reach).padStart(8) + ' reach ' + r.outcome.unit + ';  1 ' + r.outcome.one + ' takes ' + per + ' ' + (per === '1' ? s.one : s.unit) +
+        (s.valueEach !== null ? ';  ' + fmtMoneyEach(s.valueEach, cur) + ' each' + (s.profitEach !== null ? ' (' + fmtMoneyEach(s.profitEach, cur) + ' profit)' : '') : ''));
+    });
+  }
   if (r.view.length) { L.push(''); L.push("AAJ'S VIEW"); r.view.forEach((n) => L.push('  - ' + n)); }
   if (r.baseline) {
     const s = r.baseline === 'prior' ? r.sources.twoProportion : r.sources.oneProportion;
@@ -678,4 +751,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { run, render, normalise, fromContacts, FUNNELS, SOURCES, fmtRate, fmtRates, fmtPts, fmtRel, fmtCount, fmtUnits, fmtZ, fmtMoney, MAX_COUNT, MAX_REVENUE };
+module.exports = { run, render, normalise, fromContacts, FUNNELS, SOURCES, fmtRate, fmtRates, fmtPts, fmtRel, fmtCount, fmtUnits, fmtZ, fmtMoney, fmtMoneyEach, MAX_COUNT, MAX_REVENUE };
