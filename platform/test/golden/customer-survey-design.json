@@ -388,6 +388,49 @@
       "stderr": [
         "completes must be a number, 1 or more (got \"forty\")"
       ]
+    },
+    {
+      "name": "a null item in \"questions\" is refused by name, not a crash",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"confidence\":90,\"columns\":[\"Plan\"],\"rows\":[[\"Pro\"],[\"Pro\"],[\"Free\"],[\"free trial\"],[\"\"],[\"Pro\"]],\"questions\":[null]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"questions[1]\" must be an object {...} (got null).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "an item of \"columns\" given as an object is refused by name",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "readout",
+        "{\"columns\":[{\"a\":1},\"How satisfied are you?\",\"How likely are you to recommend us?\"],\"rows\":[[\"Weekly\",\"4\",\"9\"],[\"Weekly\",\"4\",\"9\"],[\"Weekly\",\"4\",\"9\"],[\"Weekly\",\"4\",\"9\"],[\"Weekly\",\"4\",\"9\"],[\"Weekly\",\"4\",\"9\"],[\"Weekly\",\"4\",\"9\"],[\"Weekly\",\"4\",\"9\"],[\"Weekly\",\"4\",\"9\"],[\"Weekly\",\"4\",\"9\"],[\"Monthly\",\"5\",\"10\"],[\"Monthly\",\"5\",\"10\"],[\"Monthly\",\"5\",\"10\"],[\"Monthly\",\"5\",\"10\"],[\"Monthly\",\"5\",\"10\"],[\"Monthly\",\"5\",\"10\"],[\"Never\",\"2\",\"3\"],[\"Never\",\"2\",\"3\"],[\"Never\",\"2\",\"3\"],[\"Never\",\"2\",\"3\"]]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"columns[1]\" must be text (got an object).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"population\" given as an object is refused by name",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"marginOfError\":5,\"confidence\":95,\"population\":{\"a\":1},\"responseRate\":20}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"population\" must be a number (got an object).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

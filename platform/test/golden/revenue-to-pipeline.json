@@ -397,6 +397,20 @@
         "",
         "Run --help for the schema, or --demo for a worked example."
       ]
+    },
+    {
+      "name": "\"period\" given as an object is refused by name",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"target\":480000,\"dealSize\":24000,\"periodMonths\":4,\"rates\":{\"mqlsToSqls\":0.25,\"sqlsToOpps\":0.5,\"oppsToWins\":0.25},\"currency\":\"€\",\"period\":{\"a\":1}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"period\" must be text (got an object).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

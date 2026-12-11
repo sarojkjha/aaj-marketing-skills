@@ -81,6 +81,20 @@
         "",
         "Run --help for the schema, or --demo for a worked example."
       ]
+    },
+    {
+      "name": "an item of \"fit.channelSpecialism\" given as an object is refused by name",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"compare\":{\"horizonMonths\":12,\"ownHourly\":150,\"toolsMonthly\":400,\"inHouse\":{\"salary\":180000,\"loadPct\":30,\"recruitPct\":20,\"searchMonths\":2,\"rampMonths\":3,\"mgmtHoursPerWeek\":2},\"fractional\":{\"retainer\":10000,\"executionMonthly\":3000,\"rampMonths\":1,\"mgmtHoursPerWeek\":2,\"noticeMonths\":1},\"agency\":{\"retainer\":12000,\"setupFee\":5000,\"rampMonths\":2,\"mgmtHoursPerWeek\":4,\"minTermMonths\":6}},\"fit\":{\"leadershipHoursPerWeek\":10,\"executionHoursPerWeek\":25,\"executionInHouse\":false,\"channelSpecialism\":[{\"a\":1}],\"founderHoursPerWeek\":3,\"monthsToDecide\":12}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"fit.channelSpecialism[1]\" must be text (got an object).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

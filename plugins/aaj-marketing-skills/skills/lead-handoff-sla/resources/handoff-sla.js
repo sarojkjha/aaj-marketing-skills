@@ -651,6 +651,7 @@ function main() {
   if (arg && arg !== '--demo') {
     try { cfg = JSON.parse(arg); }
     catch (e) { console.error('error: Invalid JSON. Run --help for the schema.\n       ' + e.message); process.exit(1); }
+    strictShapes(cfg, shapeRules());
   } else {
     cfg = DEMO;
     if (!asJson) console.log('(demo: Example Co., fictional - 54 leads over four weeks; SLA settings are example inputs, not benchmarks)');
@@ -665,6 +666,64 @@ function main() {
     console.error('\nRun --help for the schema, or --demo for a worked example.');
     process.exit(1);
   }
+}
+
+// Strict shapes (AAJ engine audit, Dec 11, 2026). Before the engine reads its input, the input must be
+// an object, and every list, object, number and piece of text named in shapeRules() is checked: a list
+// is a list, an item in a list is never null, an object is never a list, and text is text. Anything else
+// is refused by name, never crashed on or printed as [object Object]. A field left out, null or ""
+// keeps its documented meaning: it is read as left out. "list[]" is each item of a list, counted
+// from 1 in a refusal; "*" is each key of an object. An engine that reports its own errors passes fail.
+function shapeRules() {
+  return [
+    ['leads[]', 'object'],
+    ['leads[].id', 'text'],
+    ['leads[].reason', 'text']
+  ];
+}
+function strictShapes(cfg, rules, fail) {
+  var WANT = { list: 'a list [...]', object: 'an object {...}', text: 'text', number: 'a number' };
+  function got(v) { return v === null ? 'null' : Array.isArray(v) ? 'a list' : typeof v === 'object' ? 'an object' : typeof v === 'string' ? 'text' : typeof v === 'number' ? 'a number' : String(v); }
+  function fits(v, kind) {
+    if (kind === 'list') return Array.isArray(v);
+    if (kind === 'object') return v !== null && typeof v === 'object' && !Array.isArray(v);
+    if (kind === 'number') return typeof v === 'number' && isFinite(v);
+    return typeof v === 'string';
+  }
+  function refuse(at, kind, v) {
+    var msg = 'error: ' + (at ? '"' + at + '"' : 'The input') + ' must be ' + WANT[kind] + ' (got ' + got(v) + ').\n\nRun --help for the input shape.';
+    if (fail) fail(msg);
+    console.error(msg);
+    process.exit(1);
+  }
+  if (!fits(cfg, 'object')) refuse('', 'object', cfg);
+  rules.forEach(function (r) {
+    var parts = r[0].split('.'), kind = r[1];
+    (function walk(o, i, where) {
+      var m = parts[i].match(/^(.*?)((?:\[\])*)$/), key = m[1], depth = m[2].length / 2, last = i === parts.length - 1;
+      (key === '*' ? Object.keys(o) : [key]).forEach(function (k) {
+        var v = o[k];
+        if (!depth) {
+          // left out, null or "": the engine reads it as left out
+          if (v == null || v === '') { if (last && Object.prototype.hasOwnProperty.call(o, k)) delete o[k]; return; }
+          if (!last) { if (fits(v, 'object')) walk(v, i + 1, where + k + '.'); return; }
+          if (!fits(v, kind)) refuse(where + k, kind, v);
+          return;
+        }
+        (function items(list, d, at) {
+          if (!Array.isArray(list)) return;
+          list.forEach(function (x, j) {
+            var item = at + '[' + (j + 1) + ']';
+            if (d > 1) { if (Array.isArray(x)) items(x, d - 1, item); else refuse(item, 'list', x); return; }
+            if (last) { if (!fits(x, kind)) refuse(item, kind, x); }
+            else if (fits(x, 'object')) walk(x, i + 1, item + '.');
+            else refuse(item, 'object', x);
+          });
+        })(v, depth, where + k);
+      });
+    })(cfg, 0, '');
+  });
+  return cfg;
 }
 
 if (require.main === module) main();

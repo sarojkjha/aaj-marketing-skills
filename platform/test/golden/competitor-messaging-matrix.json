@@ -92,6 +92,34 @@
         "  Reads what the pages say, by word lists you can inspect. It does not judge whether a claim is true or wise; claims-and-proof-check does the first, you do the second."
       ],
       "stderr": []
+    },
+    {
+      "name": "a null item in \"competitors\" is refused by name, not a crash",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"today\":\"2026-10-11\",\"us\":{\"name\":\"Fieldnote\",\"headline\":\"Inspection reports written before you leave the site\",\"subhead\":\"Photos, findings and a branded PDF in one pass\",\"ctas\":[\"Start free\"]},\"competitors\":[null,{\"name\":\"SiteSync\",\"url\":\"sitesync.example\",\"checked\":\"2026-06-01\",\"headline\":\"The field service platform teams love\",\"subhead\":\"All-in-one scheduling and reporting for growing teams\",\"ctas\":[\"Start free trial\"]}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"competitors[1]\" must be an object {...} (got null).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"us.headline\" given as an object is refused by name",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"today\":\"2026-10-11\",\"us\":{\"name\":\"Fieldnote\",\"headline\":{\"a\":1},\"subhead\":\"Photos, findings and a branded PDF in one pass\",\"ctas\":[\"Start free\"]},\"competitors\":[{\"name\":\"Crewline\",\"url\":\"crewline.example\",\"checked\":\"2026-10-01\",\"headline\":\"The all-in-one platform for field service teams\",\"subhead\":\"Schedule, dispatch and invoice from one place\",\"ctas\":[\"Book a demo\"]},{\"name\":\"SiteSync\",\"url\":\"sitesync.example\",\"checked\":\"2026-06-01\",\"headline\":\"The field service platform teams love\",\"subhead\":\"All-in-one scheduling and reporting for growing teams\",\"ctas\":[\"Start free trial\"]}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"us.headline\" must be text (got an object).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

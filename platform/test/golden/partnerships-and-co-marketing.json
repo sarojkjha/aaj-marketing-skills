@@ -133,6 +133,34 @@
         "\"overlap\" must be a score from 0 to 3 (got -5).",
         "Run --help for the input shape."
       ]
+    },
+    {
+      "name": "\"input.goal\" given as an object is refused by name",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"check\":\"scorePartner\",\"input\":{\"name\":\"Ledger Academy\",\"goal\":{\"a\":1},\"overlap\":3,\"complementary\":3,\"reach\":2,\"ease\":2,\"namedContact\":\"Head of partnerships\",\"wellKnown\":false,\"unknowns\":[\"list size\"]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"input.goal\" must be text (got an object).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "an item of \"input.unknowns\" given as an object is refused by name",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"check\":\"scorePartner\",\"input\":{\"name\":\"Ledger Academy\",\"goal\":\"We want 40 qualified leads from Ledger Academy within one quarter\",\"overlap\":3,\"complementary\":3,\"reach\":2,\"ease\":2,\"namedContact\":\"Head of partnerships\",\"wellKnown\":false,\"unknowns\":[{\"a\":1}]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"input.unknowns[1]\" must be text (got an object).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

@@ -20,7 +20,7 @@ metadata:
   difficulty: Starter
   card: >-
     Reads rival homepages side by side and says which claims are crowded, which are open, and whether your headline blends in.
-  version: 1.0.0
+  version: 1.0.1
   topic: strategy-positioning
   secondary_topics: [content-seo, sales-pipeline, website-conversion]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]

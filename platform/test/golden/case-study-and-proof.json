@@ -96,6 +96,20 @@
         "",
         "Run --help for the schema, or --demo for a worked example."
       ]
+    },
+    {
+      "name": "\"study.metric\" given as an object is refused by name",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"study\":{\"customer\":\"Northwind Logistics\",\"descriptor\":\"a 40-person freight broker in the Midwest\",\"problem\":\"quotes took three days, so buyers went elsewhere\",\"beforeValue\":72,\"afterValue\":4,\"metric\":{\"a\":1},\"periodMonths\":6,\"otherChanges\":[\"hired two ops staff\"],\"quote\":{\"text\":\"We quote the same afternoon now, and we win more of them.\",\"name\":\"Dana Ruiz\",\"role\":\"COO\"},\"verifiable\":\"reference-call\"},\"consent\":{\"written\":true,\"approver\":{\"name\":\"Dana Ruiz\",\"role\":\"COO\"},\"dated\":\"2026-03-04\",\"covers\":[\"name\",\"logo\",\"numbers\",\"quote\"],\"reviewMonths\":12,\"uses\":[\"name\",\"numbers\",\"quote\"]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"study.metric\" must be text (got an object).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

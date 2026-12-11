@@ -378,6 +378,108 @@
         "",
         "Run --help for usage, or --demo for a worked example."
       ]
+    },
+    {
+      "name": "a null item in \"stages\" is refused by name, not a crash",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "score",
+        "{\"loopType\":\"viral\",\"stages\":[null,{\"name\":\"invite opened\",\"rate\":0.5},{\"name\":\"signs up\",\"rate\":0.3}],\"branches\":4,\"paidCac\":80}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"stages[1]\" must be an object {...} (got null).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"paidCac\" given as an object is refused by name",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "score",
+        "{\"loopType\":\"viral\",\"stages\":[{\"name\":\"user invites\",\"rate\":0.4},{\"name\":\"invite opened\",\"rate\":0.5},{\"name\":\"signs up\",\"rate\":0.3}],\"branches\":4,\"paidCac\":{\"a\":1}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"paidCac\" must be a number (got an object).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"stages\" given as text is refused by name",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "score",
+        "{\"loopType\":\"viral\",\"stages\":\"x\",\"branches\":4,\"paidCac\":80}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"stages\" must be a list [...] (got text).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"stages[].name\" given as an object is refused by name",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "score",
+        "{\"loopType\":\"viral\",\"stages\":[{\"name\":{\"a\":1},\"rate\":0.4},{\"name\":\"invite opened\",\"rate\":0.5},{\"name\":\"signs up\",\"rate\":0.3}],\"branches\":4,\"paidCac\":80}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"stages[1].name\" must be text (got an object).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"paidCac\" given as empty text is read as left out, not a crash",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "score",
+        "{\"loopType\":\"viral\",\"stages\":[{\"name\":\"user invites\",\"rate\":0.4},{\"name\":\"invite opened\",\"rate\":0.5},{\"name\":\"signs up\",\"rate\":0.3}],\"branches\":4,\"paidCac\":\"\"}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "MARKETING LOOP: SCORE",
+        "══════════════════════════════════════════════════════════",
+        "",
+        "Loop type   Viral / referral: users invite users; k = invites × accept-rate",
+        "",
+        "LOOP FACTOR k = 0.240",
+        "VERDICT       CONTRIBUTING",
+        "",
+        "  k in [0.2, 0.5): a real assist. The loop meaningfully lowers effective CAC but won't carry growth alone. Worth improving; don't rely on it.",
+        "",
+        "THE LOOP",
+        "  stage                       rate",
+        "  user invites               40.0%",
+        "  invite opened              50.0%",
+        "  signs up                   30.0%  ← throttle",
+        "  × output per turn              4",
+        "  ────────────────────────────────",
+        "  = loop factor k            0.240",
+        "",
+        "WHAT k BUYS YOU",
+        "  Amplification    1.32×   every seeded user ultimately yields 1.32 users",
+        "",
+        "WHERE TO PUSH",
+        "  The throttle is \"signs up\" at 30.0%. Because k is the product",
+        "  of every stage rate, the lowest rate caps the whole loop: a 10-point gain",
+        "  there lifts k more than a 10-point gain anywhere else. Fix the throttle first.",
+        "",
+        "WHAT THIS MEANS",
+        "  A genuine assist, not an engine. Bank the lower effective CAC, but plan",
+        "  growth around paid and treat the loop as leverage on it, not a substitute."
+      ],
+      "stderr": []
     }
   ]
 }

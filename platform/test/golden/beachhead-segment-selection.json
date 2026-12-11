@@ -527,6 +527,34 @@
         "",
         "Run --help for the schema and the rubric, or --demo for a worked example."
       ]
+    },
+    {
+      "name": "a null item in \"segments\" is refused by name, not a crash",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"segments\":[null,{\"name\":\"B\",\"scores\":{\"pain\":3,\"reach\":3,\"budget\":3,\"competition\":3,\"proof\":2}}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"segments[1]\" must be an object {...} (got null).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"segments[].name\" given as an object is refused by name",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"segments\":[{\"name\":{\"a\":1},\"scores\":{\"pain\":5,\"reach\":4,\"budget\":4,\"competition\":4,\"proof\":4},\"evidence\":{\"pain\":\"x\",\"reach\":\"x\",\"budget\":\"x\",\"competition\":\"x\",\"proof\":\"x\"}},{\"name\":\"B\",\"scores\":{\"pain\":3,\"reach\":3,\"budget\":3,\"competition\":3,\"proof\":2}}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"segments[1].name\" must be text (got an object).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

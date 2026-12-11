@@ -263,6 +263,20 @@
         "Generated with AAJ’s free Positioning Statement Generator: https://aajconsult.com/tools/positioning-statement-generator?product=Example+Co.&customer=finance+leads+at+Series+A+SaaS+companies&need=who+close+the+books+by+hand&category=month-end+close+tool&benefit=cuts+the+monthly+close&alt=spreadsheets&diff=reads+the+ledger+directly&aud=customer"
       ],
       "stderr": []
+    },
+    {
+      "name": "\"alt\" given as an object is refused by name",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"product\":\"Fieldnote\",\"customer\":\"US home-inspection firms with 1-10 inspectors\",\"need\":\"who spend an evening typing up every inspection\",\"category\":\"reporting app for home inspectors\",\"benefit\":\"finishes the report before leaving the site\",\"alt\":{\"a\":1},\"diff\":\"drafts the report from photos and tapped findings on site\",\"proof\":\"1,200 inspectors cut report time from 70 to 12 minutes\",\"aud\":\"investor\"}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"alt\" must be text (got an object).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

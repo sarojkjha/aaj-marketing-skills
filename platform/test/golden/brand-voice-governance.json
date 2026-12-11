@@ -368,6 +368,21 @@
         "",
         "Run --help for usage, or --demo for a worked example."
       ]
+    },
+    {
+      "name": "\"brand\" given as an object is refused by name",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "check",
+        "{\"brand\":{\"a\":1},\"content\":\"Northwind shows you which accounts are about to churn.\\n\\nWe leverage robust synergy to deliver a seamless experience. It is really very easy.\\n\\nConnect your billing data and see the first report in ten minutes.\",\"profile\":{\"avoid\":[\"synergy\",\"leverage\",\"robust\"],\"prefer\":[\"plain\",\"concrete\"],\"maxGrade\":9}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"brand\" must be text (got an object).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

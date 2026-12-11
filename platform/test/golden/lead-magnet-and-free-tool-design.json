@@ -75,6 +75,48 @@
         "",
         "Run --help for the schema, or --demo for a worked example."
       ]
+    },
+    {
+      "name": "a null item in \"results.magnets\" is refused by name, not a crash",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"ideas\":[{\"name\":\"Churn & NRR calculator\",\"kind\":\"tool\",\"problem\":\"Founders cannot tell whether their retention is good\",\"minutesToValue\":5,\"reusable\":true,\"icpOnly\":true,\"qualifyingInputs\":true,\"nextStep\":\"Retention audit call\",\"gated\":false,\"buildHours\":30},{\"name\":\"State of SaaS marketing report\",\"kind\":\"report\",\"problem\":\"Marketers want to know what peers spend\",\"minutesToValue\":45,\"reusable\":false,\"icpOnly\":false,\"qualifyingInputs\":false,\"nextStep\":\"\",\"gated\":true,\"buildHours\":80}],\"results\":{\"targetCostPerQualified\":60,\"magnets\":[null]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"results.magnets[1]\" must be an object {...} (got null).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"ideas\" given as text is refused by name",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"ideas\":\"x\",\"results\":{\"targetCostPerQualified\":60,\"magnets\":[{\"name\":\"Churn & NRR calculator\",\"visitors\":1400,\"starts\":610,\"completions\":480,\"emails\":130,\"qualified\":61,\"meetings\":7,\"cost\":2400}]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"ideas\" must be a list [...] (got text).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"ideas[].name\" given as an object is refused by name",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"ideas\":[{\"name\":{\"a\":1},\"kind\":\"tool\",\"problem\":\"Founders cannot tell whether their retention is good\",\"minutesToValue\":5,\"reusable\":true,\"icpOnly\":true,\"qualifyingInputs\":true,\"nextStep\":\"Retention audit call\",\"gated\":false,\"buildHours\":30},{\"name\":\"State of SaaS marketing report\",\"kind\":\"report\",\"problem\":\"Marketers want to know what peers spend\",\"minutesToValue\":45,\"reusable\":false,\"icpOnly\":false,\"qualifyingInputs\":false,\"nextStep\":\"\",\"gated\":true,\"buildHours\":80}],\"results\":{\"targetCostPerQualified\":60,\"magnets\":[{\"name\":\"Churn & NRR calculator\",\"visitors\":1400,\"starts\":610,\"completions\":480,\"emails\":130,\"qualified\":61,\"meetings\":7,\"cost\":2400}]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"ideas[1].name\" must be text (got an object).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

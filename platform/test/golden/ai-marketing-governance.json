@@ -90,6 +90,20 @@
         "Unrecognised field in input: \"organization\". Expected: url, organisation, repeatedBy, title, date, isAnnual, edition, sample, organisationDomain, aggregator, organisationDefunct, openedByAHuman, claim.",
         "Run --help for the input shape."
       ]
+    },
+    {
+      "name": "\"input.organisationDomain\" given as an object is refused by name",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"check\":\"checkCitation\",\"input\":{\"claim\":\"Marketing budgets averaged 7.7% of company revenue\",\"organisation\":\"Gartner\",\"organisationDomain\":{\"a\":1},\"title\":\"The 2025 Gartner CMO Spend Survey\",\"date\":\"2025-05-12\",\"isAnnual\":true,\"edition\":\"2025\",\"sample\":{\"n\":402,\"of\":\"CMOs in North America and Europe\",\"when\":\"February-March 2025\"},\"url\":\"https://www.gartner.com/en/marketing/research/annual-cmo-spend-survey-research\",\"openedByAHuman\":true}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"input.organisationDomain\" must be text (got an object).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

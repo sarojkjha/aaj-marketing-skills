@@ -68,6 +68,48 @@
         "",
         "Run --help for the schema, or --demo for a worked example."
       ]
+    },
+    {
+      "name": "a null item in \"interviews[].notes\" is refused by name, not a crash",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"question\":\"Why do small contractors lose jobs?\",\"interviews\":[{\"id\":\"I-01\",\"segment\":\"owner-operator\",\"notes\":[null,{\"theme\":\"late invoices\",\"severity\":2}]},{\"id\":\"I-02\",\"segment\":\"owner-operator\",\"notes\":[{\"theme\":\"double booking\",\"severity\":3,\"wouldPay\":true}]},{\"id\":\"I-03\",\"segment\":\"small crew\",\"notes\":[{\"theme\":\"late invoices\",\"severity\":2},{\"theme\":\"quote follow-up\",\"severity\":3,\"wouldPay\":true}]},{\"id\":\"I-04\",\"segment\":\"small crew\",\"notes\":[{\"theme\":\"Double booking \",\"severity\":2}]},{\"id\":\"I-05\",\"segment\":\"owner-operator\",\"notes\":[{\"theme\":\"late invoices\",\"severity\":1}]}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"interviews[1].notes[1]\" must be an object {...} (got null).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"interviews\" given as text is refused by name",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"question\":\"Why do small contractors lose jobs?\",\"interviews\":\"x\"}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"interviews\" must be a list [...] (got text).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"question\" given as an object is refused by name",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"question\":{\"a\":1},\"interviews\":[{\"id\":\"I-01\",\"segment\":\"owner-operator\",\"notes\":[{\"theme\":\"double booking\",\"severity\":3,\"quote\":\"Lost a job last month because two crews showed up.\",\"workaround\":\"whiteboard photo on WhatsApp\",\"wouldPay\":true},{\"theme\":\"late invoices\",\"severity\":2}]},{\"id\":\"I-02\",\"segment\":\"owner-operator\",\"notes\":[{\"theme\":\"double booking\",\"severity\":3,\"wouldPay\":true}]},{\"id\":\"I-03\",\"segment\":\"small crew\",\"notes\":[{\"theme\":\"late invoices\",\"severity\":2},{\"theme\":\"quote follow-up\",\"severity\":3,\"wouldPay\":true}]},{\"id\":\"I-04\",\"segment\":\"small crew\",\"notes\":[{\"theme\":\"Double booking \",\"severity\":2}]},{\"id\":\"I-05\",\"segment\":\"owner-operator\",\"notes\":[{\"theme\":\"late invoices\",\"severity\":1}]}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"question\" must be text (got an object).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }
