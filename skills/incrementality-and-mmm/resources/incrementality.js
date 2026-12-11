@@ -50,8 +50,6 @@ const DEFAULTS = {
 const num = v => (typeof v === "number" ? v : parseFloat(v));
 
 /** Abramowitz & Stegun 7.1.26 — plenty accurate for p-values. */
-// Days print in full with thousands separators, never in e-notation (a tiny --mde needs astronomically many).
-const fmtDays = (d) => Math.round(d).toLocaleString('en-US');
 function erf(x) {
   const s = x < 0 ? -1 : 1; x = Math.abs(x);
   const p = 0.3275911, t = 1 / (1 + p * x);
@@ -138,6 +136,8 @@ function readout(o) {
 }
 
 const pct = (n, d = 2) => (n * 100).toFixed(d) + "%";
+// Days print in full with thousands separators, never in e-notation (a tiny --mde needs astronomically many).
+const fmtDays = (d) => Math.round(d).toLocaleString('en-US');
 const money = n => (n < 0 ? "-$" : "$") + Math.abs(Math.round(n)).toLocaleString("en-US");
 const int = n => Math.round(n).toLocaleString("en-US");
 
