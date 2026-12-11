@@ -224,6 +224,20 @@
         "}"
       ],
       "stderr": []
+    },
+    {
+      "name": "\"period\" given as an object is refused by name",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"period\":{\"a\":1},\"spend\":120000,\"sessions\":90000,\"leads\":2600,\"mqls\":900,\"sqls\":320,\"opps\":140,\"wins\":34,\"newRevenue\":510000,\"pipelineCreated\":1300000,\"target\":600000,\"prior\":{\"period\":\"Q1 2026\",\"spend\":110000,\"sessions\":82000,\"leads\":2300,\"mqls\":820,\"sqls\":300,\"opps\":120,\"wins\":30,\"newRevenue\":450000,\"pipelineCreated\":1100000,\"target\":550000}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"period\" must be text (got an object).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

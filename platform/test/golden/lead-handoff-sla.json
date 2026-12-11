@@ -111,6 +111,34 @@
         "Rules: rates on fewer than 30 leads are directional (AAJ's rule of thumb); ranges are 90% Wilson intervals; times are calendar hours."
       ],
       "stderr": []
+    },
+    {
+      "name": "a null item in \"leads\" is refused by name, not a crash",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"model\":{\"mqlThreshold\":50,\"fit\":[{\"name\":\"Company size 50-500\",\"points\":15},{\"name\":\"Target industry\",\"points\":15},{\"name\":\"Uses a CRM\",\"points\":10}],\"behavior\":[{\"name\":\"Demo request\",\"points\":30},{\"name\":\"Pricing page visit\",\"points\":10}]},\"sla\":{\"responseHours\":4,\"acceptWindowHours\":48,\"promisedMqlsPerWeek\":2},\"asOf\":\"2026-10-05 09:00\",\"period\":{\"start\":\"2026-09-07\",\"end\":\"2026-10-05\"},\"leads\":[null,{\"id\":\"L-02\",\"createdAt\":\"2026-09-09 10:00\",\"fit\":40,\"behavior\":30,\"mqlAt\":\"2026-09-09 10:05\",\"firstTouchAt\":\"2026-09-09 11:00\",\"outcome\":\"converted\",\"decidedAt\":\"2026-09-10 09:00\"},{\"id\":\"L-03\",\"createdAt\":\"2026-09-15 14:00\",\"fit\":25,\"behavior\":30,\"mqlAt\":\"2026-09-15 14:10\",\"firstTouchAt\":\"2026-09-15 16:00\",\"outcome\":\"accepted\",\"decidedAt\":\"2026-09-16 10:00\"},{\"id\":\"L-04\",\"createdAt\":\"2026-09-22 09:00\",\"fit\":20,\"behavior\":30,\"mqlAt\":\"2026-09-22 09:30\",\"outcome\":\"open\"},{\"id\":\"L-05\",\"createdAt\":\"2026-09-29 13:00\",\"fit\":10,\"behavior\":10,\"outcome\":\"open\"}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"leads[1]\" must be an object {...} (got null).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"leads[].id\" given as an object is refused by name",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"model\":{\"mqlThreshold\":50,\"fit\":[{\"name\":\"Company size 50-500\",\"points\":15},{\"name\":\"Target industry\",\"points\":15},{\"name\":\"Uses a CRM\",\"points\":10}],\"behavior\":[{\"name\":\"Demo request\",\"points\":30},{\"name\":\"Pricing page visit\",\"points\":10}]},\"sla\":{\"responseHours\":4,\"acceptWindowHours\":48,\"promisedMqlsPerWeek\":2},\"asOf\":\"2026-10-05 09:00\",\"period\":{\"start\":\"2026-09-07\",\"end\":\"2026-10-05\"},\"leads\":[{\"id\":{\"a\":1},\"createdAt\":\"2026-09-07 22:00\",\"fit\":30,\"behavior\":20,\"mqlAt\":\"2026-09-07 22:40\",\"firstTouchAt\":\"2026-09-08 09:40\",\"outcome\":\"rejected\",\"decidedAt\":\"2026-09-11 07:40\",\"reason\":\"No budget\"},{\"id\":\"L-02\",\"createdAt\":\"2026-09-09 10:00\",\"fit\":40,\"behavior\":30,\"mqlAt\":\"2026-09-09 10:05\",\"firstTouchAt\":\"2026-09-09 11:00\",\"outcome\":\"converted\",\"decidedAt\":\"2026-09-10 09:00\"},{\"id\":\"L-03\",\"createdAt\":\"2026-09-15 14:00\",\"fit\":25,\"behavior\":30,\"mqlAt\":\"2026-09-15 14:10\",\"firstTouchAt\":\"2026-09-15 16:00\",\"outcome\":\"accepted\",\"decidedAt\":\"2026-09-16 10:00\"},{\"id\":\"L-04\",\"createdAt\":\"2026-09-22 09:00\",\"fit\":20,\"behavior\":30,\"mqlAt\":\"2026-09-22 09:30\",\"outcome\":\"open\"},{\"id\":\"L-05\",\"createdAt\":\"2026-09-29 13:00\",\"fit\":10,\"behavior\":10,\"outcome\":\"open\"}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"leads[1].id\" must be text (got an object).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

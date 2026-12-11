@@ -75,6 +75,48 @@
         "",
         "Run --help for the schema, or --demo for a worked example."
       ]
+    },
+    {
+      "name": "a null item in \"results.creators\" is refused by name, not a crash",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"shortlist\":[{\"name\":\"Creator A\",\"platform\":\"YouTube\",\"followers\":180000,\"avgViews\":42000,\"avgEngagements\":1900,\"audienceMatchShare\":0.35,\"audienceMatchSource\":\"creator's analytics screenshot, Sep 2026\",\"recentPosts\":20,\"sponsoredPosts\":6,\"disclosesSponsorships\":true,\"fee\":4000},{\"name\":\"Creator B\",\"platform\":\"LinkedIn\",\"followers\":25000,\"avgViews\":9000,\"avgEngagements\":600,\"audienceMatchShare\":0.7,\"audienceMatchSource\":\"creator's analytics screenshot, Sep 2026\",\"recentPosts\":20,\"sponsoredPosts\":2,\"disclosesSponsorships\":\"unknown\",\"fee\":1500}],\"contract\":{\"deliverables\":true,\"disclosure\":true,\"approval\":true,\"usageRights\":false,\"exclusivity\":false,\"tracking\":true,\"payment\":true,\"underperformance\":false},\"results\":{\"targetCpa\":250,\"creators\":[null,{\"name\":\"Creator B\",\"fee\":1500,\"trackedConversions\":7,\"surveyMentions\":2}]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"results.creators[1]\" must be an object {...} (got null).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"shortlist\" given as text is refused by name",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"shortlist\":\"x\",\"contract\":{\"deliverables\":true,\"disclosure\":true,\"approval\":true,\"usageRights\":false,\"exclusivity\":false,\"tracking\":true,\"payment\":true,\"underperformance\":false},\"results\":{\"targetCpa\":250,\"creators\":[{\"name\":\"Creator A\",\"fee\":4000,\"trackedConversions\":11,\"surveyMentions\":6},{\"name\":\"Creator B\",\"fee\":1500,\"trackedConversions\":7,\"surveyMentions\":2}]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"shortlist\" must be a list [...] (got text).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"shortlist[].name\" given as an object is refused by name",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"shortlist\":[{\"name\":{\"a\":1},\"platform\":\"YouTube\",\"followers\":180000,\"avgViews\":42000,\"avgEngagements\":1900,\"audienceMatchShare\":0.35,\"audienceMatchSource\":\"creator's analytics screenshot, Sep 2026\",\"recentPosts\":20,\"sponsoredPosts\":6,\"disclosesSponsorships\":true,\"fee\":4000},{\"name\":\"Creator B\",\"platform\":\"LinkedIn\",\"followers\":25000,\"avgViews\":9000,\"avgEngagements\":600,\"audienceMatchShare\":0.7,\"audienceMatchSource\":\"creator's analytics screenshot, Sep 2026\",\"recentPosts\":20,\"sponsoredPosts\":2,\"disclosesSponsorships\":\"unknown\",\"fee\":1500}],\"contract\":{\"deliverables\":true,\"disclosure\":true,\"approval\":true,\"usageRights\":false,\"exclusivity\":false,\"tracking\":true,\"payment\":true,\"underperformance\":false},\"results\":{\"targetCpa\":250,\"creators\":[{\"name\":\"Creator A\",\"fee\":4000,\"trackedConversions\":11,\"surveyMentions\":6},{\"name\":\"Creator B\",\"fee\":1500,\"trackedConversions\":7,\"surveyMentions\":2}]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"shortlist[1].name\" must be text (got an object).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

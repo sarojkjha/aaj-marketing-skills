@@ -95,6 +95,20 @@
         "\"ideaCount\" must be a whole number, 1 or more (got \"two\").",
         "Run --help for the input shape."
       ]
+    },
+    {
+      "name": "\"input.text\" given as an object is refused by name",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"check\":\"checkPost\",\"input\":{\"text\":{\"a\":1},\"firstLineCarriesThePoint\":true,\"ideaCount\":1,\"figures\":[{\"value\":\"three deals\",\"source\":\"our CRM, Q3 2026\"}]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"input.text\" must be text (got an object).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

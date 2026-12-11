@@ -87,6 +87,34 @@
         "",
         "Run --help for the schema, or --demo for a worked example."
       ]
+    },
+    {
+      "name": "a null item in \"read.variants\" is refused by name, not a crash",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"metric\":\"cpi\",\"plan\":{\"baselineRate\":0.002,\"minDetectableLift\":0.3,\"variants\":3,\"dailyUnitsPerVariant\":20000,\"maxDays\":28},\"read\":{\"variants\":[null,{\"name\":\"Customer quote\",\"change\":\"headline is a customer quote\",\"impressions\":61000,\"clicks\":610,\"conversions\":152,\"spend\":1830},{\"name\":\"Before/after\",\"change\":\"before/after visual\",\"impressions\":59000,\"clicks\":500,\"conversions\":121,\"spend\":1770}],\"plannedUnitsPerVariant\":60000}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"read.variants[1]\" must be an object {...} (got null).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"read.variants[].name\" given as an object is refused by name",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"metric\":\"cpi\",\"plan\":{\"baselineRate\":0.002,\"minDetectableLift\":0.3,\"variants\":3,\"dailyUnitsPerVariant\":20000,\"maxDays\":28},\"read\":{\"variants\":[{\"name\":{\"a\":1},\"change\":\"\",\"impressions\":60000,\"clicks\":540,\"conversions\":118,\"spend\":1800},{\"name\":\"Customer quote\",\"change\":\"headline is a customer quote\",\"impressions\":61000,\"clicks\":610,\"conversions\":152,\"spend\":1830},{\"name\":\"Before/after\",\"change\":\"before/after visual\",\"impressions\":59000,\"clicks\":500,\"conversions\":121,\"spend\":1770}],\"plannedUnitsPerVariant\":60000}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"read.variants[1].name\" must be text (got an object).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

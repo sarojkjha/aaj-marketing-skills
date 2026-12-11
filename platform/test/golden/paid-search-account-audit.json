@@ -82,6 +82,48 @@
         "",
         "Run --help for the schema, or --demo for a worked example."
       ]
+    },
+    {
+      "name": "a null item in \"landingPages\" is refused by name, not a crash",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"targetCpa\":250,\"setup\":{\"conversionTrackingVerified\":true,\"offlineConversionsImported\":false,\"brandSeparated\":true,\"searchPartnersReviewed\":true,\"displayExpansionOff\":true,\"geoPresenceOnly\":false,\"sharedNegativeLists\":false,\"autoApplyOff\":true,\"assetsComplete\":true},\"campaigns\":[{\"name\":\"Brand\",\"type\":\"brand\",\"spend\":900,\"clicks\":1200,\"impressions\":4000,\"conversions\":60,\"bidStrategy\":\"manual\",\"lostToBudget\":0.05,\"lostToRank\":0.1},{\"name\":\"Field service - core\",\"type\":\"non-brand\",\"spend\":6000,\"clicks\":1500,\"impressions\":40000,\"conversions\":30,\"bidStrategy\":\"target-cpa\",\"lostToBudget\":0.3,\"lostToRank\":0.2}],\"searchTerms\":[{\"term\":\"field service software\",\"spend\":640,\"clicks\":80,\"conversions\":4,\"match\":\"phrase\",\"isKeyword\":true},{\"term\":\"free field service app\",\"spend\":300,\"clicks\":60,\"conversions\":0,\"match\":\"broad\",\"isKeyword\":false}],\"irrelevantPatterns\":[\"free\",\"jobs?\",\"salary\",\"tutorial\"],\"landingPages\":[null,{\"url\":\"/\",\"spend\":3000,\"clicks\":900,\"conversions\":10,\"messageMatch\":false,\"mobileOk\":true}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"landingPages[1]\" must be an object {...} (got null).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"campaigns\" given as text is refused by name",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"targetCpa\":250,\"setup\":{\"conversionTrackingVerified\":true,\"offlineConversionsImported\":false,\"brandSeparated\":true,\"searchPartnersReviewed\":true,\"displayExpansionOff\":true,\"geoPresenceOnly\":false,\"sharedNegativeLists\":false,\"autoApplyOff\":true,\"assetsComplete\":true},\"campaigns\":\"x\",\"searchTerms\":[{\"term\":\"field service software\",\"spend\":640,\"clicks\":80,\"conversions\":4,\"match\":\"phrase\",\"isKeyword\":true},{\"term\":\"free field service app\",\"spend\":300,\"clicks\":60,\"conversions\":0,\"match\":\"broad\",\"isKeyword\":false}],\"irrelevantPatterns\":[\"free\",\"jobs?\",\"salary\",\"tutorial\"],\"landingPages\":[{\"url\":\"/pricing\",\"spend\":1500,\"clicks\":300,\"conversions\":12,\"messageMatch\":true,\"mobileOk\":true},{\"url\":\"/\",\"spend\":3000,\"clicks\":900,\"conversions\":10,\"messageMatch\":false,\"mobileOk\":true}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"campaigns\" must be a list [...] (got text).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"campaigns[].bidStrategy\" given as an object is refused by name",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"targetCpa\":250,\"setup\":{\"conversionTrackingVerified\":true,\"offlineConversionsImported\":false,\"brandSeparated\":true,\"searchPartnersReviewed\":true,\"displayExpansionOff\":true,\"geoPresenceOnly\":false,\"sharedNegativeLists\":false,\"autoApplyOff\":true,\"assetsComplete\":true},\"campaigns\":[{\"name\":\"Brand\",\"type\":\"brand\",\"spend\":900,\"clicks\":1200,\"impressions\":4000,\"conversions\":60,\"bidStrategy\":{\"a\":1},\"lostToBudget\":0.05,\"lostToRank\":0.1},{\"name\":\"Field service - core\",\"type\":\"non-brand\",\"spend\":6000,\"clicks\":1500,\"impressions\":40000,\"conversions\":30,\"bidStrategy\":\"target-cpa\",\"lostToBudget\":0.3,\"lostToRank\":0.2}],\"searchTerms\":[{\"term\":\"field service software\",\"spend\":640,\"clicks\":80,\"conversions\":4,\"match\":\"phrase\",\"isKeyword\":true},{\"term\":\"free field service app\",\"spend\":300,\"clicks\":60,\"conversions\":0,\"match\":\"broad\",\"isKeyword\":false}],\"irrelevantPatterns\":[\"free\",\"jobs?\",\"salary\",\"tutorial\"],\"landingPages\":[{\"url\":\"/pricing\",\"spend\":1500,\"clicks\":300,\"conversions\":12,\"messageMatch\":true,\"mobileOk\":true},{\"url\":\"/\",\"spend\":3000,\"clicks\":900,\"conversions\":10,\"messageMatch\":false,\"mobileOk\":true}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"campaigns[1].bidStrategy\" must be text (got an object).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

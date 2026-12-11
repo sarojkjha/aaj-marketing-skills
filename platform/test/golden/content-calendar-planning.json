@@ -498,6 +498,51 @@
         "",
         "Run --help for the schema, or --demo for a worked example."
       ]
+    },
+    {
+      "name": "a null item in \"clusters[].pieces\" is refused by name, not a crash",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "plan",
+        "{\"startDate\":\"2026-11-02\",\"people\":1,\"hoursPerWeek\":3,\"goalDate\":\"2027-06-01\",\"rampMonths\":4,\"clusters\":[{\"name\":\"Unit economics\",\"pillar\":true,\"pieces\":[null,{\"title\":\"Payback period explained\",\"format\":\"blog\",\"stage\":\"TOFU\"},{\"title\":\"CAC by channel template\",\"format\":\"guide\",\"stage\":\"BOFU\"}]}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"clusters[1].pieces[1]\" must be an object {...} (got null).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"clusters\" given as text is refused by name",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "plan",
+        "{\"startDate\":\"2026-11-02\",\"people\":1,\"hoursPerWeek\":3,\"goalDate\":\"2027-06-01\",\"rampMonths\":4,\"clusters\":\"x\"}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"clusters\" must be a list [...] (got text).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"clusters[].name\" given as an object is refused by name",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "plan",
+        "{\"startDate\":\"2026-11-02\",\"people\":1,\"hoursPerWeek\":3,\"goalDate\":\"2027-06-01\",\"rampMonths\":4,\"clusters\":[{\"name\":{\"a\":1},\"pillar\":true,\"pieces\":[{\"title\":\"LTV:CAC without the theatre\",\"format\":\"pillar\",\"stage\":\"MOFU\"},{\"title\":\"Payback period explained\",\"format\":\"blog\",\"stage\":\"TOFU\"},{\"title\":\"CAC by channel template\",\"format\":\"guide\",\"stage\":\"BOFU\"}]}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"clusters[1].name\" must be text (got an object).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

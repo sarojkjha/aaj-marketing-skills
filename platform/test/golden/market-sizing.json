@@ -105,6 +105,20 @@
         "  -  The bottom-up TAM is 31.7x smaller than the top-down figure. A gap that wide usually means the two are not counting the same market - compare their definitions before quoting either."
       ],
       "stderr": []
+    },
+    {
+      "name": "\"currency\" given as an object is refused by name",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"segments\":[{\"name\":\"US logistics brokers, 20-200 staff\",\"accounts\":4200,\"accountsSource\":\"industry register, 2026 export\",\"fitShare\":0.4,\"fitSource\":\"sample of 50 checked by hand\",\"reachableShare\":0.7,\"reachSource\":\"share with a named ops lead on LinkedIn\",\"acv\":9000}],\"acvBasis\":\"current-pricing\",\"capacity\":{\"type\":\"sales\",\"reps\":2,\"dealsPerRepPerYear\":20},\"topDown\":{\"value\":1200000000,\"source\":\"analyst report, 2025\",\"scope\":\"all freight software\"},\"currency\":{\"a\":1}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"currency\" must be text (got an object).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

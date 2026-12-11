@@ -84,6 +84,20 @@
         "  i  At most 1500 of 5000 active free users hit a tracked limit (fewer if users hit several). The rest never met an upgrade moment; check whether the limits sit where value is proven."
       ],
       "stderr": []
+    },
+    {
+      "name": "\"period\" given as an object is refused by name",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"period\":{\"a\":1},\"activeFree\":5000,\"confidence\":95,\"prompts\":[{\"name\":\"Seat limit (3 users)\",\"kind\":\"limit\",\"hitLimit\":600,\"views\":540,\"clicks\":130,\"upgrades\":39},{\"name\":\"Export gate\",\"kind\":\"feature-gate\",\"hitLimit\":900,\"views\":860,\"clicks\":120,\"upgrades\":18}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"period\" must be text (got an object).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

@@ -829,6 +829,36 @@
         "",
         "Run with --help for usage, or --demo for a worked example."
       ]
+    },
+    {
+      "name": "\"cadence\" given as an object is refused by name",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "design",
+        "{\"baselinePresence\":0.3,\"detectAbsoluteLift\":0.15,\"engines\":4,\"alpha\":0.05,\"power\":0.8,\"cadence\":{\"a\":1}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"cadence\" must be text (got an object).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "trend: a brand that is not text is refused",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "trend",
+        "{\"brand\":{},\"runs\":[{\"date\":\"2026-09-01\",\"prompts\":48,\"mentioned\":15,\"cited\":4,\"rivalMentions\":40,\"label\":\"after the comparison pages\"},{\"date\":\"2026-08-01\",\"prompts\":48,\"mentioned\":9,\"cited\":2,\"rivalMentions\":45},{\"date\":\"2026-10-01\",\"prompts\":48,\"mentioned\":18,\"cited\":6,\"rivalMentions\":38}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: brand must be text (got {})",
+        "",
+        "Run with --help for usage, or --demo for a worked example."
+      ]
     }
   ]
 }

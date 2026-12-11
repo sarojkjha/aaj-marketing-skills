@@ -99,6 +99,34 @@
         "• Thin sample: 8 closed deals (4 lost). One deal moves every rate here; treat these as questions to check with interviews, not findings. (Rule of thumb in this engine: under 20 closed deals or under 8 losses.)"
       ],
       "stderr": []
+    },
+    {
+      "name": "a null item in \"deals\" is refused by name, not a crash",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"deals\":[null,{\"name\":\"Globex\",\"outcome\":\"lost\",\"amount\":60000,\"segment\":\"mid-market\",\"lossReason\":\"price\",\"competitor\":\"Tallybook\",\"lostAtStage\":\"Proposal\"},{\"name\":\"Initech\",\"outcome\":\"won\",\"amount\":15000,\"segment\":\"smb\",\"winReason\":\"ease of setup\"},{\"name\":\"Umbrella\",\"outcome\":\"lost\",\"amount\":90000,\"segment\":\"enterprise\",\"lossReason\":\"missing feature\",\"lostAtStage\":\"Evaluation\"},{\"name\":\"Hooli\",\"outcome\":\"lost\",\"amount\":20000,\"segment\":\"smb\",\"lossReason\":\"no decision\",\"lostAtStage\":\"Proposal\"},{\"name\":\"Stark\",\"outcome\":\"won\",\"amount\":55000,\"segment\":\"mid-market\",\"competitor\":\"Tallybook\",\"winReason\":\"multi-entity\"},{\"name\":\"Wayne\",\"outcome\":\"lost\",\"amount\":45000,\"segment\":\"mid-market\",\"lossReason\":\"price\",\"competitor\":\"Tallybook\",\"lostAtStage\":\"Negotiation\"},{\"name\":\"Pied Piper\",\"outcome\":\"won\",\"amount\":12000,\"segment\":\"smb\",\"winReason\":\"ease of setup\"}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"deals[1]\" must be an object {...} (got null).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"deals[].competitor\" given as an object is refused by name",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"deals\":[{\"name\":\"Acme\",\"outcome\":\"won\",\"amount\":40000,\"segment\":\"mid-market\",\"competitor\":{\"a\":1},\"winReason\":\"multi-entity\"},{\"name\":\"Globex\",\"outcome\":\"lost\",\"amount\":60000,\"segment\":\"mid-market\",\"lossReason\":\"price\",\"competitor\":\"Tallybook\",\"lostAtStage\":\"Proposal\"},{\"name\":\"Initech\",\"outcome\":\"won\",\"amount\":15000,\"segment\":\"smb\",\"winReason\":\"ease of setup\"},{\"name\":\"Umbrella\",\"outcome\":\"lost\",\"amount\":90000,\"segment\":\"enterprise\",\"lossReason\":\"missing feature\",\"lostAtStage\":\"Evaluation\"},{\"name\":\"Hooli\",\"outcome\":\"lost\",\"amount\":20000,\"segment\":\"smb\",\"lossReason\":\"no decision\",\"lostAtStage\":\"Proposal\"},{\"name\":\"Stark\",\"outcome\":\"won\",\"amount\":55000,\"segment\":\"mid-market\",\"competitor\":\"Tallybook\",\"winReason\":\"multi-entity\"},{\"name\":\"Wayne\",\"outcome\":\"lost\",\"amount\":45000,\"segment\":\"mid-market\",\"lossReason\":\"price\",\"competitor\":\"Tallybook\",\"lostAtStage\":\"Negotiation\"},{\"name\":\"Pied Piper\",\"outcome\":\"won\",\"amount\":12000,\"segment\":\"smb\",\"winReason\":\"ease of setup\"}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"deals[1].competitor\" must be text (got an object).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

@@ -95,6 +95,48 @@
         "",
         "Run --help for the schema, or --demo for a worked example."
       ]
+    },
+    {
+      "name": "a null item in \"inventory\" is refused by name, not a crash",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"asOf\":\"2026-09-28\",\"totalReps\":6,\"inventory\":[null,{\"name\":\"Discovery guide\",\"type\":\"discovery-guide\",\"owner\":\"Sales lead\",\"lastUpdated\":\"2026-08-01\",\"usedByReps\":5},{\"name\":\"Logistics case study\",\"type\":\"case-study\",\"owner\":\"PMM\",\"lastUpdated\":\"2026-06-15\",\"usedByReps\":4}],\"losses\":[{\"reason\":\"competitor\",\"count\":7,\"value\":140000},{\"reason\":\"no-decision\",\"count\":9,\"value\":90000},{\"reason\":\"price\",\"count\":3,\"value\":45000}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"inventory[1]\" must be an object {...} (got null).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"inventory\" given as text is refused by name",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"asOf\":\"2026-09-28\",\"totalReps\":6,\"inventory\":\"x\",\"losses\":[{\"reason\":\"competitor\",\"count\":7,\"value\":140000},{\"reason\":\"no-decision\",\"count\":9,\"value\":90000},{\"reason\":\"price\",\"count\":3,\"value\":45000}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"inventory\" must be a list [...] (got text).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"inventory[].name\" given as an object is refused by name",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"asOf\":\"2026-09-28\",\"totalReps\":6,\"inventory\":[{\"name\":{\"a\":1},\"type\":\"battlecard\",\"owner\":\"PMM\",\"lastUpdated\":\"2026-02-10\",\"usedByReps\":2},{\"name\":\"Discovery guide\",\"type\":\"discovery-guide\",\"owner\":\"Sales lead\",\"lastUpdated\":\"2026-08-01\",\"usedByReps\":5},{\"name\":\"Logistics case study\",\"type\":\"case-study\",\"owner\":\"PMM\",\"lastUpdated\":\"2026-06-15\",\"usedByReps\":4}],\"losses\":[{\"reason\":\"competitor\",\"count\":7,\"value\":140000},{\"reason\":\"no-decision\",\"count\":9,\"value\":90000},{\"reason\":\"price\",\"count\":3,\"value\":45000}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"inventory[1].name\" must be text (got an object).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

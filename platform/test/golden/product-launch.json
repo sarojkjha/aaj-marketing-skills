@@ -178,6 +178,83 @@
         "  -  4 Must tasks are past due for this date and not marked done (set \"done\" for finished tasks). Either do them this week or move the date - a launch date with overdue foundations is the Building phase with a deadline attached."
       ],
       "stderr": []
+    },
+    {
+      "name": "\"gate\" given as a list is refused by name",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"launch\":{\"what\":\"major-feature\",\"revenue\":\"expansion\",\"audience\":\"segment\",\"pricingChange\":false,\"behaviourChange\":true,\"plannedScale\":\"standard\"},\"gate\":[],\"launchDate\":\"2026-11-17\",\"today\":\"2026-10-23\",\"done\":[\"Lock positioning\"]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"gate\" must be an object {...} (got a list).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"gate\" given as null is read as left out, not a crash",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"launch\":{\"what\":\"major-feature\",\"revenue\":\"expansion\",\"audience\":\"segment\",\"pricingChange\":false,\"behaviourChange\":true,\"plannedScale\":\"standard\"},\"gate\":null,\"launchDate\":\"2026-11-17\",\"today\":\"2026-10-23\",\"done\":[\"Lock positioning\"]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "",
+        "AAJ - PRODUCT LAUNCH",
+        "------------------------------------------------------------------",
+        "  TIER 2 - CUSTOMER LAUNCH",
+        "  A major feature, but not a new product or market.",
+        "  Existing customers have to change how they work.",
+        "  What it gets: Customers and the relevant segment hear about it properly - email, in-app, a post, a sales brief - without a market-wide campaign. The Must and Should tasks, and the go/no-go gates.",
+        "",
+        "WORK-BACK PLAN  (25 days to launch)",
+        "  T-30  2026-10-18  Must   Lock positioning and the one-line hook  [done]",
+        "  T-30  2026-10-18  Must   Define the launch goal and 2-4 target metrics  [due date passed, not marked done]",
+        "  T-30  2026-10-18  Must   Set the launch date and work-back timeline  [due date passed, not marked done]",
+        "  T-28  2026-10-20  Must   Confirm the thing being launched is stable and demo-ready  [due date passed, not marked done]",
+        "  T-28  2026-10-20  Must   Assign the launch owner and channel owners  [due date passed, not marked done]",
+        "  T-25  2026-10-23  Should Build and clean the launch email list",
+        "  T-24  2026-10-24  Should Draft the launch narrative and story angle",
+        "  T-20  2026-10-28  Must   Build or refresh the launch landing page",
+        "  T-18  2026-10-30  Should Record the product demo or launch video",
+        "  T-16  2026-11-01  Must   Design launch graphics",
+        "  T-15  2026-11-02  Must   Write launch-day copy for every channel",
+        "  T-13  2026-11-04  Must   Build the launch email sequence: teaser, launch, recap",
+        "  T-12  2026-11-05  Should Write the FAQ and objection handling",
+        "  T-11  2026-11-06  Must   QA the landing page: links, tracking, forms, mobile",
+        "  T-10  2026-11-07  Should Warm up the audience: teaser, waitlist, countdown",
+        "  T-9   2026-11-08  Must   Line up supporters and early amplifiers",
+        "  T-8   2026-11-09  Should Seed early users for testimonials and quotes",
+        "  T-7   2026-11-10  Should Schedule social posts, founder and company",
+        "  T-6   2026-11-11  Should Pre-write community and forum posts",
+        "  T-5   2026-11-12  Must   Brief the team on launch-day roles and the runbook",
+        "  T-4   2026-11-13  Must   Confirm tracking, UTMs and dashboards are live",
+        "  T-2   2026-11-15  Must   Final QA and go/no-go dry run",
+        "  T-0   2026-11-17  Must   Go live, post on the anchor channel early, email the list",
+        "  T-0   2026-11-17  Must   Notify supporters and communities; be present all day",
+        "  T-0   2026-11-17  Must   Monitor metrics, errors and sentiment",
+        "  T+1   2026-11-18  Should Send the day-after recap and thank supporters publicly",
+        "  T+3   2026-11-20  Should Retarget visitors who did not convert",
+        "  T+4   2026-11-21  Should Repurpose the launch into content",
+        "  T+5   2026-11-22  Should Collect and publish testimonials",
+        "  T+7   2026-11-24  Must   Run the retro: metrics against goals",
+        "  T+10  2026-11-27  Should Capture learnings and update the playbook",
+        "  T+14  2026-12-01  Must   Nurture new signups into activation",
+        "  T+21  2026-12-08  Should Report results to the team and investors",
+        "",
+        "GO / NO-GO ON THE DAY",
+        "  [ ] Product: The feature is live, stable, and the core flow works end to end",
+        "  [ ] Tracking: Analytics, UTMs and conversion events are firing",
+        "  [ ] Landing: The landing page loads and all links and CTAs work on desktop and mobile",
+        "  [ ] Team: Owners are online and know the runbook",
+        "",
+        "FINDINGS",
+        "  -  No gate scores given, so readiness was not assessed. Score the twelve items before choosing a date.",
+        "  -  4 Must tasks are past due for this date and not marked done (set \"done\" for finished tasks). Either do them this week or move the date - a launch date with overdue foundations is the Building phase with a deadline attached."
+      ],
+      "stderr": []
     }
   ]
 }

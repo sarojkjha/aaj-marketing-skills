@@ -203,6 +203,48 @@
         "}"
       ],
       "stderr": []
+    },
+    {
+      "name": "a null item in \"tiers\" is refused by name, not a crash",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"targetPipeline\":2000000,\"acv\":45000,\"programMonths\":6,\"team\":{\"people\":2,\"hoursPerWeek\":8},\"tiers\":[null,{\"name\":\"Tier 2 (1:few)\",\"accounts\":60,\"touchesPerMonth\":4,\"minutesPerTouch\":15,\"engagementRate\":0.25,\"oppRate\":0.22,\"winRate\":0.25},{\"name\":\"Tier 3 (1:many)\",\"accounts\":300,\"touchesPerMonth\":2,\"minutesPerTouch\":3,\"engagementRate\":0.08,\"oppRate\":0.12,\"winRate\":0.2}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"tiers[1]\" must be an object {...} (got null).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"tiers\" given as text is refused by name",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"targetPipeline\":2000000,\"acv\":45000,\"programMonths\":6,\"team\":{\"people\":2,\"hoursPerWeek\":8},\"tiers\":\"x\"}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"tiers\" must be a list [...] (got text).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"tiers[].name\" given as an object is refused by name",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"targetPipeline\":2000000,\"acv\":45000,\"programMonths\":6,\"team\":{\"people\":2,\"hoursPerWeek\":8},\"tiers\":[{\"name\":{\"a\":1},\"accounts\":20,\"touchesPerMonth\":8,\"minutesPerTouch\":35,\"engagementRate\":0.45,\"oppRate\":0.35,\"winRate\":0.3},{\"name\":\"Tier 2 (1:few)\",\"accounts\":60,\"touchesPerMonth\":4,\"minutesPerTouch\":15,\"engagementRate\":0.25,\"oppRate\":0.22,\"winRate\":0.25},{\"name\":\"Tier 3 (1:many)\",\"accounts\":300,\"touchesPerMonth\":2,\"minutesPerTouch\":3,\"engagementRate\":0.08,\"oppRate\":0.12,\"winRate\":0.2}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"tiers[1].name\" must be text (got an object).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

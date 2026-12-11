@@ -58,6 +58,48 @@
         "TOO-THIN: 0 usable on-brand samples. This engine needs 3 of 100+ words before it derives a profile; pick pieces the team agrees sound right."
       ],
       "stderr": []
+    },
+    {
+      "name": "a null item in \"samples\" is refused by name, not a crash",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"brand\":\"Fieldnote\",\"avoidCandidates\":[\"synergy\",\"leverage\"],\"samples\":[null,{\"label\":\"Onboarding email\",\"onBrand\":true,\"text\":\"Welcome to Fieldnote. Here is the one thing to do today: run a single inspection with it, start to finish. Pick a small job. Take your photos in the app, mark what you found, and send the report before you leave the site. That is it. If something feels slow or confusing, reply to this email and tell us. A real person reads every reply, usually within the hour. Most teams know by the end of their first week whether Fieldnote fits how they work, and we would rather you find out fast than slowly.\"},{\"label\":\"Blog intro\",\"onBrand\":true,\"text\":\"Most inspection reports are written twice. Once in the field, in a notebook or a phone's notes app, and again at a desk that evening. The second write-up is where mistakes creep in, because you are working from memory and half-legible shorthand. We asked forty inspectors how long that second pass takes. The answer was about an hour a day. This post covers what we changed in Fieldnote to remove that hour, and what we got wrong on the way, because some of our first fixes made the problem worse before they made it better.\"},{\"label\":\"Old press release\",\"onBrand\":false,\"text\":\"Fieldnote, the leading innovative provider of best-in-class field reporting solutions, today announced a revolutionary new platform that empowers organizations to leverage synergies across their inspection workflows. This game-changing offering delivers seamless, robust, end-to-end capabilities that will transform the industry and unlock unprecedented value for stakeholders everywhere!\"}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"samples[1]\" must be an object {...} (got null).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"samples\" given as text is refused by name",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"brand\":\"Fieldnote\",\"avoidCandidates\":[\"synergy\",\"leverage\"],\"samples\":\"x\"}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"samples\" must be a list [...] (got text).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"samples[].label\" given as an object is refused by name",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"brand\":\"Fieldnote\",\"avoidCandidates\":[\"synergy\",\"leverage\"],\"samples\":[{\"label\":{\"a\":1},\"onBrand\":true,\"text\":\"You finish the job, then you finish the report. Fieldnote puts both in the same place. Take photos on site, tap the issues you found, and the report writes itself while you drive to the next job. Your office sees it the moment you hit send, and your customer gets a clean PDF with your logo on it. No more evenings spent typing up notes from a notebook. We built it with inspectors who were tired of doing the same work twice, and we still ride along with them every month to see what slows them down.\"},{\"label\":\"Onboarding email\",\"onBrand\":true,\"text\":\"Welcome to Fieldnote. Here is the one thing to do today: run a single inspection with it, start to finish. Pick a small job. Take your photos in the app, mark what you found, and send the report before you leave the site. That is it. If something feels slow or confusing, reply to this email and tell us. A real person reads every reply, usually within the hour. Most teams know by the end of their first week whether Fieldnote fits how they work, and we would rather you find out fast than slowly.\"},{\"label\":\"Blog intro\",\"onBrand\":true,\"text\":\"Most inspection reports are written twice. Once in the field, in a notebook or a phone's notes app, and again at a desk that evening. The second write-up is where mistakes creep in, because you are working from memory and half-legible shorthand. We asked forty inspectors how long that second pass takes. The answer was about an hour a day. This post covers what we changed in Fieldnote to remove that hour, and what we got wrong on the way, because some of our first fixes made the problem worse before they made it better.\"},{\"label\":\"Old press release\",\"onBrand\":false,\"text\":\"Fieldnote, the leading innovative provider of best-in-class field reporting solutions, today announced a revolutionary new platform that empowers organizations to leverage synergies across their inspection workflows. This game-changing offering delivers seamless, robust, end-to-end capabilities that will transform the industry and unlock unprecedented value for stakeholders everywhere!\"}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"samples[1].label\" must be text (got an object).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

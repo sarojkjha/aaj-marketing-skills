@@ -88,6 +88,48 @@
         "",
         "Run --help for the schema, or --demo for a worked example."
       ]
+    },
+    {
+      "name": "a null item in \"measure.periods\" is refused by name, not a crash",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"map\":[{\"name\":\"RevOps Co-op (Slack)\",\"kind\":\"community\",\"namedByBuyers\":6,\"selfReportedMentions\":4,\"present\":true,\"answering\":true,\"pitched\":false,\"crossPosted\":false},{\"name\":\"Demand Gen Weekly\",\"kind\":\"newsletter\",\"namedByBuyers\":3,\"selfReportedMentions\":1,\"present\":false,\"answering\":false,\"pitched\":false,\"crossPosted\":false}],\"community\":{\"recurringConversation\":\"Weekly: what broke in your funnel this week\",\"host\":\"Saroj\",\"hostHoursPerWeek\":3,\"quietPlan\":\"Month-three plan: bring in two guest practitioners\",\"membersAsking\":14,\"roleOrProblem\":\"heads of marketing at seed-stage SaaS\"},\"measure\":{\"periods\":[null,{\"label\":\"Jul\",\"leads\":46,\"selfReported\":{\"person\":5,\"community\":4,\"podcast\":1,\"newsletter\":1,\"brandName\":6,\"search\":12,\"paid\":9,\"other\":4,\"unknown\":4},\"brandedSearchImpressions\":1450,\"directSessions\":980,\"directDeepPageSessions\":300,\"pipeline\":72000}]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"measure.periods[1]\" must be an object {...} (got null).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"map\" given as text is refused by name",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"map\":\"x\",\"community\":{\"recurringConversation\":\"Weekly: what broke in your funnel this week\",\"host\":\"Saroj\",\"hostHoursPerWeek\":3,\"quietPlan\":\"Month-three plan: bring in two guest practitioners\",\"membersAsking\":14,\"roleOrProblem\":\"heads of marketing at seed-stage SaaS\"},\"measure\":{\"periods\":[{\"label\":\"Jun\",\"leads\":40,\"selfReported\":{\"person\":3,\"community\":2,\"podcast\":1,\"newsletter\":0,\"brandName\":4,\"search\":12,\"paid\":9,\"other\":5,\"unknown\":4},\"brandedSearchImpressions\":1200,\"directSessions\":900,\"directDeepPageSessions\":240,\"pipeline\":60000},{\"label\":\"Jul\",\"leads\":46,\"selfReported\":{\"person\":5,\"community\":4,\"podcast\":1,\"newsletter\":1,\"brandName\":6,\"search\":12,\"paid\":9,\"other\":4,\"unknown\":4},\"brandedSearchImpressions\":1450,\"directSessions\":980,\"directDeepPageSessions\":300,\"pipeline\":72000}]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"map\" must be a list [...] (got text).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"map[].kind\" given as an object is refused by name",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"map\":[{\"name\":\"RevOps Co-op (Slack)\",\"kind\":{\"a\":1},\"namedByBuyers\":6,\"selfReportedMentions\":4,\"present\":true,\"answering\":true,\"pitched\":false,\"crossPosted\":false},{\"name\":\"Demand Gen Weekly\",\"kind\":\"newsletter\",\"namedByBuyers\":3,\"selfReportedMentions\":1,\"present\":false,\"answering\":false,\"pitched\":false,\"crossPosted\":false}],\"community\":{\"recurringConversation\":\"Weekly: what broke in your funnel this week\",\"host\":\"Saroj\",\"hostHoursPerWeek\":3,\"quietPlan\":\"Month-three plan: bring in two guest practitioners\",\"membersAsking\":14,\"roleOrProblem\":\"heads of marketing at seed-stage SaaS\"},\"measure\":{\"periods\":[{\"label\":\"Jun\",\"leads\":40,\"selfReported\":{\"person\":3,\"community\":2,\"podcast\":1,\"newsletter\":0,\"brandName\":4,\"search\":12,\"paid\":9,\"other\":5,\"unknown\":4},\"brandedSearchImpressions\":1200,\"directSessions\":900,\"directDeepPageSessions\":240,\"pipeline\":60000},{\"label\":\"Jul\",\"leads\":46,\"selfReported\":{\"person\":5,\"community\":4,\"podcast\":1,\"newsletter\":1,\"brandName\":6,\"search\":12,\"paid\":9,\"other\":4,\"unknown\":4},\"brandedSearchImpressions\":1450,\"directSessions\":980,\"directDeepPageSessions\":300,\"pipeline\":72000}]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"map[1].kind\" must be text (got an object).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

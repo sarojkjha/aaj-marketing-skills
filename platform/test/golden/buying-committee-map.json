@@ -132,6 +132,34 @@
         "  A map of who must say yes and what each needs to believe. It does not score the deal or predict the close; pipeline-and-forecast does that from stages."
       ],
       "stderr": []
+    },
+    {
+      "name": "a null item in \"roles\" is refused by name, not a crash",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"deal\":\"Lakeside Clinics, 6 sites\",\"roles\":[null,{\"role\":\"end-user\",\"title\":\"Front desk lead\",\"name\":\"A. Gomez\",\"access\":\"via-champion\",\"stance\":\"neutral\",\"mustBelieve\":\"It will not add clicks to check-in\"},{\"role\":\"technical\",\"title\":\"IT contractor\",\"access\":\"none\",\"stance\":\"unknown\",\"mustBelieve\":\"It integrates with the EHR\"},{\"role\":\"economic-buyer\",\"title\":\"Owner\",\"name\":\"S. Lee\",\"access\":\"none\",\"stance\":\"unknown\",\"mustBelieve\":\"Payback inside a year\"}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"roles[1]\" must be an object {...} (got null).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"deal\" given as an object is refused by name",
+      "source": "strict shapes (Dec 11, 2026)",
+      "args": [
+        "{\"deal\":{\"a\":1},\"roles\":[{\"role\":\"champion\",\"title\":\"Operations manager\",\"name\":\"J. Park\",\"access\":\"direct\",\"stance\":\"for\",\"mustBelieve\":\"Scheduling will cut no-shows\",\"asset\":\"No-show case study\",\"plan\":\"Share the ROI sheet\"},{\"role\":\"end-user\",\"title\":\"Front desk lead\",\"name\":\"A. Gomez\",\"access\":\"via-champion\",\"stance\":\"neutral\",\"mustBelieve\":\"It will not add clicks to check-in\"},{\"role\":\"technical\",\"title\":\"IT contractor\",\"access\":\"none\",\"stance\":\"unknown\",\"mustBelieve\":\"It integrates with the EHR\"},{\"role\":\"economic-buyer\",\"title\":\"Owner\",\"name\":\"S. Lee\",\"access\":\"none\",\"stance\":\"unknown\",\"mustBelieve\":\"Payback inside a year\"}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"deal\" must be text (got an object).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }
