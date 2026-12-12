@@ -555,6 +555,62 @@
         "",
         "Run --help for the input shape."
       ]
+    },
+    {
+      "name": "\"segments[].scores.pain\" over 1,000,000,000,000 is refused, not printed in e-notation",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"segments\":[{\"name\":\"A\",\"scores\":{\"pain\":10000000000000,\"reach\":4,\"budget\":4,\"competition\":4,\"proof\":4},\"evidence\":{\"pain\":\"x\",\"reach\":\"x\",\"budget\":\"x\",\"competition\":\"x\",\"proof\":\"x\"}},{\"name\":\"B\",\"scores\":{\"pain\":3,\"reach\":3,\"budget\":3,\"competition\":3,\"proof\":2}}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"segments[1].scores.pain\" is larger than this engine takes: at most 1,000,000,000,000 (got 10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"segments[].accounts\" as a fraction is refused: it is a count",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"revenueTarget\":5000000,\"segments\":[{\"name\":\"A\",\"scores\":{\"pain\":4,\"reach\":4,\"budget\":4,\"competition\":4,\"proof\":4},\"accounts\":2.5,\"acv\":10000},{\"name\":\"B\",\"scores\":{\"pain\":3,\"reach\":3,\"budget\":3,\"competition\":3,\"proof\":3}}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"segments[1].accounts\" must be a whole number (got 2.5).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"segments[].scores.pain\" below -1,000,000,000,000 is refused",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"segments\":[{\"name\":\"A\",\"scores\":{\"pain\":-10000000000000,\"reach\":4,\"budget\":4,\"competition\":4,\"proof\":4},\"evidence\":{\"pain\":\"x\",\"reach\":\"x\",\"budget\":\"x\",\"competition\":\"x\",\"proof\":\"x\"}},{\"name\":\"B\",\"scores\":{\"pain\":3,\"reach\":3,\"budget\":3,\"competition\":3,\"proof\":2}}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"segments[1].scores.pain\" is below what this engine takes: at least -1,000,000,000,000 (got -10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "an item of \"segments\" over the limit is refused, counted from 1",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"segments\":[{\"name\":\"A\",\"scores\":{\"pain\":10000000000000,\"reach\":4,\"budget\":4,\"competition\":4,\"proof\":4},\"evidence\":{\"pain\":\"x\",\"reach\":\"x\",\"budget\":\"x\",\"competition\":\"x\",\"proof\":\"x\"}},{\"name\":\"B\",\"scores\":{\"pain\":3,\"reach\":3,\"budget\":3,\"competition\":3,\"proof\":2}}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"segments[1].scores.pain\" is larger than this engine takes: at most 1,000,000,000,000 (got 10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

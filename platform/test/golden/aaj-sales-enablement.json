@@ -137,6 +137,62 @@
         "",
         "Run --help for the input shape."
       ]
+    },
+    {
+      "name": "\"totalReps\" over 1,000,000,000,000 is refused, not printed in e-notation",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"asOf\":\"2026-09-28\",\"totalReps\":10000000000000,\"inventory\":[{\"name\":\"Competitor X battlecard\",\"type\":\"battlecard\",\"owner\":\"PMM\",\"lastUpdated\":\"2026-02-10\",\"usedByReps\":2},{\"name\":\"Discovery guide\",\"type\":\"discovery-guide\",\"owner\":\"Sales lead\",\"lastUpdated\":\"2026-08-01\",\"usedByReps\":5},{\"name\":\"Logistics case study\",\"type\":\"case-study\",\"owner\":\"PMM\",\"lastUpdated\":\"2026-06-15\",\"usedByReps\":4}],\"losses\":[{\"reason\":\"competitor\",\"count\":7,\"value\":140000},{\"reason\":\"no-decision\",\"count\":9,\"value\":90000},{\"reason\":\"price\",\"count\":3,\"value\":45000}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"totalReps\" is larger than this engine takes: at most 1,000,000,000,000 (got 10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"totalReps\" as a fraction is refused: it is a count",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"asOf\":\"2026-09-28\",\"totalReps\":2.5,\"inventory\":[{\"name\":\"Competitor X battlecard\",\"type\":\"battlecard\",\"owner\":\"PMM\",\"lastUpdated\":\"2026-02-10\",\"usedByReps\":2},{\"name\":\"Discovery guide\",\"type\":\"discovery-guide\",\"owner\":\"Sales lead\",\"lastUpdated\":\"2026-08-01\",\"usedByReps\":5},{\"name\":\"Logistics case study\",\"type\":\"case-study\",\"owner\":\"PMM\",\"lastUpdated\":\"2026-06-15\",\"usedByReps\":4}],\"losses\":[{\"reason\":\"competitor\",\"count\":7,\"value\":140000},{\"reason\":\"no-decision\",\"count\":9,\"value\":90000},{\"reason\":\"price\",\"count\":3,\"value\":45000}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"totalReps\" must be a whole number (got 2.5).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"totalReps\" below -1,000,000,000,000 is refused",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"asOf\":\"2026-09-28\",\"totalReps\":-10000000000000,\"inventory\":[{\"name\":\"Competitor X battlecard\",\"type\":\"battlecard\",\"owner\":\"PMM\",\"lastUpdated\":\"2026-02-10\",\"usedByReps\":2},{\"name\":\"Discovery guide\",\"type\":\"discovery-guide\",\"owner\":\"Sales lead\",\"lastUpdated\":\"2026-08-01\",\"usedByReps\":5},{\"name\":\"Logistics case study\",\"type\":\"case-study\",\"owner\":\"PMM\",\"lastUpdated\":\"2026-06-15\",\"usedByReps\":4}],\"losses\":[{\"reason\":\"competitor\",\"count\":7,\"value\":140000},{\"reason\":\"no-decision\",\"count\":9,\"value\":90000},{\"reason\":\"price\",\"count\":3,\"value\":45000}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"totalReps\" is below what this engine takes: at least -1,000,000,000,000 (got -10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "an item of \"inventory\" over the limit is refused, counted from 1",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"asOf\":\"2026-09-28\",\"totalReps\":6,\"inventory\":[{\"name\":\"Competitor X battlecard\",\"type\":\"battlecard\",\"owner\":\"PMM\",\"lastUpdated\":\"2026-02-10\",\"usedByReps\":10000000000000},{\"name\":\"Discovery guide\",\"type\":\"discovery-guide\",\"owner\":\"Sales lead\",\"lastUpdated\":\"2026-08-01\",\"usedByReps\":5},{\"name\":\"Logistics case study\",\"type\":\"case-study\",\"owner\":\"PMM\",\"lastUpdated\":\"2026-06-15\",\"usedByReps\":4}],\"losses\":[{\"reason\":\"competitor\",\"count\":7,\"value\":140000},{\"reason\":\"no-decision\",\"count\":9,\"value\":90000},{\"reason\":\"price\",\"count\":3,\"value\":45000}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"inventory[1].usedByReps\" is larger than this engine takes: at most 1,000,000,000,000 (got 10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

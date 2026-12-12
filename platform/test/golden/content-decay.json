@@ -132,6 +132,62 @@
         "",
         "Run --help for the input shape."
       ]
+    },
+    {
+      "name": "\"periodDays\" over 1,000,000,000,000 is refused, not printed in e-notation",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"periodDays\":10000000000000,\"pages\":[{\"page\":\"/blog/unit-economics\",\"clicks\":410,\"clicksPrev\":620,\"impressions\":18000,\"impressionsPrev\":17500,\"position\":6.8,\"positionPrev\":4.1},{\"page\":\"/blog/ltv-cac\",\"clicks\":300,\"clicksPrev\":290,\"impressions\":9000,\"impressionsPrev\":8800,\"position\":3.2,\"positionPrev\":3.4},{\"page\":\"/blog/budget-template\",\"clicks\":120,\"clicksPrev\":200,\"impressions\":6000,\"impressionsPrev\":10000,\"position\":5,\"positionPrev\":5.1},{\"page\":\"/blog/positioning\",\"clicks\":80,\"clicksPrev\":140,\"impressions\":12000,\"impressionsPrev\":9000,\"position\":2.5,\"positionPrev\":2.6}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"periodDays\" is larger than this engine takes: at most 1,000,000,000,000 (got 10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"pages[].clicks\" as a fraction is refused: it is a count",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"periodDays\":90,\"pages\":[{\"page\":\"/blog/unit-economics\",\"clicks\":2.5,\"clicksPrev\":620,\"impressions\":18000,\"impressionsPrev\":17500,\"position\":6.8,\"positionPrev\":4.1},{\"page\":\"/blog/ltv-cac\",\"clicks\":300,\"clicksPrev\":290,\"impressions\":9000,\"impressionsPrev\":8800,\"position\":3.2,\"positionPrev\":3.4},{\"page\":\"/blog/budget-template\",\"clicks\":120,\"clicksPrev\":200,\"impressions\":6000,\"impressionsPrev\":10000,\"position\":5,\"positionPrev\":5.1},{\"page\":\"/blog/positioning\",\"clicks\":80,\"clicksPrev\":140,\"impressions\":12000,\"impressionsPrev\":9000,\"position\":2.5,\"positionPrev\":2.6}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"pages[1].clicks\" must be a whole number (got 2.5).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"periodDays\" below -1,000,000,000,000 is refused",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"periodDays\":-10000000000000,\"pages\":[{\"page\":\"/blog/unit-economics\",\"clicks\":410,\"clicksPrev\":620,\"impressions\":18000,\"impressionsPrev\":17500,\"position\":6.8,\"positionPrev\":4.1},{\"page\":\"/blog/ltv-cac\",\"clicks\":300,\"clicksPrev\":290,\"impressions\":9000,\"impressionsPrev\":8800,\"position\":3.2,\"positionPrev\":3.4},{\"page\":\"/blog/budget-template\",\"clicks\":120,\"clicksPrev\":200,\"impressions\":6000,\"impressionsPrev\":10000,\"position\":5,\"positionPrev\":5.1},{\"page\":\"/blog/positioning\",\"clicks\":80,\"clicksPrev\":140,\"impressions\":12000,\"impressionsPrev\":9000,\"position\":2.5,\"positionPrev\":2.6}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"periodDays\" is below what this engine takes: at least -1,000,000,000,000 (got -10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "an item of \"pages\" over the limit is refused, counted from 1",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"periodDays\":90,\"pages\":[{\"page\":\"/blog/unit-economics\",\"clicks\":10000000000000,\"clicksPrev\":620,\"impressions\":18000,\"impressionsPrev\":17500,\"position\":6.8,\"positionPrev\":4.1},{\"page\":\"/blog/ltv-cac\",\"clicks\":300,\"clicksPrev\":290,\"impressions\":9000,\"impressionsPrev\":8800,\"position\":3.2,\"positionPrev\":3.4},{\"page\":\"/blog/budget-template\",\"clicks\":120,\"clicksPrev\":200,\"impressions\":6000,\"impressionsPrev\":10000,\"position\":5,\"positionPrev\":5.1},{\"page\":\"/blog/positioning\",\"clicks\":80,\"clicksPrev\":140,\"impressions\":12000,\"impressionsPrev\":9000,\"position\":2.5,\"positionPrev\":2.6}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"pages[1].clicks\" is larger than this engine takes: at most 1,000,000,000,000 (got 10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

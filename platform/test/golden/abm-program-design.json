@@ -245,6 +245,62 @@
         "",
         "Run --help for the input shape."
       ]
+    },
+    {
+      "name": "\"targetPipeline\" over 1,000,000,000,000 is refused, not printed in e-notation",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"targetPipeline\":10000000000000,\"acv\":45000,\"programMonths\":6,\"team\":{\"people\":2,\"hoursPerWeek\":8},\"tiers\":[{\"name\":\"Tier 1 (1:1)\",\"accounts\":20,\"touchesPerMonth\":8,\"minutesPerTouch\":35,\"engagementRate\":0.45,\"oppRate\":0.35,\"winRate\":0.3},{\"name\":\"Tier 2 (1:few)\",\"accounts\":60,\"touchesPerMonth\":4,\"minutesPerTouch\":15,\"engagementRate\":0.25,\"oppRate\":0.22,\"winRate\":0.25},{\"name\":\"Tier 3 (1:many)\",\"accounts\":300,\"touchesPerMonth\":2,\"minutesPerTouch\":3,\"engagementRate\":0.08,\"oppRate\":0.12,\"winRate\":0.2}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"targetPipeline\" is larger than this engine takes: at most 1,000,000,000,000 (got 10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"team.people\" as a fraction is refused: it is a count",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"targetPipeline\":2000000,\"acv\":45000,\"programMonths\":6,\"team\":{\"people\":2.5,\"hoursPerWeek\":8},\"tiers\":[{\"name\":\"Tier 1 (1:1)\",\"accounts\":20,\"touchesPerMonth\":8,\"minutesPerTouch\":35,\"engagementRate\":0.45,\"oppRate\":0.35,\"winRate\":0.3},{\"name\":\"Tier 2 (1:few)\",\"accounts\":60,\"touchesPerMonth\":4,\"minutesPerTouch\":15,\"engagementRate\":0.25,\"oppRate\":0.22,\"winRate\":0.25},{\"name\":\"Tier 3 (1:many)\",\"accounts\":300,\"touchesPerMonth\":2,\"minutesPerTouch\":3,\"engagementRate\":0.08,\"oppRate\":0.12,\"winRate\":0.2}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"team.people\" must be a whole number (got 2.5).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"targetPipeline\" below -1,000,000,000,000 is refused",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"targetPipeline\":-10000000000000,\"acv\":45000,\"programMonths\":6,\"team\":{\"people\":2,\"hoursPerWeek\":8},\"tiers\":[{\"name\":\"Tier 1 (1:1)\",\"accounts\":20,\"touchesPerMonth\":8,\"minutesPerTouch\":35,\"engagementRate\":0.45,\"oppRate\":0.35,\"winRate\":0.3},{\"name\":\"Tier 2 (1:few)\",\"accounts\":60,\"touchesPerMonth\":4,\"minutesPerTouch\":15,\"engagementRate\":0.25,\"oppRate\":0.22,\"winRate\":0.25},{\"name\":\"Tier 3 (1:many)\",\"accounts\":300,\"touchesPerMonth\":2,\"minutesPerTouch\":3,\"engagementRate\":0.08,\"oppRate\":0.12,\"winRate\":0.2}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"targetPipeline\" is below what this engine takes: at least -1,000,000,000,000 (got -10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "an item of \"tiers\" over the limit is refused, counted from 1",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"targetPipeline\":2000000,\"acv\":45000,\"programMonths\":6,\"team\":{\"people\":2,\"hoursPerWeek\":8},\"tiers\":[{\"name\":\"Tier 1 (1:1)\",\"accounts\":10000000000000,\"touchesPerMonth\":8,\"minutesPerTouch\":35,\"engagementRate\":0.45,\"oppRate\":0.35,\"winRate\":0.3},{\"name\":\"Tier 2 (1:few)\",\"accounts\":60,\"touchesPerMonth\":4,\"minutesPerTouch\":15,\"engagementRate\":0.25,\"oppRate\":0.22,\"winRate\":0.25},{\"name\":\"Tier 3 (1:many)\",\"accounts\":300,\"touchesPerMonth\":2,\"minutesPerTouch\":3,\"engagementRate\":0.08,\"oppRate\":0.12,\"winRate\":0.2}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"tiers[1].accounts\" is larger than this engine takes: at most 1,000,000,000,000 (got 10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

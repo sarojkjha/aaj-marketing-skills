@@ -247,6 +247,93 @@
         ""
       ],
       "stderr": []
+    },
+    {
+      "name": "\"controlN\" over 1,000,000,000,000 is refused, not printed in e-notation",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"controlN\":10000000000000,\"controlConv\":1200,\"treatN\":50000,\"treatConv\":1380,\"spend\":15000,\"value\":400}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"controlN\" is larger than this engine takes: at most 1,000,000,000,000 (got 10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"controlN\" as a fraction is refused: it is a count",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"controlN\":2.5,\"controlConv\":1200,\"treatN\":50000,\"treatConv\":1380,\"spend\":15000,\"value\":400}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"controlN\" must be a whole number (got 2.5).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"controlN\" below -1,000,000,000,000 is refused",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"controlN\":-10000000000000,\"controlConv\":1200,\"treatN\":50000,\"treatConv\":1380,\"spend\":15000,\"value\":400}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"controlN\" is below what this engine takes: at least -1,000,000,000,000 (got -10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "a tiny effect to detect prints its test length in full, never in e-notation",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"baseline\":2.5,\"mde\":1e-9,\"daily\":4000}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "",
+        "AAJ · INCREMENTALITY TEST DESIGN",
+        "────────────────────────────────────────────────────────────────",
+        "  Baseline rate           2.50%",
+        "  Detecting a lift of     1e-9% relative  (2.50% → 2.50%)",
+        "  NOTE: split was not given; the default of 50 is assumed. Pass --split to use your own.",
+        "  Confidence / power      95% / 80%",
+        "",
+        "REQUIRED",
+        "  Sample per group        6,122,121,814,336,269,000,000,000",
+        "  Total sample            12,244,243,628,672,539,000,000,000",
+        "  Daily traffic           4,000  (50% control / 50% treatment)",
+        "  Test duration           3,061,060,907,168,135,000,000 days",
+        "",
+        "COST OF THE HOLDOUT",
+        "  Lift withheld           ~1,530,539,076,371 conversions (the extra ones the treatment would add)",
+        "  Value forgone           not shown: no value per conversion was given (pass --value)",
+        "",
+        "  3,061,060,907,168,135,000,000 days is long. Seasonality and competing changes will contaminate it.",
+        "  Either accept a larger detectable lift, or run a geo test where whole",
+        "  markets are held out rather than a share of traffic.",
+        "",
+        "────────────────────────────────────────────────────────────────",
+        "JSON",
+        "{",
+        "  \"mode\": \"design\",",
+        "  \"baselineRate\": 0.025,",
+        "  \"targetRate\": 0.025,",
+        "  \"samplePerGroup\": 6.122121814336269e+24,",
+        "  \"totalSample\": 1.2244243628672539e+25,",
+        "  \"durationDays\": 3.061060907168135e+21,",
+        "  \"holdoutValueForgone\": null",
+        "}",
+        ""
+      ],
+      "stderr": []
     }
   ]
 }

@@ -535,6 +535,62 @@
         "",
         "Run --help for the schema, or --demo for a worked example."
       ]
+    },
+    {
+      "name": "\"plan.price\" over 1,000,000,000,000 is refused, not printed in e-notation",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"today\":\"2026-10-10\",\"plan\":{\"basis\":\"seat\",\"price\":10000000000000,\"usersPerAccount\":8,\"activeShare\":0.75,\"includedTasks\":1500,\"overagePrice\":0.02},\"models\":[{\"name\":\"Large model\",\"inputPerM\":4,\"outputPerM\":16,\"share\":0.4,\"checked\":\"2026-09-15\"},{\"name\":\"Small model\",\"inputPerM\":0.3,\"outputPerM\":1.2,\"share\":0.6,\"checked\":\"2026-09-15\"}],\"tasks\":[{\"name\":\"Meeting summary\",\"perActiveUser\":60,\"inputTokens\":18000,\"outputTokens\":1200},{\"name\":\"Transcription\",\"perActiveUser\":60,\"costPerTask\":0.03,\"checked\":\"2026-09-15\"}],\"freeTier\":{\"users\":4000,\"activeShare\":0.35,\"usageShare\":0.3,\"capTasks\":40,\"paidAccounts\":120},\"otherCosts\":{\"hostingPerAccount\":6,\"supportPct\":0.04,\"paymentPct\":0.03},\"targetMargin\":0.7,\"spikeMultiplier\":2.5}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"plan.price\" is larger than this engine takes: at most 1,000,000,000,000 (got 10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"freeTier.users\" as a fraction is refused: it is a count",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"today\":\"2026-10-10\",\"plan\":{\"basis\":\"seat\",\"price\":25,\"usersPerAccount\":8,\"activeShare\":0.75,\"includedTasks\":1500,\"overagePrice\":0.02},\"models\":[{\"name\":\"Large model\",\"inputPerM\":4,\"outputPerM\":16,\"share\":0.4,\"checked\":\"2026-09-15\"},{\"name\":\"Small model\",\"inputPerM\":0.3,\"outputPerM\":1.2,\"share\":0.6,\"checked\":\"2026-09-15\"}],\"tasks\":[{\"name\":\"Meeting summary\",\"perActiveUser\":60,\"inputTokens\":18000,\"outputTokens\":1200},{\"name\":\"Transcription\",\"perActiveUser\":60,\"costPerTask\":0.03,\"checked\":\"2026-09-15\"}],\"freeTier\":{\"users\":2.5,\"activeShare\":0.35,\"usageShare\":0.3,\"capTasks\":40,\"paidAccounts\":120},\"otherCosts\":{\"hostingPerAccount\":6,\"supportPct\":0.04,\"paymentPct\":0.03},\"targetMargin\":0.7,\"spikeMultiplier\":2.5}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"freeTier.users\" must be a whole number (got 2.5).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"plan.price\" below -1,000,000,000,000 is refused",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"today\":\"2026-10-10\",\"plan\":{\"basis\":\"seat\",\"price\":-10000000000000,\"usersPerAccount\":8,\"activeShare\":0.75,\"includedTasks\":1500,\"overagePrice\":0.02},\"models\":[{\"name\":\"Large model\",\"inputPerM\":4,\"outputPerM\":16,\"share\":0.4,\"checked\":\"2026-09-15\"},{\"name\":\"Small model\",\"inputPerM\":0.3,\"outputPerM\":1.2,\"share\":0.6,\"checked\":\"2026-09-15\"}],\"tasks\":[{\"name\":\"Meeting summary\",\"perActiveUser\":60,\"inputTokens\":18000,\"outputTokens\":1200},{\"name\":\"Transcription\",\"perActiveUser\":60,\"costPerTask\":0.03,\"checked\":\"2026-09-15\"}],\"freeTier\":{\"users\":4000,\"activeShare\":0.35,\"usageShare\":0.3,\"capTasks\":40,\"paidAccounts\":120},\"otherCosts\":{\"hostingPerAccount\":6,\"supportPct\":0.04,\"paymentPct\":0.03},\"targetMargin\":0.7,\"spikeMultiplier\":2.5}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"plan.price\" is below what this engine takes: at least -1,000,000,000,000 (got -10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "an item of \"models\" over the limit is refused, counted from 1",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"today\":\"2026-10-10\",\"plan\":{\"basis\":\"seat\",\"price\":25,\"usersPerAccount\":8,\"activeShare\":0.75,\"includedTasks\":1500,\"overagePrice\":0.02},\"models\":[{\"name\":\"Large model\",\"inputPerM\":10000000000000,\"outputPerM\":16,\"share\":0.4,\"checked\":\"2026-09-15\"},{\"name\":\"Small model\",\"inputPerM\":0.3,\"outputPerM\":1.2,\"share\":0.6,\"checked\":\"2026-09-15\"}],\"tasks\":[{\"name\":\"Meeting summary\",\"perActiveUser\":60,\"inputTokens\":18000,\"outputTokens\":1200},{\"name\":\"Transcription\",\"perActiveUser\":60,\"costPerTask\":0.03,\"checked\":\"2026-09-15\"}],\"freeTier\":{\"users\":4000,\"activeShare\":0.35,\"usageShare\":0.3,\"capTasks\":40,\"paidAccounts\":120},\"otherCosts\":{\"hostingPerAccount\":6,\"supportPct\":0.04,\"paymentPct\":0.03},\"targetMargin\":0.7,\"spikeMultiplier\":2.5}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"models[1].inputPerM\" is larger than this engine takes: at most 1,000,000,000,000 (got 10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

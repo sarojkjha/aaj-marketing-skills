@@ -294,14 +294,17 @@ function renderProject(r, cfg = {}) {
 
   const maxTotal = r.final;
   out.push('CUMULATIVE USERS');
-  out.push(`  ${pad('period', 8)}${padL('new', 10)}${padL('total', 12)}`);
+  // Columns as wide as the longest figure, so large totals never run into each other.
+  const wNew = Math.max(10, ...r.rows.map((row) => fmt(row.newUsers).length + 2));
+  const wTot = Math.max(12, ...r.rows.map((row) => fmt(row.total).length + 2));
+  out.push(`  ${pad('period', 8)}${padL('new', wNew)}${padL('total', wTot)}`);
   // Show every period up to 12, then thin out
   const show = r.rows.filter((row, i) => r.periods <= 14 || i < 6 || i >= r.periods - 3 || (i + 1) % 3 === 0);
   let ellipsisShown = false;
   for (let i = 0; i < r.rows.length; i++) {
     const row = r.rows[i];
     if (show.includes(row)) {
-      out.push(`  ${pad(row.period, 8)}${padL(fmt(row.newUsers), 10)}${padL(fmt(row.total), 12)}  ${bar(row.total, maxTotal)}`);
+      out.push(`  ${pad(row.period, 8)}${padL(fmt(row.newUsers), wNew)}${padL(fmt(row.total), wTot)}  ${bar(row.total, maxTotal)}`);
       ellipsisShown = false;
     } else if (!ellipsisShown) {
       out.push(`  ${pad('…', 8)}`);
@@ -314,7 +317,7 @@ function renderProject(r, cfg = {}) {
   out.push(`  Paid + seed alone    ${fmt(r.paidOnly)}`);
   out.push(`  Added by the loop    ${fmt(r.fromLoop)}`);
   if (r.multiplier != null) {
-    out.push(`  Loop multiplier      ${r.multiplier.toFixed(2)}×   the loop turned ${fmt(r.paidOnly)} into ${fmt(r.final)}`);
+    out.push(`  Loop multiplier      ${r.multiplier < 1000 ? r.multiplier.toFixed(2) : fmt(r.multiplier)}×   the loop turned ${fmt(r.paidOnly)} into ${fmt(r.final)}`);
   }
   out.push('');
 
@@ -420,6 +423,7 @@ function main() {
     try { cfg = JSON.parse(raw); }
     catch (e) { die(`could not parse JSON: ${e.message}`); }
     strictShapes(cfg, shapeRules());
+    strictLimits(cfg, limitRules());
     mode = typeof cfg.mode === 'string' ? cfg.mode
       : Array.isArray(cfg.stages) ? 'score'
       : cfg.k !== undefined ? 'project'
@@ -433,6 +437,7 @@ function main() {
     try { cfg = JSON.parse(raw); }
     catch (e) { die(`could not parse JSON: ${e.message}`); }
     strictShapes(cfg, shapeRules());
+    strictLimits(cfg, limitRules());
   }
 
   try {
@@ -504,6 +509,41 @@ function strictShapes(cfg, rules, fail) {
       });
     })(cfg, 0, '');
   });
+  return cfg;
+}
+
+// Number limits (AAJ engine audit, Dec 11, 2026). No number in the input may be larger than
+// 1,000,000,000,000, or smaller than minus that: past it the arithmetic is not readable. A count
+// named in limitRules().whole must be a whole number, and a field in limitRules().caps has its own
+// limit. Anything else is refused by name. "list[]" is each item of a list; "*" is each key.
+function limitRules() {
+  return { whole: ['seed', 'periods', 'branches'], caps: [['k', 10, 'a loop factor from 0 to 10']] };
+}
+function strictLimits(cfg, rules, fail) {
+  var MAX = 1e12, whole = {}, caps = {}, skip = {};
+  (rules.whole || []).forEach(function (p) { whole[p] = true; });
+  (rules.caps || []).forEach(function (c) { caps[c[0]] = c; });
+  (rules.skip || []).forEach(function (p) { skip[p] = true; });
+  function named(set, rule) { return set[rule] || set[rule.replace(/[^.\[\]]+$/, '*')]; }
+  function refuse(msg) {
+    msg = 'error: ' + msg + '\n\nRun --help for the input shape.';
+    if (fail) fail(msg);
+    console.error(msg);
+    process.exit(1);
+  }
+  (function walk(v, rule, at) {
+    if (typeof v === 'number') {
+      if (named(skip, rule)) return;
+      if (v > MAX) refuse('"' + at + '" is larger than this engine takes: at most 1,000,000,000,000 (got ' + JSON.stringify(v) + ').');
+      if (v < -MAX) refuse('"' + at + '" is below what this engine takes: at least -1,000,000,000,000 (got ' + JSON.stringify(v) + ').');
+      var c = named(caps, rule);
+      if (c && v > c[1]) refuse('"' + at + '" must be ' + c[2] + ' (got ' + JSON.stringify(v) + ').');
+      if (named(whole, rule) && v !== Math.floor(v)) refuse('"' + at + '" must be a whole number (got ' + JSON.stringify(v) + ').');
+      return;
+    }
+    if (Array.isArray(v)) { v.forEach(function (x, j) { walk(x, rule + '[]', at + '[' + (j + 1) + ']'); }); return; }
+    if (v && typeof v === 'object') Object.keys(v).forEach(function (k) { walk(v[k], rule ? rule + '.' + k : k, at ? at + '.' + k : k); });
+  })(cfg, '', '');
   return cfg;
 }
 

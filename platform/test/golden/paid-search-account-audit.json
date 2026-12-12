@@ -124,6 +124,91 @@
         "",
         "Run --help for the input shape."
       ]
+    },
+    {
+      "name": "\"targetCpa\" over 1,000,000,000,000 is refused, not printed in e-notation",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"targetCpa\":10000000000000,\"setup\":{\"conversionTrackingVerified\":true,\"offlineConversionsImported\":false,\"brandSeparated\":true,\"searchPartnersReviewed\":true,\"displayExpansionOff\":true,\"geoPresenceOnly\":false,\"sharedNegativeLists\":false,\"autoApplyOff\":true,\"assetsComplete\":true},\"campaigns\":[{\"name\":\"Brand\",\"type\":\"brand\",\"spend\":900,\"clicks\":1200,\"impressions\":4000,\"conversions\":60,\"bidStrategy\":\"manual\",\"lostToBudget\":0.05,\"lostToRank\":0.1},{\"name\":\"Field service - core\",\"type\":\"non-brand\",\"spend\":6000,\"clicks\":1500,\"impressions\":40000,\"conversions\":30,\"bidStrategy\":\"target-cpa\",\"lostToBudget\":0.3,\"lostToRank\":0.2}],\"searchTerms\":[{\"term\":\"field service software\",\"spend\":640,\"clicks\":80,\"conversions\":4,\"match\":\"phrase\",\"isKeyword\":true},{\"term\":\"free field service app\",\"spend\":300,\"clicks\":60,\"conversions\":0,\"match\":\"broad\",\"isKeyword\":false}],\"irrelevantPatterns\":[\"free\",\"jobs?\",\"salary\",\"tutorial\"],\"landingPages\":[{\"url\":\"/pricing\",\"spend\":1500,\"clicks\":300,\"conversions\":12,\"messageMatch\":true,\"mobileOk\":true},{\"url\":\"/\",\"spend\":3000,\"clicks\":900,\"conversions\":10,\"messageMatch\":false,\"mobileOk\":true}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"targetCpa\" is larger than this engine takes: at most 1,000,000,000,000 (got 10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"campaigns[].clicks\" as a fraction is refused: it is a count",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"targetCpa\":250,\"setup\":{\"conversionTrackingVerified\":true,\"offlineConversionsImported\":false,\"brandSeparated\":true,\"searchPartnersReviewed\":true,\"displayExpansionOff\":true,\"geoPresenceOnly\":false,\"sharedNegativeLists\":false,\"autoApplyOff\":true,\"assetsComplete\":true},\"campaigns\":[{\"name\":\"Brand\",\"type\":\"brand\",\"spend\":900,\"clicks\":2.5,\"impressions\":4000,\"conversions\":60,\"bidStrategy\":\"manual\",\"lostToBudget\":0.05,\"lostToRank\":0.1},{\"name\":\"Field service - core\",\"type\":\"non-brand\",\"spend\":6000,\"clicks\":1500,\"impressions\":40000,\"conversions\":30,\"bidStrategy\":\"target-cpa\",\"lostToBudget\":0.3,\"lostToRank\":0.2}],\"searchTerms\":[{\"term\":\"field service software\",\"spend\":640,\"clicks\":80,\"conversions\":4,\"match\":\"phrase\",\"isKeyword\":true},{\"term\":\"free field service app\",\"spend\":300,\"clicks\":60,\"conversions\":0,\"match\":\"broad\",\"isKeyword\":false}],\"irrelevantPatterns\":[\"free\",\"jobs?\",\"salary\",\"tutorial\"],\"landingPages\":[{\"url\":\"/pricing\",\"spend\":1500,\"clicks\":300,\"conversions\":12,\"messageMatch\":true,\"mobileOk\":true},{\"url\":\"/\",\"spend\":3000,\"clicks\":900,\"conversions\":10,\"messageMatch\":false,\"mobileOk\":true}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"campaigns[1].clicks\" must be a whole number (got 2.5).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "fractional conversions (data-driven attribution) print with at most 2 decimals",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"targetCpa\":250,\"setup\":{\"conversionTrackingVerified\":true,\"offlineConversionsImported\":false,\"brandSeparated\":true,\"searchPartnersReviewed\":true,\"displayExpansionOff\":true,\"geoPresenceOnly\":false,\"sharedNegativeLists\":false,\"autoApplyOff\":true,\"assetsComplete\":true},\"campaigns\":[{\"name\":\"Brand\",\"type\":\"brand\",\"spend\":900,\"clicks\":1200,\"impressions\":4000,\"conversions\":12.345678,\"bidStrategy\":\"manual\",\"lostToBudget\":0.05,\"lostToRank\":0.1},{\"name\":\"Field service - core\",\"type\":\"non-brand\",\"spend\":6000,\"clicks\":1500,\"impressions\":40000,\"conversions\":30,\"bidStrategy\":\"target-cpa\",\"lostToBudget\":0.3,\"lostToRank\":0.2}],\"searchTerms\":[{\"term\":\"field service software\",\"spend\":640,\"clicks\":80,\"conversions\":4,\"match\":\"phrase\",\"isKeyword\":true},{\"term\":\"free field service app\",\"spend\":300,\"clicks\":60,\"conversions\":0,\"match\":\"broad\",\"isKeyword\":false}],\"irrelevantPatterns\":[\"free\",\"jobs?\",\"salary\",\"tutorial\"],\"landingPages\":[{\"url\":\"/pricing\",\"spend\":1500,\"clicks\":300,\"conversions\":12,\"messageMatch\":true,\"mobileOk\":true},{\"url\":\"/\",\"spend\":3000,\"clicks\":900,\"conversions\":10,\"messageMatch\":false,\"mobileOk\":true}]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "PAID SEARCH AUDIT - target CPA 250. Nothing here is a benchmark.",
+        "  Setup: 6 of 9 in place",
+        "  Account: 6,900 spend, 42.35 conversions, CPA 163; brand 13% of spend at CPA 73, non-brand CPA 200; 0% of spend in campaigns with no conversions",
+        "    Brand [brand, manual]: 900 spend, 1200 clicks, 12.35 conv, CPA 73, CTR 30.0%, CVR 1.0%, lost to budget 5%, lost to rank 10%",
+        "    Field service - core [non-brand, target-cpa]: 6,000 spend, 1500 clicks, 30 conv, CPA 200, CTR 3.8%, CVR 2.0%, lost to budget 30%, lost to rank 20%",
+        "  Search terms: 2 rows, 940 spend; waste 300 (32%): 1 irrelevant, 0 zero-conversion; 0 winners not yet keywords",
+        "  Landing pages: 2, median conversion rate 2.6%",
+        "",
+        "FIXES - blocking first, then by spend affected",
+        "  1. ! [landing-pages, 3,000] /: the page does not repeat the ad's promise. Message mismatch is the most common reason a good keyword looks bad.",
+        "  2. ! [campaigns, 2,571] Field service - core converts at 200 (under your 250 target) and loses 30% of impressions to budget. This is the cheapest growth in the account: move budget here.",
+        "  3. ! [search-terms, 300] 1 search terms match your irrelevant patterns and are not negated: \"free field service app\". Add them to a shared negative list.",
+        "  4. - [setup, 6,900] Not in place: CRM outcomes imported. Without qualified or closed-won imported from the CRM, the account optimises toward form fills, including the junk ones.",
+        "  5. - [setup, 6,900] Not in place: Geo targeting: presence, not interest. The default includes people \"interested in\" your location; for a business that sells in one place, that is spend outside it.",
+        "  6. - [setup, 6,900] Not in place: Shared negative lists. A negative added to one campaign does not protect the others; account-level lists do.",
+        "  7. - [landing-pages, 3,000] / converts at 1.1%, under half the account's median page (2.6%). Check message match and the first screen.",
+        "",
+        "WASTE: 32% of search-term spend went to terms that cannot or did not convert. Negatives first."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "\"targetCpa\" below -1,000,000,000,000 is refused",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"targetCpa\":-10000000000000,\"setup\":{\"conversionTrackingVerified\":true,\"offlineConversionsImported\":false,\"brandSeparated\":true,\"searchPartnersReviewed\":true,\"displayExpansionOff\":true,\"geoPresenceOnly\":false,\"sharedNegativeLists\":false,\"autoApplyOff\":true,\"assetsComplete\":true},\"campaigns\":[{\"name\":\"Brand\",\"type\":\"brand\",\"spend\":900,\"clicks\":1200,\"impressions\":4000,\"conversions\":60,\"bidStrategy\":\"manual\",\"lostToBudget\":0.05,\"lostToRank\":0.1},{\"name\":\"Field service - core\",\"type\":\"non-brand\",\"spend\":6000,\"clicks\":1500,\"impressions\":40000,\"conversions\":30,\"bidStrategy\":\"target-cpa\",\"lostToBudget\":0.3,\"lostToRank\":0.2}],\"searchTerms\":[{\"term\":\"field service software\",\"spend\":640,\"clicks\":80,\"conversions\":4,\"match\":\"phrase\",\"isKeyword\":true},{\"term\":\"free field service app\",\"spend\":300,\"clicks\":60,\"conversions\":0,\"match\":\"broad\",\"isKeyword\":false}],\"irrelevantPatterns\":[\"free\",\"jobs?\",\"salary\",\"tutorial\"],\"landingPages\":[{\"url\":\"/pricing\",\"spend\":1500,\"clicks\":300,\"conversions\":12,\"messageMatch\":true,\"mobileOk\":true},{\"url\":\"/\",\"spend\":3000,\"clicks\":900,\"conversions\":10,\"messageMatch\":false,\"mobileOk\":true}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"targetCpa\" is below what this engine takes: at least -1,000,000,000,000 (got -10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "an item of \"campaigns\" over the limit is refused, counted from 1",
+      "source": "number limits (Dec 11, 2026)",
+      "args": [
+        "{\"targetCpa\":250,\"setup\":{\"conversionTrackingVerified\":true,\"offlineConversionsImported\":false,\"brandSeparated\":true,\"searchPartnersReviewed\":true,\"displayExpansionOff\":true,\"geoPresenceOnly\":false,\"sharedNegativeLists\":false,\"autoApplyOff\":true,\"assetsComplete\":true},\"campaigns\":[{\"name\":\"Brand\",\"type\":\"brand\",\"spend\":10000000000000,\"clicks\":1200,\"impressions\":4000,\"conversions\":60,\"bidStrategy\":\"manual\",\"lostToBudget\":0.05,\"lostToRank\":0.1},{\"name\":\"Field service - core\",\"type\":\"non-brand\",\"spend\":6000,\"clicks\":1500,\"impressions\":40000,\"conversions\":30,\"bidStrategy\":\"target-cpa\",\"lostToBudget\":0.3,\"lostToRank\":0.2}],\"searchTerms\":[{\"term\":\"field service software\",\"spend\":640,\"clicks\":80,\"conversions\":4,\"match\":\"phrase\",\"isKeyword\":true},{\"term\":\"free field service app\",\"spend\":300,\"clicks\":60,\"conversions\":0,\"match\":\"broad\",\"isKeyword\":false}],\"irrelevantPatterns\":[\"free\",\"jobs?\",\"salary\",\"tutorial\"],\"landingPages\":[{\"url\":\"/pricing\",\"spend\":1500,\"clicks\":300,\"conversions\":12,\"messageMatch\":true,\"mobileOk\":true},{\"url\":\"/\",\"spend\":3000,\"clicks\":900,\"conversions\":10,\"messageMatch\":false,\"mobileOk\":true}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"campaigns[1].spend\" is larger than this engine takes: at most 1,000,000,000,000 (got 10000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }
