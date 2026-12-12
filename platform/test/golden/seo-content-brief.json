@@ -4183,7 +4183,7 @@
       "name": "page text in HTML: a heading inside a wrapping div is still a heading, so the title is found",
       "source": "error review (Dec 11, 2026)",
       "args": [
-        "{\"query\":\"how to choose a pricing model\",\"action\":\"Open the Pricing ARPU Modeler\",\"audience\":\"Founders setting a first price\",\"serp\":[\"How to Choose a Pricing Model: A Complete Guide\"],\"intent\":\"informational\",\"format\":\"guide\",\"answer\":\"Pick the pricing model that tracks the value a customer gets: per seat when value grows with users, usage-based when it grows with volume, and flat tiers when neither scales cleanly. Test the choice with five customers before you change the price page.\",\"entities\":[\"value metric\"],\"headings\":[\"Which pricing model fits?\"],\"sources\":[\"Example Co. pricing notes (fictional) - https://example.com/notes\"],\"schema\":\"Article\",\"success\":\"Cited in AI answers within 90 days\",\"pageText\":\"<div class=\\\"post\\\"><h1>How to choose a pricing model</h1><p>Pick the pricing model that tracks the value a customer gets.</p><div><h2>Which pricing model fits?</h2><p>Start with the value metric.</p></div></div>\"}"
+        "{\"query\":\"how to choose a pricing model\",\"action\":\"Open the Pricing ARPU Modeler\",\"audience\":\"Founders setting a first price\",\"serp\":[\"How to Choose a Pricing Model: A Complete Guide\"],\"intent\":\"informational\",\"format\":\"guide\",\"answer\":\"Pick the pricing model that tracks the value a customer gets: per seat when value grows with users, usage-based when it grows with volume, and flat tiers when neither scales cleanly. Test the choice with five customers before you change the price page.\",\"entities\":[\"value metric\"],\"headings\":[\"Which pricing model fits?\"],\"sources\":[\"Example Co. pricing notes (fictional) - https://example.com/notes\"],\"schema\":\"Article\",\"success\":\"Cited in AI answers within 90 days\",\"pageText\":\"<div class=\\\"post\\\"><h1>How to choose a pricing model</h1><p>Pick the pricing model that tracks the value a customer gets.</p><div><h2>Which pricing model fits?</h2><p>Start with the value metric.</p></div><div>Then test it with five customers.</div><div>Change the price page last.</div></div>\"}"
       ],
       "exitCode": 0,
       "stdout": [
@@ -4196,10 +4196,10 @@
         "  Nothing missing.",
         "",
         "Page text against the brief: 4 of 6 (67%), 4 covered, 0 partly, 2 missing",
-        "  Read 26 words, 2 headings (HTML headings) and 2 paragraphs.",
+        "  Read 37 words, 2 headings (HTML headings) and 4 paragraphs.",
         "  Covered: Query in the title (3 of 3 query words in \"How to choose a pricing model\")",
         "  Covered: Query in the first 100 words (3 of 3 query words)",
-        "  Missing: Answer block near the top (no paragraph of 40 to 60 words or with the answer's words among the first 2 paragraphs)",
+        "  Missing: Answer block near the top (no paragraph of 40 to 60 words or with the answer's words among the first 3 paragraphs)",
         "  Covered: Heading: Which pricing model fits? (as \"Which pricing model fits?\")",
         "  Covered: Entity: value metric",
         "  Missing: Source: Example Co. pricing notes (fictional)",
@@ -4250,7 +4250,7 @@
       "name": "page text in HTML: curly quotes and dashes are decoded, and an escaped entity is decoded once",
       "source": "error review (Dec 11, 2026)",
       "args": [
-        "{\"query\":\"how to choose a pricing model\",\"action\":\"Open the Pricing ARPU Modeler\",\"audience\":\"Founders setting a first price\",\"serp\":[\"How to Choose a Pricing Model: A Complete Guide\"],\"intent\":\"informational\",\"format\":\"guide\",\"answer\":\"Pick the pricing model that tracks the value a customer gets: per seat when value grows with users, usage-based when it grows with volume, and flat tiers when neither scales cleanly. Test the choice with five customers before you change the price page.\",\"entities\":[\"value metric\"],\"headings\":[\"Which pricing model fits?\"],\"sources\":[\"Example Co. pricing notes (fictional) - https://example.com/notes\"],\"schema\":\"Article\",\"success\":\"Cited in AI answers within 90 days\",\"pageText\":\"<h1>Don&rsquo;t choose a pricing model blind&mdash;a 2026&ndash;27 guide</h1><p>Write &amp;lt;b&amp;gt; to show a tag. It&#x2019;s the value metric &hellip; that matters.</p>\"}"
+        "{\"query\":\"how to choose a pricing model\",\"action\":\"Open the Pricing ARPU Modeler\",\"audience\":\"Founders setting a first price\",\"serp\":[\"How to Choose a Pricing Model: A Complete Guide\"],\"intent\":\"informational\",\"format\":\"guide\",\"answer\":\"Pick the pricing model that tracks the value a customer gets: per seat when value grows with users, usage-based when it grows with volume, and flat tiers when neither scales cleanly. Test the choice with five customers before you change the price page.\",\"entities\":[\"value metric\"],\"headings\":[\"Which pricing model fits?\"],\"sources\":[\"Example Co. pricing notes (fictional) - https://example.com/notes\"],\"schema\":\"Article\",\"success\":\"Cited in AI answers within 90 days\",\"pageText\":\"<h1>Don&rsquo;t choose a pricing model&mdash;it&#x2019;s &amp;lt;b&amp;gt; 2026&ndash;27</h1><p>Write &amp;lt;b&amp;gt; to show a tag. It&#x2019;s the value metric &hellip; that matters.</p>\"}"
       ],
       "exitCode": 0,
       "stdout": [
@@ -4263,8 +4263,8 @@
         "  Nothing missing.",
         "",
         "Page text against the brief: 3.5 of 6 (58%), 3 covered, 1 partly, 2 missing",
-        "  Read 20 words, 1 heading (HTML headings) and 1 paragraph.",
-        "  Covered: Query in the title (3 of 3 query words in \"Don’t choose a pricing model blind—a 2026–27 guide\")",
+        "  Read 19 words, 1 heading (HTML headings) and 1 paragraph.",
+        "  Covered: Query in the title (3 of 3 query words in \"Don’t choose a pricing model—it’s &lt;b&gt; 2026–27\")",
         "  Covered: Query in the first 100 words (3 of 3 query words)",
         "  Missing: Answer block near the top (no paragraph of 40 to 60 words or with the answer's words in the one paragraph)",
         "  Partly:  Heading: Which pricing model fits? (in the text, not as a heading)",
@@ -4317,7 +4317,7 @@
       "name": "page text in HTML: comments, menus and code blocks are not read",
       "source": "error review (Dec 11, 2026)",
       "args": [
-        "{\"query\":\"how to choose a pricing model\",\"action\":\"Open the Pricing ARPU Modeler\",\"audience\":\"Founders setting a first price\",\"serp\":[\"How to Choose a Pricing Model: A Complete Guide\"],\"intent\":\"informational\",\"format\":\"guide\",\"answer\":\"Pick the pricing model that tracks the value a customer gets: per seat when value grows with users, usage-based when it grows with volume, and flat tiers when neither scales cleanly. Test the choice with five customers before you change the price page.\",\"entities\":[\"value metric\"],\"headings\":[\"Which pricing model fits?\"],\"sources\":[\"Example Co. pricing notes (fictional) - https://example.com/notes\"],\"schema\":\"Article\",\"success\":\"Cited in AI answers within 90 days\",\"pageText\":\"<nav><ul><li>Home</li><li>Value metric</li></ul></nav><h1>How to choose a pricing model</h1><!-- <h2>Which pricing model fits?</h2> --><p>Pick a model.</p><pre># value metric</pre>\"}"
+        "{\"query\":\"how to choose a pricing model\",\"action\":\"Open the Pricing ARPU Modeler\",\"audience\":\"Founders setting a first price\",\"serp\":[\"How to Choose a Pricing Model: A Complete Guide\"],\"intent\":\"informational\",\"format\":\"guide\",\"answer\":\"Pick the pricing model that tracks the value a customer gets: per seat when value grows with users, usage-based when it grows with volume, and flat tiers when neither scales cleanly. Test the choice with five customers before you change the price page.\",\"entities\":[\"value metric\"],\"headings\":[\"Which pricing model fits?\"],\"sources\":[\"Example Co. pricing notes (fictional) - https://example.com/notes\"],\"schema\":\"Article\",\"success\":\"Cited in AI answers within 90 days\",\"pageText\":\"<nav><ul><li>Home</li><li>Value metric</li></ul></nav><h1>How to choose a pricing model</h1><!-- <p>value metric draft</p> --><p>Pick a model.</p><pre># value metric</pre>\"}"
       ],
       "exitCode": 0,
       "stdout": [
