@@ -1,8 +1,8 @@
 ---
 name: marketing-maturity-assessment
 description: >-
-  Use when the user wants to know how mature their marketing is as a whole -
-  where the function is strong, where it is weak, and what to fix first -
+  Use when the user wants to know how mature their marketing is as a whole
+  (where the function is strong, where it is weak, and what to fix first),
   or wants a structured way to assess a client's or a portfolio company's
   marketing. Also use when the user mentions marketing maturity, marketing
   audit, growth audit, marketing health check, "where do we stand", "what
@@ -21,11 +21,11 @@ metadata:
   difficulty: Starter
   card: >-
     Scores marketing as a system across six dimensions, and names the weak links to fix first for your stage.
-  version: 1.0.3
+  version: 1.0.4
   topic: ops-ai-team
   secondary_topics: [gtm-growth-planning, analytics-budget]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
-  inputs: An answer from 0 (not yet) to 3 (fully) to each of 18 statements, three per dimension - positioning, audience and demand, website and conversion, sales and pipeline, retention and expansion, measurement and economics; optionally the company's stage, whether the evidence behind each dimension was checked, and the answers from a previous run
+  inputs: An answer from 0 (not yet) to 3 (fully) to each of 18 statements, three for each of six dimensions (positioning, audience and demand, website and conversion, sales and pipeline, retention and expansion, measurement and economics); optionally the company's stage, whether the evidence behind each dimension was checked, and the answers from a previous run
   outputs: A 0-100 score per dimension and overall with its band (Scattered, Emerging, Established, Compounding), the two or three weak links to fix first in order with the move and the skills to run, flags on any high self-score with no evidence, and the change per dimension since the previous run
   related_aaj:
     - https://aajconsult.com/tools/marketing-maturity-scorecard
@@ -97,14 +97,14 @@ something lapsed, and those need different responses.
 
 ## Workflow
 
-**Step 1 - Score**, honestly, with the stage set.
+**Step 1: Score**, honestly, with the stage set.
 
-**Step 2 - Check the evidence** for anything flagged. Re-score if the artefact is not there.
+**Step 2: Check the evidence** for anything flagged. Re-score if the artefact is not there.
 
-**Step 3 - Take the weak links in order** into `campaign-orchestrator`, or straight into the
+**Step 3: Take the weak links in order** into `campaign-orchestrator`, or straight into the
 skills named against each.
 
-**Step 4 - Re-run in a quarter** with the previous answers attached. The change is the report.
+**Step 4: Re-run in a quarter** with the previous answers attached. The change is the report.
 
 ## Run the tool
 
@@ -145,10 +145,10 @@ check, findings, and the delta against the previous run.
 
 ## Related skills
 
-- `campaign-orchestrator` - sequences the skills for the weak links
-- `brand-product-context` - the brief every dimension's fix reads first
-- `marketing-report` - the measurement dimension's cadence
-- `unit-economics` - the economics behind Measurement & Economics
+- `campaign-orchestrator`: sequences the skills for the weak links
+- `brand-product-context`: the brief every dimension's fix reads first
+- `marketing-report`: the measurement dimension's cadence
+- `unit-economics`: the economics behind Measurement & Economics
 
 ## Credits
 

@@ -1,8 +1,8 @@
 ---
 name: pricing-page-teardown
 description: >-
-  Use when the user wants to review a pricing page - their own or a
-  competitor's - or is thinking about changing a price and asks whether a
+  Use when the user wants to review a pricing page (their own or a
+  competitor's), or is thinking about changing a price and asks whether a
   test would tell them anything. Also use when the user mentions pricing
   page audit, pricing page teardown, price test, price experiment, A/B
   testing a price, revenue per visitor, "should we raise prices", or
@@ -20,7 +20,7 @@ metadata:
   difficulty: Intermediate
   card: >-
     Scores a pricing page on 21 buyer checks, and says whether a price test can answer the question at your traffic.
-  version: 1.0.5
+  version: 1.0.6
   topic: pricing-monetization
   secondary_topics: [website-conversion, analytics-budget]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -66,8 +66,8 @@ questions and gives the acceptable range.
 
 ## Method
 
-**Twenty-one checks in five areas** - clarity, choice, proof and risk, friction, honesty and
-terms - each weighted 1 to 3 by what it costs a buyer (AAJ's judgement, not a benchmark). Yes
+**Twenty-one checks in five areas** (clarity, choice, proof and risk, friction, honesty and
+terms), each weighted 1 to 3 by what it costs a buyer (AAJ's judgement, not a benchmark). Yes
 scores 2 points × weight, partly 1, no and not sure 0; unanswered checks are left out. Each page
 gets a share of the weighted points available on the checks answered, and your fixes are ranked
 by points lost and then by how many competitors already pass them.
@@ -87,7 +87,7 @@ detect in the weeks you have. Then:
 
 - **testable:** the weeks needed fit in the weeks you have. Run to the full size; never stop early
   because it looks good;
-- **not testable:** use an alternative - ask before you charge, change it for new customers and
+- **not testable:** use an alternative: ask before you charge, change it for new customers and
   compare whole-week periods, quote it in sales-led deals, or test a bigger change (the sample
   shrinks with the square of the effect);
 - **guess says no:** your own guess already has the test price losing revenue;
@@ -100,18 +100,18 @@ per arm is asked for before any price becomes permanent.
 
 ## Workflow
 
-**Step 1 - Score.** Your page and up to three competitors on the 21 checks.
+**Step 1: Score.** Your page and up to three competitors on the 21 checks.
 
-**Step 2 - Fix.** The honesty checks first, then the top five by points lost.
+**Step 2: Fix.** The honesty checks first, then the top five by points lost.
 
-**Step 3 - Plan.** Run the test plan. If it is not testable, pick the alternative and write down
+**Step 3: Plan.** Run the test plan. If it is not testable, pick the alternative and write down
 its weakness.
 
-**Step 4 - Decide the rules before launch.** Keep the test price if revenue per visitor is higher
+**Step 4: Decide the rules before launch.** Keep the test price if revenue per visitor is higher
 with p below alpha at the full size; keep the current price otherwise; stop early only on a
 guardrail (refunds, cancellations, discount requests, support tickets about price).
 
-**Step 5 - Read.** Give the engine both arms and the planned size. Then the retention check at 90
+**Step 5: Read.** Give the engine both arms and the planned size. Then the retention check at 90
 days.
 
 ## Run the tool
@@ -145,11 +145,11 @@ read-out with p-value, progress against plan, verdict and retention note.
 
 ## Sources
 
-- 15 U.S.C. § 8403, [Restore Online Shoppers' Confidence Act](https://www.law.cornell.edu/uscode/text/15/8403) - disclosure, consent and cancellation for negative-option features.
-- Cal. Bus. & Prof. Code [§ 17602](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=BPC&sectionNum=17602.) - automatic renewal: notice of a change in charge; online cancellation.
-- 16 CFR § 233.1, [Former price comparisons](https://www.law.cornell.edu/cfr/text/16/233.1) - FTC Guides Against Deceptive Pricing.
-- NIST/SEMATECH e-Handbook, [7.2.2.2 Sample sizes required](https://www.itl.nist.gov/div898/handbook/prc/section2/prc222.htm) - the sample-size formula.
-- Evan Miller, [How Not To Run An A/B Test](https://www.evanmiller.org/how-not-to-run-an-ab-test.html) - on stopping early.
+- 15 U.S.C. § 8403, [Restore Online Shoppers' Confidence Act](https://www.law.cornell.edu/uscode/text/15/8403): disclosure, consent and cancellation for negative-option features.
+- Cal. Bus. & Prof. Code [§ 17602](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=BPC&sectionNum=17602.), automatic renewal: notice of a change in charge; online cancellation.
+- 16 CFR § 233.1, [Former price comparisons](https://www.law.cornell.edu/cfr/text/16/233.1): FTC Guides Against Deceptive Pricing.
+- NIST/SEMATECH e-Handbook, [7.2.2.2 Sample sizes required](https://www.itl.nist.gov/div898/handbook/prc/section2/prc222.htm): the sample-size formula.
+- Evan Miller, [How Not To Run An A/B Test](https://www.evanmiller.org/how-not-to-run-an-ab-test.html): on stopping early.
 
 ## Related AAJ resources
 
@@ -160,10 +160,10 @@ read-out with p-value, progress against plan, verdict and retention note.
 
 ## Related skills
 
-- `pricing-and-packaging` - the tiers and the value metric the page presents
-- `ab-test-significance` - the same test maths for conversion rather than revenue per visitor
-- `website-conversion-audit` - the rest of the page around the price table
-- `aaj-marketing-psychology` - anchoring and choice architecture, and where persuasion ends
+- `pricing-and-packaging`: the tiers and the value metric the page presents
+- `ab-test-significance`: the same test maths for conversion rather than revenue per visitor
+- `website-conversion-audit`: the rest of the page around the price table
+- `aaj-marketing-psychology`: anchoring and choice architecture, and where persuasion ends
 
 ## Credits
 

@@ -1,8 +1,8 @@
 ---
 name: developer-marketing
 description: >-
-  Use when the user sells to software developers - an API, SDK, developer tool,
-  infrastructure or AI model product - and wants developers to find it, try it
+  Use when the user sells to software developers (an API, SDK, developer tool,
+  infrastructure or AI model product), and wants developers to find it, try it
   and keep using it. Also use when the user mentions developer marketing, DevRel,
   developer relations, developer experience, docs as marketing, quickstart,
   time to first API call, "developers hate marketing", developer community, or
@@ -18,7 +18,7 @@ metadata:
   difficulty: Intermediate
   card: >-
     Treats docs and the first working call as the marketing, and measures it.
-  version: 1.0.0
+  version: 1.0.1
   topic: content-seo
   secondary_topics: [gtm-growth-planning, retention-expansion]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -125,16 +125,16 @@ For other figures, use the user's own funnel numbers.
 
 ## Related skills
 
-- `ai-inference-pricing` - the free-tier cap a paid API can afford
-- `onboarding-activation` - finding the activation moment from data
-- `signup-flow-optimizer` - the signup and key step
-- `seo-content-brief` - planning tutorials that rank
-- `geo-content-optimization` - docs that AI assistants cite
-- `structured-data-for-ai-search` - markup and llms.txt for docs pages
-- `community-and-dark-social` - running the developer community
-- `claims-and-proof-check` - checking benchmarks and comparisons
-- `sales-led-vs-self-serve` - when developer adoption needs a sales layer on top
-- `product-demo-strategy` - demos and sandboxes for developer tools
+- `ai-inference-pricing`: the free-tier cap a paid API can afford
+- `onboarding-activation`: finding the activation moment from data
+- `signup-flow-optimizer`: the signup and key step
+- `seo-content-brief`: planning tutorials that rank
+- `geo-content-optimization`: docs that AI assistants cite
+- `structured-data-for-ai-search`: markup and llms.txt for docs pages
+- `community-and-dark-social`: running the developer community
+- `claims-and-proof-check`: checking benchmarks and comparisons
+- `sales-led-vs-self-serve`: when developer adoption needs a sales layer on top
+- `product-demo-strategy`: demos and sandboxes for developer tools
 
 ## Credits
 

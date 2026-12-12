@@ -1,8 +1,8 @@
 ---
 name: marketing-leadership-model
 description: >-
-  Use when the user is deciding how to staff marketing leadership - hire a
-  head of marketing or CMO, bring in a fractional CMO, or retain an agency -
+  Use when the user is deciding how to staff marketing leadership (hire a
+  head of marketing or CMO, bring in a fractional CMO, or retain an agency),
   and wants the comparison on their own numbers rather than a vendor's. Also
   use when the user mentions fractional CMO, in-house vs agency, first
   marketing hire, marketing team structure, cost of a marketing hire, ramp
@@ -20,7 +20,7 @@ metadata:
   difficulty: Starter
   card: >-
     Prices in-house, fractional and agency with ramp, search time and your own hours, and says which shape fits.
-  version: 1.0.7
+  version: 1.0.8
   topic: ops-ai-team
   secondary_topics: [gtm-growth-planning, analytics-budget]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -95,18 +95,18 @@ hours a week is warned off the option that needs the most of them.
 
 ## Workflow
 
-**Step 1 - Shape.** Run the fit check on the hours. It says which options are even in the frame.
+**Step 1: Shape.** Run the fit check on the hours. It says which options are even in the frame.
 
-**Step 2 - Price.** Run the comparison on real quotes over the horizon you are deciding for, then
+**Step 2: Price.** Run the comparison on real quotes over the horizon you are deciding for, then
 again at 24 and 36 months.
 
-**Step 3 - Read the crossover.** If the hire never becomes cheaper, check the load and the
+**Step 3: Read the crossover.** If the hire never becomes cheaper, check the load and the
 execution line before believing it. If it crosses inside the horizon, the question is whether you
 can wait through the search and ramp.
 
-**Step 4 - Read the exit.** Decide which wrong outcome you can afford.
+**Step 4: Read the exit.** Decide which wrong outcome you can afford.
 
-**Step 5 - Decide, and write down the review date**, usually the crossover month or the end of the
+**Step 5: Decide, and write down the review date**, usually the crossover month or the end of the
 minimum term.
 
 ## Run the tool
@@ -146,10 +146,10 @@ exit table; and the fit verdict with notes. Any of the three options may be omit
 
 ## Related skills
 
-- `marketing-budget-planning` - the budget the leadership cost sits inside
-- `campaign-orchestrator` - the work the leader will run
-- `ai-marketing-governance` - the policy a new leader inherits
-- `content-calendar-planning` - costing the execution hours in the first place
+- `marketing-budget-planning`: the budget the leadership cost sits inside
+- `campaign-orchestrator`: the work the leader will run
+- `ai-marketing-governance`: the policy a new leader inherits
+- `content-calendar-planning`: costing the execution hours in the first place
 
 ## Credits
 

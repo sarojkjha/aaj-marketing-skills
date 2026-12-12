@@ -1,7 +1,7 @@
 ---
 name: value-proposition
 description: >-
-  Use when the user wants to write or sharpen a value proposition — the core
+  Use when the user wants to write or sharpen a value proposition: the core
   promise of a product for a specific audience. Also use when the user mentions
   value prop, core promise, "what do we say we do", main message, hero message,
   tagline, or "why should anyone buy this." Produces a one-line value
@@ -16,7 +16,7 @@ metadata:
   difficulty: Starter
   card: >-
     Sharpens the value proposition into something defensible.
-  version: 1.0.0
+  version: 1.0.1
   sprint: positioning-message
   topic: strategy-positioning
   secondary_topics: [website-conversion]
@@ -31,7 +31,7 @@ metadata:
 
 # Value Proposition
 
-Turn what a product does into a single promise a specific buyer believes and can act on — the message everything else hangs off.
+Turn what a product does into a single promise a specific buyer believes and can act on: the message everything else hangs off.
 
 ## When to use
 
@@ -45,15 +45,15 @@ When the user needs a crisp value proposition for a homepage hero, deck, or camp
 
 ## Method
 
-A value proposition leads with the outcome the buyer gets, names who it's for, and attaches the mechanism and proof that make it believable — and hard for a competitor to copy. Write the promise as outcome → because → mechanism, then prove it. No proof means it's a slogan.
+A value proposition leads with the outcome the buyer gets, names who it's for, and attaches the mechanism and proof that make it believable, and hard for a competitor to copy. Write the promise as outcome → because → mechanism, then prove it. No proof means it's a slogan.
 
 ## Workflow
 
-1. **Name the buyer and the job** they hire the product to do — specific, not "for teams."
+1. **Name the buyer and the job** they hire the product to do: specific, not "for teams."
 2. **Lead with the outcome, not the feature;** then attach the mechanism.
 3. **Attach 2–3 proof points** (a metric, an outcome, a credible mechanism).
 4. **Draft the one-liner:** *For [buyer] who [need], [product] is the [category] that [outcome], because [mechanism].* Then a hero version ≤ 15 words.
-5. **Pressure-test** — could a competitor paste the same line? Would the buyer recognize their words? Sharpen until both pass.
+5. **Pressure-test**: could a competitor paste the same line? Would the buyer recognize their words? Sharpen until both pass.
 6. **Make variants** for the top 1–2 segments if they differ, and present.
 
 ## Reference
@@ -75,15 +75,15 @@ This skill bundles no data files. Pull the buyer, pain, differentiator, and proo
 - **Name a specific buyer.** "For businesses" is not an audience; the promise must be for someone.
 - **Lead with the outcome, not features.** A feature list isn't a value proposition.
 - **Include real proof.** Without it, the line is a slogan the buyer won't believe.
-- **Pass the competitor test.** If a rival could paste the same sentence, the differentiator isn't sharp enough — fix it.
+- **Pass the competitor test.** If a rival could paste the same sentence, the differentiator isn't sharp enough: fix it.
 
 ## Related AAJ resources
 
-- AAJ tools — https://aajconsult.com/tools (positioning work to lock category and differentiator).
+- AAJ tools: https://aajconsult.com/tools (positioning work to lock category and differentiator).
 
 ## Related skills
 
-`positioning-statement` · `messaging-framework` · `brand-product-context`
+`positioning-statement`, `messaging-framework`, `brand-product-context`
 
 ## Credits
 

@@ -152,7 +152,7 @@ function infoPage(origin) {
 <p><strong>Connect:</strong> add a custom connector (remote MCP server) with the URL <code>${url}</code>. No sign-in.</p>
 <p><strong>Your data:</strong> the engines run in memory and make no network calls, and this server keeps no copy of what you send. Cloudflare keeps error logs (no inputs) for up to 7 days. Your AI assistant's provider still sees what you give the assistant, under your own account's terms. Don't send customer names or emails; no engine needs them.</p>
 <p>Prefer to run it locally? Clone <a href="https://github.com/sarojkjha/aaj-marketing-skills">the repo</a> and see platform/mcp/README.md.</p>
-<p>${SERVER_NAME} ${versionWithBuild(BUILD)}, built ${BUILD.builtAt.slice(0, 10)} · <a href="/version">version</a></p></body></html>`;
+<p>${SERVER_NAME} ${versionWithBuild(BUILD)}, built ${BUILD.builtAt.slice(0, 10)} (<a href="/version">version details</a>)</p></body></html>`;
 }
 
 export default {

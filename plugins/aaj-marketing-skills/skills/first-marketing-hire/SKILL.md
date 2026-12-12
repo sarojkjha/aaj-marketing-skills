@@ -19,7 +19,7 @@ metadata:
   difficulty: Starter
   card: >-
     Writes the first marketer's scorecard, then scores the panel's evidence and calls hire, no-hire or more evidence.
-  version: 1.0.4
+  version: 1.0.5
   topic: ops-ai-team
   secondary_topics: [gtm-growth-planning]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -177,7 +177,7 @@ candidates for AAJ's fictional running case, Example Co.
 
 ## Related skills
 
-`marketing-leadership-model` · `marketing-budget-planning` · `campaign-orchestrator` · `brand-product-context`
+`marketing-leadership-model`, `marketing-budget-planning`, `campaign-orchestrator`, `brand-product-context`
 
 ## Credits
 

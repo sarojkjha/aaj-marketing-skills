@@ -19,7 +19,7 @@ metadata:
   card: >-
     Chooses self-serve, sales-led or a mix from the buyer and the unit
     economics, not from fashion.
-  version: 1.0.0
+  version: 1.0.1
   topic: gtm-growth-planning
   secondary_topics: [sales-pipeline, pricing-monetization]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -134,15 +134,15 @@ This skill bundles no data files and no engine of its own. It uses the `unit-eco
 
 ## Related skills
 
-- `unit-economics` - CAC payback and LTV:CAC for each motion
-- `buying-committee-map` - who else must say yes
-- `pricing-and-packaging` - the tiers each motion sells
-- `pricing-page-teardown` - checking the page the motion implies
-- `plg-upgrade-prompts` - the in-product side of a self-serve or mixed motion
-- `sales-process-design` - the stages once a sales-led motion is chosen
-- `lead-handoff-sla` - how fast sales follows up on a handoff signal
-- `pilot-to-contract` - enterprise pilots that end in a contract
-- `product-demo-strategy` - the demos each motion needs
+- `unit-economics`: CAC payback and LTV:CAC for each motion
+- `buying-committee-map`: who else must say yes
+- `pricing-and-packaging`: the tiers each motion sells
+- `pricing-page-teardown`: checking the page the motion implies
+- `plg-upgrade-prompts`: the in-product side of a self-serve or mixed motion
+- `sales-process-design`: the stages once a sales-led motion is chosen
+- `lead-handoff-sla`: how fast sales follows up on a handoff signal
+- `pilot-to-contract`: enterprise pilots that end in a contract
+- `product-demo-strategy`: the demos each motion needs
 
 ## Credits
 

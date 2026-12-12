@@ -2,7 +2,7 @@
 name: competitor-messaging-matrix
 description: >-
   Use when the user wants to see what every competitor's homepage claims, side
-  by side, before writing or rewriting their own positioning - which claim
+  by side, before writing or rewriting their own positioning, which claim
   types rivals make, who names an audience, what proof and call to action each
   uses, which words the category has used up, and whether the user's own
   headline can be told apart. Also use when the user mentions competitor
@@ -20,7 +20,7 @@ metadata:
   difficulty: Starter
   card: >-
     Reads rival homepages side by side and says which claims are crowded, which are open, and whether your headline blends in.
-  version: 1.0.4
+  version: 1.0.5
   topic: strategy-positioning
   secondary_topics: [content-seo, sales-pipeline, website-conversion]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -92,22 +92,22 @@ nobody.
 
 ## Workflow
 
-**Step 1 - Collect** the pages (Before you start) and run the engine with `us` included.
+**Step 1: Collect** the pages (Before you start) and run the engine with `us` included.
 
-**Step 2 - Read the claim matrix.** Mark the crowded claims you currently make. Each is a sentence
+**Step 2: Read the claim matrix.** Mark the crowded claims you currently make. Each is a sentence
 you can cut from your homepage without losing anything.
 
-**Step 3 - Read the open claims against your proof.** An open claim you can prove (a number, a
+**Step 3: Read the open claims against your proof.** An open claim you can prove (a number, a
 named customer with consent, a security report) is a candidate differentiator. An open claim you
 cannot prove is open because nobody can.
 
-**Step 4 - Take the category words to `positioning-statement`** as the words to avoid in the
+**Step 4: Take the category words to `positioning-statement`** as the words to avoid in the
 headline, and the rivals' distinctive words as the ground already taken.
 
-**Step 5 - Rewrite, re-run.** The second run should move the verdict from blends-in to distinct
+**Step 5: Rewrite, re-run.** The second run should move the verdict from blends-in to distinct
 without adding a claim you cannot prove. Then run `claims-and-proof-check` on the new copy.
 
-**Step 6 - Log it.** Put each rival's headline, audience, CTA and date in the Competitor Research
+**Step 6: Log it.** Put each rival's headline, audience, CTA and date in the Competitor Research
 Grid so the next quarter's run shows what changed.
 
 ## Run the tool
@@ -154,11 +154,11 @@ no dependencies; the word lists are in the source and are the whole method.
 
 ## Related skills
 
-- `positioning-statement` and `value-proposition` - what to write once the map is read
-- `messaging-framework` - pillars that avoid the crowded claims
-- `comparison-pages` - the fair, sourced version of "them vs us"
-- `claims-and-proof-check` - whether the open claim you want to make can be supported
-- `review-mining` - what buyers care about, to weigh the open claims
+- `positioning-statement` and `value-proposition`: what to write once the map is read
+- `messaging-framework`: pillars that avoid the crowded claims
+- `comparison-pages`: the fair, sourced version of "them vs us"
+- `claims-and-proof-check`: whether the open claim you want to make can be supported
+- `review-mining`: what buyers care about, to weigh the open claims
 
 ## Credits
 

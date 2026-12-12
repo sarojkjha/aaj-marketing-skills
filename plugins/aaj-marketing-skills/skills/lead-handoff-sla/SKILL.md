@@ -20,7 +20,7 @@ metadata:
   card: >-
     Checks whether MQLs get worked on time, whether sales takes them, and whether
     the threshold is in the right place.
-  version: 1.0.5
+  version: 1.0.6
   sprint: gtm-pipeline
   topic: sales-pipeline
   secondary_topics: [analytics-budget]
@@ -123,15 +123,15 @@ The scoring model and SLA terms follow the AAJ Lead Scoring and SLA Sheet: fit p
 
 ## Related AAJ resources
 
-- Lead Handoff & SLA Checker (same engine) - https://aajconsult.com/tools/lead-handoff-sla-checker
-- Lead Scoring and SLA Sheet - https://aajconsult.com/templates/lead-scoring-and-sla-sheet
-- How to Align Sales and Marketing at a Startup - https://aajconsult.com/blog/sales-marketing-alignment
-- Pipeline Forecast & Coverage Calculator - https://aajconsult.com/tools/pipeline-forecast-calculator
-- ICP Fit Scorer - https://aajconsult.com/tools/icp-fit-scorer
+- Lead Handoff & SLA Checker (same engine): https://aajconsult.com/tools/lead-handoff-sla-checker
+- Lead Scoring and SLA Sheet: https://aajconsult.com/templates/lead-scoring-and-sla-sheet
+- How to Align Sales and Marketing at a Startup: https://aajconsult.com/blog/sales-marketing-alignment
+- Pipeline Forecast & Coverage Calculator: https://aajconsult.com/tools/pipeline-forecast-calculator
+- ICP Fit Scorer: https://aajconsult.com/tools/icp-fit-scorer
 
 ## Related skills
 
-`target-account-list` · `pipeline-and-forecast` · `sales-process-design` · `win-loss-analysis` · `marketing-report`
+`target-account-list`, `pipeline-and-forecast`, `sales-process-design`, `win-loss-analysis`, `marketing-report`
 
 ## Credits
 

@@ -2,7 +2,7 @@
 name: geo-citation-tracker
 description: >-
   Use when the user wants to measure or monitor whether AI answer engines
-  actually name and cite their brand over time — not whether a page is
+  actually name and cite their brand over time, not whether a page is
   optimized, but what the engines are saying right now. Also use when the user
   mentions AI share of voice, LLM citation tracking, brand visibility in
   ChatGPT/Perplexity/Claude/AI Overviews, "are we showing up in AI answers",
@@ -20,11 +20,11 @@ metadata:
   card: >-
     Measures whether AI engines name and cite you, and refuses to report noise as
     movement.
-  version: 1.1.5
+  version: 1.1.6
   sprint: ai-visibility
   topic: ai-search
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
-  inputs: The brand, its category prompts, the engines to track, the competitors to track against — and, for a readout, the logged result of each prompt on each engine
+  inputs: The brand, its category prompts, the engines to track, the competitors to track against, and, for a readout, the logged result of each prompt on each engine
   outputs: A required prompt-set size, or a scored run giving presence rate, citation rate, rank-weighted visibility, share of voice, framing, and an explicit verdict on whether movement since the last run is real; or a trend across runs with each change tested
   related_aaj:
     - https://aajconsult.com/tools/seo-geo-readiness-scorer
@@ -37,11 +37,11 @@ metadata:
 
 Measure what AI engines actually say about a brand, on a fixed prompt set, over time.
 
-`seo-geo-aeo-audit` scores whether a page is *built* to be cited. This skill measures whether it *is* — and whether the number is moving. The two are routinely confused, and a brand can score an A on readiness while appearing in one answer out of forty.
+`seo-geo-aeo-audit` scores whether a page is *built* to be cited. This skill measures whether it *is*, and whether the number is moving. The two are routinely confused, and a brand can score an A on readiness while appearing in one answer out of forty.
 
 **The distinction this skill exists to enforce is presence versus citation.** Being *named* in an answer means the engine knows the brand from its training priors. Being *cited* means the engine read a specific page and linked it as a source. Only the second is something content work can reliably influence, and only the second compounds. Most brands track the first, report it as GEO performance, and can't explain why publishing more changes nothing.
 
-**The failure mode this skill exists to prevent is reading noise as movement.** AI answers are non-deterministic — the same prompt returns different brands on different days. On a 20-prompt set, presence moving from 30% to 40% is entirely consistent with nothing having happened at all. That delta gets put in a board deck. The engine here refuses to let it: it computes what size of change the prompt set could actually detect, and says plainly when the movement is inside the noise.
+**The failure mode this skill exists to prevent is reading noise as movement.** AI answers are non-deterministic: the same prompt returns different brands on different days. On a 20-prompt set, presence moving from 30% to 40% is entirely consistent with nothing having happened at all. That delta gets put in a board deck. The engine here refuses to let it: it computes what size of change the prompt set could actually detect, and says plainly when the movement is inside the noise.
 
 ## When to use
 
@@ -49,9 +49,9 @@ The user wants to know their current standing in AI answers, wants to set up ong
 
 ## Before you start
 
-1. **Establish the prompt set.** These are the questions a buyer would actually ask an engine — not the brand's name. "Best onboarding tools for B2B SaaS" is a tracking prompt; "what is Brightlane" is a vanity check that will always return a mention and measures nothing. See `resources/geo-citation-guide.md` for how to build the set.
+1. **Establish the prompt set.** These are the questions a buyer would actually ask an engine, not the brand's name. "Best onboarding tools for B2B SaaS" is a tracking prompt; "what is Brightlane" is a vanity check that will always return a mention and measures nothing. See `resources/geo-citation-guide.md` for how to build the set.
 2. **Name the competitors** to track share of voice against. Three to five, chosen as the real alternatives, not the aspirational ones.
-3. **Fix the engine list.** Typically ChatGPT, Perplexity, Claude, and Google AI Overviews. Track each separately — they diverge sharply, and the average hides which one is failing.
+3. **Fix the engine list.** Typically ChatGPT, Perplexity, Claude, and Google AI Overviews. Track each separately. They diverge sharply, and the average hides which one is failing.
 4. **Check rendering before spending effort here.** On a client-side-rendered site with no prerender, citation rate will be near zero regardless of content quality, and tracking it monthly just documents the same blocker. Run `seo-geo-aeo-audit` first.
 
 ## Method
@@ -64,7 +64,7 @@ Run **design mode** before the first tracking run, so the prompt set is large en
 node .agents/skills/geo-citation-tracker/resources/citation-tracker.js design '{"baselinePresence":0.30,"detectAbsoluteLift":0.15,"engines":4}'
 ```
 
-It returns the prompts per engine needed to detect that change, and — more usefully — the smallest change detectable at sizes that are actually practical. Expect the honest answer to be uncomfortable: detecting a 15-point move at 95%/80% needs around 160 prompts per engine. Most teams should either accept a coarser detectable change, track fewer engines, or label the exercise directional monitoring and stop calling it measurement.
+It returns the prompts per engine needed to detect that change, and (more usefully) the smallest change detectable at sizes that are actually practical. Expect the honest answer to be uncomfortable: detecting a 15-point move at 95%/80% needs around 160 prompts per engine. Most teams should either accept a coarser detectable change, track fewer engines, or label the exercise directional monitoring and stop calling it measurement.
 
 Then log each prompt on each engine and run **readout mode**:
 
@@ -86,13 +86,13 @@ node .agents/skills/geo-citation-tracker/resources/citation-tracker.js trend '{"
 | Metric | What it means | What moves it |
 |---|---|---|
 | **Presence rate** | % of answers naming the brand at all | Broad awareness, training-data footprint, third-party mentions |
-| **Citation rate** | % of answers linking the brand's own domain as a source | Page extractability — the GEO work proper |
+| **Citation rate** | % of answers linking the brand's own domain as a source | Page extractability: the GEO work proper |
 | **Visibility score** | Rank-weighted presence (first mention counts fully, fourth counts a quarter) | Position within the answer, not just inclusion |
 | **Share of voice** | Brand mentions ÷ all tracked brand mentions | Competitive standing on the same prompts |
 | **Framing** | Recommended / neutral / negative, where mentioned | What the engine says, not just whether it speaks |
 | **Trend** | Presence, citation and share of voice per run, each change in presence tested against noise | Whether the work is moving the number, run after run |
 
-The gap between presence and citation is usually the finding. High presence with near-zero citation means the engines are describing the brand from memory rather than reading its pages — a content-extractability problem that more publishing volume will not solve.
+The gap between presence and citation is usually the finding. High presence with near-zero citation means the engines are describing the brand from memory rather than reading its pages: a content-extractability problem that more publishing volume will not solve.
 
 ## Workflow
 
@@ -101,13 +101,13 @@ The gap between presence and citation is usually the finding. High presence with
 3. **Run every prompt on every engine**, logging: mentioned, rank among named brands, own domain cited as a source, framing, and which competitors appeared. The engine is strict about each logged answer: `rank` is a number or left out, `framing` is `recommended`, `neutral` or `negative`, and `competitors` is a list of names. Anything else is refused by name, not guessed.
 4. **Run readout mode** to score the run.
 5. **Report presence and citation separately.** Collapsing them into one "AI visibility" number destroys the only actionable distinction in the data.
-6. **Route the finding** — low citation to `geo-content-optimization`, near-zero presence to `seo-geo-aeo-audit`, unfavourable framing to `positioning-statement`.
+6. **Route the finding**: low citation to `geo-content-optimization`, near-zero presence to `seo-geo-aeo-audit`, unfavourable framing to `positioning-statement`.
 7. **Re-run on the same set, on cadence.** Monthly is usually right; weekly generates noise faster than signal.
 8. **Run trend mode** once there are two or more runs, and report only the changes it marks as real.
 
 ## Present the result
 
-Lead with the verdict and the presence/citation pair, then the per-engine table — the divergence between engines is often the most useful thing on the page. Then share of voice, then movement.
+Lead with the verdict and the presence/citation pair, then the per-engine table: the divergence between engines is often the most useful thing on the page. Then share of voice, then movement.
 
 **State the noise floor every time**, whether or not movement was significant. A reader who doesn't know that the set can only detect 29-point swings will read a 5-point rise as progress.
 
@@ -119,7 +119,7 @@ Lead with the verdict and the presence/citation pair, then the per-engine table 
 - **Don't report movement inside the noise floor.** The engine flags it; don't override it because the direction is favourable.
 - **Don't average the engines together as the headline.** ChatGPT and AI Overviews behave differently enough that the mean describes neither.
 - **Brand-name prompts don't count.** An engine naming a brand when asked about that brand measures nothing. Track category and problem prompts.
-- **Log the run date and the model version if visible.** Engine updates move these numbers independently of anything the brand did — an unexplained jump is usually a model release.
+- **Log the run date and the model version if visible.** Engine updates move these numbers independently of anything the brand did: an unexplained jump is usually a model release.
 - **Never fabricate a run.** These figures are only worth having if each row was actually observed. If the logs are partial, report the smaller n and its wider noise floor.
 - **Citation ≠ traffic.** This measures whether the brand is in the answer, not whether anyone clicked. Pair it with analytics before claiming revenue impact.
 
@@ -130,7 +130,7 @@ Lead with the verdict and the presence/citation pair, then the per-engine table 
 
 ## Related skills
 
-`seo-geo-aeo-audit` (score readiness before tracking outcomes) · `geo-content-optimization` (fix a low citation rate) · `positioning-statement` (fix unfavourable framing) · `marketing-report` (where these numbers go upward) · `incrementality-and-mmm` (the same discipline about noise, applied to spend).
+`seo-geo-aeo-audit` (score readiness before tracking outcomes), `geo-content-optimization` (fix a low citation rate), `positioning-statement` (fix unfavourable framing), `marketing-report` (where these numbers go upward), `incrementality-and-mmm` (the same discipline about noise, applied to spend).
 
 ## Credits
 

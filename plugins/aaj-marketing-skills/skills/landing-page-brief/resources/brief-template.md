@@ -5,7 +5,7 @@ Fill each section. Keep the page to one job and one audience.
 ## Page header
 - **Page goal (one):** [signup | demo | purchase | lead]
 - **Audience (one):** [who this page speaks to]
-- **Traffic source(s):** [ad / SEO / email — message should match]
+- **Traffic source(s):** [ad / SEO / email: message should match]
 - **Through-line promise:** [the single promise the whole page makes]
 
 ## Sections (in persuasion order)
@@ -24,12 +24,12 @@ Fill each section. Keep the page to one job and one audience.
 (Add/remove rows to fit. Repeat the primary CTA at sections 1, 4, and 8 on long pages.)
 
 ## Conversion notes
-- **Primary action:** [the one CTA copy — specific, e.g. "Get my plan"]
+- **Primary action:** [the one CTA copy: specific, e.g. "Get my plan"]
 - **Form fields (minimum):** [only what's needed now]
 - **Secondary action (if any):** [keep subordinate]
 
 ## SEO / GEO notes
 - **Title (≤60):** […]   **Meta (~155):** […]
 - **Answer-first intro (40–60 words):** [if the page should rank/be cited]
-- **Schema:** [FAQPage / Product / Service as relevant — mirror visible text]
+- **Schema:** [FAQPage / Product / Service as relevant: mirror visible text]
 - Hand to `geo-content-optimization` if AI citation is a goal.

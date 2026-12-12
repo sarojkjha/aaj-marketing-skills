@@ -1,7 +1,7 @@
 ---
 name: discovery-call-framework
 description: >-
-  Use when the user wants a discovery call structure or question bank — how to
+  Use when the user wants a discovery call structure or question bank: how to
   run a first sales call that qualifies and uncovers real pain. Also use when
   the user mentions discovery call, sales call script, qualifying questions,
   sales questions, needs analysis, first call, demo call, or "what should I ask
@@ -17,7 +17,7 @@ metadata:
   difficulty: Starter
   card: >-
     Structures discovery so the call qualifies rather than pitches.
-  version: 1.0.0
+  version: 1.0.1
   sprint: gtm-pipeline
   topic: sales-pipeline
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -31,7 +31,7 @@ metadata:
 
 # Discovery Call Framework
 
-Run a first call that uncovers the real problem and qualifies the deal — by asking, not pitching.
+Run a first call that uncovers the real problem and qualifies the deal: by asking, not pitching.
 
 ## When to use
 
@@ -45,14 +45,14 @@ When first calls feel like unstructured demos, reps pitch before they understand
 
 ## Method
 
-Spend most of the call on the buyer's problem, not the product. Lead with situation → problem → impact questions before any solution talk, quantify the pain so it can justify budget, and weave the qualification checks in rather than grilling. Close on a concrete, mutually agreed next step — never "I'll follow up."
+Spend most of the call on the buyer's problem, not the product. Lead with situation → problem → impact questions before any solution talk, quantify the pain so it can justify budget, and weave the qualification checks in rather than grilling. Close on a concrete, mutually agreed next step, never "I'll follow up."
 
 ## Workflow
 
-1. **Open with an agenda** and earn the right to ask questions — including a quick time check.
+1. **Open with an agenda** and earn the right to ask questions, including a quick time check.
 2. **Lead with situation → problem → impact questions** before any solution talk.
 3. **Quantify the pain** ("what does that cost you / how often / what have you tried").
-4. **Surface the decision** — who's involved, the timeline, and what happens if they do nothing.
+4. **Surface the decision**: who's involved, the timeline, and what happens if they do nothing.
 5. **Map answers to the qualification checks** without grilling; weave them in.
 6. **Close on a concrete, agreed next step** and present the framework.
 
@@ -63,7 +63,7 @@ This skill bundles no data files. Pull the ICP, pains, and qualification criteri
 ## Present the result
 
 - The **call flow** (open → situation → problem → impact → decision → next step) with rough timing.
-- A **prioritized question bank** per section — the few questions that matter most, first.
+- A **prioritized question bank** per section: the few questions that matter most, first.
 - The **qualification checks** and where each gets answered.
 - **Next-step language** that actually advances the deal.
 
@@ -72,17 +72,17 @@ This skill bundles no data files. Pull the ICP, pains, and qualification criteri
 ## Guardrails & common mistakes
 
 - **Discovery is not a pitch.** If the framework spends more time on the product than the buyer's problem, rebalance it.
-- **Quantify the pain.** A problem without impact won't get budget — every pain needs a "what does that cost you."
+- **Quantify the pain.** A problem without impact won't get budget: every pain needs a "what does that cost you."
 - **Every qualification check needs a question** that naturally surfaces it; don't interrogate.
-- **Always end on a specific next step** — "I'll follow up" is how deals stall.
+- **Always end on a specific next step**: "I'll follow up" is how deals stall.
 
 ## Related AAJ resources
 
-- AAJ tools — https://aajconsult.com/tools.
+- AAJ tools: https://aajconsult.com/tools.
 
 ## Related skills
 
-`sales-process-design` · `objection-handling` · `win-loss-analysis` · `brand-product-context`
+`sales-process-design`, `objection-handling`, `win-loss-analysis`, `brand-product-context`
 
 ## Credits
 

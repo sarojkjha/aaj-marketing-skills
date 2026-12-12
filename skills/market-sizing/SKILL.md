@@ -1,7 +1,7 @@
 ---
 name: market-sizing
 description: >-
-  Use when the user wants to size a market - TAM, SAM and SOM - for a pitch
+  Use when the user wants to size a market (TAM, SAM and SOM) for a pitch
   deck, a board plan, a new segment or a go-to-market decision. Also use when
   the user mentions market size, total addressable market, serviceable market,
   "how big is the opportunity", bottom-up sizing, or has a top-down analyst
@@ -19,7 +19,7 @@ metadata:
   card: >-
     Sizes TAM, SAM and SOM bottom-up, with SOM set by capacity rather than a
     share of the market.
-  version: 1.0.5
+  version: 1.0.6
   topic: gtm-growth-planning
   secondary_topics: [strategy-positioning, pricing-monetization]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -37,7 +37,7 @@ Most market sizes are built backwards. Someone finds an analyst figure with a B 
 one per cent of it, and calls that the plan. The number is large, it is quoted with confidence, and
 nobody can say which companies it is made of.
 
-A reader who has seen a few of these - an investor, a board member, a sceptical co-founder - discounts
+A reader who has seen a few of these (an investor, a board member, a sceptical co-founder) discounts
 it immediately. Not because it is too big, but because it cannot be traced.
 
 ## When to use
@@ -84,24 +84,24 @@ If the pricing is changing, show both.
 
 **Triangulate, do not average.** A top-down figure is useful as a cross-check. If it is more than
 three times larger or smaller than the bottom-up TAM, the two are almost certainly not counting the
-same market - compare definitions before quoting either. The three-times threshold is a rule of
+same market: compare definitions before quoting either. The three-times threshold is a rule of
 this engine, not an industry benchmark.
 
 ## Workflow
 
-**Step 1 - List the segments.** One row per list you could pull, with the count and its source.
+**Step 1: List the segments.** One row per list you could pull, with the count and its source.
 
-**Step 2 - Apply fit and reach.** Hand-check a sample for fit. Say which channel reaches the rest and
+**Step 2: Apply fit and reach.** Hand-check a sample for fit. Say which channel reaches the rest and
 how you counted.
 
-**Step 3 - Add capacity and run the engine.** It returns TAM, SAM and SOM with the arithmetic per
+**Step 3: Add capacity and run the engine.** It returns TAM, SAM and SOM with the arithmetic per
 segment, and every gap.
 
-**Step 4 - Verify the weakest link first.** The engine names the unsourced input that sits under the
+**Step 4: Verify the weakest link first.** The engine names the unsourced input that sits under the
 largest share of SAM. Because every factor multiplies, that is the assumption whose error moves the
 answer most.
 
-**Step 5 - Decide what the number is for.** If SOM is small against SAM, the constraint is capacity,
+**Step 5: Decide what the number is for.** If SOM is small against SAM, the constraint is capacity,
 and the plan is hiring or a channel that scales. If SAM is small against TAM, the constraint is fit
 or reach, and the plan is a second segment or a new channel.
 
@@ -119,7 +119,7 @@ stops a flattering assumption going unnoticed.
 
 ## Present the result
 
-1. **The verdict first** - defensible, needs sources, or incomplete - and why.
+1. **The verdict first** (defensible, needs sources, or incomplete), and why.
 2. **TAM, SAM and SOM** with account counts, not only currency. A reader trusts "1,500 accounts"
    more than "$15M", because they can picture it.
 3. **The chain for each segment**, so every multiplication is visible.
@@ -135,7 +135,7 @@ stops a flattering assumption going unnoticed.
   with its source and what it counts.
 - **Never derive SOM as a percentage of SAM.** Derive it from capacity, and state the capacity.
 - **Do not leave the fit share at 100%.** If it is not given, the engine treats every account as a
-  fit and says so - that is almost never true.
+  fit and says so: that is almost never true.
 - **Do not round up.** 1,501 accounts is more believable than "about 2,000".
 - **Do not mix currencies or periods.** ACV is per year, in one currency, for every segment.
 - **A small honest number beats a large untraceable one.** It is also the one that survives due
@@ -149,9 +149,9 @@ stops a flattering assumption going unnoticed.
 
 ## Related skills
 
-- `target-account-list` — the named accounts behind a segment
-- `pricing-and-packaging` — the ACV the size depends on
-- `unit-economics` — whether winning that SOM pays back
+- `target-account-list`: the named accounts behind a segment
+- `pricing-and-packaging`: the ACV the size depends on
+- `unit-economics`: whether winning that SOM pays back
 
 ## Credits
 

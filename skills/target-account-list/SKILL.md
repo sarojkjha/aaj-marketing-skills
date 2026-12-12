@@ -1,7 +1,7 @@
 ---
 name: target-account-list
 description: >-
-  Use when the user wants to build or prioritize a target account list — which
+  Use when the user wants to build or prioritize a target account list, which
   accounts to go after, scored by fit. Also use when the user mentions target
   accounts, ICP fit scoring, account prioritization, ABM list, named accounts,
   tiering accounts, lead scoring by firmographics, or "who should we sell to
@@ -17,7 +17,7 @@ metadata:
   difficulty: Intermediate
   card: >-
     Scores and tiers accounts by ICP fit, showing the signals each matched.
-  version: 1.1.2
+  version: 1.1.3
   sprint: gtm-pipeline
   topic: sales-pipeline
   secondary_topics: [audience-research]
@@ -41,7 +41,7 @@ When building an outbound or ABM list, when there are far more possible accounts
 
 ## Before you start
 
-1. **Read the brand/product context first.** Pull the ICP and its predictive signals — the firmographic, technographic, and intent signals that separate good deals from bad — from `.agents/product-marketing.md`. If the ICP isn't defined, run `brand-product-context` (and `persona-builder` for depth) first; this scores *against* the ICP, it doesn't invent it.
+1. **Read the brand/product context first.** Pull the ICP and its predictive signals (the firmographic, technographic, and intent signals that separate good deals from bad) from `.agents/product-marketing.md`. If the ICP isn't defined, run `brand-product-context` (and `persona-builder` for depth) first; this scores *against* the ICP, it doesn't invent it.
 2. **Gather inputs:** a list of candidate accounts carrying those attributes.
 3. **Confirm the objective:** a prioritized list the team can work top-down.
 
@@ -53,7 +53,7 @@ Turn the ICP's fit criteria into weighted, checkable signals, weight each by how
 
 1. **Turn ICP criteria into weighted signals** (industry match, employee-count band, uses a complementary tool, recent funding, hiring for a relevant role). A signal that is a matter of degree can be rated 0 to 10 instead of yes/no. A signal that makes a deal less likely (a competitor's customer, say) gets a negative weight. A hard no (outside the regions you can serve) is a disqualifier: it rules the account out whatever its score.
 2. **Weight by predictiveness**, using `win-loss-analysis` evidence if available.
-3. **Score with the engine** (see Run the tool) — it returns a 0–100 fit score and an A/B/C tier per account.
+3. **Score with the engine** (see Run the tool). It returns a 0–100 fit score and an A/B/C tier per account.
 4. **Calibrate against known-good customers**; fix the weights and re-run if they score low.
 5. **Route A-tier to outbound first;** for B-tier, note the single missing signal worth verifying, and present the list.
 
@@ -92,18 +92,18 @@ The scoring engine and its input shape live in `resources/score-accounts.js`. Ac
 
 ## Guardrails & common mistakes
 
-- **Justify the weights.** Ideally from win-loss evidence, not a hunch — unjustified weights produce a confident but wrong list.
+- **Justify the weights.** Ideally from win-loss evidence, not a hunch: unjustified weights produce a confident but wrong list.
 - **Calibrate against reality.** If your best existing customers don't land in A-tier, the model is wrong; recalibrate before shipping.
-- **Every score must trace to matched signals** — no black-box numbers.
+- **Every score must trace to matched signals**: no black-box numbers.
 - **Don't invent account data.** Score only on attributes you actually have; mark unknowns rather than assuming.
 
 ## Related AAJ resources
 
-- AAJ tools — https://aajconsult.com/tools.
+- AAJ tools: https://aajconsult.com/tools.
 
 ## Related skills
 
-`brand-product-context` · `sales-process-design` · `cold-email-sequence` · `persona-builder`
+`brand-product-context`, `sales-process-design`, `cold-email-sequence`, `persona-builder`
 
 ## Credits
 

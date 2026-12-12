@@ -20,7 +20,7 @@ metadata:
   card: >-
     Builds vs and alternatives pages with sourced, dated rival facts, and checks
     they admit where the rival wins.
-  version: 1.0.2
+  version: 1.0.3
   sprint: positioning-message
   topic: content-seo
   secondary_topics: [strategy-positioning, ai-search, sales-pipeline]
@@ -128,7 +128,7 @@ Input the table (rows: criterion, us, them, source, checked date, winner; `rival
 
 ## Related skills
 
-`objection-handling` · `positioning-statement` · `win-loss-analysis` · `aaj-programmatic-seo` · `geo-content-optimization` · `structured-data-for-ai-search`
+`objection-handling`, `positioning-statement`, `win-loss-analysis`, `aaj-programmatic-seo`, `geo-content-optimization`, `structured-data-for-ai-search`
 
 ## Credits
 

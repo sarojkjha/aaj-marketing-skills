@@ -96,8 +96,8 @@ if (process.argv.includes("--check")) {
   const unstamped = (s) => s.replace(/^export const BUILD = .*$/m, "");
   const cur = existsSync(OUT) ? readFileSync(OUT, "utf8") : "";
   if (unstamped(cur) !== unstamped(out)) { console.error("engines.generated.mjs is stale. Run: node platform/mcp-worker/build.mjs"); process.exit(1); }
-  console.log(`engines.generated.mjs up to date — ${skillRows.length} skills, ${engineRows.length} engines`);
+  console.log(`engines.generated.mjs up to date: ${skillRows.length} skills, ${engineRows.length} engines`);
 } else {
   writeFileSync(OUT, out);
-  console.log(`wrote engines.generated.mjs — ${skillRows.length} skills, ${engineRows.length} engines, ${(out.length / 1024).toFixed(0)} KB, commit ${BUILD.commit}, engine hash ${BUILD.engineHash}`);
+  console.log(`wrote engines.generated.mjs: ${skillRows.length} skills, ${engineRows.length} engines, ${(out.length / 1024).toFixed(0)} KB, commit ${BUILD.commit}, engine hash ${BUILD.engineHash}`);
 }

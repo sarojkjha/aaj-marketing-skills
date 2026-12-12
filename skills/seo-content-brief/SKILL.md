@@ -1,7 +1,7 @@
 ---
 name: seo-content-brief
 description: >-
-  Use when the user wants to plan or spec a piece of content before writing it —
+  Use when the user wants to plan or spec a piece of content before writing it:
   a content brief, an outline for a target keyword, or a blog post that needs to
   rank and get cited. Also use when the user mentions content brief, keyword
   targeting, search intent, SERP analysis, outlining an article, or "what should
@@ -19,7 +19,7 @@ metadata:
   difficulty: Starter
   card: >-
     Produces a writer-ready brief: intent, answer block, entities, internal links.
-  version: 1.4.2
+  version: 1.4.3
   sprint: ai-visibility
   topic: content-seo
   secondary_topics: [ai-search]
@@ -35,19 +35,19 @@ metadata:
 
 # SEO Content Brief
 
-Spec a piece of content **before anyone writes it**, so it can rank on search *and* be cited by AI engines. A brief is not an outline — an outline says what sections exist; a brief says what job the page does, what question it answers in the first hundred words, which entities it must cover to be considered complete, and what would make it citable rather than merely readable.
+Spec a piece of content **before anyone writes it**, so it can rank on search *and* be cited by AI engines. A brief is not an outline: an outline says what sections exist; a brief says what job the page does, what question it answers in the first hundred words, which entities it must cover to be considered complete, and what would make it citable rather than merely readable.
 
 The single most expensive content mistake is writing to a keyword instead of to an intent. A page that targets "marketing budget" without deciding whether the searcher wants a benchmark, a calculator, or a consultant will satisfy none of them.
 
 ## When to use
 
-The user is planning content that hasn't been written yet — a blog post, a guide, a landing page, a comparison page. If the content already exists, use `seo-geo-aeo-audit` to find the gaps or `geo-content-optimization` to fix them.
+The user is planning content that hasn't been written yet: a blog post, a guide, a landing page, a comparison page. If the content already exists, use `seo-geo-aeo-audit` to find the gaps or `geo-content-optimization` to fix them.
 
 ## Before you start
 
 1. **Read the brand/product context first** (`.agents/product-marketing.md` / `.agents/aaj-brand.md`) for audience, voice, and the offer this content should route toward.
 2. **Get the target query and the business outcome.** A brief without a defined next action produces content that ranks and converts nothing.
-3. **Look at what actually ranks.** Ask the user to paste the current top results, or fetch them. The SERP is the clearest available statement of what the engine believes the intent is — arguing with it rarely works. Titles you gathered yourself, that nobody has checked against the live results page, are drafts: list them under `drafts` (see "Run the tool").
+3. **Look at what actually ranks.** Ask the user to paste the current top results, or fetch them. The SERP is the clearest available statement of what the engine believes the intent is: arguing with it rarely works. Titles you gathered yourself, that nobody has checked against the live results page, are drafts: list them under `drafts` (see "Run the tool").
 4. **Inventory existing pages on the topic.** Cannibalisation is easier to prevent than to unwind. If the user has Search Console, ask for the Pages table of an export filtered to the target query: it shows which of their pages Google already answers this query with.
 5. **Ask whether this is a new page or a rewrite.** If the brief updates a page the user already has, that page is not a second page competing with itself. Pass it as `updates`.
 
@@ -55,11 +55,11 @@ The user is planning content that hasn't been written yet — a blog post, a gui
 
 Four decisions drive the brief, in order:
 
-**1. Intent.** Classify it — informational, commercial-investigation, transactional, or navigational — from the SERP, not from the words in the query. If the top ten are all listicles, that intent is settled regardless of what you'd prefer to publish.
+**1. Intent.** Classify it (informational, commercial-investigation, transactional, or navigational) from the SERP, not from the words in the query. If the top ten are all listicles, that intent is settled regardless of what you'd prefer to publish.
 
 **2. The answer block.** Decide the single question this page answers and write the 40–60 word answer that goes near the top. This is what answer engines extract and what AI engines cite. Content that buries its answer in paragraph six is invisible to both.
 
-**3. Coverage.** List the entities and subtopics the page must address to read as complete. Completeness against the topic beats word count — "aim for 2,000 words" is a proxy that produces padding.
+**3. Coverage.** List the entities and subtopics the page must address to read as complete. Completeness against the topic beats word count: "aim for 2,000 words" is a proxy that produces padding.
 
 **4. Citability.** Specify what makes the page worth citing rather than summarising: original data, a named source per claim, precise statistics, a real example. The GEO study (Aggarwal et al., KDD 2024) found quotations, statistics and cited sources raised a page's share of an AI answer by roughly 27 to 41%, inside a fixed context of five sources. Two end-to-end studies since (C-SEO Bench, Puerto et al., NeurIPS 2025; SAGEO Arena, Kim et al., 2026) found the gains don't carry reliably once retrieval and ranking are part of the test. Brief for them because they make the page checkable and worth citing, not for a predicted lift. That is a structural property you brief for, not a style you edit in later.
 
@@ -69,13 +69,13 @@ See `resources/brief-template.md` for the full template, the intent-to-format ma
 
 1. **Classify intent from the SERP** and name the format it demands (guide, comparison, tool, listicle, definition).
 2. **Run the cannibalisation check.** If an existing page already targets this intent, the answer is usually to improve that page rather than publish a second one. Two pages competing for one intent split authority and often both drop. Use Search Console's own data when the user has it. Google's help page for the Performance report gives the steps under "See pages shown for a specific query": open the Queries tab, click the query (the whole report is then filtered to it), open the Pages tab, and export. Pass the Pages rows as `pages` and the query as `pagesFor`.
-3. **Write the answer block** — 40–60 words, direct, no preamble. If you can't write it, the topic isn't clear enough to brief.
+3. **Write the answer block**: 40–60 words, direct, no preamble. If you can't write it, the topic isn't clear enough to brief.
 4. **Build the heading structure.** Phrase H2s as the questions people actually ask; answer each in the first two sentences beneath it. This is what makes a page extractable.
 5. **List entities and subtopics** the page must cover, drawn from what ranks and from the questions in People Also Ask.
-6. **Specify citations, statistics and sources** — the named sources the writer must cite, and where original data or a real example goes.
-7. **Assign internal links** — which existing pages link in, and which page or offer this one routes to.
+6. **Specify citations, statistics and sources**: the named sources the writer must cite, and where original data or a real example goes.
+7. **Assign internal links**: which existing pages link in, and which page or offer this one routes to.
 8. **Name the schema type** (Article, FAQPage, HowTo, Product) and any required fields.
-9. **Set success criteria** — the ranking, citation, or conversion outcome that would make this page worth having written.
+9. **Set success criteria**: the ranking, citation, or conversion outcome that would make this page worth having written.
 10. **Check the draft against the brief** once it is written: run the engine again with `pageText` and fix what is missing before the page ships.
 
 ## Run the tool
@@ -118,7 +118,7 @@ If you are the AI filling in the titles, headings, entities or sources, and no p
 
 ## Present the result
 
-Use the template in `resources/brief-template.md`. Lead with intent and the answer block — those two determine everything else. Keep it short enough that a writer reads all of it; a brief nobody finishes is a brief nobody follows.
+Use the template in `resources/brief-template.md`. Lead with intent and the answer block. Those two determine everything else. Keep it short enough that a writer reads all of it; a brief nobody finishes is a brief nobody follows.
 
 Flag explicitly where you're inferring intent rather than reading it from a live SERP, so the user knows which parts to verify.
 
@@ -144,7 +144,7 @@ Flag explicitly where you're inferring intent rather than reading it from a live
 
 ## Related skills
 
-`seo-geo-aeo-audit` (audit pages that already exist) · `geo-content-optimization` (the citation pass once it's drafted) · `aaj-copywriting` (the prose itself) · `aaj-programmatic-seo` (when the brief should become a template, not one page) · `content-repurposing` (extend the finished piece across channels).
+`seo-geo-aeo-audit` (audit pages that already exist), `geo-content-optimization` (the citation pass once it's drafted), `aaj-copywriting` (the prose itself), `aaj-programmatic-seo` (when the brief should become a template, not one page), `content-repurposing` (extend the finished piece across channels).
 
 ## Credits
 

@@ -2,7 +2,7 @@
 name: ai-referral-share
 description: >-
   Use when the user wants to know whether AI search is sending them visitors
-  and customers - how much traffic and how many conversions come from ChatGPT,
+  and customers: how much traffic and how many conversions come from ChatGPT,
   Perplexity, Gemini, Copilot, Claude and other AI assistants. Also use when
   the user mentions AI referral traffic, LLM traffic, ChatGPT traffic in GA4,
   utm_source=chatgpt.com, the GA4 AI Assistant channel, "is AI search sending
@@ -20,7 +20,7 @@ metadata:
   card: >-
     Separates ChatGPT, Perplexity, Gemini and Copilot visits in a GA4 export, and
     says whether they really convert differently.
-  version: 1.0.2
+  version: 1.0.3
   topic: ai-search
   secondary_topics: [analytics-budget, content-seo]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -77,17 +77,17 @@ All assistants combined get a 95% interval. Each single assistant is compared wi
 
 ## Workflow
 
-**Step 1 - Get the export** as described above.
+**Step 1: Get the export** as described above.
 
-**Step 2 - Run the engine** with the CSV text, or with rows. Add `totals` if the export is not all traffic.
+**Step 2: Run the engine** with the CSV text, or with rows. Add `totals` if the export is not all traffic.
 
-**Step 3 - Read the headline:** the assistants' share of sessions and of key events.
+**Step 3: Read the headline:** the assistants' share of sessions and of key events.
 
-**Step 4 - Read the verdict** for all assistants together first. Single assistants usually have too few sessions for a verdict; report them as "not enough data" when the engine says so.
+**Step 4: Read the verdict** for all assistants together first. Single assistants usually have too few sessions for a verdict; report them as "not enough data" when the engine says so.
 
-**Step 5 - Check the "worth a second look" list.** These are sources whose names suggest an AI tool but match no assistant on the list. Add real ones with `extra` and run again.
+**Step 5: Check the "worth a second look" list.** These are sources whose names suggest an AI tool but match no assistant on the list. Add real ones with `extra` and run again.
 
-**Step 6 - Repeat each month** with the same range length. One month is a snapshot; the trend is the answer.
+**Step 6: Repeat each month** with the same range length. One month is a snapshot; the trend is the answer.
 
 ## Run the tool
 
@@ -129,11 +129,11 @@ The free browser version is at https://aajconsult.com/tools/ai-referral-share-re
 
 ## Related skills
 
-- `geo-citation-tracker` - whether AI engines name and cite the brand
-- `geo-content-optimization` - making pages more likely to be cited
-- `seo-geo-aeo-audit` - whether a page is built to be cited
-- `marketing-report` - the monthly report these numbers belong in
-- `ab-test-significance` - the same "is it real?" question for experiments
+- `geo-citation-tracker`: whether AI engines name and cite the brand
+- `geo-content-optimization`: making pages more likely to be cited
+- `seo-geo-aeo-audit`: whether a page is built to be cited
+- `marketing-report`: the monthly report these numbers belong in
+- `ab-test-significance`: the same "is it real?" question for experiments
 
 ## Credits
 

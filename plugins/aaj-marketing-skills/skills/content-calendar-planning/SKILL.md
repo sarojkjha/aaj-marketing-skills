@@ -1,7 +1,7 @@
 ---
 name: content-calendar-planning
 description: >-
-  Use when the user wants to plan a content calendar or editorial strategy —
+  Use when the user wants to plan a content calendar or editorial strategy:
   topic clusters, cadence, formats, and a repurposing plan across channels.
   Also use when the user mentions content calendar, editorial calendar, content
   strategy, topic clusters, pillar content, content cadence, or "what should we
@@ -17,7 +17,7 @@ metadata:
   difficulty: Starter
   card: >-
     Costs a content plan in hours against real capacity, and names what to cut.
-  version: 1.1.6
+  version: 1.1.7
   sprint: ai-visibility
   topic: content-seo
   secondary_topics: [social-community]
@@ -33,11 +33,11 @@ metadata:
 
 # Content Calendar Planning
 
-Plan content as a **system that compounds**, not a list of one-off posts. The leverage is in topic clusters (a pillar plus supporting pieces that interlink), a sustainable cadence, and a repurposing flow that turns one core asset into many — so each piece builds authority and feeds the next.
+Plan content as a **system that compounds**, not a list of one-off posts. The leverage is in topic clusters (a pillar plus supporting pieces that interlink), a sustainable cadence, and a repurposing flow that turns one core asset into many, so each piece builds authority and feeds the next.
 
 ## When to use
 
-The user needs an editorial plan — what to publish, in what order, how often, and how to get more from each piece.
+The user needs an editorial plan: what to publish, in what order, how often, and how to get more from each piece.
 
 ## Before you start
 
@@ -50,13 +50,13 @@ The user needs an editorial plan — what to publish, in what order, how often, 
 1. **Define topic clusters.** For each priority theme, a **pillar** (comprehensive, the thing you want to rank/be cited for) plus 3–6 **cluster pieces** that go deep on sub-questions and link to the pillar. Map clusters to personas and funnel stage.
 2. **Set the cadence** that fits capacity (e.g., one pillar + two cluster pieces a month), and sequence clusters by priority.
 3. **Lay out the calendar** using `resources/calendar-template.md`: date, cluster, title, format, persona, funnel stage, primary keyword/question, and CTA.
-4. **Build the repurposing flow** for each core asset — AAJ's pattern is **core asset → companion guide → social (carousel, thread, posts, newsletter)** — so one pillar becomes a week of distribution.
+4. **Build the repurposing flow** for each core asset. AAJ's pattern is **core asset → companion guide → social (carousel, thread, posts, newsletter)**, so one pillar becomes a week of distribution.
 5. **Layer SEO/GEO/AEO** on each piece (answer-first intro, question-first H2s, internal links to the pillar); hand to `geo-content-optimization` for the citation work.
 
 ## Run the engine
 
 Costs the plan in hours before it costs you a quarter. Most content calendars
-fail on capacity, not on topic choice — so the engine refuses to emit a schedule
+fail on capacity, not on topic choice, so the engine refuses to emit a schedule
 it does not believe you can keep, and names what to cut instead.
 
 > Paths assume you installed with `npx skills add`. From a clone of this repo, use `skills/content-calendar-planning/resources/…` instead.
@@ -80,8 +80,8 @@ contribute, so it reports how many pieces land too late), and a **dated
 schedule** round-robined across clusters so no cluster stalls.
 
 When the plan does not fit, the remedy is subtraction and the engine ranks it:
-weak clusters first — they were never going to build authority, so cutting them
-costs nothing strategic — then by cost.
+weak clusters first (they were never going to build authority, so cutting them
+costs nothing strategic), then by cost.
 
 **`audit`** scores a calendar you already publish:
 
@@ -92,8 +92,8 @@ node .agents/skills/content-calendar-planning/resources/calendar-engine.js audit
 Returns median and longest gap (a gap three times the median reads as
 abandonment), cluster structure with orphan detection, and funnel balance.
 
-Format effort defaults, in hours: `pillar 12 · guide 8 · video 6 · blog 5 ·
-newsletter 2 · carousel 1.5 · thread 1 · post 0.5`. Override any with an
+Format effort defaults, in hours: `pillar 12, guide 8, video 6, blog 5,
+newsletter 2, carousel 1.5, thread 1, post 0.5`. Override any with an
 `effort` object.
 
 ## Present the result
@@ -105,8 +105,8 @@ Deliver the cluster map (pillar + supporting pieces per theme), the dated schedu
 ## Guardrails & common mistakes
 
 - **Clusters over scattershot.** Random topics don't compound; interlinked clusters build topical authority.
-- **One pillar, many derivatives.** Don't create everything from scratch — repurpose the core asset.
-- **Cadence you can keep.** Consistency beats bursts; under-commit and over-deliver. Run the engine before committing to a cadence — a plan at 150% of capacity is a plan to stop publishing in week three.
+- **One pillar, many derivatives.** Don't create everything from scratch: repurpose the core asset.
+- **Cadence you can keep.** Consistency beats bursts; under-commit and over-deliver. Run the engine before committing to a cadence: a plan at 150% of capacity is a plan to stop publishing in week three.
 - **Tie each piece to a goal and a persona.** Content with no job is the first thing to cut.
 - **Interlink deliberately.** Cluster pieces link up to the pillar and across to each other.
 
@@ -116,7 +116,7 @@ Deliver the cluster map (pillar + supporting pieces per theme), the dated schedu
 
 ## Related skills
 
-`persona-builder` (who it's for) · `geo-content-optimization` (make it citable) · `aaj-copywriting` (write it) · `social` (the repurposed distribution).
+`persona-builder` (who it's for), `geo-content-optimization` (make it citable), `aaj-copywriting` (write it), `social` (the repurposed distribution).
 
 ## Credits
 

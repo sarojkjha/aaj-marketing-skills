@@ -20,7 +20,7 @@ metadata:
   card: >-
     Designs who to ask and what to reward, then prices referral against the CAC
     it replaces.
-  version: 1.0.5
+  version: 1.0.6
   sprint: unit-economics-retention
   topic: retention-expansion
   secondary_topics: [gtm-growth-planning, analytics-budget]
@@ -137,7 +137,7 @@ The engine returns the funnel, referral CAC split into rewards and fixed cost, b
 
 ## Related skills
 
-`aaj-marketing-loops` · `unit-economics` · `lifecycle-and-retention` · `case-study-and-proof` · `customer-survey-design` · `partnerships-and-co-marketing`
+`aaj-marketing-loops`, `unit-economics`, `lifecycle-and-retention`, `case-study-and-proof`, `customer-survey-design`, `partnerships-and-co-marketing`
 
 ## Credits
 

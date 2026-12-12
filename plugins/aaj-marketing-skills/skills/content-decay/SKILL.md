@@ -2,7 +2,7 @@
 name: content-decay
 description: >-
   Use when the user wants to find which pages are losing search traffic and
-  which to refresh first - content decay, content refresh, "our blog traffic
+  which to refresh first: content decay, content refresh, "our blog traffic
   is flat", declining organic clicks, or a content audit from Search Console.
   Also use when the user mentions content decay, content refresh, update old
   posts, declining rankings, CTR optimisation, title tag tests, or wants to
@@ -20,11 +20,11 @@ metadata:
   difficulty: Starter
   card: >-
     Sorts a Search Console export into decaying, demand-drop, snippet-loss, rising and stable pages, and ranks what to refresh by clicks lost.
-  version: 1.0.6
+  version: 1.0.7
   topic: content-seo
   secondary_topics: [analytics-budget, ai-search]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
-  inputs: A Search Console Pages report comparing two periods of equal length - page, clicks and impressions for both periods, and average position where available
+  inputs: A Search Console Pages report comparing two periods of equal length (page, clicks and impressions for both periods, and average position where available)
   outputs: Every page with a status and the reason; the refresh list ranked by clicks lost with the likely cause for each; title-and-snippet test candidates measured against your own site's CTR median by position band; rising pages and demand drops; site totals and concentration; findings and a verdict
   related_aaj:
     - https://aajconsult.com/tools/content-decay-finder
@@ -89,18 +89,18 @@ CTR curve is used, because none of them is your site.
 
 ## Workflow
 
-**Step 1 - Export and run.** Paste the rows; read the verdict and the counts line.
+**Step 1: Export and run.** Paste the rows; read the verdict and the counts line.
 
-**Step 2 - Take the top three refresh candidates.** For each, open the live SERP for its main query:
+**Step 2: Take the top three refresh candidates.** For each, open the live SERP for its main query:
 who outranks it now, and what do they cover that the page does not. Write the refresh as a brief
 with `seo-content-brief` so the update targets the gap rather than polishing prose.
 
-**Step 3 - Run the title tests.** One title change per page, dated, and read the CTR eight weeks
+**Step 3: Run the title tests.** One title change per page, dated, and read the CTR eight weeks
 later against the same period the previous year where seasonality bites.
 
-**Step 4 - Leave demand drops alone** until the same period next year, unless the topic has died.
+**Step 4: Leave demand drops alone** until the same period next year, unless the topic has died.
 
-**Step 5 - Put the refreshes in the calendar** (`content-calendar-planning`) with the same weight as
+**Step 5: Put the refreshes in the calendar** (`content-calendar-planning`) with the same weight as
 new pages, and re-run next quarter to see whether the refreshed pages recovered.
 
 ## Run the tool
@@ -146,11 +146,11 @@ title-test candidates, site totals, findings and a verdict. Deterministic, offli
 
 ## Related skills
 
-- `seo-content-brief` - the brief for each refresh
-- `geo-content-optimization` - when the click is being lost to an AI answer
-- `content-calendar-planning` - where the refresh work goes
-- `seo-geo-aeo-audit` - the page-level check after the refresh
-- `aaj-programmatic-seo` - decay across a template set
+- `seo-content-brief`: the brief for each refresh
+- `geo-content-optimization`: when the click is being lost to an AI answer
+- `content-calendar-planning`: where the refresh work goes
+- `seo-geo-aeo-audit`: the page-level check after the refresh
+- `aaj-programmatic-seo`: decay across a template set
 
 ## Credits
 

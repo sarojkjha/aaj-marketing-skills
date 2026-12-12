@@ -1,9 +1,9 @@
 ---
 name: aaj-sales-enablement
 description: >-
-  Use when the user wants to give a sales team the material to move deals -
-  battlecards, case studies, one-pagers, demo scripts, objection guides,
-  business-case templates, security packs, mutual action plans - or asks
+  Use when the user wants to give a sales team the material to move deals
+  (battlecards, case studies, one-pagers, demo scripts, objection guides,
+  business-case templates, security packs, mutual action plans), or asks
   why the content marketing produces goes unused. Also use when the user
   mentions sales enablement, sales collateral, sales content audit, rep
   adoption, sales and marketing alignment, or "what do reps actually need".
@@ -20,7 +20,7 @@ metadata:
   difficulty: Intermediate
   card: >-
     Audits sales assets against what each deal stage needs, and ranks what to build by the revenue being lost.
-  version: 1.0.7
+  version: 1.0.8
   topic: sales-pipeline
   secondary_topics: [strategy-positioning, content-seo]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -95,18 +95,18 @@ sent back to win-loss.
 
 ## Workflow
 
-**Step 1 - Inventory.** Every asset, typed, with owner, date and rep usage.
+**Step 1: Inventory.** Every asset, typed, with owner, date and rep usage.
 
-**Step 2 - Losses.** Two quarters of coded closed-lost reasons with value.
+**Step 2: Losses.** Two quarters of coded closed-lost reasons with value.
 
-**Step 3 - Run the audit.** Coverage, hygiene, the ranked list and the verdict.
+**Step 3: Run the audit.** Coverage, hygiene, the ranked list and the verdict.
 
-**Step 4 - Fix before building.** Owners and refreshes first; they cost hours, not weeks.
+**Step 4: Fix before building.** Owners and refreshes first; they cost hours, not weeks.
 
-**Step 5 - Build the top item** with the rep who lost the most deals for want of it, then put it
+**Step 5: Build the top item** with the rep who lost the most deals for want of it, then put it
 in front of the whole team in the next pipeline review, not in a folder.
 
-**Step 6 - Re-run quarterly** with the new loss reasons. The list should change.
+**Step 6: Re-run quarterly** with the new loss reasons. The list should change.
 
 ## Run the tool
 
@@ -145,11 +145,11 @@ findings, the ranked build / fix / check list with lost value, and the verdict.
 
 ## Related skills
 
-- `objection-handling` - writes the objection guide and checks the battlecard before reps use it
-- `win-loss-analysis` - the coded loss reasons this audit ranks by
-- `case-study-and-proof` - whether the proof convinces and may be published
-- `sales-process-design` - the stages and exit criteria the assets serve
-- `discovery-call-framework` - the discovery guide itself
+- `objection-handling`: writes the objection guide and checks the battlecard before reps use it
+- `win-loss-analysis`: the coded loss reasons this audit ranks by
+- `case-study-and-proof`: whether the proof convinces and may be published
+- `sales-process-design`: the stages and exit criteria the assets serve
+- `discovery-call-framework`: the discovery guide itself
 
 ## Credits
 

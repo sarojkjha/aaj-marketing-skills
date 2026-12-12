@@ -91,7 +91,7 @@ The Search Console part of the input looks like this (Example Co. is fictional):
 {
   "query": "how to send invoice reminders that get paid",
   "intent": "informational",
-  "existing": ["/templates/invoice-reminder-emails - transactional"],
+  "existing": ["/templates/invoice-reminder-emails (transactional)"],
   "pagesFor": "how to send invoice reminders that get paid",
   "pages": [
     { "page": "https://example.com/blog/invoice-reminders", "clicks": 21, "impressions": 620, "position": 8.7 },

@@ -1,15 +1,15 @@
 ---
-# ── AAJ SKILL TEMPLATE ──────────────────────────────────────────────
-# Copy this file to  skills/<slug>/SKILL.md  and fill every [BRACKET].
+# ── AAJ skill template ──────────────────────────────────────────────
+# Copy this file to  skills/<slug>/SKILL.md  and fill every [bracket].
 # Required by the Agent Skills spec: `name` and `description`.
 # Everything under `metadata:` powers the skills.aajconsult.com catalog and
-# is read by the sync — keep it accurate. Delete these comment lines when done.
+# is read by the sync, so keep it accurate. Delete these comment lines when done.
 # ────────────────────────────────────────────────────────────────────
 name: [kebab-case-slug]          # lowercase, hyphens, ≤ 64 chars, matches the folder name
 description: >-
   Use when the user wants to [primary task], or [closely related task]. Also use
   when the user mentions [keyword], [keyword], or "[natural phrase a user would type]".
-  Produces [the concrete output]. (Keep this tight and trigger-focused — this is
+  Produces [the concrete output]. (Keep this tight and trigger-focused: this is
   the text the agent reads to decide whether to load the skill. ≤ ~90 words.)
 license: MIT
 metadata:
@@ -23,7 +23,7 @@ metadata:
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
   inputs: [one line: what the user/agent must supply]
   outputs: [one line: what the skill produces]
-  related_aaj:                   # AAJ playbook/tool URLs — OMIT or leave empty if none yet (nullable)
+  related_aaj: # AAJ playbook/tool URLs; omit or leave empty if none yet (nullable)
     - [https://aajconsult.com/...]
   tags: [tag, tag, tag]
 ---
@@ -34,7 +34,7 @@ metadata:
 
 ## When to use
 
-[1–2 lines mirroring the description — the situations that should trigger this skill.]
+[1–2 lines mirroring the description: the situations that should trigger this skill.]
 
 ## Before you start
 
@@ -44,13 +44,13 @@ metadata:
 
 ## Method
 
-[2–4 sentences on the core approach — the framework or principle. Keep it opinionated and grounded; this is where AAJ's point of view shows.]
+[2–4 sentences on the core approach: the framework or principle. Keep it opinionated and grounded; this is where AAJ's point of view shows.]
 
 ## Workflow
 
-1. [Step — imperative, agent-directed.]
+1. [Step: imperative, agent-directed.]
 2. [Step.]
-3. [Step — present the result.]
+3. [Step: present the result.]
 
 ## [The math / The framework / The checklist]   ← include if the skill has a model or formula
 
@@ -79,11 +79,11 @@ node resources/[script].js --help
 
 ## Related AAJ resources
 
-- [Tool/playbook links — or "Companion guide coming soon" if not yet published.]
+- [Tool/playbook links, or "Companion guide coming soon" if not yet published.]
 
 ## Related skills
 
-[`other-skill` · `other-skill` — cross-reference the dependency map.]
+[`other-skill`, `other-skill`: cross-reference the dependency map.]
 
 ## Credits
 

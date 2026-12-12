@@ -19,7 +19,7 @@ metadata:
   card: >-
     Splits spend across channels to hit a CAC target, with diminishing returns
     modelled.
-  version: 1.3.5
+  version: 1.3.6
   sprint: unit-economics-retention
   topic: paid-media
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -34,20 +34,20 @@ metadata:
 
 # Paid Media Budget Allocation
 
-Allocate a paid advertising budget across channels by **cost per customer**, not gut feel — funding each channel until the cost of its *next* customer reaches the target, so the marginal cost of a customer is roughly equal everywhere. This is the most customers a given budget can buy.
+Allocate a paid advertising budget across channels by **cost per customer**, not gut feel: funding each channel until the cost of its *next* customer reaches the target, so the marginal cost of a customer is roughly equal everywhere. This is the most customers a given budget can buy.
 
 ## Before you start
 
 1. **Read the brand/product context first.** If a context file exists (e.g. `.agents/product-marketing.md`, `.agents/aaj-brand.md`, or similar), read it for the product, audience, pricing, and positioning. If none exists, ask the user for the essentials below before allocating.
 2. **Establish the unit economics.** You need: business model (B2B SaaS / ecommerce / local-services / marketplace), average contract or order value, gross margin, and gross-margin **LTV** per customer. If LTV is unknown, help the user estimate it (or invoke the `unit-economics` skill) before continuing.
-3. **Confirm the objective** — one of: a fixed **monthly budget**, a **CAC target**, or a **customer goal**.
+3. **Confirm the objective**: one of: a fixed **monthly budget**, a **CAC target**, or a **customer goal**.
 
 ## Method
 
 1. **Set the CAC ceiling from LTV.** David Skok's SaaS guidance puts LTV:CAC **above 3:1** ([SaaS Metrics 2.0](https://www.forentrepreneurs.com/saas-metrics-2/)). Work backwards: ceiling ≈ LTV ÷ 3. This is the most you should pay per customer from ads (blended). Note this is *paid-media* CAC; fully-loaded CAC is higher.
-2. **Pick the channel set for the model.** Don't run every channel — pick the 3–5 where the buyer actually researches and purchases. See `resources/channel-benchmarks.md` for the default set per model.
+2. **Pick the channel set for the model.** Don't run every channel: pick the 3–5 where the buyer actually researches and purchases. See `resources/channel-benchmarks.md` for the default set per model.
 3. **Get a base CAC per channel** from the funnel inputs (formula below). This is the cost per customer at efficient, modest spend. If the user has a past period's results per channel (spend, clicks, leads, customers), pass those as `results`: the engine works the rates out and fits the channel's curve through them. Don't divide them yourself, and don't type an average cost per customer in as if it were the cost at low spend.
-4. **Allocate against diminishing returns.** Each channel gets more expensive as you scale (you exhaust the best-matched audience), so the cheapest channel is *not* where all the budget goes. Fund each channel until the cost of its next customer hits the target, then stop. Channels whose first customer already costs more than the target drop out — correctly.
+4. **Allocate against diminishing returns.** Each channel gets more expensive as you scale (you exhaust the best-matched audience), so the cheapest channel is *not* where all the budget goes. Fund each channel until the cost of its next customer hits the target, then stop. Channels whose first customer already costs more than the target drop out: correctly.
 5. **Present the split** with projected customers, blended CAC, LTV:CAC, ROAS, payback, pacing and the range, plus guardrails.
 
 ## The math
@@ -57,12 +57,12 @@ For each channel:
 ```
 Cost per lead (CPL)   = CPC ÷ (click→lead %)
 Base CAC              = CPL ÷ (lead→customer %)
-  · Pay-per-lead channels (Capterra/G2): CPL is a direct input, so Base CAC = CPL ÷ (lead→customer %)
+  - Pay-per-lead channels (Capterra/G2): CPL is a direct input, so Base CAC = CPL ÷ (lead→customer %)
 
 Saturation (diminishing returns), with cap = scale headroom, DR = aggressiveness:
-  customers(spend)    = (cap / (BaseCAC · DR)) · ln(1 + DR · spend / cap)
-  marginalCAC(spend)  = BaseCAC · (1 + DR · spend / cap)        # cost of the NEXT customer
-  spendForMarginal(λ) = 0 if λ ≤ BaseCAC, else (cap / DR) · (λ / BaseCAC − 1)
+  customers(spend)    = (cap / (BaseCAC × DR)) × ln(1 + DR × spend / cap)
+  marginalCAC(spend)  = BaseCAC × (1 + DR × spend / cap)        # cost of the NEXT customer
+  spendForMarginal(λ) = 0 if λ ≤ BaseCAC, else (cap / DR) × (λ / BaseCAC − 1)
 ```
 
 Allocation by objective:
@@ -70,15 +70,15 @@ Allocation by objective:
 - **CAC target T:** set each channel's spend to `spendForMarginal(T)`.
 - **Customer goal G:** binary-search λ so total customers equal G.
 
-DR presets: **gentle 0.4 · moderate 0.8 (default) · aggressive 1.5.**
+DR presets: **gentle 0.4, moderate 0.8 (default), aggressive 1.5.**
 
 From a past period's results (rates rounded to four decimals):
 
 ```
 CPC = spend ÷ clicks      click→lead % = leads ÷ clicks      lead→customer % = customers ÷ leads
-  · No lead stage: click→lead % = customers ÷ clicks and lead→customer % = 100
-  · Pay-per-lead channels: CPL = spend ÷ leads
-Base CAC, fitted         = (cap / (customers · DR)) · ln(1 + DR · spend / cap)     # per month
+  - No lead stage: click→lead % = customers ÷ clicks and lead→customer % = 100
+  - Pay-per-lead channels: CPL = spend ÷ leads
+Base CAC, fitted         = (cap / (customers × DR)) × ln(1 + DR × spend / cap)     # per month
 ```
 
 Results are an average at the spend that was run, so they already include some diminishing returns. The engine therefore fits Base CAC so the curve passes through them: at that monthly spend it gives exactly those customers, and Base CAC comes out below spend ÷ customers. Rates typed in directly are read as the cost at low spend, as before. Set `"months"` inside `results` when the figures cover more than one month; they are averaged to a month, because budgets and caps are monthly. If a channel's results are above its scale cap the engine says so: the fit then leans heavily on the cap, so check it.
@@ -98,7 +98,7 @@ Range   = the same plan re-run with every channel's Base CAC rangePct lower and 
 
 ## Run the engine (preferred in a coding agent)
 
-Don't approximate the water-filling by hand — run the bundled engine for exact numbers.
+Don't approximate the water-filling by hand: run the bundled engine for exact numbers.
 
 > Paths assume you installed with `npx skills add`. From a clone of this repo, use `skills/paid-media-budget-allocation/resources/…` instead.
 
@@ -106,7 +106,7 @@ Don't approximate the water-filling by hand — run the bundled engine for exact
 # Demo: B2B SaaS, 30k USD budget
 node .agents/skills/paid-media-budget-allocation/resources/allocation-engine.js
 
-# Custom — pass a JSON config
+# Custom: pass a JSON config
 node .agents/skills/paid-media-budget-allocation/resources/allocation-engine.js '{"model":"saas","mode":"budget","budget":30000,"diminishingReturns":"moderate","channels":[{"key":"capterra","model":"cpl","cpl":90,"l2c":22,"cap":8000}]}'
 
 # Your channels only, from past results (LinkedIn's cover a quarter), with the worked math
@@ -133,9 +133,9 @@ Use the format in `resources/output-format.md`: the split (channel, $, %, per da
 ## Guardrails & common mistakes
 
 - **Optimize on customers/revenue, not cost-per-lead.** Cheap leads that never close are the most expensive thing in paid media.
-- **Don't pour everything into the cheapest channel** — average CAC hides diminishing returns; the next customer there may already cost more than elsewhere.
+- **Don't pour everything into the cheapest channel**: average CAC hides diminishing returns; the next customer there may already cost more than elsewhere.
 - **Right-size the channel count.** Three to five channels funded above their learning minimums beat many channels starved of budget. If two or more channels would get under about 1,500 USD a month, recommend consolidating (the engine flags this; 1,500 USD is this engine's rule of thumb, not a platform minimum).
-- **Mind attribution and lag.** In B2B, deals close weeks after the click — track ROAS to 90 days and year one, not month one.
+- **Mind attribution and lag.** In B2B, deals close weeks after the click: track ROAS to 90 days and year one, not month one.
 - **Rebalance monthly, not daily.** Large budget swings reset platform learning; give a change two to four weeks.
 - **Be explicit that this is paid-media CAC.** Fully-loaded CAC (salaries, tools, content) is higher, so LTV:CAC and payback here reflect ad efficiency only.
 
@@ -146,7 +146,7 @@ Use the format in `resources/output-format.md`: the split (channel, $, %, per da
 
 ## Related skills
 
-`unit-economics` (LTV and the CAC ceiling) · `marketing-budget-planning` (how much to spend in total) · `ab-test-significance` (prove a channel's lift before scaling) · `marketing-report` (measure customers, not form fills).
+`unit-economics` (LTV and the CAC ceiling), `marketing-budget-planning` (how much to spend in total), `ab-test-significance` (prove a channel's lift before scaling), `marketing-report` (measure customers, not form fills).
 
 ## Credits
 

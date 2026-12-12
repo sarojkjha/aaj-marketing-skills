@@ -89,7 +89,7 @@ console.log(`references checked: ${refCount}`);
 console.log("");
 
 if (problems.length === 0) {
-  console.log("OK - every skill reference resolves.");
+  console.log("OK: every skill reference resolves.");
   process.exit(0);
 }
 

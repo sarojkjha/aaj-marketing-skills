@@ -2,7 +2,7 @@
 name: founder-led-content
 description: >-
   Use when a founder wants to run their own LinkedIn or social account as a
-  go-to-market channel — deciding what to post before they have case studies,
+  go-to-market channel: deciding what to post before they have case studies,
   finding the themes only they can own, building a post bank, and setting a
   cadence that survives a bad quarter. Also use when the user mentions founder-led
   content, personal brand, founder brand, LinkedIn strategy, posting as the
@@ -21,7 +21,7 @@ metadata:
   card: >-
     Scores a founder's channel setup, and checks a post against the themes only they
     can write.
-  version: 1.0.5
+  version: 1.0.6
   topic: social-community
   secondary_topics: [brand-voice, content-seo]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -95,15 +95,15 @@ it to source. What is never done is inventing the proof that does not exist yet.
    competitor test. Keep exactly three. Three themes make a founder known for something; ten make
    them known for nothing.
 4. **Fix the profile,** because every good post sends people there. Headline says who they help, not
-   their job title. Featured section holds one thing a buyer can use today — a guide, a tool, a
+   their job title. Featured section holds one thing a buyer can use today: a guide, a tool, a
    template. Never a sales page.
 5. **Build the bank before the first post.** The founder already owns the material: articles,
-   proposals, sales decks, answers typed into email three times. Cut each source three ways — a
+   proposals, sales decks, answers typed into email three times. Cut each source three ways: a
    single sharp claim, a short list, a story with one lesson. Check the bank for repeats before
    scheduling; two drafts making the same point is the common failure.
 6. **Draft for the feed.** First line carries the point, not the warm-up. One idea per post; a second
    idea is a second post. Run `checkPost` on every draft.
-7. **Set the floor, not the target.** The lowest number sustainable in the worst week — for most
+7. **Set the floor, not the target.** The lowest number sustainable in the worst week: for most
    founders, two a week. Batch the writing into one session. In a heavy quarter, post from the bank
    and write nothing new.
 8. **Work the other half of the channel.** Comment on what the buyers already read, with something
@@ -127,7 +127,7 @@ before the first post. `checkPost(post)` applies the drafting rules to a single 
 one idea, sourced figures, engagement bait, unpermitted customer results, and whether it sits inside
 one of the three themes.
 
-Use the engine's output rather than your own read of a draft — it is the same rubric every time,
+Use the engine's output rather than your own read of a draft. It is the same rubric every time,
 which is the point.
 
 ## Present the result
@@ -147,7 +147,7 @@ which is the point.
   give in writing. One made-up detail costs more trust than a year of good posts earns.
 - **Never write a figure without its source in the post.** A borrowed number is how a founder ends up
   correcting themselves in public.
-- **No customer result without written permission** — no logos, no numbers, no name.
+- **No customer result without written permission**: no logos, no numbers, no name.
 - **Write in the founder's voice, not a template's.** If the draft could be any founder's, it has
   failed the competitor test regardless of its score.
 - **Reach is not the goal.** A post that travels outside the buyer's world brings followers who will
@@ -171,9 +171,9 @@ which is the point.
 
 ## Related skills
 
-- `brand-voice-governance` — keep a second voice or a ghostwriter sounding like the founder
-- `content-repurposing` — turn one pillar asset into the bank
-- `aaj-copywriting` — sharpen the first line
+- `brand-voice-governance`: keep a second voice or a ghostwriter sounding like the founder
+- `content-repurposing`: turn one pillar asset into the bank
+- `aaj-copywriting`: sharpen the first line
 
 ## Credits
 

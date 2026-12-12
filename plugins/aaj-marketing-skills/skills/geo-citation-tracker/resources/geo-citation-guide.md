@@ -1,4 +1,4 @@
-# GEO Citation Tracking — Reference Guide
+# GEO Citation Tracking: Reference Guide
 
 Companion to the `geo-citation-tracker` skill. Covers how to build a prompt set that measures something, how to log a run consistently, and how to read the output without overclaiming.
 
@@ -28,7 +28,7 @@ The prompt set *is* the measurement instrument. A badly built set produces numbe
 | **Comparison** | named alternatives | "Appcues vs Userflow for mid-market" |
 | **Qualifier** | constrained by segment, price, geography | "onboarding tools under $500/mo for a 10-person team" |
 
-**Exclude brand-name prompts.** Asking an engine about a brand and observing that it mentions the brand measures nothing. If the client insists on tracking these, keep them in a separate set and never let them into the presence-rate calculation — they inflate it toward 100% and mask everything else.
+**Exclude brand-name prompts.** Asking an engine about a brand and observing that it mentions the brand measures nothing. If the client insists on tracking these, keep them in a separate set and never let them into the presence-rate calculation. They inflate it toward 100% and mask everything else.
 
 **Write prompts as a buyer would type them**, not as a marketer would phrase a keyword. Answer engines are queried in sentences.
 
@@ -38,23 +38,23 @@ The prompt set *is* the measurement instrument. A badly built set produces numbe
 
 ## 2. Choosing engines and competitors
 
-**Engines.** ChatGPT, Perplexity, Claude, and Google AI Overviews cover most of the current surface. Track them separately — they source differently enough that a pooled average describes none of them. Perplexity cites heavily and visibly; AI Overviews skews toward established domains; results diverge accordingly.
+**Engines.** ChatGPT, Perplexity, Claude, and Google AI Overviews cover most of the current surface. Track them separately. They source differently enough that a pooled average describes none of them. Perplexity cites heavily and visibly; AI Overviews skews toward established domains; results diverge accordingly.
 
-**Competitors.** Three to five real alternatives — the ones that actually appear when you run the prompts, not the ones on the aspirational competitive slide. Run a handful of prompts manually first and take the names that keep coming back. Tracking against a competitor who never appears wastes a slot and flatters the share-of-voice number.
+**Competitors.** Three to five real alternatives: the ones that actually appear when you run the prompts, not the ones on the aspirational competitive slide. Run a handful of prompts manually first and take the names that keep coming back. Tracking against a competitor who never appears wastes a slot and flatters the share-of-voice number.
 
 ## 3. The logging protocol
 
 For every prompt × engine, record five things:
 
-- **`mentioned`** — is the brand named anywhere in the answer? Boolean.
-- **`rank`** — among all brands named, what position is it in, reading order? 1 = first. Only meaningful when mentioned.
-- **`cited`** — does the brand's **own domain** appear as a linked source? This is not the same as being mentioned. A brand described in prose with a competitor's blog as the only citation scores `mentioned: true, cited: false`.
-- **`framing`** — `recommended` (presented as a good fit), `neutral` (listed), or `negative` (caveated, dismissed, or described as a poor fit).
-- **`competitors`** — which tracked competitors appeared in that same answer.
+- **`mentioned`**: is the brand named anywhere in the answer? Boolean.
+- **`rank`**: among all brands named, what position is it in, reading order? 1 = first. Only meaningful when mentioned.
+- **`cited`**: does the brand's **own domain** appear as a linked source? This is not the same as being mentioned. A brand described in prose with a competitor's blog as the only citation scores `mentioned: true, cited: false`.
+- **`framing`**: `recommended` (presented as a good fit), `neutral` (listed), or `negative` (caveated, dismissed, or described as a poor fit).
+- **`competitors`**: which tracked competitors appeared in that same answer.
 
 **Consistency between runs matters more than precision within a run.** If two people log runs, write down the rule for ambiguous framing calls and apply it the same way every time. A brand listed in a table with no commentary is `neutral`; a brand listed with "better for enterprise teams" when the prompt asked about small teams is `negative`.
 
-**Use a fresh session per prompt** — no memory, no personalization, logged out where possible. Prior turns contaminate the answer.
+**Use a fresh session per prompt**: no memory, no personalization, logged out where possible. Prior turns contaminate the answer.
 
 **Record the date.** Engine model updates move these numbers independently of anything you did.
 
@@ -100,7 +100,7 @@ If there's no baseline yet, run a small pilot (15–20 prompts on one engine) an
 }
 ```
 
-`prior` is the pooled total from the previous run. Omit it on the first run — the engine will report the baseline and its noise floor.
+`prior` is the pooled total from the previous run. Omit it on the first run: the engine will report the baseline and its noise floor.
 
 ## 5. Reading the output
 
@@ -108,7 +108,7 @@ If there's no baseline yet, run a small pilot (15–20 prompts on one engine) an
 
 | Presence | Citation | Reading |
 |---|---|---|
-| Low | Low | Not in the conversation. Check rendering first — an un-prerendered SPA caps citation near zero. |
+| Low | Low | Not in the conversation. Check rendering first: an un-prerendered SPA caps citation near zero. |
 | High | Low | Known but not read. Engines describe the brand from training priors; pages aren't extractable. This is the GEO content problem proper. |
 | Low | High | Rare and healthy. Pages are citable; the category footprint is small. More coverage on more prompts. |
 | High | High | Working. Defend it and watch competitors. |
@@ -117,7 +117,7 @@ If there's no baseline yet, run a small pilot (15–20 prompts on one engine) an
 
 **Framing is the one qualitative metric here and it overrides volume.** If negative framing outweighs recommended, more content amplifies a message that's already losing. That's a positioning problem, and publishing more against it is expensive.
 
-**Per-engine divergence is often the headline.** Strong on Perplexity and absent from AI Overviews is a specific, fixable diagnosis — usually domain authority and schema rather than content quality.
+**Per-engine divergence is often the headline.** Strong on Perplexity and absent from AI Overviews is a specific, fixable diagnosis, usually domain authority and schema rather than content quality.
 
 ## 6. The noise problem
 
@@ -159,6 +159,6 @@ When a jump is unexplained and large, check for both before writing it up as a w
 
 `node citation-tracker.js --demo` runs a full example: a fictional B2B SaaS onboarding platform tracked across four engines on 40 prompts, with a prior run to compare against.
 
-The result is instructive. Presence sits at 32.5% and rose 5 points since the last run — a number that would go straight into a deck as progress. The engine refuses it: at n = 40 the noise floor is 29 points, so a 5-point rise is indistinguishable from nothing (p = 0.63).
+The result is instructive. Presence sits at 32.5% and rose 5 points since the last run: a number that would go straight into a deck as progress. The engine refuses it: at n = 40 the noise floor is 29 points, so a 5-point rise is indistinguishable from nothing (p = 0.63).
 
-The real finding is elsewhere. Citation rate is 5% against 32.5% presence — the engines are naming the brand and sourcing competitors. No amount of additional publishing fixes that; the existing pages need to become the extractable, citable source. The readout routes to `geo-content-optimization` accordingly.
+The real finding is elsewhere. Citation rate is 5% against 32.5% presence: the engines are naming the brand and sourcing competitors. No amount of additional publishing fixes that; the existing pages need to become the extractable, citable source. The readout routes to `geo-content-optimization` accordingly.

@@ -72,10 +72,10 @@ if (check) {
     console.error(`Engine specs are stale: ${stale.slice(0, 8).join(", ")}${stale.length > 8 ? "…" : ""}\nRun: node platform/scripts/generate-engine-specs.mjs`);
     process.exit(1);
   }
-  console.log(`Engine specs up to date — ${specs.length} engines, all analyze only.`);
+  console.log(`Engine specs up to date: ${specs.length} engines, all analyze only.`);
 } else {
   mkdirSync(OUT, { recursive: true });
   for (const f of readdirSync(OUT)) if (!files.has(f)) rmSync(join(OUT, f));
   for (const [name, body] of files) writeFileSync(join(OUT, name), body);
-  console.log(`Wrote docs/engines/ — ${specs.length} engine specs.`);
+  console.log(`Wrote docs/engines/: ${specs.length} engine specs.`);
 }

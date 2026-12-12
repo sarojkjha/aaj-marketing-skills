@@ -2,7 +2,7 @@
 name: claims-and-proof-check
 description: >-
   Use when the user wants to check marketing copy for claims that need proof or
-  permission before it is published - a landing page, ad, email, deck or case
+  permission before it is published: a landing page, ad, email, deck or case
   study. Also use when the user mentions claim substantiation, "can we say
   this", proof points, testimonials, "HIPAA compliant" or "SOC 2" badges, AI
   accuracy claims, "clinically proven", superlatives like "#1" or "best", or
@@ -19,7 +19,7 @@ metadata:
   card: >-
     Flags every claim in your copy that needs proof or consent, sentence by sentence,
     with the regulator's own guidance.
-  version: 1.0.2
+  version: 1.0.3
   topic: website-conversion
   secondary_topics: [brand-voice, industry-playbooks, content-seo]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -45,12 +45,12 @@ Before publishing a landing page, ad, launch email, sales deck, case study or so
 ## Before you start
 
 1. **Read the brand/product context first.** If `.agents/product-marketing.md` (or `.agents/aaj-brand.md`) exists, read it for the product, the audience and the proof points already recorded. If none exists, ask the user what the product is and who it is sold to.
-2. **Gather inputs:** the exact copy (not a summary of it), the audience - "general", "b2b-saas", "ai", "edtech" or "medtech" - and any evidence or permissions already on file (studies, reports, signed releases, review exports).
+2. **Gather inputs:** the exact copy (not a summary of it), the audience ("general", "b2b-saas", "ai", "edtech" or "medtech"), and any evidence or permissions already on file (studies, reports, signed releases, review exports).
 3. **Confirm the objective:** a list of claims to support, reword or cut before publishing. This skill flags; it never decides what is legal.
 
 ## Method
 
-Read the copy one sentence at a time and treat every checkable statement as a claim. Sort each claim by what it needs: **proof** (numbers, results, rankings, comparisons, security, compliance, health and AI claims), **consent** (testimonials, named customers, logos, creators) or **a wording review** (absolutes, guarantees, "free" and deadline offers). For each, name the evidence that would hold up and point to the regulator's own guidance - not a summary of it. I would rather a founder cut a strong-sounding line than publish one they cannot show.
+Read the copy one sentence at a time and treat every checkable statement as a claim. Sort each claim by what it needs: **proof** (numbers, results, rankings, comparisons, security, compliance, health and AI claims), **consent** (testimonials, named customers, logos, creators) or **a wording review** (absolutes, guarantees, "free" and deadline offers). For each, name the evidence that would hold up and point to the regulator's own guidance, not a summary of it. I would rather a founder cut a strong-sounding line than publish one they cannot show.
 
 ## Workflow
 
@@ -108,7 +108,7 @@ Every source the engine links is the regulator's own page: FTC (advertising subs
 ## Guardrails & common mistakes
 
 - **Never say a claim is compliant or legal.** Say what evidence or consent it needs and link the guidance; the legal call belongs to counsel.
-- **Never invent the evidence.** If the user has no study, the answer is to get one, narrow the claim, or cut it - not to describe a study that might exist.
+- **Never invent the evidence.** If the user has no study, the answer is to get one, narrow the claim, or cut it, not to describe a study that might exist.
 - **"Compliant" is not a certificate.** Several standards have no official certification at all; the wording must match what the company actually holds.
 - **A testimonial does not launder a claim.** If you could not say it yourself without proof, a customer cannot say it for you.
 - **Check the whole page, not only the sentences.** Images, charts and the overall impression can make a claim the words do not.
@@ -116,16 +116,16 @@ Every source the engine links is the regulator's own page: FTC (advertising subs
 
 ## Related AAJ resources
 
-- Claims & Proof Checker (same engine) - https://aajconsult.com/tools/claims-proof-checker
-- Case Study Kit - https://aajconsult.com/templates/case-study-kit
-- Brand Voice Checker - https://aajconsult.com/tools/brand-voice-checker
-- MedTech Marketing Playbook - https://aajconsult.com/playbooks/medtech-marketing-playbook
-- EdTech Marketing Playbook - https://aajconsult.com/playbooks/edtech-marketing-playbook
-- Privacy and Advertising Rules for Startup Marketers - https://aajconsult.com/blog/marketing-privacy-and-advertising-rules
+- Claims & Proof Checker (same engine): https://aajconsult.com/tools/claims-proof-checker
+- Case Study Kit: https://aajconsult.com/templates/case-study-kit
+- Brand Voice Checker: https://aajconsult.com/tools/brand-voice-checker
+- MedTech Marketing Playbook: https://aajconsult.com/playbooks/medtech-marketing-playbook
+- EdTech Marketing Playbook: https://aajconsult.com/playbooks/edtech-marketing-playbook
+- Privacy and Advertising Rules for Startup Marketers: https://aajconsult.com/blog/marketing-privacy-and-advertising-rules
 
 ## Related skills
 
-`case-study-and-proof` · `aaj-copywriting` · `brand-voice-governance` · `ai-marketing-governance` · `creator-partnerships` · `landing-page-brief`
+`case-study-and-proof`, `aaj-copywriting`, `brand-voice-governance`, `ai-marketing-governance`, `creator-partnerships`, `landing-page-brief`
 
 ## Credits
 

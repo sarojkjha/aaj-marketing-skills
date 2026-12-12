@@ -1,9 +1,9 @@
 ---
 name: marketing-budget-planning
 description: >-
-  Use when the user wants to set or sanity-check a total marketing budget — how
+  Use when the user wants to set or sanity-check a total marketing budget (how
   much to spend overall, as a percentage of revenue, by company stage and
-  business model — and split it across brand, demand gen, content, and tooling.
+  business model), and split it across brand, demand gen, content, and tooling.
   Also use when the user mentions marketing budget, % of revenue on marketing,
   how much should we spend on marketing, or budget allocation across functions.
   Produces a budget from AAJ's stage bands for B2B SaaS (labelled as AAJ's
@@ -20,7 +20,7 @@ metadata:
   card: >-
     Sizes a marketing budget by stage, shows where each figure comes from, and
     splits it by function.
-  version: 1.2.2
+  version: 1.2.3
   sprint: unit-economics-retention
   topic: analytics-budget
   secondary_topics: [paid-media]
@@ -37,7 +37,7 @@ metadata:
 
 # Marketing Budget Planning
 
-Decide **how much** to spend on marketing overall — the question that comes before how to split it across channels. The answer is set by stage, model, growth ambition, and cash runway, expressed as a percentage of revenue and then divided across functions.
+Decide **how much** to spend on marketing overall: the question that comes before how to split it across channels. The answer is set by stage, model, growth ambition, and cash runway, expressed as a percentage of revenue and then divided across functions.
 
 ## When to use
 
@@ -47,11 +47,11 @@ The user needs a total marketing budget or wants to check whether their current 
 
 1. **Read the brand/product context** (`.agents/product-marketing.md` / `.agents/aaj-brand.md`) for model and stage, if present.
 2. **Gather:** business model (B2B SaaS, ecommerce, services or marketplace), stage (pre-seed to mature), annual revenue (ARR or revenue), growth ambition (conservative, balanced or aggressive), and for a non-SaaS model whether it sells to businesses or consumers.
-3. **Have unit economics handy.** A budget is only affordable if the implied CAC clears LTV:CAC — run the `unit-economics` skill if unsure.
+3. **Have unit economics handy.** A budget is only affordable if the implied CAC clears LTV:CAC. Run the `unit-economics` skill if unsure.
 
 ## Method
 
-For **B2B SaaS**, the engine uses AAJ's stage bands — AAJ's working ranges, not third-party research — and says so in every output:
+For **B2B SaaS**, the engine uses AAJ's stage bands (AAJ's working ranges, not third-party research), and says so in every output:
 
 | Stage | AAJ's working range | Sized against |
 |---|---|---|
@@ -85,7 +85,7 @@ For **ecommerce, services and marketplaces**, the engine sets a range from The C
 
 The range runs between your sector's mean and your revenue group's mean, each rounded to one decimal, and growth ambition picks the low end, midpoint or high end. Reading two survey means as a range is AAJ's view: the survey reports averages, not targets, and some groups are small. Ecommerce is a product business. The survey has no marketplace group, so AAJ reads a marketplace as a services business. Pass `audience` (`b2b` or `b2c`) to pick the sector; without it, ecommerce and marketplaces are read as B2C and services as B2B, and the output says so. The revenue group comes from `annualRevenue` in U.S. dollars; if your revenue is in another currency, pass `revenueGroup` instead of letting the engine read your figure as dollars. Pass your own `pctOfRevenue` to plan at your own level.
 
-The function split is AAJ's default assumption, not a benchmark — pass your own `split` to replace it. Affordability is confirmed against unit economics.
+The function split is AAJ's default assumption, not a benchmark: pass your own `split` to replace it. Affordability is confirmed against unit economics.
 
 ## Run the engine
 
@@ -115,7 +115,7 @@ Lead with the headline budget (share of the base, per period, per month) and its
 
 ## Guardrails & common mistakes
 
-- **Bands and averages aren't targets.** AAJ's bands are working ranges and the published figures are averages across very different companies — demand and economics decide.
+- **Bands and averages aren't targets.** AAJ's bands are working ranges and the published figures are averages across very different companies: demand and economics decide.
 - **Never present an AAJ band as third-party research.** Name it as AAJ's working range, and cite the published figures by organisation and year.
 - **The survey range is AAJ's reading of two survey means.** Say which two groups it used and how many answered for each.
 - **Runway limits ambition (check it yourself; the engine does not).** Aggressive % with thin runway is a fast way to run out of money.
@@ -129,7 +129,7 @@ Lead with the headline budget (share of the base, per period, per month) and its
 
 ## Related skills
 
-`unit-economics` (affordability) · `paid-media-budget-allocation` (split the paid slice) · `campaign-orchestrator` (the strategy the budget funds).
+`unit-economics` (affordability), `paid-media-budget-allocation` (split the paid slice), `campaign-orchestrator` (the strategy the budget funds).
 
 ## Credits
 

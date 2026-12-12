@@ -2,12 +2,12 @@
 name: aaj-marketing-psychology
 description: >-
   Use when the user wants to apply behavioral science or persuasion principles
-  to marketing — pricing pages, landing pages, onboarding, emails, offers, or
+  to marketing: pricing pages, landing pages, onboarding, emails, offers, or
   CTAs. Also use when the user mentions psychology, cognitive bias, behavioral
   economics, persuasion, social proof, anchoring, loss aversion, scarcity,
   friction, or "why aren't people converting". Diagnoses which decision
   friction is actually blocking the buyer, then selects the principles that
-  address it — with an explicit line between persuasion and manipulation.
+  address it: with an explicit line between persuasion and manipulation.
 license: MIT
 metadata:
   search_description: "Apply behavioral science to pricing pages, landing pages, onboarding and offers: find the friction blocking the buyer, with a clear line against manipulation."
@@ -19,7 +19,7 @@ metadata:
   card: >-
     Diagnoses which decision friction blocks the buyer, with a line between persuasion
     and manipulation.
-  version: 1.0.3
+  version: 1.0.4
   sprint: unit-economics-retention
   topic: website-conversion
   secondary_topics: [strategy-positioning]
@@ -34,7 +34,7 @@ metadata:
 
 # Marketing Psychology
 
-Apply behavioral science to marketing decisions **by diagnosing the friction first**. A list of cognitive biases is close to useless in practice — you can't look up "which bias applies to my landing page." What you actually have is a symptom: people arrive and don't sign up, or sign up and don't activate, or reach checkout and leave.
+Apply behavioral science to marketing decisions **by diagnosing the friction first**. A list of cognitive biases is close to useless in practice. You can't look up "which bias applies to my landing page." What you actually have is a symptom: people arrive and don't sign up, or sign up and don't activate, or reach checkout and leave.
 
 This skill works backwards from the symptom. Name the friction, then apply the two or three principles that actually address *that* friction. Applying scarcity to a comprehension problem does nothing except make the copy louder.
 
@@ -42,7 +42,7 @@ This skill works backwards from the symptom. Name the friction, then apply the t
 
 ## When to use
 
-The user is designing or fixing a conversion surface — pricing page, landing page, signup flow, onboarding, email, offer, CTA — or asking why people aren't converting despite the message being right.
+The user is designing or fixing a conversion surface (pricing page, landing page, signup flow, onboarding, email, offer, CTA), or asking why people aren't converting despite the message being right.
 
 ## Before you start
 
@@ -82,23 +82,23 @@ node .agents/skills/aaj-marketing-psychology/resources/pattern-check.js --json "
 node .agents/skills/aaj-marketing-psychology/resources/pattern-check.js --help
 ```
 
-It flags three tiers: **dark patterns** (no honest version exists — confirmshaming, fabricated viewer counts), **verify-required** claims (legitimate only if literally true — scarcity, urgency, social-proof numbers), and **pressure language** (worth a second look).
+It flags three tiers: **dark patterns** (no honest version exists, confirmshaming, fabricated viewer counts), **verify-required** claims (legitimate only if literally true, scarcity, urgency, social-proof numbers), and **pressure language** (worth a second look).
 
-The engine cannot know whether "only 3 seats left" is true. That's the point — it surfaces every claim whose ethics depend entirely on a fact you have to confirm.
+The engine cannot know whether "only 3 seats left" is true. That's the point. It surfaces every claim whose ethics depend entirely on a fact you have to confirm.
 
 ## Workflow
 
-1. **Name the friction.** Use the symptom table. If you can't tell, the diagnosis is usually comprehension — it's the most under-diagnosed and the easiest to test by asking five people what the product does.
+1. **Name the friction.** Use the symptom table. If you can't tell, the diagnosis is usually comprehension. It's the most under-diagnosed and the easiest to test by asking five people what the product does.
 2. **Select 2–4 principles** that address that specific friction from the catalog. More than four is decoration; each additional one dilutes the others.
 3. **Check the evidence strength.** The catalog marks each principle as robust, moderate, or contested. Contested effects are worth testing, not worth building a page around.
-4. **Apply concretely.** State the actual copy or design change, not the principle name. "Show the annual price first so the monthly reads as small" — not "use anchoring."
+4. **Apply concretely.** State the actual copy or design change, not the principle name. "Show the annual price first so the monthly reads as small", not "use anchoring."
 5. **Run the manipulation check.** Every recommendation must pass: is the underlying fact true, would you be comfortable if the customer saw how this was designed, and does it still work if they know the technique? If any answer is no, cut it.
 6. **Run the engine** on the resulting copy.
 7. **Say what to test.** Psychology generates hypotheses, not certainties. Effects vary enormously by audience and context, and several famous ones fail to replicate. Name the metric that would prove it worked.
 
 ## Present the result
 
-Lead with the **friction diagnosis** and the evidence for it — this is the part that changes what the user does. Then the selected principles, each with the concrete application and its evidence strength. Then the manipulation check result. Then the single test that would validate it.
+Lead with the **friction diagnosis** and the evidence for it. This is the part that changes what the user does. Then the selected principles, each with the concrete application and its evidence strength. Then the manipulation check result. Then the single test that would validate it.
 
 Where you're uncertain which friction dominates, say so and give the diagnostic that would resolve it, rather than hedging across all six.
 
@@ -109,7 +109,7 @@ Where you're uncertain which friction dominates, say so and give the diagnostic 
 - **Diagnose before prescribing.** The most common failure is applying urgency to a belief problem. Scarcity on a claim nobody believes just makes the disbelief urgent.
 - **Never fabricate the underlying fact.** Real scarcity is persuasive and legal; invented scarcity is a dark pattern, is actionable under FTC and EU rules, and destroys trust permanently when discovered.
 - **Don't stack principles.** Four techniques on one page compete for the same attention and read as a sales pitch. Two applied well beat six applied at once.
-- **Respect the replication problem.** Several widely-cited effects — ego depletion, social priming, some scarcity and anchoring variants — have failed replication or shrunk substantially under scrutiny. The catalog marks these. Cite them cautiously and test them.
+- **Respect the replication problem.** Several widely-cited effects (ego depletion, social priming, some scarcity and anchoring variants) have failed replication or shrunk substantially under scrutiny. The catalog marks these. Cite them cautiously and test them.
 - **Effect sizes are context-dependent.** A technique that lifted conversion 30% for a consumer app may do nothing for a $50K enterprise deal with a buying committee. Published lifts are directional, not forecasts.
 - **B2B buying is a committee.** Individual-decision psychology applies unevenly when six people with different incentives must agree. Risk and consensus principles matter more than urgency.
 - **Personalization can backfire.** Gartner found personalized marketing generated negative experiences for a majority of the customers surveyed, who were substantially more likely to regret the purchase. Relevance helps; surveillance-feeling precision hurts.
@@ -122,7 +122,7 @@ Where you're uncertain which friction dominates, say so and give the diagnostic 
 
 ## Related skills
 
-`aaj-copywriting` (turns these principles into actual words) · `positioning-statement` (fixes comprehension at the source) · `website-conversion-audit` (finds where the friction is) · `pricing-and-packaging` (anchoring and framing applied to price) · `ab-test-significance` (proves whether any of this worked).
+`aaj-copywriting` (turns these principles into actual words), `positioning-statement` (fixes comprehension at the source), `website-conversion-audit` (finds where the friction is), `pricing-and-packaging` (anchoring and framing applied to price), `ab-test-significance` (proves whether any of this worked).
 
 ## Credits
 

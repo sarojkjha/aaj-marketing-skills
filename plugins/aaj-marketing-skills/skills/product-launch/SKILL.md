@@ -1,8 +1,8 @@
 ---
 name: product-launch
 description: >-
-  Use when the user is planning a launch - a new product, a new market, a major
-  feature, a pricing change - or is unsure how big a launch something deserves.
+  Use when the user is planning a launch (a new product, a new market, a major
+  feature, a pricing change), or is unsure how big a launch something deserves.
   Also use when the user mentions a launch plan, launch date, go-to-market for a
   release, launch tiers, go/no-go, launch checklist, "should we announce this",
   or a launch that is slipping. Tiers the launch first, scores readiness on the
@@ -19,7 +19,7 @@ metadata:
   card: >-
     Tiers a launch, scores readiness on a twelve-item gate, and builds the dated
     work-back plan.
-  version: 1.0.6
+  version: 1.0.7
   topic: gtm-growth-planning
   secondary_topics: [pr-partnerships-events, strategy-positioning]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -37,7 +37,7 @@ Launches fail in two opposite ways. Some get a date before they are ready, and t
 not done gets squeezed into the last week. Others are not launched at all: a real change ships as a
 line in the changelog and nobody notices.
 
-Both come from skipping the same first question - how big a launch does this deserve? - and then
+Both come from skipping the same first question (how big a launch does this deserve?), and then
 setting a date before checking whether the work behind it exists.
 
 ## When to use
@@ -63,12 +63,12 @@ attention, and spending it on small changes trains people to ignore the one that
 
 | Tier | When | What it gets |
 |---|---|---|
-| 1 - full launch | A new product or a new market, or a major feature for the whole market that opens a new revenue line or changes pricing | An external announcement with a date, the full work-back plan, and the go/no-go gates |
-| 2 - customer launch | A major feature, any pricing change, or a change every customer has to adapt to | Email, in-app, a post and a sales brief to customers and the relevant segment. The Must and Should tasks, and the gates |
-| 3 - release note | Everything else | A changelog entry, an in-app note where it is used, and one adoption metric. No date, no gate |
+| 1: full launch | A new product or a new market, or a major feature for the whole market that opens a new revenue line or changes pricing | An external announcement with a date, the full work-back plan, and the go/no-go gates |
+| 2: customer launch | A major feature, any pricing change, or a change every customer has to adapt to | Email, in-app, a post and a sales brief to customers and the relevant segment. The Must and Should tasks, and the gates |
+| 3: release note | Everything else | A changelog entry, an in-app note where it is used, and one adoption metric. No date, no gate |
 
-**Then the gate.** Twelve items, two per dimension - positioning, product, audience, assets, team,
-measurement - each scored 0, 1 or 2. 85% or above is ready to set a date. 60% to 84% is close. (These are
+**Then the gate.** Twelve items, two per dimension (positioning, product, audience, assets, team,
+measurement), each scored 0, 1 or 2. 85% or above is ready to set a date. 60% to 84% is close. (These are
 AAJ's thresholds, not an industry standard.)
 Below 60% is the building phase: this is not a launch-planning problem yet, and setting a date would
 move work that has not been done into a week that does not exist.
@@ -88,18 +88,18 @@ false is a no-go.
 
 ## Workflow
 
-**Step 1 - Tier it.** Run the engine with the launch description. If the team's planned scale does
+**Step 1: Tier it.** Run the engine with the launch description. If the team's planned scale does
 not match the tier, the engine says so; resolve that before anything else.
 
-**Step 2 - Score the gate.** Twelve scores. The engine ranks the gaps, zeros before partials.
+**Step 2: Score the gate.** Twelve scores. The engine ranks the gaps, zeros before partials.
 
-**Step 3 - Decide the date.** Only in the "ready to set a date" band. In "close", fix the zeros
+**Step 3: Decide the date.** Only in the "ready to set a date" band. In "close", fix the zeros
 first. In "building", do not set one.
 
-**Step 4 - Build the plan.** Give the engine the date. It returns every task with its due date for
+**Step 4: Build the plan.** Give the engine the date. It returns every task with its due date for
 the tier and flags anything already overdue.
 
-**Step 5 - Run the day.** Check the four gates on the morning. Then the T+7 retro against the goal
+**Step 5: Run the day.** Check the four gates on the morning. Then the T+7 retro against the goal
 metrics set in the gate.
 
 ## Run the tool
@@ -117,7 +117,7 @@ reading as readiness.
 ## Present the result
 
 1. **The tier and why**, and any mismatch with what the team planned.
-2. **The readiness verdict** - ready, close or building - with the score.
+2. **The readiness verdict** (ready, close or building), with the score.
 3. **The gaps**, zeros first, each with why it matters.
 4. **The date decision**: set it, fix the zeros first, or do not set one yet.
 5. **The plan**, with anything overdue called out.
@@ -145,9 +145,9 @@ reading as readiness.
 
 ## Related skills
 
-- `positioning-statement` — the story every launch asset inherits
-- `aaj-copywriting` — the launch page and emails
-- `pr-and-earned-media` — the external half of a Tier 1 launch
+- `positioning-statement`: the story every launch asset inherits
+- `aaj-copywriting`: the launch page and emails
+- `pr-and-earned-media`: the external half of a Tier 1 launch
 
 ## Credits
 

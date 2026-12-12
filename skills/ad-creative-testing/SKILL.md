@@ -1,12 +1,12 @@
 ---
 name: ad-creative-testing
 description: >-
-  Use when the user wants to test ad creative - headlines, images, videos,
-  hooks or offers - on Meta, LinkedIn, Google, TikTok or any paid channel, or
+  Use when the user wants to test ad creative (headlines, images, videos,
+  hooks or offers) on Meta, LinkedIn, Google, TikTok or any paid channel, or
   wants to know whether a creative "winner" is real. Also use when the user
   mentions creative testing, ad testing, split test, A/B test an ad, which ad
   won, creative fatigue, hooks, or "should I scale this ad". Sizes the test
-  before it runs so it can answer the question, then reads it out honestly -
+  before it runs so it can answer the question, then reads it out honestly:
   on the metric that pays, with uneven delivery, early stopping and multiple
   variants accounted for.
 license: MIT
@@ -20,7 +20,7 @@ metadata:
   card: >-
     Sizes a creative test before it runs, and refuses to name a winner the data
     cannot back.
-  version: 1.0.6
+  version: 1.0.7
   topic: paid-media
   secondary_topics: [analytics-budget]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -100,19 +100,19 @@ should be a bigger idea, not the same idea run longer until it crosses the line.
 
 ## Workflow
 
-**Step 1 - Plan.** Give the control's rate, the lift worth detecting, the number of variants and the
+**Step 1: Plan.** Give the control's rate, the lift worth detecting, the number of variants and the
 daily impressions per variant. Run the engine's plan. If it does not fit, take one of its options
 before launching.
 
-**Step 2 - Set up the split.** Use the platform's experiment feature where it exists. Keep budget,
+**Step 2: Set up the split.** Use the platform's experiment feature where it exists. Keep budget,
 audience, placement and schedule identical across variants. Name each variant by what it changes.
 
-**Step 3 - Run to the planned size.** Do not read it early. Do not pause a variant mid-test.
+**Step 3: Run to the planned size.** Do not read it early. Do not pause a variant mid-test.
 
-**Step 4 - Read.** Give each variant's impressions, clicks, conversions and spend, with the control
+**Step 4: Read.** Give each variant's impressions, clicks, conversions and spend, with the control
 first. Run the engine's read and act on its verdict.
 
-**Step 5 - Roll out and watch.** Move most budget to the winner but keep the control on a small share,
+**Step 5: Roll out and watch.** Move most budget to the winner but keep the control on a small share,
 so you can see whether the lift holds or fades as the audience sees it more.
 
 ## Run the tool
@@ -122,7 +122,7 @@ node resources/creative-test.js --demo
 ```
 
 `run({ metric, plan, read })` returns the plan (sample per variant, days, feasibility and options)
-and the read (each variant's rate with its range - 95% at the default significance level - lift, p-value and cost per conversion, the findings, and
+and the read (each variant's rate with its range (95% at the default significance level), lift, p-value and cost per conversion, the findings, and
 a verdict: winner, control wins, no winner yet, or not a clean read).
 
 Use the engine rather than eyeballing a platform dashboard. Platform dashboards show which ad has the
@@ -159,10 +159,10 @@ best number so far; they do not tell you whether the difference is real.
 
 ## Related skills
 
-- `ab-test-significance` - the same statistics for landing pages and emails
-- `paid-media-budget-allocation` - how much each channel gets before you test inside it
-- `aaj-copywriting` - writing the variants worth testing
-- `incrementality-and-mmm` - whether the channel works at all, not just which ad
+- `ab-test-significance`: the same statistics for landing pages and emails
+- `paid-media-budget-allocation`: how much each channel gets before you test inside it
+- `aaj-copywriting`: writing the variants worth testing
+- `incrementality-and-mmm`: whether the channel works at all, not just which ad
 
 ## Credits
 

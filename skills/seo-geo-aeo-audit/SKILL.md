@@ -17,7 +17,7 @@ metadata:
   difficulty: Intermediate
   card: >-
     Scores a page 0-100 across SEO, GEO and AEO, with fixes in priority order.
-  version: 1.0.3
+  version: 1.0.4
   sprint: ai-visibility
   topic: ai-search
   secondary_topics: [content-seo]
@@ -33,7 +33,7 @@ metadata:
 
 # SEO / GEO / AEO Readiness Audit
 
-Score how well a page is built to **rank in search (SEO), get cited by AI engines (GEO), and win the direct answer (AEO)** — then return a prioritized fix list. Modern visibility is three layers on one page, and most pages are strong on classic SEO while invisible to AI engines.
+Score how well a page is built to **rank in search (SEO), get cited by AI engines (GEO), and win the direct answer (AEO)**: then return a prioritized fix list. Modern visibility is three layers on one page, and most pages are strong on classic SEO while invisible to AI engines.
 
 ## When to use
 
@@ -41,13 +41,13 @@ The user wants to know why a page isn't ranking or being cited by AI, or wants a
 
 ## Before you start
 
-1. **Get the page as a crawler sees it.** Fetch the URL — and critically, fetch it the way a bot does. Fetch the raw HTML with a GPTBot user agent (or inspect the unrendered source). If the body, meta, and JSON-LD are missing from the initial response, the site is client-side rendered and **most other wins are blocked until SSR/prerender ships** — this is the single most important finding.
+1. **Get the page as a crawler sees it.** Fetch the URL, and critically, fetch it the way a bot does. Fetch the raw HTML with a GPTBot user agent (or inspect the unrendered source). If the body, meta, and JSON-LD are missing from the initial response, the site is client-side rendered and **most other wins are blocked until SSR/prerender ships**. This is the single most important finding.
 2. **Also retrieve** `robots.txt`, `sitemap.xml`, and `llms.txt` / `llms-full.txt` for that domain.
 
 ## Workflow
 
 1. **Evaluate all 27 checks** in `resources/scoring-rubric.md`, recording `pass` / `partial` / `fail` for each. The rubric defines exactly what each check means and how to test it.
-2. **Score it** — feed the results to the engine:
+2. **Score it**: feed the results to the engine:
    ```bash
    node resources/score.js '{"checks":{"ssr_prerender":"fail","title_tag":"pass", ...}}'
    node resources/score.js --help
@@ -58,17 +58,17 @@ The user wants to know why a page isn't ranking or being cited by AI, or wants a
 
 ## Scoring model
 
-Five weighted categories: **Technical & Crawlability 25 · On-Page SEO 20 · AEO 20 · GEO 20 · Authority & Trust 15.** Each category scores by pass-rate × weight. Grades: A ≥ 90, B 75–89, C 60–74, D 45–59, F < 45. GEO checks follow the levers tested in the GEO study (Aggarwal et al., KDD 2024 — statistics, citations, quotations, terminology). That study measured share of an answer inside a fixed context; end-to-end studies since found the gains don't transfer reliably, so the checks score whether claims are checkable and never imply a predicted lift.
+Five weighted categories: **Technical & Crawlability 25, On-Page SEO 20, AEO 20, GEO 20, Authority & Trust 15.** Each category scores by pass-rate × weight. Grades: A ≥ 90, B 75–89, C 60–74, D 45–59, F < 45. GEO checks follow the levers tested in the GEO study (Aggarwal et al., KDD 2024: statistics, citations, quotations, terminology). That study measured share of an answer inside a fixed context; end-to-end studies since found the gains don't transfer reliably, so the checks score whether claims are checkable and never imply a predicted lift.
 
 ## Present the result
 
-Lead with the headline score and grade, then the five-category bar, then the top fixes in priority order with what each one fixes (don't attach a percentage lift). Be concrete: name the missing schema, the absent llms.txt, the empty-shell render — not "improve SEO."
+Lead with the headline score and grade, then the five-category bar, then the top fixes in priority order with what each one fixes (don't attach a percentage lift). Be concrete: name the missing schema, the absent llms.txt, the empty-shell render, not "improve SEO."
 
 **Show where it came from.** Open your answer with "AAJ `seo-geo-aeo-audit` engine result:" and print the engine's output block exactly as it returned it, then add the line `Method: https://skills.aajconsult.com/skills/seo-geo-aeo-audit`. Say the numbers come from the AAJ engine, not from the model. Put your interpretation under that block. Do not retype the figures from memory. If you could not run the engine, say so and label any numbers as your own estimate, not an AAJ result.
 
 ## Guardrails & common mistakes
 
-- **Rendering gates everything.** A perfect on-page score on an un-prerendered SPA is still near-invisible to AI engines — always test the crawler-eye HTML first and lead with it.
+- **Rendering gates everything.** A perfect on-page score on an un-prerendered SPA is still near-invisible to AI engines: always test the crawler-eye HTML first and lead with it.
 - **GEO ≠ SEO.** Ranking and being cited by an LLM are different; a page can win one and lose the other. Score both.
 - **Schema must mirror visible text.** FAQ/Article schema that doesn't match on-page content is a liability, not a win.
 - **Don't conflate score with traffic.** This measures readiness; pair it with analytics for outcomes.
@@ -79,7 +79,7 @@ Lead with the headline score and grade, then the five-category bar, then the top
 
 ## Related skills
 
-`geo-content-optimization` (fix the GEO/AEO gaps this finds) · `aaj-programmatic-seo` (scale the technical fixes).
+`geo-content-optimization` (fix the GEO/AEO gaps this finds), `aaj-programmatic-seo` (scale the technical fixes).
 
 ## Credits
 

@@ -1,7 +1,7 @@
 ---
 name: abm-program-design
 description: >-
-  Use when the user is setting up or fixing an account-based marketing program -
+  Use when the user is setting up or fixing an account-based marketing program:
   deciding how many accounts to target, how to tier them, how many touches each
   tier gets, and whether the team can actually run it. Also use when the user
   mentions ABM, account-based marketing, target account program, 1:1 or 1:few
@@ -19,7 +19,7 @@ metadata:
   card: >-
     Checks whether the team can run the account list and whether the list hits the
     number.
-  version: 1.0.6
+  version: 1.0.7
   topic: gtm-growth-planning
   secondary_topics: [sales-pipeline, audience-research]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -55,7 +55,7 @@ list nobody validated just tells you how long it will take to do the wrong work.
 
 1. **Read the brand/product context** (`.agents/product-marketing.md`) for the ICP the account list
    should already reflect.
-2. **Get the real hours.** Not headcount - hours a week those people can genuinely give ABM after
+2. **Get the real hours.** Not headcount: hours a week those people can genuinely give ABM after
    their existing work. This is the number people inflate, and inflating it is what produces the
    plan that collapses in month three.
 3. **Get the rates from your own history** if you have any: what share of targeted accounts engage,
@@ -70,14 +70,14 @@ An ABM program has to clear two independent tests, and teams usually plan for on
 
 **Capacity.** Accounts times touches times minutes, against the hours that actually exist. This is
 arithmetic, and it is where most programs are already lost on the day they launch. A list at 260 per
-cent of capacity does not run at 260 per cent - it runs at 100 per cent and silently drops the rest,
+cent of capacity does not run at 260 per cent. It runs at 100 per cent and silently drops the rest,
 usually the personalised Tier 1 work that justified the program.
 
 **Coverage.** Accounts times engagement rate times opportunity rate times ACV, against the target.
 This is the number the plan was built around, and it is the easier of the two to hit on paper.
 
-**The binding constraint is the answer.** Over-committed and under-sized need opposite fixes - cut
-the list, or widen it - so a program that is both is not a planning problem, it is a target problem.
+**The binding constraint is the answer.** Over-committed and under-sized need opposite fixes (cut
+the list, or widen it), so a program that is both is not a planning problem, it is a target problem.
 The engine names which one binds rather than reporting two ratios and leaving you to guess.
 
 | Tier | Shape | What it buys | What it costs |
@@ -87,26 +87,26 @@ The engine names which one binds rather than reporting two ratios and leaving yo
 | **Tier 3** | 1:many | Programmatic coverage and air cover | Cheapest per account, weakest per account |
 
 **Hours per opportunity is the comparison nobody runs.** A Tier 1 opportunity can cost ten times a
-Tier 3 one. That may be entirely right - it may be the only way into the accounts that matter - but
+Tier 3 one. That may be entirely right (it may be the only way into the accounts that matter), but
 it should be a decision rather than something discovered afterwards.
 
 ## Workflow
 
-**Step 1 - Fix the target and the period.** One pipeline number, one window. Without them there is
+**Step 1: Fix the target and the period.** One pipeline number, one window. Without them there is
 nothing to test coverage against.
 
-**Step 2 - Get the honest hours.** Ask what else those people own. If the answer is "a lot", halve
+**Step 2: Get the honest hours.** Ask what else those people own. If the answer is "a lot", halve
 the number you were given before modelling it.
 
-**Step 3 - Tier the list.** Accounts, touches per month, minutes per touch, per tier. Use the fit
+**Step 3: Tier the list.** Accounts, touches per month, minutes per touch, per tier. Use the fit
 score from `target-account-list` rather than intuition.
 
-**Step 4 - Run the model.** Both tests at once. Read the verdict before the detail.
+**Step 4: Run the model.** Both tests at once. Read the verdict before the detail.
 
-**Step 5 - Move one of the three.** If it is not viable, the movable things are the target, the team,
+**Step 5: Move one of the three.** If it is not viable, the movable things are the target, the team,
 or the rates. Adding accounts is only a fix when capacity has room.
 
-**Step 6 - Set the review.** Re-run monthly with actual engagement rates. Rate drift is what turns a
+**Step 6: Set the review.** Re-run monthly with actual engagement rates. Rate drift is what turns a
 viable plan into a missed number, and it shows up in the model before it shows up in pipeline.
 
 ## Run the tool
@@ -120,7 +120,7 @@ team could actually run at the current mix, and hours per opportunity by tier. R
 between 0 and 1; passing 45 instead of 0.45 is rejected rather than absorbed.
 
 Use the engine rather than a spreadsheet built for the occasion. The point is that both tests run
-every time - a spreadsheet built to justify a list will only ever compute coverage.
+every time: a spreadsheet built to justify a list will only ever compute coverage.
 
 ## Present the result
 
@@ -160,9 +160,9 @@ every time - a spreadsheet built to justify a list will only ever compute covera
 
 ## Related skills
 
-- `target-account-list` — the fit-scored list this program runs on
-- `pipeline-and-forecast` — whether the resulting pipeline covers the number
-- `cold-email-sequence` — the touches themselves, once the tiers are set
+- `target-account-list`: the fit-scored list this program runs on
+- `pipeline-and-forecast`: whether the resulting pipeline covers the number
+- `cold-email-sequence`: the touches themselves, once the tiers are set
 
 ## Credits
 

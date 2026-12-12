@@ -91,7 +91,7 @@ function build(skills) {
   for (const s of skills) {
     if (!s.category) fail(`${s.slug}: no metadata.category`);
     if (!s.phase) fail(`${s.slug}: no metadata.phase`);
-    if (!s.card) fail(`${s.slug}: no metadata.card — add a one-line "what it does" to its frontmatter`);
+    if (!s.card) fail(`${s.slug}: no metadata.card; add a one-line "what it does" to its frontmatter`);
     if (!PHASE_ORDER.includes(s.phase)) fail(`${s.slug}: unknown phase "${s.phase}"`);
     if (!CATEGORY_ORDER.includes(s.category)) fail(`${s.slug}: category "${s.category}" is not in CATEGORY_ORDER`);
     if (s.card.includes("|")) fail(`${s.slug}: card contains a pipe, which would break the table`);
@@ -115,7 +115,7 @@ function build(skills) {
   const contents = used.map((c) => {
     const list = byCategory.get(c);
     const e = list.filter((s) => s.hasEngine).length;
-    return `  - [${c}](#${anchor(c)}) — ${list.length} skill${list.length === 1 ? "" : "s"}, ` +
+    return `  - [${c}](#${anchor(c)}): ${list.length} skill${list.length === 1 ? "" : "s"}, ` +
            `${e} engine${e === 1 ? "" : "s"}`;
   }).join("\n");
 
@@ -359,7 +359,7 @@ if (typed.length) {
 }
 
 if (next === current && !pkgStale && !countsStale && !skillsShStale && !docsStale.length) {
-  console.log(`README.md, package.json, counts.json and skills.sh.json up to date — ${nSkills} skills, ${nEngines} engines`);
+  console.log(`README.md, package.json, counts.json and skills.sh.json up to date: ${nSkills} skills, ${nEngines} engines`);
   if (mode !== "--check") about();
   process.exit(0);
 }
@@ -390,5 +390,5 @@ if (pkgStale) writeFileSync(PACKAGE, pkgNext);
 if (countsStale) writeFileSync(COUNTS, countsNext);
 if (skillsShStale) writeFileSync(SKILLS_SH, skillsShNext);
 for (const d of docsStale) writeFileSync(d.path, d.out);
-console.log(`${[next !== current && "README.md", pkgStale && "package.json", countsStale && "counts.json", skillsShStale && "skills.sh.json", ...docsStale.map((d) => d.rel)].filter(Boolean).join(", ")} written — ${nSkills} skills, ${nEngines} engines`);
+console.log(`${[next !== current && "README.md", pkgStale && "package.json", countsStale && "counts.json", skillsShStale && "skills.sh.json", ...docsStale.map((d) => d.rel)].filter(Boolean).join(", ")} written: ${nSkills} skills, ${nEngines} engines`);
 about();

@@ -105,7 +105,7 @@ Keep the must-haves to four or fewer: the deep skill and the few basics the firs
 
 One sheet per candidate. Each interviewer fills in their own rows straight after their stage, before talking to anyone else.
 
-Candidate: [name] · Role: [title]
+Candidate: [name], Role: [title]
 
 | Competency | Interviewer | Stage | Score (1-4) | Evidence: what they said or did |
 |---|---|---|---|---|

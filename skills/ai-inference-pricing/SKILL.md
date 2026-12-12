@@ -20,7 +20,7 @@ metadata:
   difficulty: Intermediate
   card: >-
     Checks that an AI plan's price still covers inference when usage spikes.
-  version: 1.1.4
+  version: 1.1.5
   sprint: unit-economics-retention
   topic: pricing-monetization
   secondary_topics: [analytics-budget]
@@ -154,15 +154,15 @@ This skill bundles no price data, on purpose. Every model price comes from the u
 
 ## Related AAJ resources
 
-- AI Inference Cost Modeler (same engine) - https://aajconsult.com/tools/ai-inference-cost-modeler
-- Marketing AI Products Playbook (Step 6: price on a metric that grows with value) - https://aajconsult.com/playbooks/marketing-ai-products-playbook
-- Pricing & ARPU Modeler - https://aajconsult.com/tools/pricing-arpu-modeler
-- Unit Economics Calculator - https://aajconsult.com/tools/unit-economics-calculator
-- SaaS Pricing & Packaging Playbook - https://aajconsult.com/playbooks/saas-pricing-packaging
+- AI Inference Cost Modeler (same engine): https://aajconsult.com/tools/ai-inference-cost-modeler
+- Marketing AI Products Playbook (Step 6: price on a metric that grows with value), https://aajconsult.com/playbooks/marketing-ai-products-playbook
+- Pricing & ARPU Modeler: https://aajconsult.com/tools/pricing-arpu-modeler
+- Unit Economics Calculator: https://aajconsult.com/tools/unit-economics-calculator
+- SaaS Pricing & Packaging Playbook: https://aajconsult.com/playbooks/saas-pricing-packaging
 
 ## Related skills
 
-`pricing-and-packaging` · `unit-economics` · `pricing-page-teardown` · `brand-product-context`
+`pricing-and-packaging`, `unit-economics`, `pricing-page-teardown`, `brand-product-context`
 
 ## Credits
 
