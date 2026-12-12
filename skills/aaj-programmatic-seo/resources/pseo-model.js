@@ -168,7 +168,7 @@ function report(o, r) {
   L.push("");
   if (rk.length) {
     L.push("Risks");
-    rk.forEach(([lvl, msg]) => L.push(`  [${lvl}] ${msg}`));
+    rk.forEach(([lvl, msg]) => L.push(`  ${sentenceCase(lvl)} risk: ${msg}`));
     L.push("");
   }
   L.push("─".repeat(62));

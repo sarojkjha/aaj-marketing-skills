@@ -131,8 +131,8 @@ node .agents/skills/aaj-programmatic-seo/resources/pseo-model.js \
 ```
 Marginal: Payback in 18 months. Only worth it if the pages have value beyond search.
   Reaching page 1  × 30%      7
-  [MEDIUM] Only ~7 pages are projected to rank. Below about 20, this isn't
-           a programme: it's a handful of pages you could write by hand, better.
+  Medium risk: Only ~7 pages are projected to rank. Below about 20, this isn't
+  a programme: it's a handful of pages you could write by hand, better.
 ```
 
 Good data, good economics, and it still fails: because 40 pages through the funnel leaves only seven earning anything, against a fixed build cost. **The honest answer at this size is to hand-write the best ten pages**, which will be better than any template output.
