@@ -549,12 +549,12 @@ function report(text, r) {
     L.push("  Under 25 words the ratios are too noisy for a score. Counts and flags below still apply.");
     L.push("");
   } else {
-  L.push(`  Overall            ${bar(r.overall)}  ${r.overall}/100`);
+  L.push(`  Overall              ${bar(r.overall)}  ${r.overall}/100`);
   L.push(`  ${r.verdict}`);
   L.push("");
-  L.push(`  Clarity            ${bar(r.dimensions.clarity)}  ${r.dimensions.clarity}`);
-  L.push(`  Claim defensibility${bar(r.dimensions.claimDefensibility)}  ${r.dimensions.claimDefensibility}`);
-  L.push(`  Concreteness       ${bar(r.dimensions.concreteness)}  ${r.dimensions.concreteness}`);
+  L.push(`  Clarity              ${bar(r.dimensions.clarity)}  ${r.dimensions.clarity}`);
+  L.push(`  Claim defensibility  ${bar(r.dimensions.claimDefensibility)}  ${r.dimensions.claimDefensibility}`);
+  L.push(`  Concreteness         ${bar(r.dimensions.concreteness)}  ${r.dimensions.concreteness}`);
   L.push("");
   }
   L.push("─".repeat(58));

@@ -63,7 +63,7 @@ const SPACED_HYPHEN = /(?<=[\p{L}\p{N})\]'"%.!?:])( -)(?= [\p{L}\p{N}($"'])/gu;
 const FORMULA = /=|\/ | x |\+ /;   // a help line that shows arithmetic
 // A line that opens with an all-caps word of four or more letters, alone, before a colon or before another
 // all-caps word. The words here are acronyms and names that are written in capitals.
-const CAPS_LABEL = /^[\s\W\d]*?(?:AAJ )?([A-Z][A-Z'\u2019-]{3,})(?=$|:| [A-Z][A-Z'\u2019-]{1,}\b)/u;
+const CAPS_LABEL = /^[\s\W\d]*?(?:AAJ )?([A-Z][A-Z'\u2019-]{3,})(?=$|:|\]| [A-Z][A-Z'\u2019-]{1,}\b)/u;
 const CAPS_OK = new Set(["AAJ", "NIST", "AFINN", "CAPTCHA", "JSON", "HTML", "GDPR", "CCPA", "COPPA", "HIPAA", "FERPA", "SAAS", "ARPA", "ARPU",
   "EBITDA", "MQLS", "SQLS", "TOFU", "MOFU", "BOFU", "ROAS", "SERP", "TELECOMMUTE", "NAICS", "CSAT", "IROAS", "WCAG", "DMARC", "DKIM",
   "OKRS", "KPIS", "ROSCA", "EDPB", "LLMS", "SKUS", "URLS", "APIS"]);

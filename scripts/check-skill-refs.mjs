@@ -23,6 +23,11 @@ const IGNORE = new Set([
   "aaj-brand",
   "package-lock",
   "read-me",
+  // aaj-copywriting's --kind values: kinds of headline, not skills.
+  "email-subject",
+  "page-headline",
+  "seo-title",
+  "ad-headline",
 ]);
 
 function listSkills(dir) {
