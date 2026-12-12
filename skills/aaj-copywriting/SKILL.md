@@ -17,7 +17,7 @@ metadata:
   difficulty: Starter
   card: >-
     Rewrites page copy to ladder to the positioning, scored on claim-defensibility.
-  version: 1.0.2
+  version: 1.1.0
   sprint: positioning-message
   topic: content-seo
   secondary_topics: [website-conversion]
@@ -73,6 +73,19 @@ node .agents/skills/aaj-copywriting/resources/copy-scorer.js --help
 It returns an overall score with three dimensions — **clarity** (sentence length, reading level, passive voice), **claim defensibility** (unsubstantiated superlatives, hedges — weighted highest), and **concreteness** (numbers and names versus jargon and abstraction) — plus every flagged term and a ranked fix list.
 
 The score is directional. It measures whether copy is clear, concrete, and defensible; it cannot tell you whether the *message* is right. Judge message-match against the positioning yourself.
+
+### One headline or subject line
+
+A passage under 25 words gets no score, so check a single line with `--kind` instead. It runs the same checks as AAJ's free [Headline and Subject Line Scorer](https://aajconsult.com/tools/headline-subject-line-scorer): the two give the same answer.
+
+```bash
+node .agents/skills/aaj-copywriting/resources/copy-scorer.js --kind email-subject "Your Q3 report: 3 deals need you"
+node .agents/skills/aaj-copywriting/resources/copy-scorer.js --kind email-subject --preview "What changed and what to do" "Your Q3 report"
+node .agents/skills/aaj-copywriting/resources/copy-scorer.js --kind ad-headline --file versions.txt   # compare, one version per line
+node .agents/skills/aaj-copywriting/resources/copy-scorer.js '{"text": "Close your books in 2 days", "kind": "page-headline"}'
+```
+
+The kinds are `email-subject`, `page-headline`, `seo-title` and `ad-headline`. Each check names whose rule it is: Mailchimp's subject line numbers, Google's 30-character ad headline limit and ad policies, Google Search Central on titles, the FTC, or AAJ's view where nobody publishes a rule. Tone (the AFINN-165 word list) and reading grade (Flesch-Kincaid) are shown as information, never as a pass or fail. A compare says which versions are clean; it can't say which one people will click, so test two clean versions against each other.
 
 ## Workflow
 
