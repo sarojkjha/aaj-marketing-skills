@@ -1,5 +1,5 @@
 /*
-AAJ - content-calendar-planning engine
+AAJ content-calendar-planning engine
 
   node .agents/skills/content-calendar-planning/resources/calendar-engine.js --demo
   node .agents/skills/content-calendar-planning/resources/calendar-engine.js plan '{...}'
@@ -10,7 +10,7 @@ Two modes.
 
   plan   Costs a proposed calendar in hours, compares it to real capacity, and
          says whether the plan is survivable. Most content calendars fail on
-         capacity, not on topic choice - so this refuses to emit a schedule it
+         capacity, not on topic choice, so this refuses to emit a schedule it
          does not believe you can keep, and names what to cut instead.
 
   audit  Reads a calendar you already publish and scores cadence consistency,
@@ -20,9 +20,9 @@ PLAN INPUT
   startDate        "2026-08-10"   first publishing date
   people           2              contributors
   hoursPerWeek     4              content hours per person per week
-  goalDate         "2026-12-01"   optional - when content must be contributing
-  rampMonths       4              optional - months from publish to impact (default 4)
-  effort           {}             optional - hours per format, overrides defaults
+  goalDate         "2026-12-01"   optional: when content must be contributing
+  rampMonths       4              optional: months from publish to impact (default 4)
+  effort           {}             optional: hours per format, overrides defaults
   clusters         [ ... ]        each: { name, pillar: true|false,
                                           pieces: [ { title, format, stage, persona } ] }
 
@@ -210,7 +210,7 @@ function plan(c) {
 function renderPlan(r, c) {
   const L = [];
   L.push('');
-  L.push('AAJ Content Calendar - plan');
+  L.push('AAJ Content Calendar: plan');
   L.push('-'.repeat(66));
   L.push('CAPACITY');
   L.push(`  Available      ${padL(money(r.availableMonthly), 6)} h/mo  (${c.people} x ${c.hoursPerWeek} h/wk)`);
@@ -218,10 +218,10 @@ function renderPlan(r, c) {
   L.push(`  Utilisation    ${padL(Math.round(r.utilisation), 5)}%  ${bar(r.utilisation, 10)}`);
   L.push('');
   if (r.feasible) {
-    L.push(`  OK - the plan fits, with ${money(r.availableMonthly - r.requiredMonthly)} h/mo spare.`);
+    L.push(`  OK: the plan fits, with ${money(r.availableMonthly - r.requiredMonthly)} h/mo spare.`);
   } else {
     const over = r.requiredMonthly - r.availableMonthly;
-    L.push(`  INFEASIBLE - needs ${(r.utilisation / 100).toFixed(1)}x your hours (${money(over)} h/mo over).`);
+    L.push(`  INFEASIBLE: needs ${(r.utilisation / 100).toFixed(1)}x your hours (${money(over)} h/mo over).`);
     L.push('  A calendar abandoned in week 3 costs more than a smaller one kept.');
   }
   L.push('');
@@ -331,7 +331,7 @@ function audit(c) {
 function renderAudit(r) {
   const L = [];
   L.push('');
-  L.push('AAJ Content Calendar - audit');
+  L.push('AAJ Content Calendar: audit');
   L.push('-'.repeat(66));
   L.push(`  Pieces         ${r.items.length}  from ${r.items[0].date} to ${r.items[r.items.length - 1].date}`);
   L.push(`  Median gap     ${r.median} days`);
@@ -403,7 +403,7 @@ if (argv.includes('--help') || argv.includes('-h')) {
 }
 
 if (argv.includes('--demo') || argv.length === 0) {
-  console.log('(no config - demo: 2 people, 4 h/wk each, 3 clusters, Mar 2027 goal)');
+  console.log('(no config, so a demo: 2 people, 4 h/wk each, 3 clusters, Mar 2027 goal)');
   validatePlan(DEMO_PLAN);
   console.log(renderPlan(plan(DEMO_PLAN), DEMO_PLAN));
   process.exit(0);

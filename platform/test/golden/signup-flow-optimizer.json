@@ -13,7 +13,7 @@
         "",
         "(demo: pass options or --help to score your own flow)",
         "",
-        "AAJ · SIGNUP FRICTION SCORE",
+        "AAJ SIGNUP FRICTION SCORE",
         "──────────────────────────────────────────────────────────────",
         "  Friction score     ███████░░░  67/100",
         "  HEAVY: friction is materially costing signups",
@@ -66,7 +66,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ · SIGNUP FRICTION SCORE",
+        "AAJ SIGNUP FRICTION SCORE",
         "──────────────────────────────────────────────────────────────",
         "  Friction score     ██░░░░░░░░  24/100",
         "  BLOCKING: the flow is the reason conversion is low",

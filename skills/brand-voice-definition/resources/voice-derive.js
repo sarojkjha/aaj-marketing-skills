@@ -46,7 +46,7 @@ process.argv = process.argv.map((a, i) =>
 
 'use strict';
 
-/* aaj:core:begin - copied verbatim into any AAJ tool that runs this engine */
+/* aaj:core:begin: copied verbatim into any AAJ tool that runs this engine */
 var MIN_SAMPLES = 3;          // on-brand samples needed before a profile is derived (engine rule)
 var MIN_WORDS = 100;          // words per sample for its measurements to count (engine rule)
 var GRADE_SPREAD_MAX = 3;     // on-brand samples more than this many grades apart do not share a voice yet (engine rule)
@@ -183,7 +183,7 @@ function run(cfg) { return derive(cfg); }
 const f1 = (v) => v == null ? '-' : v.toFixed(1);
 function render(r) {
   const L = [];
-  L.push('SAMPLES' + (r.brand ? ' - ' + r.brand : ''));
+  L.push('SAMPLES' + (r.brand ? ': ' + r.brand : ''));
   r.samples.forEach((s) => {
     const m = s.metrics;
     L.push(`  ${s.label} [${s.onBrand ? 'on-brand' : 'off-brand'}${s.thin ? ', too short' : ''}]: ${m.words} words, grade ${f1(m.grade)}, ${f1(m.avgSentence)} words/sentence (longest ${m.longestSentence}), you ${f1(m.youPer100)} / we ${f1(m.wePer100)} / I ${f1(m.iPer100)} per 100, contractions ${f1(m.contractionsPer100)}, hedges ${f1(m.hedgesPer100)}, buzzwords ${f1(m.buzzwordsPer100)}, ${Math.round(m.exclamationShare * 100)}% exclamations`);
@@ -232,7 +232,7 @@ function main() {
     strictShapes(cfg, shapeRules());
   } else {
     cfg = DEMO;
-    console.log('(no config - demo: three invented on-brand samples and one off-brand press release for Fieldnote)\n');
+    console.log('(no config, so a demo: three invented on-brand samples and one off-brand press release for Fieldnote)\n');
   }
   try { console.log(render(run(cfg))); }
   catch (e) {

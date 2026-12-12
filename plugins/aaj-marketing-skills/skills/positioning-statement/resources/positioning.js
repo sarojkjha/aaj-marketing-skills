@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * AAJ Positioning Statement - positioning system and linter
+ * AAJ Positioning Statement: positioning system and linter
  * Part of the "positioning-statement" Agent Skill.
  *
  * Turns the seven positioning choices (plus optional proof) into the same five
@@ -19,16 +19,16 @@
  *   node positioning.js '<json-config>' --json
  *   node positioning.js --help
  *
- * CONFIG (JSON) - every field is optional; an empty slot shows as [placeholder]
+ * CONFIG (JSON): every field is optional; an empty slot shows as [placeholder]
  *
  *   {
  *     "product":  "product or company name",
- *     "customer": "target customer - a segment you could name 20 real examples of",
+ *     "customer": "target customer: a segment you could name 20 real examples of",
  *     "need":     "their problem, starting with who...",
  *     "category": "the market category buyers already shop in",
  *     "benefit":  "the key benefit, as an outcome (a verb, not a feature)",
- *     "alt":      "the real alternative - what they would do without you",
- *     "diff":     "the key differentiator - a capability, not a claim",
+ *     "alt":      "the real alternative: what they would do without you",
+ *     "diff":     "the key differentiator: a capability, not a claim",
  *     "proof":    "a number, named customer or result (optional)",
  *     "aud":      "customer" | "investor" | "internal"     // pitch audience, default customer
  *   }
@@ -258,7 +258,7 @@ function generate(input) {
 
 function render(r) {
   const L = [];
-  L.push(`Positioning system - ${r.completeness.label}`);
+  L.push(`Positioning system: ${r.completeness.label}`);
   L.push('');
   L.push('Linter');
   if (!r.lint.shown) L.push('  (nothing to check until one of the seven core fields has text)');
@@ -300,7 +300,7 @@ function main() {
     strictShapes(cfg, shapeRules());
   } else {
     cfg = DEMO;
-    if (!jsonOut) console.log('(no config - demo with fictional example inputs: a customer that is everyone, buzzwords in the category, a feature for a benefit and a claim for a differentiator)\n');
+    if (!jsonOut) console.log('(no config, so a demo with fictional example inputs: a customer that is everyone, buzzwords in the category, a feature for a benefit and a claim for a differentiator)\n');
   }
   try {
     const r = generate(cfg);

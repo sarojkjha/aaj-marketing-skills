@@ -13,7 +13,7 @@
         "",
         "(demo copy: pass a string or --file to check your own)",
         "",
-        "AAJ · MANIPULATION CHECK",
+        "AAJ MANIPULATION CHECK",
         "────────────────────────────────────────────────────────────",
         "  FAIL: 3 dark patterns found. Remove before shipping.",
         "",
@@ -198,7 +198,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ · MANIPULATION CHECK",
+        "AAJ MANIPULATION CHECK",
         "────────────────────────────────────────────────────────────",
         "  CONDITIONAL: 1 claim that must be factually true. Verify each.",
         "",

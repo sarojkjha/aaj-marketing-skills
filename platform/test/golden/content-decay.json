@@ -10,9 +10,9 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "(no config - demo: twelve invented pages over two 90-day periods, one decaying, one losing its snippet, one seasonal)",
+        "(no config, so a demo: twelve invented pages over two 90-day periods, one decaying, one losing its snippet, one seasonal)",
         "",
-        "AAJ - CONTENT DECAY FINDER (90-day periods)",
+        "AAJ CONTENT DECAY FINDER (90-day periods)",
         "------------------------------------------------------------------",
         "  12 pages. Clicks 2538 -> 2612 (+3%); top 2 pages carry 52% of clicks",
         "  decaying 2, stable 5, rising 1, demand-drop 1, snippet-loss 1, too-small 1, new 1",
@@ -53,7 +53,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ - CONTENT DECAY FINDER (90-day periods)",
+        "AAJ CONTENT DECAY FINDER (90-day periods)",
         "------------------------------------------------------------------",
         "  4 pages. Clicks 1250 -> 910 (-27%); top 1 page carry 45% of clicks",
         "  decaying 1, stable 1, demand-drop 1, snippet-loss 1",

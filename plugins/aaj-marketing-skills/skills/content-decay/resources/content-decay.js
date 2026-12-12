@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * AAJ Content Decay Finder - engine
+ * AAJ Content Decay Finder: engine
  * Part of the "content-decay" Agent Skill.
  *
  * AAJ's position: a content programme's cheapest wins are the pages that
@@ -50,7 +50,7 @@ process.argv = process.argv.map((a, i) =>
 
 'use strict';
 
-/* aaj:core:begin - copied verbatim into any AAJ tool that runs this engine */
+/* aaj:core:begin: copied verbatim into any AAJ tool that runs this engine */
 var MIN_PREV_CLICKS = 20;   // a page needs this many clicks in the previous period to be judged (engine rule)
 var CHANGE = 0.20;          // a move of this share or more is a change (engine rule)
 var RANK_LOSS = 1.0;        // average position worsening by this much or more is a ranking loss (engine rule)
@@ -170,7 +170,7 @@ var pc = function (v) { return v == null ? '-' : (v * 100).toFixed(1) + '%'; };
 function render(r) {
   var L = [];
   L.push('');
-  L.push('AAJ - CONTENT DECAY FINDER' + (r.periodDays ? ' (' + r.periodDays + '-day periods)' : ''));
+  L.push('AAJ CONTENT DECAY FINDER' + (r.periodDays ? ' (' + r.periodDays + '-day periods)' : ''));
   L.push('-'.repeat(66));
   L.push('  ' + r.pages.length + ' pages. Clicks ' + r.totals.clicksPrev + ' -> ' + r.totals.clicks + ' (' + pct(r.totals.clickChange) + ')' + (r.totals.topTenPercentShare != null ? '; top ' + r.totals.topN + ' page' + (r.totals.topN > 1 ? 's' : '') + ' carry ' + Math.round(r.totals.topTenPercentShare * 100) + '% of clicks' : ''));
   L.push('  ' + Object.keys(r.counts).map(function (k) { return k + ' ' + r.counts[k]; }).join(', '));
@@ -223,7 +223,7 @@ function main() {
     strictLimits(cfg, limitRules());
   } else {
     cfg = DEMO;
-    console.log('(no config - demo: twelve invented pages over two 90-day periods, one decaying, one losing its snippet, one seasonal)');
+    console.log('(no config, so a demo: twelve invented pages over two 90-day periods, one decaying, one losing its snippet, one seasonal)');
   }
   try { console.log(render(run(cfg))); }
   catch (e) {

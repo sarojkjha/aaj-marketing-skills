@@ -10,9 +10,9 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "(no config - demo: seventeen invented queries for an invented scheduling app, with a brand word and one rival)",
+        "(no config, so a demo: seventeen invented queries for an invented scheduling app, with a brand word and one rival)",
         "",
-        "AAJ - SEARCH DEMAND READER",
+        "AAJ SEARCH DEMAND READER",
         "------------------------------------------------------------------",
         "  16240 impressions, 819 clicks; branded 85% of clicks",
         "  GAPS: 3 topics with 200+ impressions where you rank past position 10. Largest: \"contractor\" (6800 impressions at position 13.5; top query \"invoice template for contractors\"). You already appear; a dedicated page or a refresh moves it.",
@@ -59,7 +59,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ - SEARCH DEMAND READER",
+        "AAJ SEARCH DEMAND READER",
         "------------------------------------------------------------------",
         "  5820 impressions, 134 clicks; branded 60% of clicks",
         "  GAPS: 1 topic with 200+ impressions where you rank past position 10. Largest: \"hubspot\" (600 impressions at position 18.0; top query \"hubspot alternative for startups\"). You already appear; a dedicated page or a refresh moves it.",

@@ -10,9 +10,9 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "(no config - demo: an anonymised freight broker, permission covering numbers and quote but not the name)",
+        "(no config, so a demo: an anonymised freight broker, permission covering numbers and quote but not the name)",
         "",
-        "AAJ - CASE STUDY & PROOF",
+        "AAJ CASE STUDY & PROOF",
         "------------------------------------------------------------------",
         "  Credibility  ##########  100/100   STRONG",
         "",
@@ -31,7 +31,7 @@
         "",
         "PERMISSION",
         "------------------------------------------------------------------",
-        "  NOT CLEARED - may publish: numbers, quote",
+        "  NOT CLEARED; may publish: numbers, quote",
         "",
         "  BLOCKERS",
         "  !  The asset uses the name but permission does not cover it. Either get it covered or remove it.",
@@ -42,7 +42,7 @@
         "VERDICT",
         "------------------------------------------------------------------",
         "  The proof is good enough to publish and the permission is not.",
-        "  Fix the permission - this is the cheaper half, and the only half",
+        "  Fix the permission: this is the cheaper half, and the only half",
         "  that can force a takedown."
       ],
       "stderr": []
@@ -56,7 +56,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ - CASE STUDY & PROOF",
+        "AAJ CASE STUDY & PROOF",
         "------------------------------------------------------------------",
         "  Credibility  ##########  100/100   STRONG",
         "",
@@ -75,7 +75,7 @@
         "",
         "PERMISSION",
         "------------------------------------------------------------------",
-        "  CLEARED - may publish: name, logo, numbers, quote",
+        "  CLEARED; may publish: name, logo, numbers, quote",
         "",
         "VERDICT",
         "------------------------------------------------------------------",

@@ -52,7 +52,7 @@ process.argv = process.argv.map((a, i) =>
 
 'use strict';
 
-/* aaj:core:begin - copied verbatim into any AAJ tool that runs this engine */
+/* aaj:core:begin: copied verbatim into any AAJ tool that runs this engine */
 var STALE_MONTHS = 6;          // an asset not updated in this long is stale (engine rule)
 var ADOPTION_MIN = 1 / 3;      // used by fewer than this share of reps counts as unused (engine rule)
 var STAGES = ['discovery', 'evaluation', 'decision'];
@@ -209,17 +209,17 @@ function run(cfg) {
 const money = (v) => v == null ? '-' : Math.round(v).toLocaleString('en-US');
 function render(r) {
   const L = [];
-  L.push(`COVERAGE - ${r.coveredNeeds} of ${r.totalNeeds} stage needs have an asset (as of ${r.asOf})`);
-  r.coverage.forEach((c) => L.push(`  ${c.stage}: ${c.covered}/${c.needs} covered, ${c.healthy} healthy${c.missing.length ? ' - missing ' + c.missing.join(', ') : ''}`));
+  L.push(`COVERAGE: ${r.coveredNeeds} of ${r.totalNeeds} stage needs have an asset (as of ${r.asOf})`);
+  r.coverage.forEach((c) => L.push(`  ${c.stage}: ${c.covered}/${c.needs} covered, ${c.healthy} healthy${c.missing.length ? '; missing ' + c.missing.join(', ') : ''}`));
   L.push('');
   L.push('INVENTORY');
   r.assets.forEach((a) => {
-    L.push(`  ${a.name} [${a.type}${a.stage ? ', ' + a.stage : ''}] owner ${a.owner || '-'}, updated ${a.ageMonths == null ? '?' : Math.round(a.ageMonths) + ' mo ago'}, used by ${a.adoption == null ? '?' : Math.round(a.adoption * 100) + '% of reps'} - ${a.status}`);
+    L.push(`  ${a.name} [${a.type}${a.stage ? ', ' + a.stage : ''}] owner ${a.owner || '-'}, updated ${a.ageMonths == null ? '?' : Math.round(a.ageMonths) + ' mo ago'}, used by ${a.adoption == null ? '?' : Math.round(a.adoption * 100) + '% of reps'}; ${a.status}`);
     a.findings.forEach((f) => L.push(`     ${f.level === 'fix' ? '!' : '-'} ${f.text}`));
   });
   L.push('');
   const p = r.priorities;
-  L.push(`PRIORITIES - ranked by revenue lost (${money(p.totalLostValue)} total${p.uncodedValue ? ', ' + money(p.uncodedValue) + ' uncoded' : ''})`);
+  L.push(`PRIORITIES: ranked by revenue lost (${money(p.totalLostValue)} total${p.uncodedValue ? ', ' + money(p.uncodedValue) + ' uncoded' : ''})`);
   p.ranked.forEach((x, i) => L.push(`  ${i + 1}. ${x.action.toUpperCase()} ${x.label} (${x.stage}): ${money(x.lostValue)} across ${x.lostCount} deals, reasons ${x.reasons.join(', ')}\n     ${x.text}`));
   p.notes.forEach((n) => L.push(`  - ${n}`));
   L.push('');
@@ -261,7 +261,7 @@ function main() {
     strictLimits(cfg, limitRules());
   } else {
     cfg = DEMO;
-    console.log('(no config - demo: six invented sales assets for a six-rep team, and two quarters of loss reasons)\n');
+    console.log('(no config, so a demo: six invented sales assets for a six-rep team, and two quarters of loss reasons)\n');
   }
   try { console.log(render(run(cfg))); }
   catch (e) {

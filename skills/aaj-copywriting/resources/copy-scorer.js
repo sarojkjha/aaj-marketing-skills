@@ -541,7 +541,7 @@ function bar(n) {
 function report(text, r) {
   const L = [];
   L.push("");
-  L.push("AAJ · COPY SCORE");
+  L.push("AAJ COPY SCORE");
   L.push("─".repeat(58));
   if (r.tooShort) {
     L.push(`  Overall            NOT SCORED`);
@@ -558,8 +558,8 @@ function report(text, r) {
   L.push("");
   }
   L.push("─".repeat(58));
-  L.push(`  ${r.readability.words} words · ${r.readability.sentences} sentences · avg ${r.readability.avgSentenceLength} words/sentence`);
-  L.push(`  Reading level grade ${r.readability.gradeLevel} · Flesch ${r.readability.fleschReadingEase}`);
+  L.push(`  ${r.readability.words} words, ${r.readability.sentences} sentences, average ${r.readability.avgSentenceLength} words/sentence`);
+  L.push(`  Reading level grade ${r.readability.gradeLevel}, Flesch ${r.readability.fleschReadingEase}`);
   L.push(`  Concrete items per 100 words: ${r.specificity.concretePer100Words} (${r.specificity.numbers} numbers, ${r.specificity.properNouns} names)`);
   L.push(`  Passive sentences: ${r.passive.share}%`);
   L.push("");

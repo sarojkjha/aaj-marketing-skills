@@ -337,7 +337,7 @@ function check(cfg) {
 
 const pad = (s, n) => { s = String(s); return s + ' '.repeat(Math.max(0, n - s.length)); };
 const padL = (s, n) => { s = String(s); return ' '.repeat(Math.max(0, n - s.length)) + s; };
-function bar(v, w = 22) { const f = Math.round(Math.max(0, Math.min(1, v)) * w); return '█'.repeat(f) + '·'.repeat(w - f); }
+function bar(v, w = 22) { const f = Math.round(Math.max(0, Math.min(1, v)) * w); return '█'.repeat(f) + '░'.repeat(w - f); }
 
 function die(msg) {
   console.error(`error: ${msg}\n\nRun --help for usage, or --demo for a worked example.`);
@@ -377,7 +377,7 @@ function renderCheck(r) {
   out.push(`  Profile       ${r.profileUsed}`);
   out.push(`  Grade ceiling ${r.maxGrade}`);
   out.push('');
-  out.push(`  ${r.revise} to revise · ${r.warn} with notes · ${r.pass} pass`);
+  out.push(`  ${r.revise} to revise, ${r.warn} with notes, ${r.pass} pass`);
   out.push('');
 
   if (r.prefer.length) {
@@ -398,7 +398,7 @@ function renderCheck(r) {
     const tag = b.verdict === 'REVISE' ? '✗ REVISE' : b.verdict === 'WARN' ? '! NOTES ' : '✓ PASS  ';
     out.push(`  ${tag}  #${pad(b.idx, 3)} ${b.excerpt}`);
     for (const f of b.findings) {
-      const mark = f.severity === 'block' ? '        ✗' : f.severity === 'info' ? '        ~' : '        ·';
+      const mark = f.severity === 'block' ? '        ✗' : f.severity === 'info' ? '        ~' : '        -';
       out.push(`${mark} ${f.note}`);
     }
   }
@@ -407,7 +407,7 @@ function renderCheck(r) {
   out.push('AUDIT TRAIL');
   out.push(`  ${r.allFindings.length} finding(s) across ${r.totalBlocks} block(s). Each is quoted above with its`);
   out.push('  block number, so an editor or a compliance log can trace every flag to its');
-  out.push('  source. Blocking findings (✗) violate a stated brand rule; notes (·) are');
+  out.push('  source. Blocking findings (✗) violate a stated brand rule; notes (-) are');
   out.push('  advisory and do not fail the check; quoted mentions (~) are not counted.');
   out.push('');
 
@@ -475,7 +475,7 @@ PROFILE: extract a checkable profile from a brand-context brief
   check directly and it re-parses.
 
 Severities:  ✗ block  = violates a stated brand rule (fails the check)
-             ·  note   = advisory (hedge, long sentence, over grade ceiling)
+             -  note   = advisory (hedge, long sentence, over grade ceiling)
 `;
 
 const DEMO_BRIEF = `# Brand & Product Context — Example Co.

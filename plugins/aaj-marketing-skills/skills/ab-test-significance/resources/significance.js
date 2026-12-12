@@ -385,7 +385,7 @@ function render(c){
     out.push('\nAAJ A/B Test: required sample size');
     out.push('-'.repeat(46));
     out.push(`Baseline ${r.baselineRate}% → detect +${r.mde}pt, ${r.conf}% confidence, ${r.power}% power`);
-    out.push(`Per variant: ${r.perVariant.toLocaleString('en-US')}   ·   Total: ${r.total.toLocaleString('en-US')} visitors`);
+    out.push(`Per variant: ${r.perVariant.toLocaleString('en-US')}. Total: ${r.total.toLocaleString('en-US')} visitors`);
     out.push('\n--- JSON ---'); out.push(JSON.stringify(r, null, 2));
     return out.join('\n');
   }

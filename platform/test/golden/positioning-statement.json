@@ -10,9 +10,9 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "(no config - demo with fictional example inputs: a customer that is everyone, buzzwords in the category, a feature for a benefit and a claim for a differentiator)",
+        "(no config, so a demo with fictional example inputs: a customer that is everyone, buzzwords in the category, a feature for a benefit and a claim for a differentiator)",
         "",
-        "Positioning system - 7 of 7 core fields",
+        "Positioning system: 7 of 7 core fields",
         "",
         "Linter",
         "  !   \"innovative\" in your category is a buzzword: replace it with the specific thing you do.",
@@ -60,7 +60,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Positioning system - 7 of 7 core fields",
+        "Positioning system: 7 of 7 core fields",
         "",
         "Linter",
         "  ok  No vague language detected: every slot is doing real work.",
@@ -102,7 +102,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Positioning system - 7 of 7 core fields",
+        "Positioning system: 7 of 7 core fields",
         "",
         "Linter",
         "  !   Differentiator reads as a claim (\"better/faster\") without a capability or a measured number behind it (a percent, a multiple, an amount or a time).",
@@ -145,7 +145,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Positioning system - 7 of 7 core fields",
+        "Positioning system: 7 of 7 core fields",
         "",
         "Linter",
         "  !   Your differentiator claims a number. Add the proof behind it: a source, a named customer or a result.",
@@ -188,7 +188,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Positioning system - 7 of 7 core fields",
+        "Positioning system: 7 of 7 core fields",
         "",
         "Linter",
         "  ok  No vague language detected: every slot is doing real work.",
@@ -230,7 +230,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Positioning system - 7 of 7 core fields",
+        "Positioning system: 7 of 7 core fields",
         "",
         "Linter",
         "  ok  No vague language detected: every slot is doing real work.",

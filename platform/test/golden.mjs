@@ -30,11 +30,12 @@
  * Intl.NumberFormat("en-US"). (Dec 2026: six engines printed "$3.000.000" on a
  * German machine, and eight sorted names by the machine's language.)
  *
- * House style (Dec 2026): no engine prints a spaced em dash as punctuation, in a
- * recorded output or in its --help text. Use a colon, a comma or two sentences.
- * A lone dash that stands for "no value" in an aligned column is not punctuation
- * and passes. A case whose own input contains a spaced em dash is not checked,
- * because the engine may be repeating the reader's words.
+ * House style (Dec 2026): no engine prints a spaced em dash, a spaced en dash, a
+ * middot or a spaced hyphen used as a dash, in a recorded output or in its --help
+ * text. Use a colon, a comma, parentheses or two sentences. A lone dash that
+ * stands for "no value" in an aligned column is not punctuation and passes, and
+ * so is a minus sign in a formula in the help ("target - expected"). Text the
+ * engine repeats from its own input is not checked: the reader's words are theirs.
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, writeFileSync, mkdirSync } from "node:fs";
@@ -52,6 +53,30 @@ const OTHER_LOCALE = "sv_SE.UTF-8";
 // One space, the dash, then more text or the end of the line. Two or more spaces before
 // the dash is a column of values, where the dash stands for "none".
 const SPACED_DASH = /\S \u2014(?= \S|$)/;
+// The other marks house style keeps out of output: a spaced en dash, a middot, and a spaced
+// hyphen between words ("AAJ - PRODUCT LAUNCH", "(no config - demo").
+const SPACED_EN = /\S \u2013 \S/;
+const MIDDOT = /\u00b7/;
+const SPACED_HYPHEN = /(?<=[\p{L}\p{N})\]'"%.!?:])( -)(?= [\p{L}\p{N}($"'])/gu;
+const FORMULA = /=|\/ | x |\+ /;   // a help line that shows arithmetic
+// The first line that breaks house style, ignoring marks the engine repeats from its input.
+function styleBreak(lines, input, help) {
+  for (const l of lines) {
+    if (SPACED_DASH.test(l) && !/ \u2014 /.test(input)) return ["a spaced em dash", l];
+    if (SPACED_EN.test(l) && !/ \u2013 /.test(input)) return ["a spaced en dash", l];
+    if (MIDDOT.test(l) && !MIDDOT.test(input)) return ["a middot", l];
+    if (help && FORMULA.test(l)) continue;
+    for (const m of l.matchAll(SPACED_HYPHEN)) {
+      // The words either side, without punctuation or JSON escapes, so an echo inside a JSON string still matches.
+      const before = (l.slice(0, m.index).split(/\s+/).pop().match(/[\p{L}\p{N}\/._-]+$/u) || [""])[0];
+      const after = (l.slice(m.index + 3).split(/\s+/)[0].match(/^[\p{L}\p{N}\/._-]+/u) || [""])[0].replace(/\.+$/, "");
+      const quoted = (l.slice(0, m.index).match(/["\u201c\u201d]/g) || []).length % 2 === 1;   // inside a quote of the reader's copy
+      const echo = quoted || input.includes(`${before} - ${after}`) || (help && /"[^"]* - [^"]*"/.test(l));
+      if (!echo) return ["a spaced hyphen used as a dash", l];
+    }
+  }
+  return null;
+}
 // toLocaleString(), toLocaleDateString(undefined, ...), localeCompare(b), new Intl.NumberFormat() and the like.
 const NO_LOCALE = /\.toLocale(?:String|DateString|TimeString)\(\s*(?:\)|undefined\b)|\.localeCompare\([^,()]*(?:\([^()]*\))?[^,()]*\)|\bIntl\.[A-Za-z]+\(\s*(?:\)|undefined\b)/;
 
@@ -153,9 +178,9 @@ for (const engine of selected) {
         if (d) bad.push(`${stream} changes with the machine's language (${OTHER_LOCALE}) at line ${d.line}\n      en_US ${show(d.want)}\n      other ${show(d.got)}`);
       }
     }
-    if (!c.args.some((a) => / \u2014 /.test(String(a)))) {
-      const dashed = [...got.stdout, ...got.stderr].find((l) => SPACED_DASH.test(l));
-      if (dashed) bad.push(`prints a spaced em dash (house style: a colon, a comma or two sentences)\n      ${show(dashed)}`);
+    {
+      const broke = styleBreak([...got.stdout, ...got.stderr], c.args.map(String).join("\n"), false);
+      if (broke) bad.push(`prints ${broke[0]} (house style: a colon, a comma, parentheses or two sentences)\n      ${show(broke[1])}`);
     }
     if (bad.length) msgs.push(`  case "${c.name}":\n    ${bad.join("\n    ")}`);
     else passedCases++;
@@ -169,8 +194,8 @@ for (const engine of selected) {
   }
   {
     const help = run(engine, ["--help"]);
-    const dashed = [...help.stdout, ...help.stderr].find((l) => SPACED_DASH.test(l));
-    if (dashed) msgs.push(`  --help prints a spaced em dash (house style: a colon, a comma or two sentences)\n      ${show(dashed)}`);
+    const broke = styleBreak([...help.stdout, ...help.stderr], "", true);
+    if (broke) msgs.push(`  --help prints ${broke[0]} (house style: a colon, a comma, parentheses or two sentences)\n      ${show(broke[1])}`);
   }
   if (msgs.length) {
     failed++;

@@ -20,7 +20,7 @@ metadata:
   difficulty: Starter
   card: >-
     Derives the measurable half of a voice guide from writing you agree sounds right, as a checkable profile.
-  version: 1.0.2
+  version: 1.0.3
   topic: brand-voice
   secondary_topics: [content-seo, strategy-positioning]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]

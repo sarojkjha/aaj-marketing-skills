@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * AAJ Revenue-to-Pipeline Planner - engine
+ * AAJ Revenue-to-Pipeline Planner: engine
  * Part of the "revenue-to-pipeline" Agent Skill.
  *
  * Works backward from a revenue target for a period to the wins, opportunities,
@@ -69,7 +69,7 @@ process.argv = process.argv.map((a, i) =>
 
 'use strict';
 
-/* aaj:core:begin - copied verbatim into any AAJ tool that runs this engine */
+/* aaj:core:begin: copied verbatim into any AAJ tool that runs this engine */
 // Every rate comes from the user. The engine holds no conversion rates and no benchmarks.
 var STAGES = [
   { key: 'leads', label: 'Leads', one: 'lead', many: 'leads' },
@@ -389,7 +389,7 @@ function main() {
   let cfg;
   if (argv.length === 0 || argv.includes('--demo')) {
     cfg = DEMO;
-    console.log('(no config - demo: Example Co., a fictional company, with invented numbers)\n');
+    console.log('(no config, so a demo: Example Co., a fictional company, with invented numbers)\n');
   } else {
     try { cfg = JSON.parse(argv[0]); }
     catch (e) { console.error('error: Invalid JSON. Run --help for the schema.\n       ' + e.message); process.exit(1); }

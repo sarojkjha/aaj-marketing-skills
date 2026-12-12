@@ -10,19 +10,19 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "(no config - demo: a major feature with a pricing change for all customers, planned as a big launch)",
+        "(no config, so a demo: a major feature with a pricing change for all customers, planned as a big launch)",
         "",
-        "AAJ - PRODUCT LAUNCH",
+        "AAJ PRODUCT LAUNCH",
         "------------------------------------------------------------------",
-        "  TIER 2 - CUSTOMER LAUNCH",
+        "  TIER 2: CUSTOMER LAUNCH",
         "  A major feature, but not a new product or market.",
         "  It changes pricing, which every affected customer has to hear from you first.",
-        "  What it gets: Customers and the relevant segment hear about it properly - email, in-app, a post, a sales brief - without a market-wide campaign. The Must and Should tasks, and the go/no-go gates.",
+        "  What it gets: Customers and the relevant segment hear about it properly (email, in-app, a post, a sales brief) without a market-wide campaign. The Must and Should tasks, and the go/no-go gates.",
         "",
         "  !  The team plans a market-wide launch for a Tier 2 change. Check that the market, not just customers, has a reason to care.",
         "",
         "READINESS",
-        "  54%  (13 of 24)  BUILDING PHASE - This is not a launch-planning problem yet. Setting a date now would move work you have not done into a week you do not have.",
+        "  54%  (13 of 24)  BUILDING PHASE: This is not a launch-planning problem yet. Setting a date now would move work you have not done into a week you do not have.",
         "    Positioning  3/4",
         "    Product      3/4",
         "    Audience     2/4",
@@ -103,15 +103,15 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ - PRODUCT LAUNCH",
+        "AAJ PRODUCT LAUNCH",
         "------------------------------------------------------------------",
-        "  TIER 2 - CUSTOMER LAUNCH",
+        "  TIER 2: CUSTOMER LAUNCH",
         "  A major feature, but not a new product or market.",
         "  Existing customers have to change how they work.",
-        "  What it gets: Customers and the relevant segment hear about it properly - email, in-app, a post, a sales brief - without a market-wide campaign. The Must and Should tasks, and the go/no-go gates.",
+        "  What it gets: Customers and the relevant segment hear about it properly (email, in-app, a post, a sales brief) without a market-wide campaign. The Must and Should tasks, and the go/no-go gates.",
         "",
         "READINESS",
-        "  71%  (17 of 24)  CLOSE - Close the zeros and ones below before you commit to a date.",
+        "  71%  (17 of 24)  CLOSE: Close the zeros and ones below before you commit to a date.",
         "    Positioning  4/4",
         "    Product      3/4",
         "    Audience     3/4",
@@ -175,7 +175,7 @@
         "  [ ] Team: Owners are online and know the runbook",
         "",
         "FINDINGS",
-        "  -  4 Must tasks are past due for this date and not marked done (set \"done\" for finished tasks). Either do them this week or move the date - a launch date with overdue foundations is the Building phase with a deadline attached."
+        "  -  4 Must tasks are past due for this date and not marked done (set \"done\" for finished tasks). Either do them this week or move the date: a launch date with overdue foundations is the Building phase with a deadline attached."
       ],
       "stderr": []
     },
@@ -202,12 +202,12 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ - PRODUCT LAUNCH",
+        "AAJ PRODUCT LAUNCH",
         "------------------------------------------------------------------",
-        "  TIER 2 - CUSTOMER LAUNCH",
+        "  TIER 2: CUSTOMER LAUNCH",
         "  A major feature, but not a new product or market.",
         "  Existing customers have to change how they work.",
-        "  What it gets: Customers and the relevant segment hear about it properly - email, in-app, a post, a sales brief - without a market-wide campaign. The Must and Should tasks, and the go/no-go gates.",
+        "  What it gets: Customers and the relevant segment hear about it properly (email, in-app, a post, a sales brief) without a market-wide campaign. The Must and Should tasks, and the go/no-go gates.",
         "",
         "WORK-BACK PLAN  (25 days to launch)",
         "  T-30  2026-10-18  Must   Lock positioning and the one-line hook  [done]",
@@ -252,7 +252,7 @@
         "",
         "FINDINGS",
         "  -  No gate scores given, so readiness was not assessed. Score the twelve items before choosing a date.",
-        "  -  4 Must tasks are past due for this date and not marked done (set \"done\" for finished tasks). Either do them this week or move the date - a launch date with overdue foundations is the Building phase with a deadline attached."
+        "  -  4 Must tasks are past due for this date and not marked done (set \"done\" for finished tasks). Either do them this week or move the date: a launch date with overdue foundations is the Building phase with a deadline attached."
       ],
       "stderr": []
     }

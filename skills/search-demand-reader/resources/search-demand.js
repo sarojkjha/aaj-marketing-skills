@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * AAJ Search Demand Reader - engine
+ * AAJ Search Demand Reader: engine
  * Part of the "search-demand-reader" Agent Skill.
  *
  * AAJ's position: the only search demand data a startup can trust is its own
@@ -50,7 +50,7 @@ process.argv = process.argv.map((a, i) =>
 
 'use strict';
 
-/* aaj:core:begin - copied verbatim into any AAJ tool that runs this engine */
+/* aaj:core:begin: copied verbatim into any AAJ tool that runs this engine */
 var MIN_TOPIC_IMPR = 200;   // a topic needs this many impressions to count as demand (engine rule)
 var GAP_POSITION = 10;      // a topic ranking worse than this, on average, is a gap you already appear for (engine rule)
 var CANNIBAL_SHARE = 0.20;  // two pages each taking this share of a query's impressions is cannibalisation (engine rule)
@@ -200,7 +200,7 @@ var pct = function (v) { return v == null ? '-' : Math.round(v * 100) + '%'; };
 function render(r) {
   var L = [];
   L.push('');
-  L.push('AAJ - SEARCH DEMAND READER');
+  L.push('AAJ SEARCH DEMAND READER');
   L.push('-'.repeat(66));
   L.push('  ' + r.totals.impressions + ' impressions, ' + r.totals.clicks + ' clicks' + (r.brandedShareOfClicks != null ? '; branded ' + pct(r.brandedShareOfClicks) + ' of clicks' : ''));
   L.push('  ' + r.verdict.level.toUpperCase() + ': ' + r.verdict.text);
@@ -245,7 +245,7 @@ function main() {
     strictLimits(cfg, limitRules());
   } else {
     cfg = DEMO;
-    console.log('(no config - demo: seventeen invented queries for an invented scheduling app, with a brand word and one rival)');
+    console.log('(no config, so a demo: seventeen invented queries for an invented scheduling app, with a brand word and one rival)');
   }
   try { console.log(render(run(cfg))); }
   catch (e) {

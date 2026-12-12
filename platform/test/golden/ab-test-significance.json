@@ -69,7 +69,7 @@
         "AAJ A/B Test: required sample size",
         "----------------------------------------------",
         "Baseline 5% → detect +1pt, 95% confidence, 80% power",
-        "Per variant: 8,158   ·   Total: 16,316 visitors",
+        "Per variant: 8,158. Total: 16,316 visitors",
         "",
         "--- JSON ---",
         "{",

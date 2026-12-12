@@ -97,7 +97,7 @@ const TOOLS = [
     description:
       "Runs an AAJ engine and returns its verdict. Give `input` as an object of the engine's fields. " +
       "Omit `input` to run the engine's built-in worked example. Engines are deterministic, offline, " +
-      "and validate their input — a wrong unit is reported as an error, not absorbed into a confident answer.",
+      "and validate their input: a wrong unit is reported as an error, not absorbed into a confident answer.",
     inputSchema: {
       type: "object",
       properties: {
@@ -118,7 +118,7 @@ const TOOLS = [
     title: "Find a marketing skill",
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     description:
-      "Finds AAJ marketing skills by the problem they solve — 'churn is rising', 'we're launching next month', " +
+      "Finds AAJ marketing skills by the problem they solve, such as 'churn is rising', 'we're launching next month', " +
       "'not showing up in AI answers'. Returns matching methods and marks which have a runnable engine.",
     inputSchema: {
       type: "object",
@@ -176,7 +176,7 @@ function toolListEngines({ category }) {
   const out = [`${rows.length} runnable engines.`, ""];
   for (const [cat, list] of [...byCat].sort()) {
     out.push(`## ${cat}`);
-    for (const e of list) out.push(`- **${e.id}** — ${e.summary}`);
+    for (const e of list) out.push(`- **${e.id}**: ${e.summary}`);
     out.push("");
   }
   out.push("Call describe_engine for an engine's input schema, then run_engine.");
@@ -192,7 +192,7 @@ function toolDescribeEngine({ engine }) {
   return text(
     [
       `# ${e.id}`,
-      `Skill: ${e.skillName}  ·  ${SKILLS_SITE}/skills/${e.slug}`,
+      `Skill: ${e.skillName}, ${SKILLS_SITE}/skills/${e.slug}`,
       "",
       ...(e.specText ? [e.specText, `Full spec: https://github.com/sarojkjha/aaj-marketing-skills/blob/main/docs/engines/${e.slug}.md`, ""] : []),
       e.help || "(this engine ships no header schema; run it with no input to see its demo)",
@@ -249,7 +249,7 @@ async function toolRunEngine({ engine, input }) {
     );
   }
 
-  const head = `AAJ \`${e.slug}\` engine result:\n${e.id} — ${e.skillName}\nMethod: ${SKILLS_SITE}/skills/${e.slug}\n`;
+  const head = `AAJ \`${e.slug}\` engine result:\n${e.id}: ${e.skillName}\nMethod: ${SKILLS_SITE}/skills/${e.slug}\n`;
   const tail = r.capped ? `\n\n[output truncated at ${MAX_OUTPUT_BYTES} bytes]` : "";
   const warn = errBody ? `\n\n[engine notes]\n${errBody}` : "";
   return text(head + "\n" + (body || "(engine produced no output)") + warn + tail);
@@ -266,7 +266,7 @@ const STOPWORDS = new Set((
 
 function toolSearchSkills({ query, limit }) {
   const q = String(query || "").toLowerCase().trim();
-  if (!q) return fail("Give me a `query` — the problem in plain words.");
+  if (!q) return fail("Give me a `query`: the problem in plain words.");
   const terms = q.split(/[^a-z0-9]+/).filter((t) => t.length > 2 && !STOPWORDS.has(t));
   const n = Math.min(Math.max(limit || 8, 1), Math.max(1, skills.length));
 
@@ -294,7 +294,7 @@ function toolSearchSkills({ query, limit }) {
     return text(
       `Nothing matched "${query}". The catalogue covers ${skills.length} skills across strategy, ` +
       `positioning, SEO/GEO, content, conversion, paid media, analytics, sales, pricing and retention. ` +
-      `Try the symptom rather than the technique — "leads aren't converting" rather than "CRO".`
+      `Try the symptom rather than the technique: "leads aren't converting" rather than "CRO".`
     );
   }
 
@@ -304,9 +304,9 @@ function toolSearchSkills({ query, limit }) {
     if (s.description) out.push(firstSentence(s.description, 260));
     const bits = [];
     if (s.category) bits.push(s.category);
-    if (s.hasEngine) bits.push(`runnable engine — run_engine("${s.slug}")`);
+    if (s.hasEngine) bits.push(`runnable engine: run_engine("${s.slug}")`);
     bits.push(s.url);
-    out.push(bits.join("  ·  "), "");
+    out.push(bits.join("; "), "");
   }
   out.push("Call get_skill for the full method.");
   return text(out.join("\n"));
@@ -328,7 +328,7 @@ function toolGetSkill({ skill }) {
     `Source: ${s.url}`,
     mine.length
       ? `Runnable: ${mine.map((e) => `run_engine("${e.id}")`).join(", ")}`
-      : "No engine — this skill is a method to follow.",
+      : "No engine: this skill is a method to follow.",
     "",
     "---",
     "",
@@ -358,7 +358,7 @@ async function handle(msg) {
         capabilities: { tools: { listChanged: false } },
         serverInfo: { name: SERVER_NAME, version: versionWithBuild(build) },
         instructions:
-          `AAJ marketing engines. ${engines.size} engines compute answers from your numbers — unit economics, ` +
+          `AAJ marketing engines. ${engines.size} engines compute answers from your numbers: unit economics, ` +
           `forecasting, budget allocation, retention, experiment significance, SEO/GEO scoring. ` +
           `${skills.length} skills carry the method. ` +
           `Methods are published at ${SKILLS_SITE} and ${SITE}/hub. ` +

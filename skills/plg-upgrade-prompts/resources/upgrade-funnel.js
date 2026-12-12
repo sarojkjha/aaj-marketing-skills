@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /*
- * AAJ PLG Upgrade Prompts - upgrade funnel engine
+ * AAJ PLG Upgrade Prompts: upgrade funnel engine
  * Part of the "plg-upgrade-prompts" Agent Skill.
  *
  * Reads the funnel behind each upgrade prompt or paywall in a product-led
- * product - users who hit the limit, saw the prompt, clicked, and paid - and
+ * product (users who hit the limit, saw the prompt, clicked, and paid) and
  * says which prompt converts, with an honest interval on each rate, which prompt
  * and stage to fix first, and whether the differences between prompts are real
  * or noise. Every comparison is against your own prompts; the engine holds no
@@ -15,7 +15,7 @@
  *   node upgrade-funnel.js '<json-config>' # your own
  *   node upgrade-funnel.js --help
  *
- * CONFIG (JSON) - counts are unique users in one period
+ * CONFIG (JSON): counts are unique users in one period
  *
  *   {
  *     "period": "last 30 days",       // label only
@@ -37,7 +37,7 @@
  *   - Fix first: for each prompt and stage, the upgrades gained if that stage
  *     matched the LOWER bound of your best prompt at the same stage. Largest gain wins.
  *     Prompts reach different users at different moments, so this ranks where to
- *     look - it is not a causal estimate. Test the fix with an A/B test.
+ *     look: it is not a causal estimate. Test the fix with an A/B test.
  *   - Prompt vs prompt: two-proportion z-test on upgrades / views (pooled, as in the
  *     ab-test-significance skill), with Holm's correction for testing several pairs.
  *   - Rank prompts only where the pairwise test says they differ; the intervals
@@ -58,7 +58,7 @@ process.argv = process.argv.map((a, i) =>
 
 'use strict';
 
-/* aaj:core:begin - the upgrade funnel core. If a browser tool ever embeds this
+/* aaj:core:begin: the upgrade funnel core. If a browser tool ever embeds this
    engine, copy this block verbatim and guard it byte for byte. */
 function die(msg, hint) {
   const e = new Error(msg);
@@ -250,9 +250,9 @@ function render(r) {
   const L = [];
   const pad = (s, n) => (String(s) + ' '.repeat(n)).slice(0, n);
   L.push('');
-  L.push(`AAJ - UPGRADE PROMPT FUNNEL (${r.period}, ${r.confidence}% intervals)`);
+  L.push(`AAJ UPGRADE PROMPT FUNNEL (${r.period}, ${r.confidence}% intervals)`);
   L.push('-'.repeat(78));
-  L.push(`  ${r.verdict.headline.toUpperCase()} - ${r.verdict.body}`);
+  L.push(`  ${r.verdict.headline.toUpperCase()}: ${r.verdict.body}`);
   if (r.totals.freeToPaid !== null) L.push(`  ${r.totals.upgrades} upgrades through prompts from ${r.activeFree} active free users (${pc(r.totals.freeToPaid)}).`);
   L.push('');
   L.push('  ' + pad('Prompt', 26) + pad('Hit', 7) + pad('Seen', 7) + pad('Click', 7) + pad('Paid', 6) + 'Seen -> paid (interval)');
@@ -269,7 +269,7 @@ function render(r) {
   if (r.gains.length) {
     L.push('');
     L.push('WHERE THE UPGRADES ARE (vs your best prompt\'s lower bound at each stage)');
-    r.gains.slice(0, 5).forEach((g) => L.push(`  +${g.gain.toFixed(1)}  ${g.prompt} - ${g.label}: ${pc(g.rate)} vs ${pc(g.target)} (${g.bestPrompt})`));
+    r.gains.slice(0, 5).forEach((g) => L.push(`  +${g.gain.toFixed(1)}  ${g.prompt}, ${g.label}: ${pc(g.rate)} vs ${pc(g.target)} (${g.bestPrompt})`));
   }
   if (r.pairs.length) {
     L.push('');
@@ -311,7 +311,7 @@ function main() {
     strictLimits(cfg, limitRules());
   } else {
     cfg = DEMO;
-    console.log('(no config - demo: three prompts in a fictional PLG product; every count is an example input)');
+    console.log('(no config, so a demo: three prompts in a fictional PLG product; every count is an example input)');
   }
   try {
     console.log(render(analyse(cfg)));

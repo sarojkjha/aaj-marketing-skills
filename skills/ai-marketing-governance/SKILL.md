@@ -20,7 +20,7 @@ metadata:
   card: >-
     Scores whether a team's AI use is governed, and refuses citations that cannot be
     checked.
-  version: 1.0.3
+  version: 1.0.4
   topic: ops-ai-team
   secondary_topics: [brand-voice, content-seo]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]

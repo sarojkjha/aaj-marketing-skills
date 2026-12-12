@@ -43,7 +43,7 @@ process.argv = process.argv.map((a, i) =>
 // -----------------------------------------------------------------------------
 
 
-/* aaj:core:begin - the analysis and input checks. The free Win-Loss Analyzer on aajconsult.com
+/* aaj:core:begin: the analysis and input checks. The free Win-Loss Analyzer on aajconsult.com
    embeds this block verbatim; the site's verify script checks it byte for byte. */
 function round1(n) { return Math.round(n * 10) / 10; }
 function pct(part, whole) { return whole > 0 ? round1((part / whole) * 100) : 0; }

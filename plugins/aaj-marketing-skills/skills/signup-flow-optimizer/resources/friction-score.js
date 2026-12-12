@@ -130,7 +130,7 @@ const money = n => "$" + Math.round(n).toLocaleString("en-US");
 function report(o, r) {
   const L = [];
   L.push("");
-  L.push("AAJ · SIGNUP FRICTION SCORE");
+  L.push("AAJ SIGNUP FRICTION SCORE");
   L.push("─".repeat(62));
   L.push(`  Friction score     ${bar(r.total)}  ${Math.round(r.total)}/100`);
   L.push(`  ${verdict(r.total)}`);

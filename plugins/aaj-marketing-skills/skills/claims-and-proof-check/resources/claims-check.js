@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * AAJ Claims & Proof Check - engine
+ * AAJ Claims & Proof Check: engine
  * Part of the "claims-and-proof-check" Agent Skill.
  *
  * Reads marketing copy sentence by sentence and flags every claim that needs
@@ -58,7 +58,7 @@ process.argv = process.argv.map((a, i) =>
 
 'use strict';
 
-/* aaj:core:begin - copied verbatim into aajconsult.com/tools/claims-proof-checker.
+/* aaj:core:begin: copied verbatim into aajconsult.com/tools/claims-proof-checker.
    If this block changes, re-copy it there; the site's verify script runs the same cases. */
 function die(msg, hint) {
   const e = new Error(msg);
@@ -75,21 +75,21 @@ const MAX_CHARS = 50000;
 // passage this engine relies on, quoted from the page.
 const SOURCES = {
   substantiation: { name: 'FTC Policy Statement Regarding Advertising Substantiation', url: 'https://www.ftc.gov/legal-library/browse/ftc-policy-statement-regarding-advertising-substantiation', line: 'the Commission expects the firm to have at least the advertised level of substantiation.' },
-  adFaq: { name: "FTC - Advertising FAQ's: A Guide for Small Business", url: 'https://www.ftc.gov/business-guidance/resources/advertising-faqs-guide-small-business', line: 'Advertisers must have evidence to back up their claims' },
+  adFaq: { name: "FTC, Advertising FAQ's: A Guide for Small Business", url: 'https://www.ftc.gov/business-guidance/resources/advertising-faqs-guide-small-business', line: 'Advertisers must have evidence to back up their claims' },
   comparative: { name: 'FTC Statement of Policy Regarding Comparative Advertising', url: 'https://www.ftc.gov/legal-library/browse/statement-policy-regarding-comparative-advertising', line: 'Comparative advertising, when truthful and non-deceptive, is a source of important information to consumers' },
   endorsements: { name: "FTC's Endorsement Guides: What People Are Asking", url: 'https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking', line: "An endorsement must reflect the honest opinion of the endorser and can't be used to make a claim the marketer of the product couldn't legally make." },
-  reviews: { name: 'FTC - The Consumer Reviews and Testimonials Rule: Questions and Answers', url: 'https://www.ftc.gov/business-guidance/resources/consumer-reviews-testimonials-rule-questions-answers', line: "as long as there isn't an express or implied requirement that the reviews have to express a particular sentiment." },
+  reviews: { name: 'FTC, The Consumer Reviews and Testimonials Rule: Questions and Answers', url: 'https://www.ftc.gov/business-guidance/resources/consumer-reviews-testimonials-rule-questions-answers', line: "as long as there isn't an express or implied requirement that the reviews have to express a particular sentiment." },
   health: { name: 'FTC Health Products Compliance Guidance', url: 'https://www.ftc.gov/business-guidance/resources/health-products-compliance-guidance', line: 'the same legal principles apply to the marketing of any health-related product.' },
-  aiAccuracy: { name: 'FTC - Order Requires Workado to Back Up Artificial Intelligence Detection Claims (Apr 2025)', url: 'https://www.ftc.gov/news-events/news/press-releases/2025/04/ftc-order-requires-workado-back-artificial-intelligence-detection-claims', line: 'unless it maintains competent and reliable evidence showing those products are as accurate as claimed' },
+  aiAccuracy: { name: 'FTC, Order Requires Workado to Back Up Artificial Intelligence Detection Claims (Apr 2025)', url: 'https://www.ftc.gov/news-events/news/press-releases/2025/04/ftc-order-requires-workado-back-artificial-intelligence-detection-claims', line: 'unless it maintains competent and reliable evidence showing those products are as accurate as claimed' },
   aiComply: { name: 'FTC Announces Crackdown on Deceptive AI Claims and Schemes (Sep 2024)', url: 'https://www.ftc.gov/news-events/news/press-releases/2024/09/ftc-announces-crackdown-deceptive-ai-claims-schemes', line: 'there is no AI exemption from the laws on the books.' },
-  security: { name: 'FTC - Start with Security: A Guide for Business', url: 'https://www.ftc.gov/business-guidance/resources/start-security-guide-business', line: 'When offering privacy and security features, ensure that your product lives up to your advertising claims.' },
-  hipaaCert: { name: 'HHS - Are we required to "certify" our organization\'s compliance with the standards of the Security Rule?', url: 'https://www.hhs.gov/hipaa/for-professionals/faq/2003/are-we-required-to-certify-our-organizations-compliance-with-the-standards/index.html', line: 'HHS does not endorse or otherwise recognize private organizations’ “certifications” regarding the Security Rule.' },
-  hipaaMarketing: { name: 'HHS - HIPAA Privacy Rule: Marketing', url: 'https://www.hhs.gov/hipaa/for-professionals/privacy/guidance/marketing/index.html', line: "the Rule requires an individual's written authorization before a use or disclosure of his or her protected health information can be made for marketing" },
-  ferpa: { name: 'U.S. Department of Education - What is FERPA?', url: 'https://studentprivacy.ed.gov/faq/what-ferpa', line: 'the right to have some control over the disclosure of personally identifiable information from the education records.' },
-  coppa: { name: 'FTC - Complying with COPPA: Frequently Asked Questions (N. COPPA and Schools)', url: 'https://www.ftc.gov/business-guidance/resources/complying-coppa-frequently-asked-questions', line: "the school's ability to consent for the parent is limited to the educational context \u2013 where an operator collects personal information from students for the use and benefit of the school, and for no other commercial purpose" },
-  gdprCert: { name: 'EDPB - Register of certification mechanisms, seals and marks', url: 'https://www.edpb.europa.eu/our-work-tools/accountability-tools/certification-mechanisms-seals-and-marks_en', line: '(page title; the register of approved schemes - check whether a named seal is listed there)' },
-  free: { name: 'FTC - Guide Concerning Use of the Word "Free" and Similar Representations', url: 'https://www.ftc.gov/legal-library/browse/rules/guide-concerning-use-word-free-similar-representations', line: 'should be set forth clearly and conspicuously at the outset of the offer' },
-  green: { name: 'FTC - Environmental Claims: Summary of the Green Guides', url: 'https://www.ftc.gov/business-guidance/resources/environmental-claims-summary-green-guides', line: 'Marketers should not make broad, unqualified general environmental benefit claims like "green" or "eco-friendly."' },
+  security: { name: 'FTC, Start with Security: A Guide for Business', url: 'https://www.ftc.gov/business-guidance/resources/start-security-guide-business', line: 'When offering privacy and security features, ensure that your product lives up to your advertising claims.' },
+  hipaaCert: { name: 'HHS, Are we required to "certify" our organization\'s compliance with the standards of the Security Rule?', url: 'https://www.hhs.gov/hipaa/for-professionals/faq/2003/are-we-required-to-certify-our-organizations-compliance-with-the-standards/index.html', line: 'HHS does not endorse or otherwise recognize private organizations’ “certifications” regarding the Security Rule.' },
+  hipaaMarketing: { name: 'HHS, HIPAA Privacy Rule: Marketing', url: 'https://www.hhs.gov/hipaa/for-professionals/privacy/guidance/marketing/index.html', line: "the Rule requires an individual's written authorization before a use or disclosure of his or her protected health information can be made for marketing" },
+  ferpa: { name: 'U.S. Department of Education, What is FERPA?', url: 'https://studentprivacy.ed.gov/faq/what-ferpa', line: 'the right to have some control over the disclosure of personally identifiable information from the education records.' },
+  coppa: { name: 'FTC, Complying with COPPA: Frequently Asked Questions (N. COPPA and Schools)', url: 'https://www.ftc.gov/business-guidance/resources/complying-coppa-frequently-asked-questions', line: "the school's ability to consent for the parent is limited to the educational context \u2013 where an operator collects personal information from students for the use and benefit of the school, and for no other commercial purpose" },
+  gdprCert: { name: 'EDPB, Register of certification mechanisms, seals and marks', url: 'https://www.edpb.europa.eu/our-work-tools/accountability-tools/certification-mechanisms-seals-and-marks_en', line: '(page title; the register of approved schemes: check whether a named seal is listed there)' },
+  free: { name: 'FTC, Guide Concerning Use of the Word "Free" and Similar Representations', url: 'https://www.ftc.gov/legal-library/browse/rules/guide-concerning-use-word-free-similar-representations', line: 'should be set forth clearly and conspicuously at the outset of the offer' },
+  green: { name: 'FTC, Environmental Claims: Summary of the Green Guides', url: 'https://www.ftc.gov/business-guidance/resources/environmental-claims-summary-green-guides', line: 'Marketers should not make broad, unqualified general environmental benefit claims like "green" or "eco-friendly."' },
 };
 
 // What each verdict means. Never a legal verdict: these describe what to do next.
@@ -97,7 +97,7 @@ const VERDICTS = {
   'needs-proof': 'Needs proof',
   'needs-consent': 'Needs consent',
   'review-wording': 'Review wording',
-  ok: 'OK - nothing flagged',
+  ok: 'OK: nothing flagged',
 };
 const ACTION_VERDICT = { proof: 'needs-proof', consent: 'needs-consent', wording: 'review-wording' };
 const VERDICT_RANK = { 'needs-proof': 3, 'needs-consent': 2, 'review-wording': 1, ok: 0 };
@@ -185,7 +185,7 @@ const TYPES = [
   {
     type: 'endorsement', label: 'Testimonial, endorsement or influencer', action: 'consent',
     why: 'A testimonial, a named customer, a logo or a creator post speaks for someone else. It must reflect their honest experience, you need their permission to use it, and any payment or other connection must be disclosed.',
-    keep: 'Written permission from the person or company (what may be used, where, until when), the original words, any payment, free product or relationship to disclose, and evidence that the result they describe is what buyers can generally expect - or a clear statement of what is typical.',
+    keep: 'Written permission from the person or company (what may be used, where, until when), the original words, any payment, free product or relationship to disclose, and evidence that the result they describe is what buyers can generally expect, or a clear statement of what is typical.',
     sources: ['endorsements'],
     res: [
       /["“][^"”\n]{25,}["”]/g,
@@ -223,7 +223,7 @@ const TYPES = [
   {
     type: 'superlative', label: 'Superlative or ranking', action: 'proof',
     why: '"Best", "#1", "leading" or "first" claims a ranking that can be checked. Without the ranking source, a buyer reads it as a fact you cannot show.',
-    keep: 'Who ranked you, on what measure, among which set, and when - or reword it to the specific thing you can show.',
+    keep: 'Who ranked you, on what measure, among which set, and when, or reword it to the specific thing you can show.',
     sources: ['substantiation', 'adFaq'],
     res: [
       /\bbest(?:[- ]in[- ]class|[- ]selling|[- ]of[- ]breed)?\b(?![- ](?:practices?|fit|way|ways|of luck|regards|wishes|case|guess|efforts?|for you|suited|rated))/gi,
@@ -319,7 +319,7 @@ function audienceNotes(type, audience, sentence, phrases) {
   if (type === 'security' && (audience === 'edtech' || /\b(?:students?|kids|children|under 13)\b/i.test(sentence))) add('If children under 13 use the product, the COPPA consent you rely on and its limits.', 'coppa');
   if (type === 'security' && (audience === 'medtech' || /\b(?:patients?|PHI|health data)\b/i.test(sentence))) add('', 'hipaaCert');
   if (type === 'outcome' && (audience === 'edtech' || /\b(?:scores|grades|reading|learning)\b/i.test(all))) add('For learning results: the study design (comparison group, sample, grade levels, test used, time period).', null);
-  if (type === 'outcome' && (audience === 'medtech' || /\breadmissions?\b/i.test(all))) add('For a health outcome, the clinical evidence standard applies - see the health guidance.', 'health');
+  if (type === 'outcome' && (audience === 'medtech' || /\breadmissions?\b/i.test(all))) add('For a health outcome, the clinical evidence standard applies: see the health guidance.', 'health');
   if (type === 'comparative' && audience === 'ai' && /\b(?:human|expert|doctor|lawyer|teacher)s?\b/i.test(all)) add('A comparison with people needs a test against people doing the same task.', 'aiComply');
   return out;
 }
@@ -414,12 +414,12 @@ function check(cfg) {
       let why = t.why;
       if (t.type === 'comparative') {
         const named = phrases.map((p) => (p.match(/\b(?:[Tt]han|[Uu]nlike|[Vv]ersus|[Vv]s\.?|[Tt]o|[Ww]ith|[Ff]rom|[Oo]utperforms?)\s+((?:[A-Z][\w&.-]*)(?:\s+[A-Z][\w&.-]*)?)/) || [])[1]).filter((x) => x && !/^(?:The|Other|Most|Any|Our|Your|Their|Traditional|Legacy|Manual)$/.test(x));
-        why += named.length ? ` Named here: ${named.join(', ')}.` : ' The competitor is implied, not named - the buyer will fill in a name.';
+        why += named.length ? ` Named here: ${named.join(', ')}.` : ' The competitor is implied, not named: the buyer will fill in a name.';
       }
       const action = t.action;
       flags.push({
         id, n, type: t.type, label: t.label, action, verdict: ACTION_VERDICT[action],
-        text: phrases.join(' · '), phrases, spans, sentence: s,
+        text: phrases.join('; '), phrases, spans, sentence: s,
         why, keep: [t.keep].concat(extra.keep).join(' '),
         sources: srcKeys.map((k) => SOURCES[k]),
         onFile: !!ev, evidence: ev,
@@ -428,7 +428,7 @@ function check(cfg) {
       if (ev) onFileCount++;
       else if (VERDICT_RANK[ACTION_VERDICT[action]] > VERDICT_RANK[verdict]) verdict = ACTION_VERDICT[action];
     });
-    sentences.push({ n, text: s, verdict, label: verdict === 'ok' && onFileCount ? 'OK - evidence noted' : VERDICTS[verdict], flags: ids, onFile: onFileCount });
+    sentences.push({ n, text: s, verdict, label: verdict === 'ok' && onFileCount ? 'OK: evidence noted' : VERDICTS[verdict], flags: ids, onFile: onFileCount });
   });
 
   const count = (v) => sentences.filter((x) => x.verdict === v).length;
@@ -459,7 +459,7 @@ function render(r) {
   const L = [];
   const s = r.summary;
   L.push('');
-  L.push(`AAJ - CLAIMS & PROOF CHECK (audience: ${r.audience})`);
+  L.push(`AAJ CLAIMS & PROOF CHECK (audience: ${r.audience})`);
   L.push('-'.repeat(66));
   L.push(`  ${s.sentences} sentences: ${s.needsProof} need proof, ${s.needsConsent} need consent, ${s.reviewWording} to review wording, ${s.ok} with nothing flagged.`);
   L.push(`  ${s.flags} flags, ${s.open} open, ${s.onFile} with evidence noted as on file.`);
@@ -473,7 +473,7 @@ function render(r) {
       if (f.onFile) { L.push(`             evidence: ${f.evidence}`); return; }
       L.push(`             why:  ${f.why}`);
       L.push(`             keep: ${f.keep}`);
-      f.sources.forEach((src) => L.push(`             see:  ${src.name} - ${src.url}`));
+      f.sources.forEach((src) => L.push(`             see:  ${src.name}, ${src.url}`));
     });
   });
   if (r.unmatchedEvidence.length) {
@@ -517,7 +517,7 @@ function main() {
     catch (e) { console.error('error: Invalid JSON. Run --help for the schema.\n       ' + e.message); process.exit(1); }
   } else {
     cfg = DEMO;
-    console.log('(no config - demo: fictional copy for an invented AI product; two items noted as on file)');
+    console.log('(no config, so a demo: fictional copy for an invented AI product; two items noted as on file)');
   }
   try {
     console.log(render(check(cfg)));

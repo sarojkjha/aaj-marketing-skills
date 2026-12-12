@@ -16,7 +16,7 @@
  *   node pricing-teardown.js '<json-config>'    # your own
  *   node pricing-teardown.js --help
  *
- * CONFIG (JSON) - "teardown", "testPlan", "testRead": any or all
+ * CONFIG (JSON): "teardown", "testPlan", "testRead": any or all
  *
  *   {
  *     "teardown": {
@@ -59,7 +59,7 @@ process.argv = process.argv.map((a, i) =>
 
 'use strict';
 
-/* aaj:core:begin - copied verbatim into any AAJ tool that runs this engine */
+/* aaj:core:begin: copied verbatim into any AAJ tool that runs this engine */
 var WEEKS_RULE = 8;   // AAJ's rule of thumb for the longest a price test stays clean
 var CHECKS = [
   { id: 1, area: 'Clarity', w: 3, text: 'Each plan says who it is for, in words that buyer would use.' },
@@ -255,12 +255,12 @@ function render(r) {
   const L = [];
   if (r.teardown) {
     const t = r.teardown;
-    L.push('TEARDOWN - share of weighted points on the checks answered');
+    L.push('TEARDOWN: share of weighted points on the checks answered');
     t.ranking.forEach((x) => L.push(`  ${x.page}${x.page === t.yours ? ' (you)' : ''}: ${pct(x.share)} (${x.answered} of ${CHECKS.length} checks answered)`));
     const mine = t.pages[t.yours];
-    L.push('  Your areas: ' + mine.areas.map((a) => `${a.area} ${pct(a.share)}`).join(' · '));
+    L.push('  Your areas: ' + mine.areas.map((a) => `${a.area} ${pct(a.share)}`).join(', '));
     L.push('  Top fixes on your page:');
-    t.topFixes.forEach((f) => L.push(`    #${f.id} [${f.area}, weight ${f.weight}, you: ${f.answer}] ${f.text}${f.ofCompetitors ? ' - ' + f.competitorsPassing + ' of ' + f.ofCompetitors + ' competitors pass' : ''}`));
+    t.topFixes.forEach((f) => L.push(`    #${f.id} [${f.area}, weight ${f.weight}, you: ${f.answer}] ${f.text}${f.ofCompetitors ? ' ' + f.competitorsPassing + ' of ' + f.ofCompetitors + ' competitors pass' : ''}`));
     t.notes.forEach((n) => L.push(`  - ${n}`));
     L.push('');
   }
@@ -310,7 +310,7 @@ function main() {
     strictLimits(cfg, limitRules());
   } else {
     cfg = DEMO;
-    console.log('(no config - demo: Fieldnote, an invented scheduling app, against two invented competitors; a $49 to $59 test planned and read)\n');
+    console.log('(no config, so a demo: Fieldnote, an invented scheduling app, against two invented competitors; a $49 to $59 test planned and read)\n');
   }
   try { console.log(render(run(cfg))); }
   catch (e) {

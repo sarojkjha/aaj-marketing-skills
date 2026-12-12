@@ -309,7 +309,7 @@ function bar(v, max, width) {
 
 function renderSample(r) {
   const L = [];
-  L.push('AAJ \u00b7 SURVEY SAMPLE SIZE');
+  L.push('AAJ SURVEY SAMPLE SIZE');
   L.push('\u2500'.repeat(56));
   L.push(`Target read        \u00b1${(r.e * 100).toFixed(1)}pp at ${r.conf}% confidence (z=${r.z})`);
   L.push(`Assumed proportion ${(r.p * 100).toFixed(0)}%${r.p === 0.5 ? ' (worst case, safest)' : ''}`);
@@ -333,9 +333,9 @@ function renderSample(r) {
 
 function renderSegments(r) {
   const L = [];
-  L.push('AAJ \u00b7 SEGMENT READABILITY');
+  L.push('AAJ SEGMENT READABILITY');
   L.push('\u2500'.repeat(64));
-  L.push(`Total completes ${r.n} \u00b7 ${r.conf}% confidence \u00b7 worst-case p=50%`);
+  L.push(`Total completes ${r.n}, ${r.conf}% confidence, worst-case p=50%`);
   if (Math.abs(r.shareSum - 1) > 0.02) L.push(`\u26a0 segment shares sum to ${(r.shareSum * 100).toFixed(0)}%: check the mix`);
   L.push('');
   L.push('Segment          n     \u00b1MoE    ' + ' '.repeat(12) + 'Verdict');
@@ -365,9 +365,9 @@ function renderSegments(r) {
 function renderReadout(r) {
   const L = [], p1 = (v) => (v * 100).toFixed(1) + '%', n1 = (v) => (Math.round(v * 10) / 10).toFixed(1);
   const many = (n, w) => `${n.toLocaleString('en-US')} ${w}${n === 1 ? '' : 's'}`;
-  L.push('AAJ · SURVEY RESULTS READOUT');
+  L.push('AAJ SURVEY RESULTS READOUT');
   L.push('─'.repeat(72));
-  L.push(`${many(r.respondents, 'response')} · ${r.conf}% confidence (z=${r.z}) · ranges are Wilson score intervals` + (r.blankRows ? ` · ${many(r.blankRows, 'blank row')} left out` : ''));
+  L.push(`${many(r.respondents, 'response')}, ${r.conf}% confidence (z=${r.z}); ranges are Wilson score intervals` + (r.blankRows ? `; ${many(r.blankRows, 'blank row')} left out` : ''));
   const shareLine = (o) => '  ' + bar(o.share, 1, 14) + ' ' + p1(o.share).padStart(6) + `  ${String(o.count).padStart(5)}  ` + `${p1(o.low)} to ${p1(o.high)}`.padEnd(16) + ` ${o.label}${o.listed ? '' : '  (not one of your options)'}`;
   const precision = (q) => `  Ranges here reach ±${n1(q.maxMoe)} points: ` + (q.flag === 'READ' ? 'a clean read.' : q.flag === 'CAUTION' ? 'directional only.' : 'only large gaps between answers mean anything.');
   r.questions.forEach((q) => {
@@ -375,14 +375,14 @@ function renderReadout(r) {
     L.push(`${q.title}`);
     const how = q.detected ? 'read as' : 'set to';
     if (q.type === 'choice' || q.type === 'multi') {
-      L.push(`  ${how} ${q.type === 'multi' ? `several answers allowed, split on "${q.separator.trim()}"` : 'one answer each'} · ${many(q.answered, 'answer')}${q.skipped ? `, ${q.skipped} blank` : ''}` + (q.type === 'multi' ? ' · shares are of people, so they can add to more than 100%' : ''));
+      L.push(`  ${how} ${q.type === 'multi' ? `several answers allowed, split on "${q.separator.trim()}"` : 'one answer each'}, ${many(q.answered, 'answer')}${q.skipped ? `, ${q.skipped} blank` : ''}` + (q.type === 'multi' ? '; shares are of people, so they can add to more than 100%' : ''));
       q.options.forEach((o) => L.push(shareLine(o)));
       L.push(precision(q));
     } else if (q.type === 'text') {
-      L.push(`  ${how} open text · ${many(q.answered, 'answer')}, ${q.distinct} different${q.skipped ? `, ${q.skipped} blank` : ''}. Read them; the engine does not count words.`);
+      L.push(`  ${how} open text, ${many(q.answered, 'answer')}, ${q.distinct} different${q.skipped ? `, ${q.skipped} blank` : ''}. Read them; the engine does not count words.`);
     } else {
       const scale = `${q.scale.min} to ${q.scale.max}` + (q.scale.from === 'answers' ? ' (taken from the answers seen; give min and max if the scale is wider)' : '');
-      L.push(`  ${how} ${q.type === 'nps' ? 'an NPS question, 0 to 10' : 'a rating, ' + scale} · ${many(q.answered, 'answer')}${q.skipped ? `, ${q.skipped} blank` : ''}`);
+      L.push(`  ${how} ${q.type === 'nps' ? 'an NPS question, 0 to 10' : 'a rating, ' + scale}, ${many(q.answered, 'answer')}${q.skipped ? `, ${q.skipped} blank` : ''}`);
       if (q.invalid.count) L.push(`  ${many(q.invalid.count, 'answer')} left out as not a whole number on the scale: ${q.invalid.examples.map((x) => JSON.stringify(x)).join(', ')}`);
       if (!q.answered) L.push('  No usable answers.');
       else if (q.type === 'nps') {

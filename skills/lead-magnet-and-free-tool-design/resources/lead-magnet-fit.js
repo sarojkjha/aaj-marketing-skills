@@ -15,7 +15,7 @@
  *   node lead-magnet-fit.js '<json-config>'    # your own
  *   node lead-magnet-fit.js --help
  *
- * CONFIG (JSON) - "ideas", "results": either or both
+ * CONFIG (JSON): "ideas", "results": either or both
  *
  *   {
  *     "ideas": [
@@ -53,7 +53,7 @@ process.argv = process.argv.map((a, i) =>
 
 'use strict';
 
-/* aaj:core:begin - copied verbatim into any AAJ tool that runs this engine */
+/* aaj:core:begin: copied verbatim into any AAJ tool that runs this engine */
 var IDEA_KINDS = ['tool', 'template', 'assessment', 'checklist', 'guide', 'report', 'course'];
 var GATEABLE = ['tool', 'template', 'assessment', 'course'];   // "ungate ideas, gate tools": these do a job and may fairly ask for an email
 var QUICK_MINUTES = 10;         // a useful answer within this many minutes scores full marks for time-to-value (engine rule)
@@ -195,9 +195,9 @@ const num = (v) => v == null ? '-' : Math.round(v).toLocaleString('en-US');
 function render(r) {
   const L = [];
   if (r.ideas) {
-    L.push('IDEAS - scored on AAJ\'s rules, ranked by score per ten build hours');
+    L.push('IDEAS: scored on AAJ\'s rules, ranked by score per ten build hours');
     r.ideas.ideas.forEach((x) => {
-      L.push(`  ${x.name} (${x.kind}${x.gated ? ', gated' : ''}): ${x.score}/${x.maxScore}${x.buildHours ? ', ' + x.buildHours + ' h to build, ' + x.scorePerTenHours.toFixed(1) + ' per 10 h' : ''} [${x.status}]${x.scoreParts.length ? ' - ' + x.scoreParts.join(', ') : ''}`);
+      L.push(`  ${x.name} (${x.kind}${x.gated ? ', gated' : ''}): ${x.score}/${x.maxScore}${x.buildHours ? ', ' + x.buildHours + ' h to build, ' + x.scorePerTenHours.toFixed(1) + ' per 10 h' : ''} [${x.status}]${x.scoreParts.length ? '; ' + x.scoreParts.join(', ') : ''}`);
       x.findings.forEach((f) => L.push(`     ${f.level === 'fix' ? '!' : '-'} ${f.text}`));
     });
     if (r.ideas.buildFirst) L.push(`  Build first: ${r.ideas.buildFirst}`);
@@ -205,7 +205,7 @@ function render(r) {
   }
   if (r.results) {
     const x = r.results;
-    L.push('RESULTS - on qualified leads, not downloads' + (x.targetCostPerQualified ? ' (target ' + num(x.targetCostPerQualified) + ' per qualified lead)' : ''));
+    L.push('RESULTS: on qualified leads, not downloads' + (x.targetCostPerQualified ? ' (target ' + num(x.targetCostPerQualified) + ' per qualified lead)' : ''));
     x.magnets.forEach((m) => {
       L.push(`  ${m.name}: ${num(m.visitors)} visitors -> ${num(m.starts)} starts (${pct(m.startRate)}) -> ${num(m.completions)} completions (${pct(m.completionRate)}) -> ${m.emails} emails (${pct(m.captureRate)} of visitors) -> ${m.qualified == null ? '?' : m.qualified} qualified (${pct(m.qualifiedShare)})${m.meetings != null ? ' -> ' + m.meetings + ' meetings' : ''}${m.costPerQualified != null ? '; ' + num(m.costPerQualified) + ' per qualified lead' : ''}`);
       m.findings.forEach((f) => L.push(`     ${f.level === 'fix' ? '!' : '-'} ${f.text}`));
@@ -247,7 +247,7 @@ function main() {
     strictLimits(cfg, limitRules());
   } else {
     cfg = DEMO;
-    console.log('(no config - demo: four invented magnet ideas, and the results of three live ones)\n');
+    console.log('(no config, so a demo: four invented magnet ideas, and the results of three live ones)\n');
   }
   try { console.log(render(run(cfg))); }
   catch (e) {

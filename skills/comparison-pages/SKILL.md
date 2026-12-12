@@ -20,7 +20,7 @@ metadata:
   card: >-
     Builds vs and alternatives pages with sourced, dated rival facts, and checks
     they admit where the rival wins.
-  version: 1.0.0
+  version: 1.0.1
   sprint: positioning-message
   topic: content-seo
   secondary_topics: [strategy-positioning, ai-search, sales-pipeline]

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * AAJ AI Referral Share Reader - engine
+ * AAJ AI Referral Share Reader: engine
  * Part of the "ai-referral-share" Agent Skill.
  *
  * Reads a Google Analytics 4 traffic-acquisition export (session source /
@@ -15,7 +15,7 @@
  *   node ai-referral-share.js '<json-config>'    # your own
  *   node ai-referral-share.js --help
  *
- * CONFIG (JSON) - give rows, or the export pasted as csv, not both.
+ * CONFIG (JSON): give rows, or the export pasted as csv, not both.
  *   {
  *     "rows": [                                   // one row per session source / medium
  *       { "source": "chatgpt.com", "medium": "referral", "sessions": 310, "keyEvents": 19,
@@ -62,7 +62,7 @@ process.argv = process.argv.map((a, i) =>
 
 'use strict';
 
-/* aaj:core:begin - copied verbatim into any AAJ tool that runs this engine */
+/* aaj:core:begin: copied verbatim into any AAJ tool that runs this engine */
 // Each assistant's web addresses, as its maker publishes them (checked 2026-10-28). Addresses in
 // aajAdded are not stated in the cited page's text; AAJ adds them because they are the maker's own domain.
 var ASSISTANTS = [
@@ -411,7 +411,7 @@ function main() {
   let cfg;
   if (argv.length === 0 || argv.includes('--demo')) {
     cfg = DEMO;
-    console.log('(no config - demo: Example Co., a fictional company, with invented numbers)\n');
+    console.log('(no config, so a demo: Example Co., a fictional company, with invented numbers)\n');
   } else {
     try { cfg = JSON.parse(argv[0]); }
     catch (e) { console.error('error: Invalid JSON. Run --help for the schema.\n       ' + e.message); process.exit(1); }

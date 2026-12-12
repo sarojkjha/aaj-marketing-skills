@@ -96,7 +96,7 @@ function scoreReadiness(state) {
 
   add("Training-on-inputs setting verified, not assumed", training.verified === true && !!training.verifiedOn && !!training.verifiedBy, 15,
     training.verified
-      ? `Trains on inputs: ${training.trains ? "Yes" : "No"} · verified ${training.verifiedOn} by ${training.verifiedBy}`
+      ? `Trains on inputs: ${training.trains ? "Yes" : "No"}, verified ${training.verifiedOn} by ${training.verifiedBy}`
       : "Consumer tiers often train on inputs and the default is rarely the safe one. Check it, write the answer down, re-check it when the plan changes");
 
   // Section 4 — the review gate
@@ -256,7 +256,7 @@ if (require.main === module && (process.argv.includes("--demo") || process.argv.
   if (!process.argv.includes("--demo")) console.log("(no input, so this is the built-in demo. Run --help to see how to pass your own.)");
   const P = (...a) => console.log(...a);
   const show = (r) => {
-    P(`${r.score}/${r.max} (${r.pct}%) · ${r.verdict}`);
+    P(`${r.score}/${r.max} (${r.pct}%). ${r.verdict}`);
     P(r.reason);
     const failed = r.checks.filter(c => !c.pass);
     if (failed.length) {

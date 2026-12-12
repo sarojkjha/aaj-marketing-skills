@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * AAJ Campaign Orchestrator - marketing decision guides
+ * AAJ Campaign Orchestrator: marketing decision guides
  * Part of the "campaign-orchestrator" Agent Skill.
  *
  * Three short question paths for decisions that come up inside a Play: which
@@ -22,7 +22,7 @@
  *
  *   { "guide": "channel" | "hire" | "stack", "answers": { "<question id>": "<value>" } }
  *
- *   "channel" - Which channel should we start with?
+ *   "channel": Which channel should we start with?
  *     segment:   yes | notyet          chosen the one segment you are going after first?
  *     selfserve: yes | no              can people try the product without talking to you?
  *     search:    yes | unsure | no     do buyers already search for a product like yours?
@@ -32,14 +32,14 @@
  *     budget:    none | small | real   paid acquisition a month: nothing yet / under $5,000 / $5,000 or more
  *     founder:   yes | no              will a founder spend three hours a week writing and talking in public?
  *
- *   "hire" - Do we need a marketing hire, and which one?
+ *   "hire": Do we need a marketing hire, and which one?
  *     stage:       prepmf | seed | a | b               before PMF / early customers / repeatable sales, around Series A / Series B or later
  *     positioning: yes | no                            can you say who it's for and why they choose you, and do customers say it back?
  *     channel:     yes | no                            is one channel producing pipeline you could predict next month?
  *     who:         founder | junior | agency | nobody  who does marketing today?
  *     budget:      low | mid | high                    marketing people this year, all in: under $150,000 / $150,000 to $300,000 / over $300,000
  *
- *   "stack" - Which marketing tools do we need now, and which can wait?
+ *   "stack": Which marketing tools do we need now, and which can wait?
  *     tracking: yes | unsure | no      can you see which channel each lead came from, with conversion events firing?
  *     crm:      yes | no               a CRM or customer database the team actually uses?
  *     email:    yes | no               a proper email tool, with your domain authenticated?
@@ -69,7 +69,7 @@ process.argv = process.argv.map((a, i) =>
 var AAJ_GUIDES = (function () {
 "use strict";
 /*
- * AAJ Marketing Decision Guides - engine.
+ * AAJ Marketing Decision Guides: engine.
  *
  * Three short question paths that route a founder to a decision and to the AAJ
  * tools and playbooks that carry it out. The rules encode AAJ's judgement. They are not benchmarks, and the page says so.
@@ -359,7 +359,7 @@ function main() {
     catch (e) { console.error('error: Invalid JSON. Run --help for the schema.\n       ' + e.message); process.exit(1); }
   } else {
     cfg = DEMO;
-    if (!jsonOut) console.log('(no config - demo: the channel guide for a fictional company with a large first-year contract, a named account list, a small paid budget and a founder willing to write)\n');
+    if (!jsonOut) console.log('(no config, so a demo: the channel guide for a fictional company with a large first-year contract, a named account list, a small paid budget and a founder willing to write)\n');
   }
   try {
     const r = run(cfg);

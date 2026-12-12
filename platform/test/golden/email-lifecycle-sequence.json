@@ -13,7 +13,7 @@
         "",
         "(demo: no sequences built. Pass --have or --help)",
         "",
-        "AAJ · LIFECYCLE COVERAGE AUDIT",
+        "AAJ LIFECYCLE COVERAGE AUDIT",
         "────────────────────────────────────────────────────────────────",
         "  Coverage    0/6 sequences  (0.0%)",
         "  Send load   NONE: No sequences reach a new user in their first 30 days.",
@@ -136,7 +136,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ · LIFECYCLE COVERAGE AUDIT",
+        "AAJ LIFECYCLE COVERAGE AUDIT",
         "────────────────────────────────────────────────────────────────",
         "  Coverage    2/6 sequences  (33.3%)",
         "  Send load   OK: 6.3 emails in the first 14 days, 8.0 in 30. Reasonable load.",

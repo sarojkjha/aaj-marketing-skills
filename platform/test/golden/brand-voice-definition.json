@@ -10,9 +10,9 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "(no config - demo: three invented on-brand samples and one off-brand press release for Fieldnote)",
+        "(no config, so a demo: three invented on-brand samples and one off-brand press release for Fieldnote)",
         "",
-        "SAMPLES - Fieldnote",
+        "SAMPLES: Fieldnote",
         "  Homepage [on-brand]: 148 words, grade 4.1, 11.4 words/sentence (longest 20), you 4.1 / we 0.7 / I 0.0 per 100, contractions 4.1, hedges 0.7, buzzwords 0.0, 0% exclamations",
         "  Onboarding email 1 [on-brand]: 128 words, grade 3.5, 10.7 words/sentence (longest 19), you 5.5 / we 0.8 / I 1.6 per 100, contractions 5.5, hedges 1.6, buzzwords 0.0, 0% exclamations",
         "  Pricing FAQ [on-brand]: 133 words, grade 2.6, 10.2 words/sentence (longest 25), you 7.5 / we 1.5 / I 0.0 per 100, contractions 4.5, hedges 0.8, buzzwords 0.0, 0% exclamations",

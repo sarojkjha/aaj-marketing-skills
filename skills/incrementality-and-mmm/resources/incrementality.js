@@ -144,7 +144,7 @@ const int = n => Math.round(n).toLocaleString("en-US");
 function reportDesign(o, r) {
   const L = [];
   L.push("");
-  L.push("AAJ · INCREMENTALITY TEST DESIGN");
+  L.push("AAJ INCREMENTALITY TEST DESIGN");
   L.push("─".repeat(64));
   L.push(`  Baseline rate           ${pct(r.p1)}`);
   L.push(`  Detecting a lift of     ${o.mde}% relative  (${pct(r.p1)} → ${pct(r.p2)})`);
@@ -189,7 +189,7 @@ function reportReadout(o, r) {
   const sig = r.pValue < num(o.alpha);
   const L = [];
   L.push("");
-  L.push("AAJ · INCREMENTALITY READOUT");
+  L.push("AAJ INCREMENTALITY READOUT");
   L.push("─".repeat(64));
   if (r.underpowered) {
     L.push("  INCONCLUSIVE: the test was never large enough to detect this effect.");

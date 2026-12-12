@@ -11,7 +11,7 @@
       "exitCode": 0,
       "stdout": [
         "=== A. THE TEAM THAT ADOPTED AI BEFORE ANYONE WROTE RULES ===",
-        "0/110 (0%) · Do not publish AI-drafted work yet",
+        "0/110 (0%). Do not publish AI-drafted work yet",
         "Blocked on: Tools named, by task; The never-in-a-prompt list is written down; Training-on-inputs setting verified, not assumed; A named human reviewer; Figures are added by a person, not asked for. These are the checks that sit between the draft and the publish button.",
         "failed checks:",
         "  - Tools named, by task: No tool named for Research and summarising; First drafts (blog, email, social); Editing, proofing, shortening; Images and video; Code on the marketing site; Customer or revenue data analysis",
@@ -26,7 +26,7 @@
         "  - Policy has an owner and a next review date: A policy nobody owns is a document, not a policy",
         "",
         "=== B. THE SAME TEAM, POLICY ADOPTED ===",
-        "110/110 (100%) · Adopt it",
+        "110/110 (100%). Adopt it",
         "Tools are named, the prompt line is drawn, a person signs, and figures come from documents.",
         "",
         "=== CITATION CHECK (section 5) ===",

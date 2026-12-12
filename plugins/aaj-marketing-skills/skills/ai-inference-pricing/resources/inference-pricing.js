@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * AAJ AI Inference Pricing - inference cost and usage pricing engine
+ * AAJ AI Inference Pricing: inference cost and usage pricing engine
  * Part of the "ai-inference-pricing" Agent Skill.
  *
  * Models what one paid account of an AI product costs to serve and earns, from
@@ -16,7 +16,7 @@
  *   node inference-pricing.js '<json-config>'    # your own
  *   node inference-pricing.js --help
  *
- * CONFIG (JSON) - money in one currency, per month; shares as fractions (0.7 = 70%)
+ * CONFIG (JSON): money in one currency, per month; shares as fractions (0.7 = 70%)
  *
  *   {
  *     "today": "2026-10-10",                  // optional, for the price-staleness check
@@ -55,7 +55,7 @@
  *     "freeTierLimit": { ... }                // optional: see FREE-TIER LIMIT below
  *   }
  *
- * FREE-TIER LIMIT - the most usage a free tier can afford, from your own conversion
+ * FREE-TIER LIMIT: the most usage a free tier can afford, from your own conversion
  * and the months of margin you allow it. Give it with the full config above (cost per
  * task, margin and the free tier's own figures come from the model), or on its own
  * with costPerTask and marginPerConversion:
@@ -76,7 +76,7 @@
  *   } }
  *   conversionRate is over a free user's whole time on free, not per month.
  *
- *   BREAK-EVEN CONVERSION - with a current cap, the engine also returns the lowest conversion
+ *   BREAK-EVEN CONVERSION: with a current cap, the engine also returns the lowest conversion
  *   rate at which that cap stays inside the margin you allow:
  *     (activeShare x usedShareOfCap x currentCap x costPerTask + otherCostPerUser) x monthsOnFree
  *       / (marginPerConversion x marginMonths).
@@ -581,7 +581,7 @@ function renderLimit(t, L) {
 
 function render(r) {
   if (r.mode === 'free-tier-limit') {
-    const L = ['', 'AAJ - AI FREE-TIER COST LIMIT', '-'.repeat(66)];
+    const L = ['', 'AAJ AI FREE-TIER COST LIMIT', '-'.repeat(66)];
     renderLimit(r.freeTierLimit, L);
     return L.join('\n');
   }
@@ -589,9 +589,9 @@ function render(r) {
   const n = r.normal, s = r.spike, b = r.breakEven;
   const per = r.plan.basis === 'seat' ? 'seat' : 'account';
   L.push('');
-  L.push('AAJ - AI INFERENCE COST & USAGE PRICING');
+  L.push('AAJ AI INFERENCE COST & USAGE PRICING');
   L.push('-'.repeat(66));
-  L.push(`  ${r.verdict.headline.toUpperCase()} - ${r.verdict.body}`);
+  L.push(`  ${r.verdict.headline.toUpperCase()}: ${r.verdict.body}`);
   L.push('');
   L.push('INFERENCE COST');
   n.perTask.forEach((t) => L.push(`  ${t.name.padEnd(34)} ${money(t.costPerTask).padStart(10)} a task  x ${t.perActiveUser} = ${money(t.costPerActiveUser)} per active user`));
@@ -609,9 +609,9 @@ function render(r) {
   L.push('');
   L.push('BREAK-EVENS');
   L.push(`  Break-even price: ${b.price.reachable ? money(b.price.price) + ' per ' + per + (b.price.coveredByOverage ? ' (overage alone covers costs)' : '') : 'not reachable'}`);
-  L.push(`  Price for your ${pct(r.targetMargin)} target: ${b.targetPrice.reachable ? money(b.targetPrice.price) + ' per ' + per : 'not reachable - percentage costs plus the target reach 100%'}`);
+  L.push(`  Price for your ${pct(r.targetMargin)} target: ${b.targetPrice.reachable ? money(b.targetPrice.price) + ' per ' + per : 'not reachable: percentage costs plus the target reach 100%'}`);
   const u = b.usage;
-  L.push(`  Account turns unprofitable: ${u.status === 'already' ? 'already, at any usage' : u.status === 'never' ? 'never - each extra task earns more than it costs' : 'at ' + times(u.multiplier) + ' normal usage (' + Math.round(u.tasksPerActiveUser) + ' tasks per active user a month)'}`);
+  L.push(`  Account turns unprofitable: ${u.status === 'already' ? 'already, at any usage' : u.status === 'never' ? 'never: each extra task earns more than it costs' : 'at ' + times(u.multiplier) + ' normal usage (' + Math.round(u.tasksPerActiveUser) + ' tasks per active user a month)'}`);
   if (n.free) L.push(`  Free tier: ${money(n.free.monthlyCost)} a month, ${money(n.freeCarry)} per paid account`);
   if (r.levers.length) {
     L.push('');
@@ -662,7 +662,7 @@ function main() {
     strictLimits(cfg, limitRules());
   } else {
     cfg = DEMO;
-    console.log('(no config - demo: a fictional meeting-notes product; example prices, not quotes; one price is stale on purpose)');
+    console.log('(no config, so a demo: a fictional meeting-notes product; example prices, not quotes; one price is stale on purpose)');
   }
   try {
     console.log(render(build(cfg)));

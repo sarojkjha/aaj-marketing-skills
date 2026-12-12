@@ -20,7 +20,7 @@ metadata:
   card: >-
     Separates ChatGPT, Perplexity, Gemini and Copilot visits in a GA4 export, and
     says whether they really convert differently.
-  version: 1.0.0
+  version: 1.0.1
   topic: ai-search
   secondary_topics: [analytics-budget, content-seo]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]

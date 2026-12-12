@@ -4,8 +4,8 @@
  * Part of the "marketing-leadership-model" Agent Skill.
  *
  * AAJ's position: in-house, fractional or agency is decided on three
- * things a spreadsheet usually leaves out - ramp, search time and the
- * founder's own hours - and on whether the company needs judgement,
+ * things a spreadsheet usually leaves out: ramp, search time and the
+ * founder's own hours, and on whether the company needs judgement,
  * hands, or both. The engine prices all three options on your own numbers
  * (nothing here is a benchmark), divides by productive months rather than
  * calendar months, finds the month the lines cross, prices the exit, and
@@ -16,7 +16,7 @@
  *   node leadership-model.js '<json-config>'    # your own
  *   node leadership-model.js --help
  *
- * CONFIG (JSON) - "compare", "fit": either or both
+ * CONFIG (JSON): "compare", "fit": either or both
  *
  *   {
  *     "compare": {
@@ -53,7 +53,7 @@ process.argv = process.argv.map((a, i) =>
 
 'use strict';
 
-/* aaj:core:begin - copied verbatim into any AAJ tool that runs this engine */
+/* aaj:core:begin: copied verbatim into any AAJ tool that runs this engine */
 var WEEKS_PER_MONTH = 4.33;
 var RAMP_OUTPUT = 0.5;            // a month in ramp counts as half a productive month (engine rule)
 var EXIT_MONTH = 6;               // the exit table prices stopping at this month, or the horizon if shorter (engine rule)
@@ -246,7 +246,7 @@ function render(r, cfg = {}) {
     const c = r.compare, cc = cfg.compare || {};
     const horizon = given(cc, 'horizonMonths') ? `over ${c.horizonMonths} months` : `over ${c.horizonMonths} months (AAJ default; not stated)`;
     const time = given(cc, 'ownHourly') ? `your time at ${money(c.ownHourly)} an hour` : 'your time not costed (hourly cost not stated)';
-    L.push(`COMPARE - ${horizon}, ${time}. Nothing here is a benchmark.`);
+    L.push(`COMPARE: ${horizon}, ${time}. Nothing here is a benchmark.`);
     if (!given(cc, 'toolsMonthly')) L.push('  Tools not stated, counted as 0.');
     c.options.forEach((o) => {
       const lines = Object.keys(o.lines).filter((k) => o.lines[k]).map((k) => `${k} ${money(o.lines[k])}`).join(', ');
@@ -262,7 +262,7 @@ function render(r, cfg = {}) {
   }
   if (r.fit) {
     const f = r.fit;
-    L.push(`FIT - ${f.verdict.level.toUpperCase()}: ${f.verdict.text}`);
+    L.push(`FIT, ${f.verdict.level.toUpperCase()}: ${f.verdict.text}`);
     f.notes.forEach((n) => L.push(`  - ${n}`));
     if (!given(cfg.fit, 'executionInHouse')) L.push('  - Whether anyone in-house does the execution was not stated; counted as no.');
   }
@@ -294,7 +294,7 @@ function main() {
     strictLimits(cfg, limitRules());
   } else {
     cfg = DEMO;
-    console.log('(no config - demo: the three options on illustrative numbers over 12 months, and a fit check for a seed-stage team)\n');
+    console.log('(no config, so a demo: the three options on illustrative numbers over 12 months, and a fit check for a seed-stage team)\n');
   }
   try { console.log(render(run(cfg), cfg)); }
   catch (e) {

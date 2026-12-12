@@ -144,7 +144,7 @@ function report(o, r) {
   const [v, vnote] = verdict(r, rk);
   const L = [];
   L.push("");
-  L.push("AAJ · PROGRAMMATIC SEO VIABILITY");
+  L.push("AAJ PROGRAMMATIC SEO VIABILITY");
   L.push("─".repeat(62));
   L.push(`  ${v}: ${vnote}`);
   L.push("");
@@ -173,8 +173,8 @@ function report(o, r) {
   }
   L.push("─".repeat(62));
   L.push("ASSUMPTIONS: change these before trusting the output");
-  L.push(`  Indexation ${(num(o.indexRate) * 100).toFixed(0)}% · page-1 rate ${(num(o.rankRate) * 100).toFixed(0)}% · avg position ${o.position} (CTR ${(r.ctr * 100).toFixed(1)}%)`);
-  L.push(`  AI-Overview click retention ${(num(o.aiDrag) * 100).toFixed(0)}% · conversion ${o.conv}% · value ${fmtMoney(num(o.value))}`);
+  L.push(`  Indexation ${(num(o.indexRate) * 100).toFixed(0)}%, page-1 rate ${(num(o.rankRate) * 100).toFixed(0)}%, average position ${o.position} (CTR ${(r.ctr * 100).toFixed(1)}%)`);
+  L.push(`  AI-Overview click retention ${(num(o.aiDrag) * 100).toFixed(0)}%, conversion ${o.conv}%, value ${fmtMoney(num(o.value))}`);
   L.push("  Index and page-1 rates and AI drag are AAJ assumptions. CTR curve:");
   L.push("  Backlinko, 4M results (2019, updated 2025), pre-AI Overviews. Use your");
   L.push("  own Search Console data via --ctr as soon as you have it.");

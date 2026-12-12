@@ -276,7 +276,7 @@ function report(flags) {
 
   const L = [];
   L.push("");
-  L.push("AAJ · MANIPULATION CHECK");
+  L.push("AAJ MANIPULATION CHECK");
   L.push("─".repeat(60));
   L.push(`  ${verdict(counts)}`);
   L.push("");

@@ -10,11 +10,11 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "(no config - demo: a fictional meeting-notes product; example prices, not quotes; one price is stale on purpose)",
+        "(no config, so a demo: a fictional meeting-notes product; example prices, not quotes; one price is stale on purpose)",
         "",
-        "AAJ - AI INFERENCE COST & USAGE PRICING",
+        "AAJ AI INFERENCE COST & USAGE PRICING",
         "------------------------------------------------------------------",
-        "  THIN - Each account makes money at normal usage, but all-in margin is 69.4%, below your 70% target.",
+        "  THIN: Each account makes money at normal usage, but all-in margin is 69.4%, below your 70% target.",
         "",
         "INFERENCE COST",
         "  Meeting summary                       $0.0406 a task  x 60 = $2.44 per active user",
@@ -57,9 +57,9 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ - AI INFERENCE COST & USAGE PRICING",
+        "AAJ AI INFERENCE COST & USAGE PRICING",
         "------------------------------------------------------------------",
-        "  THIN - Each account makes money at normal usage, but all-in margin is 69.9%, below your 70% target.",
+        "  THIN: Each account makes money at normal usage, but all-in margin is 69.9%, below your 70% target.",
         "",
         "INFERENCE COST",
         "  Meeting summary                       $0.0406 a task  x 60 = $2.44 per active user",
@@ -100,7 +100,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ - AI FREE-TIER COST LIMIT",
+        "AAJ AI FREE-TIER COST LIMIT",
         "------------------------------------------------------------------",
         "FREE-TIER LIMIT (from your conversion and the margin you allow the free tier)",
         "  Each free user may cost up to $28.80 over 3 months on free",
@@ -129,7 +129,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ - AI FREE-TIER COST LIMIT",
+        "AAJ AI FREE-TIER COST LIMIT",
         "------------------------------------------------------------------",
         "FREE-TIER LIMIT (from your conversion and the margin you allow the free tier)",
         "  Each free user may cost up to $1.20 over 6 months on free",
@@ -158,7 +158,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ - AI FREE-TIER COST LIMIT",
+        "AAJ AI FREE-TIER COST LIMIT",
         "------------------------------------------------------------------",
         "FREE-TIER LIMIT (from your conversion and the margin you allow the free tier)",
         "  Each converted free user brings -$5.00 a month before free-tier costs, so nothing is left to pay for a free tier.",
@@ -210,9 +210,9 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ - AI INFERENCE COST & USAGE PRICING",
+        "AAJ AI INFERENCE COST & USAGE PRICING",
         "------------------------------------------------------------------",
-        "  THIN - Each account makes money at normal usage, but all-in margin is 69.4%, below your 70% target.",
+        "  THIN: Each account makes money at normal usage, but all-in margin is 69.4%, below your 70% target.",
         "",
         "INFERENCE COST",
         "  Meeting summary                       $0.0406 a task  x 60 = $2.44 per active user",
@@ -273,7 +273,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ - AI FREE-TIER COST LIMIT",
+        "AAJ AI FREE-TIER COST LIMIT",
         "------------------------------------------------------------------",
         "FREE-TIER LIMIT (from your conversion and the margin you allow the free tier)",
         "  Each free user may cost up to $0.6000 over 6 months on free",
@@ -297,7 +297,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ - AI FREE-TIER COST LIMIT",
+        "AAJ AI FREE-TIER COST LIMIT",
         "------------------------------------------------------------------",
         "FREE-TIER LIMIT (from your conversion and the margin you allow the free tier)",
         "  Each free user may cost up to $28.80 over 3 months on free",
@@ -323,9 +323,9 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ - AI INFERENCE COST & USAGE PRICING",
+        "AAJ AI INFERENCE COST & USAGE PRICING",
         "------------------------------------------------------------------",
-        "  HEALTHY AGAINST YOUR TARGET - All-in margin is 86.5% at normal usage, at or above your 50% target, and an account still makes money at 2x usage.",
+        "  HEALTHY AGAINST YOUR TARGET: All-in margin is 86.5% at normal usage, at or above your 50% target, and an account still makes money at 2x usage.",
         "",
         "INFERENCE COST",
         "  a                                     $0.0100 a task  x 100 = $1.00 per active user",
@@ -383,7 +383,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ - AI FREE-TIER COST LIMIT",
+        "AAJ AI FREE-TIER COST LIMIT",
         "------------------------------------------------------------------",
         "BREAK-EVEN CONVERSION FOR YOUR CURRENT CAP (no conversion rate given)",
         "  Your current cap of 40 tasks: $0.0560 per free user a month, $0.1680 over 3 months on free.",
@@ -405,7 +405,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ - AI FREE-TIER COST LIMIT",
+        "AAJ AI FREE-TIER COST LIMIT",
         "------------------------------------------------------------------",
         "BREAK-EVEN CONVERSION FOR YOUR CURRENT CAP (no conversion rate given)",
         "  Your current cap of 500 tasks: $10.00 per free user a month, $30.00 over 3 months on free.",
@@ -427,7 +427,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ - AI FREE-TIER COST LIMIT",
+        "AAJ AI FREE-TIER COST LIMIT",
         "------------------------------------------------------------------",
         "BREAK-EVEN CONVERSION FOR YOUR CURRENT CAP (no conversion rate given)",
         "  Your current cap of 5,000 tasks: $100.00 per free user a month, $300.00 over 3 months on free.",
@@ -447,7 +447,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ - AI FREE-TIER COST LIMIT",
+        "AAJ AI FREE-TIER COST LIMIT",
         "------------------------------------------------------------------",
         "BREAK-EVEN CONVERSION FOR YOUR CURRENT CAP (no conversion rate given)",
         "  Your current cap of 50 tasks: $1.00 per free user a month, $3.00 over 3 months on free.",
@@ -467,7 +467,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ - AI FREE-TIER COST LIMIT",
+        "AAJ AI FREE-TIER COST LIMIT",
         "------------------------------------------------------------------",
         "BREAK-EVEN CONVERSION FOR YOUR CURRENT CAP (no conversion rate given)",
         "  Your current cap of 50 tasks: $0.00 per free user a month, $0.00 over 3 months on free.",
@@ -487,7 +487,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ - AI FREE-TIER COST LIMIT",
+        "AAJ AI FREE-TIER COST LIMIT",
         "------------------------------------------------------------------",
         "FREE-TIER LIMIT (from your conversion and the margin you allow the free tier)",
         "  Each free user may cost up to $28.80 over 3 months on free",

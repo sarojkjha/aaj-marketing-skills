@@ -19,7 +19,7 @@ metadata:
   card: >-
     Checks whether the team can run the account list and whether the list hits the
     number.
-  version: 1.0.4
+  version: 1.0.5
   topic: gtm-growth-planning
   secondary_topics: [sales-pipeline, audience-research]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
