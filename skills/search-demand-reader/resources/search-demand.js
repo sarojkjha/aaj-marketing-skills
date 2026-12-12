@@ -138,7 +138,7 @@ function analyse(cfg) {
   queries.forEach(function (Q) { Q.tokens.forEach(function (t) { freq[t] = (freq[t] || 0) + Q.impressions; }); });
   var topics = {};
   queries.forEach(function (Q) {
-    var key = Q.tokens.slice().sort(function (a, b) { return freq[b] - freq[a] || a.localeCompare(b); })[0];
+    var key = Q.tokens.slice().sort(function (a, b) { return freq[b] - freq[a] || a.localeCompare(b, 'en'); })[0];
     if (!key) key = Q.intent === 'branded' ? '(brand)' : '(other)';
     if (Q.intent === 'branded') key = '(brand)';
     var T = topics[key] || (topics[key] = { topic: key, queries: 0, clicks: 0, impressions: 0, posW: 0, posN: 0, pages: {}, intents: {}, top: [] });
@@ -157,7 +157,7 @@ function analyse(cfg) {
     T.isDemand = T.impressions >= MIN_TOPIC_IMPR;
     T.isGap = T.isDemand && T.position !== null && T.position > GAP_POSITION && k !== '(brand)';
     return T;
-  }).sort(function (a, b) { return b.impressions - a.impressions || a.topic.localeCompare(b.topic); });
+  }).sort(function (a, b) { return b.impressions - a.impressions || a.topic.localeCompare(b.topic, 'en'); });
 
   var gaps = topicRows.filter(function (t) { return t.isGap; }).sort(function (a, b) { return b.impressions - a.impressions; });
   var cannibal = queries.filter(function (Q) {

@@ -361,13 +361,13 @@ function pct(x){ return (Math.round(x * 1000) / 10) + '%'; }
 // A p below 0.0001 prints as "p < 0.0001": in e-notation it read as 8.5e-20, and as 0.0e+0 once it underflowed.
 function fmtP(p){ return p < 0.0001 ? '< 0.0001' : p.toFixed(4); }
 function pText(p){ return p < 0.0001 ? 'p < 0.0001' : 'p = ' + p.toFixed(4); }
-function num(x){ return (Math.round(x * 100) / 100).toLocaleString(); }
+function num(x){ return (Math.round(x * 100) / 100).toLocaleString('en-US'); }
 
 function srmLines(c, counts){
   const split = c.plannedSplit || counts.map(() => 50);
   const s = sampleRatio(counts, split);
   const plan = split.map((v) => +(+v).toFixed(2)).join('/');
-  const head = `Sample ratio   ${counts.map((n) => n.toLocaleString()).join(' / ')} visitors, planned ${plan}: chi-square ${s.chiSquare.toFixed(2)}, ${pText(s.pValue)}`;
+  const head = `Sample ratio   ${counts.map((n) => n.toLocaleString('en-US')).join(' / ')} visitors, planned ${plan}: chi-square ${s.chiSquare.toFixed(2)}, ${pText(s.pValue)}`;
   const line = s.mismatch
     ? `⚠ SAMPLE RATIO MISMATCH: ${pText(s.pValue)} is below ${SRM_P}, Microsoft ExP's threshold. The split is not what was planned; find out why (redirects, bots, tracking) before trusting this result.`
     : `No sample ratio mismatch (Microsoft ExP flags p below ${SRM_P}).`;
@@ -385,7 +385,7 @@ function render(c){
     out.push('\nAAJ A/B Test: required sample size');
     out.push('-'.repeat(46));
     out.push(`Baseline ${r.baselineRate}% → detect +${r.mde}pt, ${r.conf}% confidence, ${r.power}% power`);
-    out.push(`Per variant: ${r.perVariant.toLocaleString()}   ·   Total: ${r.total.toLocaleString()} visitors`);
+    out.push(`Per variant: ${r.perVariant.toLocaleString('en-US')}   ·   Total: ${r.total.toLocaleString('en-US')} visitors`);
     out.push('\n--- JSON ---'); out.push(JSON.stringify(r, null, 2));
     return out.join('\n');
   }
@@ -393,8 +393,8 @@ function render(c){
     const r = welch(c);
     out.push('\nAAJ A/B Test: difference in averages (Welch\'s t-test)');
     out.push('-'.repeat(46));
-    out.push(`Control   ${num(r.A.mean)} per visitor   (sd ${num(r.A.sd)}, ${r.A.n.toLocaleString()} visitors)`);
-    out.push(`Variant   ${num(r.B.mean)} per visitor   (sd ${num(r.B.sd)}, ${r.B.n.toLocaleString()} visitors)`);
+    out.push(`Control   ${num(r.A.mean)} per visitor   (sd ${num(r.A.sd)}, ${r.A.n.toLocaleString('en-US')} visitors)`);
+    out.push(`Variant   ${num(r.B.mean)} per visitor   (sd ${num(r.B.sd)}, ${r.B.n.toLocaleString('en-US')} visitors)`);
     out.push(`Difference  ${(r.diff >= 0 ? '+' : '')}${num(r.diff)}${r.relLift === null ? '' : `   (${r.relLift >= 0 ? '+' : ''}${pct(r.relLift)} relative)`}`);
     out.push(`t = ${r.t.toFixed(2)}   df = ${r.df.toFixed(1)}   ${pText(r.pValue)}   (${r.tail}-tailed${r.tail === 'one' ? ', variant better than control' : ''}, ${r.conf}% threshold)`);
     const srm = srmLines(c, [r.A.n, r.B.n]);

@@ -18,7 +18,7 @@ metadata:
   card: >-
     Computes LTV, CAC, payback and the ratio, then returns a verdict against
     named reference points.
-  version: 1.2.1
+  version: 1.2.2
   sprint: unit-economics-retention
   topic: analytics-budget
   secondary_topics: [pricing-monetization]

@@ -62,9 +62,9 @@ function die(msg, hint) {
   process.exit(1);
 }
 
-const money = (n) => '$' + Math.round(n).toLocaleString();
+const money = (n) => '$' + Math.round(n).toLocaleString('en-US');
 const pct = (x) => (x * 100).toFixed(1) + '%';
-const one = (n) => (Math.round(n * 10) / 10).toLocaleString();
+const one = (n) => (Math.round(n * 10) / 10).toLocaleString('en-US');
 
 function validate(cfg) {
   const req = ['targetPipeline', 'acv', 'programMonths'];

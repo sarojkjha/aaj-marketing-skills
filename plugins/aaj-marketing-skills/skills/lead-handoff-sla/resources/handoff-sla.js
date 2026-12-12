@@ -340,7 +340,7 @@ function analyze(cfg) {
     mqls: mqls.length, decided, accepted: c.accepted, rejected: c.rejected, converted: c.converted, open: c.open,
     rate: rate(c.accepted + c.converted, decided),
     windowHours: win, decidedWithin, undatedDecisions, limbo,
-    reasons: Object.keys(reasons).map((k) => reasons[k]).sort((a, b) => b.count - a.count || a.reason.localeCompare(b.reason)),
+    reasons: Object.keys(reasons).map((k) => reasons[k]).sort((a, b) => b.count - a.count || a.reason.localeCompare(b.reason, "en")),
   };
   const conversion = rate(c.converted, c.accepted + c.converted);
 

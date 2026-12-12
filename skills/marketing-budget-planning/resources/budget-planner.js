@@ -147,7 +147,7 @@ const SPLIT = {
   marketplace:{ 'Paid acquisition (both sides)':50, 'Content & SEO':20, 'Brand':14, 'Lifecycle/retention':9, 'Tooling & ops':7 }
 };
 
-function money(n){ return '$' + Math.round(n).toLocaleString(); }
+function money(n){ return '$' + Math.round(n).toLocaleString('en-US'); }
 function r1(n){ return Math.round(n * 10) / 10; }
 function groupFor(revenue){ return Object.keys(CMO_SURVEY.revenue).find(k => revenue < CMO_SURVEY.revenue[k].below); }
 

@@ -452,8 +452,8 @@ function validate(c) {
   return errs;
 }
 
-function money(n) { return '$' + Math.round(n).toLocaleString(); }
-function one(n) { return (Math.round(n * 10) / 10).toLocaleString(); }
+function money(n) { return '$' + Math.round(n).toLocaleString('en-US'); }
+function one(n) { return (Math.round(n * 10) / 10).toLocaleString('en-US'); }
 // Cents for a click or a lead, and a rate or factor as entered (up to four decimals).
 function money2(n) { return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 function num(n) { return r4(n).toLocaleString('en-US', { maximumFractionDigits: 4 }); }

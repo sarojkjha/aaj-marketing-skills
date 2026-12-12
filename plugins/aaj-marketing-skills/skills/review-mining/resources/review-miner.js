@@ -199,7 +199,7 @@ function mine(cfg) {
   function topPhrases(votes) {
     return Object.keys(votes).map(function (g) { return { phrase: g, reviews: Object.keys(votes[g]).length }; })
       .filter(function (x) { return x.reviews >= 2; })
-      .sort(function (a, b) { return b.reviews - a.reviews || a.phrase.localeCompare(b.phrase); }).slice(0, 12);
+      .sort(function (a, b) { return b.reviews - a.reviews || a.phrase.localeCompare(b.phrase, 'en'); }).slice(0, 12);
   }
 
   var table = Object.keys(products).map(function (k) {
@@ -211,7 +211,7 @@ function mine(cfg) {
       return { theme: t, mentions: T.mentions, share: T.mentions / P.n, shareLow: w.low, shareHigh: w.high,
         praise: T.praise, complaint: T.complaint, mixed: T.mixed,
         complaintShare: rated ? T.complaint / rated : null, complaintLow: wc.low, complaintHigh: wc.high, quotes: T.quotes };
-    }).sort(function (a, b) { return b.mentions - a.mentions || a.theme.localeCompare(b.theme); });
+    }).sort(function (a, b) { return b.mentions - a.mentions || a.theme.localeCompare(b.theme, 'en'); });
     return { product: k, isOwn: k === own, reviews: P.n, praise: P.praise, complaint: P.complaint, mixed: P.mixed, unrated: P.unrated,
       praiseShare: rated ? P.praise / rated : null, themes: rows };
   }).sort(function (a, b) { return (b.isOwn ? 1 : 0) - (a.isOwn ? 1 : 0) || b.reviews - a.reviews; });

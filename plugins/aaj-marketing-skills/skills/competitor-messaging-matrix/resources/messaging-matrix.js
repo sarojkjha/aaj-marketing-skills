@@ -127,7 +127,7 @@ function analyse(cfg) {
   rivals.forEach(function (r) { r.topWords.forEach(function (w) { (wordUsers[w] = wordUsers[w] || []).push(r.name); }); });
   var minUsers = Math.max(2, Math.ceil(N * CATEGORY_SHARE));
   var categoryWords = Object.keys(wordUsers).filter(function (w) { return wordUsers[w].length >= minUsers; })
-    .map(function (w) { return { word: w, usedBy: wordUsers[w] }; }).sort(function (a, b) { return b.usedBy.length - a.usedBy.length || a.word.localeCompare(b.word); });
+    .map(function (w) { return { word: w, usedBy: wordUsers[w] }; }).sort(function (a, b) { return b.usedBy.length - a.usedBy.length || a.word.localeCompare(b.word, 'en'); });
   var distinctive = rivals.map(function (r) { return { name: r.name, words: r.topWords.filter(function (w) { return wordUsers[w].length === 1; }) }; });
 
   // claim matrix

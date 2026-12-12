@@ -135,7 +135,7 @@ function analyse(cfg) {
 
   var totals = pages.reduce(function (a, p) { a.clicks += p.clicks; a.clicksPrev += p.clicksPrev; a.impressions += p.impressions || 0; a.impressionsPrev += p.impressionsPrev || 0; return a; }, { clicks: 0, clicksPrev: 0, impressions: 0, impressionsPrev: 0 });
   var counts = {}; pages.forEach(function (p) { counts[p.status] = (counts[p.status] || 0) + 1; });
-  var refresh = pages.filter(function (p) { return p.status === 'decaying' || p.status === 'snippet-loss'; }).sort(function (a, b) { return b.clicksLost - a.clicksLost || a.page.localeCompare(b.page); });
+  var refresh = pages.filter(function (p) { return p.status === 'decaying' || p.status === 'snippet-loss'; }).sort(function (a, b) { return b.clicksLost - a.clicksLost || a.page.localeCompare(b.page, 'en'); });
   var ctrTests = pages.filter(function (p) { return p.ctrOpportunity; }).sort(function (a, b) { return b.ctrOpportunity.extraClicksAtMedian - a.ctrOpportunity.extraClicksAtMedian; });
   var lostToDecay = refresh.reduce(function (a, p) { return a + p.clicksLost; }, 0);
   var sorted = pages.slice().sort(function (a, b) { return b.clicks - a.clicks; });

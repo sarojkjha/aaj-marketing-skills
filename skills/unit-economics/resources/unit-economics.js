@@ -66,9 +66,9 @@ process.argv = process.argv.map((a, i) =>
 
 'use strict';
 
-function money(n){ return '$' + Math.round(n).toLocaleString(); }
-function one(n){ return (Math.round(n*10)/10).toLocaleString(); }
-function money2(n){ return '$' + (Math.round(n*100)/100).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
+function money(n){ return '$' + Math.round(n).toLocaleString('en-US'); }
+function one(n){ return (Math.round(n*10)/10).toLocaleString('en-US'); }
+function money2(n){ return '$' + (Math.round(n*100)/100).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
 // Show two decimals when one-decimal rounding would land on or cross a verdict
 // threshold, so the printed number never contradicts the verdict beside it
 // (e.g. 2.98 must not print as "3:1 is below 3:1").
@@ -173,7 +173,7 @@ function render(c){
   out.push('');
   out.push(`AAJ Unit Economics: ${c.model || 'subscription'}`);
   out.push('-'.repeat(54));
-  if ((c.model || 'subscription') === 'subscription' && c.arpaMonthly == null) out.push(`ARPA                    ${money2(arpaOf(c))}/mo   (MRR ${money(c.mrr)} / ${c.activeCustomers.toLocaleString()} customers)`);
+  if ((c.model || 'subscription') === 'subscription' && c.arpaMonthly == null) out.push(`ARPA                    ${money2(arpaOf(c))}/mo   (MRR ${money(c.mrr)} / ${c.activeCustomers.toLocaleString('en-US')} customers)`);
   out.push(`Gross-margin LTV        ${money(r.ltv)}   (${r.lifetimeLabel})`);
   out.push(`Monthly gross profit    ${money(r.monthlyGP)}/customer`);
   out.push(`CAC                     ${r.cac != null ? money(r.cac) : '—'}`);
