@@ -14,7 +14,7 @@
  *   node dark-social-read.js '<json-config>'    # your own
  *   node dark-social-read.js --help
  *
- * CONFIG (JSON) - "map", "community", "measure": any or all
+ * CONFIG (JSON): "map", "community", "measure": any or all
  *
  *   {
  *     "map": [                                   // where your buyers already talk
@@ -63,7 +63,7 @@ process.argv = process.argv.map((a, i) =>
 
 'use strict';
 
-/* aaj:core:begin - copied verbatim into any AAJ tool that runs this engine */
+/* aaj:core:begin: copied verbatim into any AAJ tool that runs this engine */
 var DARK_SOURCES = ['person', 'community', 'podcast', 'newsletter', 'brandName'];
 var MIN_NAMES_FOR_PRESENCE = 2;   // a place named by this many buyers is one you should be present in (engine rule)
 var MIN_HOST_HOURS = 2;           // hours a week a named host must commit before a community opens (engine rule)
@@ -245,9 +245,9 @@ function render(r) {
   const L = [];
   if (r.map) {
     const m = r.map;
-    L.push('MAP - where your buyers already talk, ranked by evidence');
+    L.push('MAP: where your buyers already talk, ranked by evidence');
     m.places.forEach((p) => {
-      L.push(`  ${p.name}${p.kind ? ' (' + p.kind + ')' : ''}: named by ${p.namedByBuyers} buyers, ${p.selfReportedMentions} lead mentions - ${p.present ? (p.answering ? 'present, answering' : 'present, silent') : 'not present'} [${p.status}]`);
+      L.push(`  ${p.name}${p.kind ? ' (' + p.kind + ')' : ''}: named by ${p.namedByBuyers} buyers, ${p.selfReportedMentions} lead mentions; ${p.present ? (p.answering ? 'present, answering' : 'present, silent') : 'not present'} [${p.status}]`);
       p.findings.forEach((f) => L.push(`     ${f.level === 'fix' ? '!' : '-'} ${f.text}`));
     });
     L.push(`  Coverage: present and answering in ${m.presentAndAnswering} of ${m.buyerNamedPlaces} places named by ${MIN_NAMES_FOR_PRESENCE}+ buyers${m.coverage == null ? '' : ' (' + pct(m.coverage) + ')'}.`);
@@ -255,14 +255,14 @@ function render(r) {
   }
   if (r.community) {
     const c = r.community;
-    L.push(`OWN COMMUNITY - ${c.verdict.level.toUpperCase()}: ${c.verdict.text}`);
+    L.push(`OWN COMMUNITY, ${c.verdict.level.toUpperCase()}: ${c.verdict.text}`);
     c.missing.forEach((x) => L.push(`  ! ${x.text}`));
     c.notes.forEach((x) => L.push(`  - ${x}`));
     L.push('');
   }
   if (r.measure) {
     const x = r.measure;
-    L.push('MEASURE - by asking, not tracking');
+    L.push('MEASURE: by asking, not tracking');
     x.periods.forEach((p) => L.push(`  ${p.label}: dark share ${pct(p.darkShare)} (${p.dark} of ${p.answered} coded answers, ${p.unknown} uncoded), branded search ${num(p.brandedSearch)}, deep-page share of direct ${pct(p.deepDirectShare)}, pipeline ${num(p.pipeline)}`));
     L.push(`  Trend of ${x.latest} vs prior: dark share ${arrow(x.trends.darkShare)}; branded search ${arrow(x.trends.brandedSearch)}; deep direct ${arrow(x.trends.deepDirectShare)}; pipeline ${arrow(x.trends.pipeline)}`);
     x.findings.forEach((f) => L.push(`  ${f.level === 'fix' ? '!' : '-'} ${f.text}`));
@@ -303,7 +303,7 @@ function main() {
     strictLimits(cfg, limitRules());
   } else {
     cfg = DEMO;
-    console.log('(no config - demo: five invented places, a community that is not ready, and three months of measurement)\n');
+    console.log('(no config, so a demo: five invented places, a community that is not ready, and three months of measurement)\n');
   }
   try { console.log(render(run(cfg))); }
   catch (e) {

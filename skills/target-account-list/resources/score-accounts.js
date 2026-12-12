@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * score-accounts.js — AAJ · target-account-list
+ * score-accounts.js: AAJ target-account-list
  *
  * Scores accounts by ICP fit. Each signal has a weight (how predictive it is of a
  * good deal). An account gives each signal a value: true/false, or a rating from

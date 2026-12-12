@@ -10,9 +10,9 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "(no config - demo: eight invented interviews with contractors in two segments)",
+        "(no config, so a demo: eight invented interviews with contractors in two segments)",
         "",
-        "THEMES across 8 interviews - Why do small contractors lose jobs they already won? (segments: owner-operator 4, small-crew 4)",
+        "THEMES across 8 interviews: Why do small contractors lose jobs they already won? (segments: owner-operator 4, small-crew 4)",
         "  PATTERN  double booking: 7 of 8 (88%), severity 2.7, priority 2.38, 2 would pay",
         "           \"Two crews showed up at the same house. Lost the second job.\" (I-01)",
         "           workarounds: whiteboard photo on WhatsApp; one person owns the calendar",
@@ -30,7 +30,7 @@
         "  ANECDOTE parts not on the truck: 1 of 8 (13%), severity 2.0, priority 0.25",
         "           \"Second trip to the supplier kills the margin.\" (I-05)",
         "",
-        "SATURATION: I-01 +3, I-02 +1, I-03 +0, I-04 +1, I-05 +1, I-06 +0, I-07 +0, I-08 +0; 0 new in the last 3 - saturated",
+        "SATURATION: I-01 +3, I-02 +1, I-03 +0, I-04 +1, I-05 +1, I-06 +0, I-07 +0, I-08 +0; 0 new in the last 3, saturated",
         "ENOUGH: No new theme in the last 3 interviews and 2 patterns across 8. Stop interviewing this segment and act on the top pattern."
       ],
       "stderr": []
@@ -43,7 +43,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "THEMES across 5 interviews - Why do small contractors lose jobs? (segments: owner-operator 3, small crew 2)",
+        "THEMES across 5 interviews: Why do small contractors lose jobs? (segments: owner-operator 3, small crew 2)",
         "  PATTERN  double booking: 3 of 5 (60%), severity 2.7, priority 1.60, 2 would pay",
         "           \"Lost a job last month because two crews showed up.\" (I-01)",
         "           workarounds: whiteboard photo on WhatsApp",

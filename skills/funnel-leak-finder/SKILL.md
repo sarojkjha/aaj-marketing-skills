@@ -22,7 +22,7 @@ metadata:
   card: >-
     Names the stage that cost the most wins against your own baseline, never
     from raw drop-off, and flags changes that may be noise.
-  version: 1.4.0
+  version: 1.4.1
   topic: analytics-budget
   secondary_topics: [sales-pipeline, website-conversion]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]

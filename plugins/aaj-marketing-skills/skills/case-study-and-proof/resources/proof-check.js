@@ -67,7 +67,7 @@ function die(msg, hint) {
 // the ones most case studies skip: a baseline, and what else was changing.
 const FACTORS = [
   { id: 'identified', pts: 15, name: 'The customer is identifiable',
-    why: 'An unnamed customer with no descriptor reads as invented. If you cannot name them, a specific descriptor - sector, size, region - carries most of the weight.' },
+    why: 'An unnamed customer with no descriptor reads as invented. If you cannot name them, a specific descriptor (sector, size, region) carries most of the weight.' },
   { id: 'before', pts: 15, name: 'A baseline number',
     why: 'Without a before, the after is a number with nothing to compare it to. This is the most common missing piece.' },
   { id: 'after', pts: 15, name: 'An after number on the same definition',
@@ -172,7 +172,7 @@ function checkPermission(consent) {
   }
 
   if (!consent.dated) {
-    warnings.push('Permission is undated. Date it - scope questions surface years later.');
+    warnings.push('Permission is undated. Date it: scope questions surface years later.');
   }
   const review = num(consent.reviewMonths);
   if (review === null) {
@@ -204,13 +204,13 @@ const bar = (pct) => '#'.repeat(Math.round(pct / 10)) + '.'.repeat(10 - Math.rou
 function renderProof(study, r) {
   const L = [];
   L.push('');
-  L.push('AAJ - CASE STUDY & PROOF');
+  L.push('AAJ CASE STUDY & PROOF');
   L.push('-'.repeat(66));
   L.push(`  Credibility  ${bar(r.total)}  ${r.total}/100   ${r.band}`);
   if (r.testimonialOnly) {
     L.push('');
     L.push('  This is a testimonial, not a case study. There is no baseline, so');
-    L.push('  there is no claim - only a happy sentence. Both are worth having;');
+    L.push('  there is no claim: only a happy sentence. Both are worth having;');
     L.push('  they are not interchangeable, and a buyer comparing vendors knows it.');
   }
   if (r.change) {
@@ -238,7 +238,7 @@ function renderPermission(p) {
   L.push('');
   L.push('PERMISSION');
   L.push('-'.repeat(66));
-  L.push(`  ${p.ok ? 'CLEARED' : 'NOT CLEARED'} - may publish: ${p.permitted.length ? p.permitted.join(', ') : 'nothing'}`);
+  L.push(`  ${p.ok ? 'CLEARED' : 'NOT CLEARED'}; may publish: ${p.permitted.length ? p.permitted.join(', ') : 'nothing'}`);
   if (p.blockers.length) {
     L.push('');
     L.push('  BLOCKERS');
@@ -294,7 +294,7 @@ function main() {
     strictLimits(cfg, limitRules());
   } else {
     cfg = DEMO;
-    console.log('(no config - demo: an anonymised freight broker, permission covering numbers and quote but not the name)');
+    console.log('(no config, so a demo: an anonymised freight broker, permission covering numbers and quote but not the name)');
   }
 
   if (!cfg.study && !cfg.consent) die('Give "study", "consent", or both.');
@@ -324,7 +324,7 @@ function main() {
     console.log('-'.repeat(66));
     if (!p.ok && r.total >= 55) {
       console.log('  The proof is good enough to publish and the permission is not.');
-      console.log('  Fix the permission - this is the cheaper half, and the only half');
+      console.log('  Fix the permission: this is the cheaper half, and the only half');
       console.log('  that can force a takedown.');
     } else if (p.ok && r.total < 55) {
       console.log('  You may publish it, but it will not convince anyone yet.');
@@ -332,7 +332,7 @@ function main() {
     } else if (p.ok && r.total >= 55) {
       console.log('  Publishable as it stands. Keep the permission record with the asset.');
     } else {
-      console.log('  Neither half is ready. Start with the baseline number - without it');
+      console.log('  Neither half is ready. Start with the baseline number: without it');
       console.log('  there is no case study to get permission for.');
     }
   }

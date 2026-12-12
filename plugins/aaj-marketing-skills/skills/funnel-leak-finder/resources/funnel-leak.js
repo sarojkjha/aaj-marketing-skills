@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * AAJ Funnel Leak Finder - engine
+ * AAJ Funnel Leak Finder: engine
  * Part of the "funnel-leak-finder" Agent Skill.
  *
  * Names the funnel stage that cost the most wins (or purchases, or paid
@@ -17,7 +17,7 @@
  *   node funnel-leak.js '<json-config>'    # your own
  *   node funnel-leak.js --help
  *
- * CONFIG (JSON) - this period's counts, plus ONE baseline: prior or targets.
+ * CONFIG (JSON): this period's counts, plus ONE baseline: prior or targets.
  * Stage fields depend on "funnel". Give at least 3, consecutive (no gaps), as
  * whole numbers. The arithmetic is the same for every funnel.
  *
@@ -92,7 +92,7 @@
  *   currency written in letters is printed with a space before the figure. A
  *   label ("period", "targetSource") is one line: line breaks become spaces.
  *
- * COUNTS FROM CRM CONTACTS (b2b only) - in place of the stage counts, give the contacts and
+ * COUNTS FROM CRM CONTACTS (b2b only): in place of the stage counts, give the contacts and
  * two date ranges, and the engine counts the stages itself. Use this when an
  * agent reads a CRM: it passes each contact's stage dates as the CRM returns
  * them and never counts or compares dates itself.
@@ -154,7 +154,7 @@
  *   proportion z-test (section 7.2.4). A change is "may be noise" when |z| is
  *   below 1.96 (95%, two-sided), or when the counts are too small for the test:
  *   fewer than 5 conversions or 5 non-conversions in either period (for a
- *   target, n x target or n x (1 - target) below 5, NIST 7.2.4's condition).
+ *   target, n x target or n x (1: target) below 5, NIST 7.2.4's condition).
  *   The 95% level and applying the 5-count condition to both periods are AAJ's
  *   choices.
  */
@@ -174,7 +174,7 @@ process.argv = process.argv.map((a, i) =>
 
 'use strict';
 
-/* aaj:core:begin - copied verbatim into any AAJ tool that runs this engine */
+/* aaj:core:begin: copied verbatim into any AAJ tool that runs this engine */
 // Three funnels. "b2b" is the default; its stage names and order are the marketing-report skill's.
 // A funnel sets the stage names, their order, the revenue field and the wording. The arithmetic is
 // the same for all three. No rates or benchmarks live here: every rate the engine judges against
@@ -752,7 +752,7 @@ function render(r) {
   const cur = r.inputs.currency;
   const unit = r.outcome.unit;
   const L = [];
-  L.push('FUNNEL LEAK FINDER' + (r.period ? ' - ' + r.period : ''));
+  L.push('FUNNEL LEAK FINDER' + (r.period ? ': ' + r.period : ''));
   L.push('═'.repeat(58));
   L.push(r.baseline ? 'Baseline: ' + r.baselineLabel : 'Baseline: none');
   L.push('');
@@ -826,7 +826,7 @@ function main() {
   let cfg;
   if (argv.length === 0 || argv.includes('--demo')) {
     cfg = DEMO;
-    console.log('(no config - demo: Example Co., a fictional company, with invented numbers)\n');
+    console.log('(no config, so a demo: Example Co., a fictional company, with invented numbers)\n');
   } else {
     try { cfg = JSON.parse(argv[0]); }
     catch (e) { console.error('error: Invalid JSON. Run --help for the schema.\n       ' + e.message); process.exit(1); }

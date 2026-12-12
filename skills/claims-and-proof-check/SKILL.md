@@ -19,7 +19,7 @@ metadata:
   card: >-
     Flags every claim in your copy that needs proof or consent, sentence by sentence,
     with the regulator's own guidance.
-  version: 1.0.0
+  version: 1.0.1
   topic: website-conversion
   secondary_topics: [brand-voice, industry-playbooks, content-seo]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * AAJ Competitor Messaging Matrix - engine
+ * AAJ Competitor Messaging Matrix: engine
  * Part of the "competitor-messaging-matrix" Agent Skill.
  *
  * AAJ's position: positioning is chosen against the alternatives a buyer
@@ -54,7 +54,7 @@ process.argv = process.argv.map((a, i) =>
 
 'use strict';
 
-/* aaj:core:begin - copied verbatim into any AAJ tool that runs this engine */
+/* aaj:core:begin: copied verbatim into any AAJ tool that runs this engine */
 var CATEGORY_SHARE = 0.5;    // a word in the headline/subhead of at least this share of rivals (min 2) is a category word (engine rule)
 var DISTINCT_SHARE = 0.5;    // your headline is distinct when at least this share of its content words are used by no rival (engine rule)
 var STALE_DAYS = 90;         // a competitor page copied longer ago than this is stale (engine rule)
@@ -185,7 +185,7 @@ function run(cfg) { return analyse(cfg); }
 function render(r) {
   var L = [];
   L.push('');
-  L.push('AAJ - COMPETITOR MESSAGING MATRIX');
+  L.push('AAJ COMPETITOR MESSAGING MATRIX');
   L.push('-'.repeat(66));
   L.push('  ' + r.verdict.level.toUpperCase() + ': ' + r.verdict.text);
   L.push('');
@@ -203,7 +203,7 @@ function render(r) {
   if (r.categoryWords.length) { L.push(''); L.push('CATEGORY WORDS (used by ' + Math.max(2, Math.ceil(r.rivals.length * r.rules.CATEGORY_SHARE)) + '+ rivals): ' + r.categoryWords.map(function (w) { return w.word + ' (' + w.usedBy.length + ')'; }).join(', ')); }
   if (r.us) {
     L.push('');
-    L.push('YOU - ' + r.us.name + ': "' + r.us.headline + '"');
+    L.push('YOU (' + r.us.name + '): "' + r.us.headline + '"');
     L.push('  distinct words: ' + (r.us.distinctWords.join(', ') || 'none') + ' | shared with rivals: ' + (r.us.sharedWords.join(', ') || 'none') + ' (' + Math.round(r.us.distinctShare * 100) + '% distinct)');
     L.push('  claims: ' + (r.us.claims.join(', ') || 'none') + (r.us.crowdedClaims.length ? ' | crowded: ' + r.us.crowdedClaims.join(', ') : '') + ' | category: ' + (r.us.category || '-') + ' | audience: ' + (r.us.audience || 'none named') + ' | CTA: ' + (r.us.ctaTypes.join(', ') || '-'));
     if (r.us.sameAudience.length) L.push('  same named audience as: ' + r.us.sameAudience.join(', '));
@@ -239,7 +239,7 @@ function main() {
     strictShapes(cfg, shapeRules());
   } else {
     cfg = DEMO;
-    console.log('(no config - demo: three invented rival pages and an invented headline that blends in)');
+    console.log('(no config, so a demo: three invented rival pages and an invented headline that blends in)');
   }
   try { console.log(render(run(cfg))); }
   catch (e) {

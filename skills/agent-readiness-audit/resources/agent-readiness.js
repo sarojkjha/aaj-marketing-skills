@@ -131,7 +131,7 @@ function report(flags, r) {
   const [v, note] = verdict(r.total, r.blocked);
   const L = [];
   L.push("");
-  L.push("AAJ · AGENT READINESS");
+  L.push("AAJ AGENT READINESS");
   L.push("─".repeat(66));
   L.push(`  Score  ${bar(r.total)}  ${r.total}/100`);
   L.push(`  ${v}: ${note}`);

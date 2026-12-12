@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * AAJ SEO Content Brief - brief checker
+ * AAJ SEO Content Brief: brief checker
  * Part of the "seo-content-brief" Agent Skill.
  *
  * Checks a content brief before anyone writes the page: reads the intent from
@@ -18,7 +18,7 @@
  *   node brief-check.js '<json-config>' --json
  *   node brief-check.js --help
  *
- * CONFIG (JSON) - every field is optional; a missing field is reported, not an error
+ * CONFIG (JSON): every field is optional; a missing field is reported, not an error
  *
  *   {
  *     "query":    "the target query, as someone would type it",
@@ -28,7 +28,7 @@
  *     "intent":   "informational" | "commercial" | "transactional" | "navigational",
  *     "format":   "guide" | "listicle" | "comparison" | "definition" | "tool" | "template",
  *     "answer":   "the 40-60 word answer block",
- *     "existing": ["/blog/some-page - commercial"],          // your pages on the topic, with the intent each serves (read after the page)
+ *     "existing": ["/blog/some-page (commercial)"],          // your pages on the topic, with the intent each serves (read after the page)
  *     "pages":    [{ "page": "https://example.com/blog/some-page", "clicks": 12, "impressions": 410, "position": 9.4 }],
  *                                                            // the Pages table of a Search Console export filtered to one query
  *     "pagesFor": "the query that export was filtered to",   // required with "pages"
@@ -507,7 +507,7 @@ function tallyText(s, noun) {
     (s.ranked.map(function (r) { return FORMAT_LABEL[r[0]] + " x" + r[1]; }).join(", ") || "no clear format signal");
 }
 
-// A line of "existing" is a page and what it serves ("/blog/x - commercial"). Its intent is read from what follows
+// A line of "existing" is a page and what it serves ("/blog/x (commercial)"). Its intent is read from what follows
 // the page, never from the page's own link: "/blog/transactional-email-guide - informational" is informational.
 function existingPage(l) { var w = l.split(/\s+/)[0]; return isPage(w) ? w : ""; }
 function existingSays(l, intent) {
@@ -747,7 +747,7 @@ function briefText(input) {
   (n.headings.length ? n.headings.map(mark) : ["(none listed)"]).forEach(function (h) { out.push("- " + h); });
   out.push("");
   out.push("## Sources the writer must cite");
-  (n.sources.length ? n.sources.map(mark) : ["(none named - do not let the writer invent one)"]).forEach(function (s) { out.push("- " + s); });
+  (n.sources.length ? n.sources.map(mark) : ["(none named; do not let the writer invent one)"]).forEach(function (s) { out.push("- " + s); });
   out.push("");
   out.push("## Internal links in");
   (n.linksIn.length ? n.linksIn : ["(none)"]).forEach(function (l) { out.push("- " + l); });
@@ -775,7 +775,7 @@ function briefText(input) {
     out.push("## What ranks today");
     shown.forEach(function (l) {
       var t = titleOf(l), u = linkOf(l);
-      out.push("- " + (t && u ? t + " - " + u : t || u) + (draft.hasOwnProperty("$" + l) ? " (AI draft, not checked)" : ""));
+      out.push("- " + (t && u ? t + " (" + u + ")" : t || u) + (draft.hasOwnProperty("$" + l) ? " (AI draft, not checked)" : ""));
     });
     out.push("");
   }
@@ -785,9 +785,9 @@ function briefText(input) {
   out.push(s ? (tallyText(s, "ranking") +
     (s.intent ? ". " + INTENT_LABEL[s.intent] + " intent." : s.unclear ? ". Intent unclear: the titles split evenly." : ".") +
     (fromAi ? " " + (fromAi === s.titles ? (fromAi === 1 ? "The title" : "All " + fromAi + " titles") + " came" : fromAi + " of the " + s.titles + " titles came") + " from an AI's reading of the results and " + (fromAi === 1 ? "is" : "are") + " not checked." : ""))
-    : (n.serp.length ? "Only links were pasted, no titles" : "No ranking results were pasted") + " - intent is inferred, not read. Verify before writing.");
+    : (n.serp.length ? "Only links were pasted, no titles" : "No ranking results were pasted") + ", so intent is inferred, not read. Verify before writing.");
   out.push("");
-  out.push("_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_");
+  out.push("_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_");
   return out.join("\n");
 }
 /* aaj:core:end */
@@ -798,7 +798,7 @@ function render(input) {
   const b = build(input);
   const n = normalise(input);
   const L = [];
-  L.push(`Content brief check - ${n.query || '(no query)'}`);
+  L.push(`Content brief check: ${n.query || '(no query)'}`);
   L.push(`Verdict: ${b.verdict} (${b.blockers} blocker${b.blockers === 1 ? '' : 's'}, ${b.gaps} smaller gap${b.gaps === 1 ? '' : 's'})`);
   L.push(`Answer block: ${b.aw} word${b.aw === 1 ? '' : 's'} (${b.answerInWindow ? `inside the ${ANSWER_MIN}-${ANSWER_MAX} window` : `target ${ANSWER_MIN}-${ANSWER_MAX}`})`);
   if (b.serp) {
@@ -843,7 +843,7 @@ const DEMO = {
   intent: 'commercial',
   format: 'comparison',
   answer: 'Pick the pricing model that tracks the value a customer gets: per seat when value grows with users, usage-based when it grows with volume, and flat tiers when neither scales cleanly.',
-  existing: ['/blog/saas-pricing-models - commercial'],
+  existing: ['/blog/saas-pricing-models (commercial)'],
   pages: [
     { page: 'https://example.com/blog/saas-pricing-models', clicks: 12, impressions: 410, position: 9.4 },
     { page: 'https://example.com/pricing', clicks: 3, impressions: 130, position: 18.2 },
@@ -872,7 +872,7 @@ function main() {
     catch (e) { console.error('error: Invalid JSON. Run --help for the schema.\n       ' + e.message); process.exit(1); }
   } else {
     cfg = DEMO;
-    if (!jsonOut) console.log('(no config - demo with example inputs: the results read as a guide, the plan is a comparison, the answer block is short, an existing page already serves the intent, and Search Console shows a second page of yours for the query)\n');
+    if (!jsonOut) console.log('(no config, so a demo with example inputs: the results read as a guide, the plan is a comparison, the answer block is short, an existing page already serves the intent, and Search Console shows a second page of yours for the query)\n');
   }
   try {
     if (jsonOut) console.log(JSON.stringify({ result: build(cfg), brief: briefText(cfg) }, null, 2));

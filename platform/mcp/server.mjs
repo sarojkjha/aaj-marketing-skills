@@ -47,7 +47,7 @@ const log = (...a) => process.stderr.write("[aaj-engines] " + a.join(" ") + "\n"
 function discover() {
   const found = listSkills(REPO_ROOT);
   if (!found.length) {
-    log(`no skills found under ${SKILLS_DIR} — pass --root <repo root>`);
+    log(`no skills found under ${SKILLS_DIR}: pass --root <repo root>`);
     return { skills: [], engines: new Map(), found };
   }
   const skills = [];
@@ -90,7 +90,7 @@ const build = {
   ...engineFingerprint(found),
   runtime: "local",
 };
-log(`${describeBuild(build)} — from ${REPO_ROOT}`);
+log(`${describeBuild(build)}, from ${REPO_ROOT}`);
 
 /* ------------------------------------------------------------------ *
  * Engine runner (child process)

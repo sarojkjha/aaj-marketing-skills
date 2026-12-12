@@ -13,7 +13,7 @@
  * standard), the work-back tasks and the launch-day go/no-go gates are shared:
  * the AAJ Launch Readiness Planner (aajconsult.com/tools/launch-readiness-planner)
  * embeds the block between the aaj:core markers verbatim, and the Launch Plan
- * Checklist uses the same gate. If one changes, change all three - a tool that
+ * Checklist uses the same gate. If one changes, change all three: a tool that
  * disagrees with its own method is worse than no tool.
  *
  * USAGE
@@ -59,7 +59,7 @@ process.argv = process.argv.map((a, i) =>
 
 'use strict';
 
-/* aaj:core:begin - tiering, the readiness gate and the work-back plan. The free Launch Readiness
+/* aaj:core:begin: tiering, the readiness gate and the work-back plan. The free Launch Readiness
    Planner on aajconsult.com embeds this block verbatim; the site's verify script checks it byte for byte. */
 function die(msg, hint) {
   const e = new Error(msg);
@@ -71,9 +71,9 @@ function die(msg, hint) {
 /* ───────────── shared with /tools/launch-readiness-planner ───────────── */
 
 const ITEMS = [
-  { id: "positioning-story", dim: "Positioning", text: "Positioning is locked - you can say what it is, who it is for and why it is different in one breath.", why: "A fuzzy story fragments the launch. Every asset inherits this." },
+  { id: "positioning-story", dim: "Positioning", text: "Positioning is locked: you can say what it is, who it is for and why it is different in one breath.", why: "A fuzzy story fragments the launch. Every asset inherits this." },
   { id: "positioning-hook", dim: "Positioning", text: "You have a single, sticky launch hook you are confident in.", why: "The hook does more for reach than any channel tactic." },
-  { id: "product-stable", dim: "Product", text: "The thing you are launching is stable - the core flow works without hand-holding.", why: "A launch spike onto a broken flow burns the audience you worked to earn." },
+  { id: "product-stable", dim: "Product", text: "The thing you are launching is stable: the core flow works without hand-holding.", why: "A launch spike onto a broken flow burns the audience you worked to earn." },
   { id: "product-first-run", dim: "Product", text: "The first-run experience is smooth for a brand-new user.", why: "Launch traffic is mostly first-timers. Activation happens here or not at all." },
   { id: "audience-list", dim: "Audience", text: "You have a warm list or audience to activate on day one.", why: "A launch to an audience you have not built has no one to reach. Attention must be pre-built." },
   { id: "audience-supporters", dim: "Audience", text: "You have named supporters lined up to amplify early.", why: "Early momentum compounds; a flat first hour is hard to recover." },
@@ -141,14 +141,14 @@ const REVENUE = ['new-revenue-line', 'expansion', 'retention', 'none'];
 const AUDIENCE = ['market', 'all-customers', 'segment', 'few'];
 
 const TIERS = {
-  1: { name: 'Tier 1 - full launch',
+  1: { name: 'Tier 1: full launch',
        gets: 'An external announcement with a date: the full work-back plan, sales and support enablement, press and partner outreach, and the go/no-go gates on the day.',
        priorities: ['Must', 'Should', 'Nice'] },
-  2: { name: 'Tier 2 - customer launch',
-       gets: 'Customers and the relevant segment hear about it properly - email, in-app, a post, a sales brief - without a market-wide campaign. The Must and Should tasks, and the go/no-go gates.',
+  2: { name: 'Tier 2: customer launch',
+       gets: 'Customers and the relevant segment hear about it properly (email, in-app, a post, a sales brief) without a market-wide campaign. The Must and Should tasks, and the go/no-go gates.',
        priorities: ['Must', 'Should'] },
-  3: { name: 'Tier 3 - release note',
-       gets: 'A changelog entry, an in-app note where it is used, and one adoption metric. No launch date and no readiness gate - in AAJ\'s view, holding it back for a moment wastes the team and teaches the audience to ignore announcements.',
+  3: { name: 'Tier 3: release note',
+       gets: 'A changelog entry, an in-app note where it is used, and one adoption metric. No launch date and no readiness gate: in AAJ\'s view, holding it back for a moment wastes the team and teaches the audience to ignore announcements.',
        priorities: [] },
 };
 
@@ -280,7 +280,7 @@ function run(cfg) {
     out.gates = GATES.map(([k, v]) => ({ gate: k, check: v }));
     const overdueMust = out.plan.filter((p) => p.overdue && p.priority === 'Must');
     if (out.days < 0) out.findings.push('The launch date has passed.');
-    else if (overdueMust.length) out.findings.push(`${overdueMust.length} Must task${overdueMust.length > 1 ? 's are' : ' is'} past due for this date and not marked done (set "done" for finished tasks). Either do them this week or move the date - a launch date with overdue foundations is the Building phase with a deadline attached.`);
+    else if (overdueMust.length) out.findings.push(`${overdueMust.length} Must task${overdueMust.length > 1 ? 's are' : ' is'} past due for this date and not marked done (set "done" for finished tasks). Either do them this week or move the date: a launch date with overdue foundations is the Building phase with a deadline attached.`);
     if (out.readiness && out.readiness.pct < CLOSE) out.findings.push('A date is set while readiness is in the Building phase. In AAJ\'s view, a date set before the gate is clear is the one most likely to slip.');
   }
   return out;
@@ -292,7 +292,7 @@ function run(cfg) {
 function render(r) {
   const L = [];
   L.push('');
-  L.push('AAJ - PRODUCT LAUNCH');
+  L.push('AAJ PRODUCT LAUNCH');
   L.push('-'.repeat(66));
   L.push(`  ${r.tier.name.toUpperCase()}`);
   r.tier.reasons.forEach((x) => L.push(`  ${x}`));
@@ -303,7 +303,7 @@ function render(r) {
     const x = r.readiness;
     L.push('');
     L.push('READINESS');
-    L.push(`  ${x.pct}%  (${x.total} of ${x.max})  ${x.verdict.toUpperCase()} - ${x.why}`);
+    L.push(`  ${x.pct}%  (${x.total} of ${x.max})  ${x.verdict.toUpperCase()}: ${x.why}`);
     x.byDim.forEach((d) => L.push(`    ${d.dim.padEnd(12)} ${d.got}/${d.max}`));
     if (x.gaps.length) {
       L.push('');
@@ -361,7 +361,7 @@ function main() {
     strictShapes(cfg, shapeRules());
   } else {
     cfg = DEMO;
-    console.log('(no config - demo: a major feature with a pricing change for all customers, planned as a big launch)');
+    console.log('(no config, so a demo: a major feature with a pricing change for all customers, planned as a big launch)');
   }
   try {
     console.log(render(run(cfg)));

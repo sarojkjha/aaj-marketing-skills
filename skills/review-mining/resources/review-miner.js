@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * AAJ Review Miner - engine
+ * AAJ Review Miner: engine
  * Part of the "review-mining" Agent Skill.
  *
  * AAJ's position: public reviews are the cheapest customer research a startup
@@ -57,7 +57,7 @@ process.argv = process.argv.map((a, i) =>
 
 'use strict';
 
-/* aaj:core:begin - copied verbatim into any AAJ tool that runs this engine */
+/* aaj:core:begin: copied verbatim into any AAJ tool that runs this engine */
 var MIN_REVIEWS = 10;          // fewer reviews of a product than this: too few to compare (engine rule)
 var OPP_RIVAL_SHARE = 0.20;    // a rival complaint share at or above this ... (engine rule)
 var OPP_GAP = 0.10;            // ... and yours at least this far below it is an opportunity (engine rule)
@@ -267,20 +267,20 @@ var pct = function (v) { return v == null ? '-' : Math.round(v * 100) + '%'; };
 function render(r) {
   var L = [];
   L.push('');
-  L.push('AAJ - REVIEW MINER' + (r.product ? ': ' + r.product : ''));
+  L.push('AAJ REVIEW MINER' + (r.product ? ': ' + r.product : ''));
   L.push('-'.repeat(66));
   L.push('  ' + r.reviews + ' reviews; coded by hand ' + r.coded.byHand + ', by word list ' + r.coded.byLexicon + ', uncoded ' + r.coded.uncoded + ' (coverage ' + pct(r.coded.coverage) + ')');
   L.push('  ' + r.verdict.level.toUpperCase() + ': ' + r.verdict.text);
   r.products.forEach(function (p) {
     L.push('');
-    L.push((p.isOwn ? 'YOU - ' : 'RIVAL - ') + p.product + ': ' + p.reviews + ' reviews, ' + p.praise + ' praise / ' + p.mixed + ' mixed / ' + p.complaint + ' complaint' + (p.unrated ? ' / ' + p.unrated + ' unrated' : ''));
+    L.push((p.isOwn ? 'YOU (' : 'RIVAL (') + p.product + '): ' + p.reviews + ' reviews, ' + p.praise + ' praise / ' + p.mixed + ' mixed / ' + p.complaint + ' complaint' + (p.unrated ? ' / ' + p.unrated + ' unrated' : ''));
     p.themes.slice(0, 8).forEach(function (t) {
       L.push('  ' + t.theme.padEnd(18) + t.mentions + ' of ' + p.reviews + ' (' + pct(t.share) + ', ' + pct(t.shareLow) + '-' + pct(t.shareHigh) + ')  praise ' + t.praise + ' / complaint ' + t.complaint + (t.complaintShare != null ? ' (' + pct(t.complaintShare) + ' of rated)' : ''));
       if (t.quotes[0]) L.push('      "' + t.quotes[0] + '"');
     });
   });
   if (r.opportunities.length) { L.push(''); L.push('OPPORTUNITIES (rival complained about, you not)'); r.opportunities.forEach(function (o) { L.push('  ' + o.theme + ' vs ' + o.rival + ': their complaint share ' + pct(o.rivalComplaintShare) + ', yours ' + pct(o.ownComplaintShare)); }); }
-  if (r.fixFirst) { L.push(''); L.push('FIX FIRST: ' + r.fixFirst.theme + ' - ' + r.fixFirst.complaints + ' complaints (' + pct(r.fixFirst.complaintShare) + ' of rated reviews)'); }
+  if (r.fixFirst) { L.push(''); L.push('FIX FIRST: ' + r.fixFirst.theme + ', ' + r.fixFirst.complaints + ' complaints (' + pct(r.fixFirst.complaintShare) + ' of rated reviews)'); }
   if (r.switching.length) { L.push(''); L.push('SWITCHING SENTENCES'); r.switching.slice(0, 8).forEach(function (s) { L.push('  [' + s.product + ', ' + s.tone + '] ' + s.text); }); }
   if (r.featureAsks.length) { L.push(''); L.push('FEATURE ASKS'); r.featureAsks.slice(0, 8).forEach(function (s) { L.push('  [' + s.product + (s.theme ? ', ' + s.theme : '') + '] ' + s.text); }); }
   if (r.language.praise.length) { L.push(''); L.push('WORDS YOUR HAPPY REVIEWERS USE: ' + r.language.praise.map(function (x) { return '"' + x.phrase + '" (' + x.reviews + ')'; }).join(', ')); }
@@ -335,7 +335,7 @@ function main() {
     try { cfg = JSON.parse(arg); } catch (e) { console.error('error: Invalid JSON. Run --help for the schema.\n       ' + e.message); process.exit(1); }
   } else {
     cfg = DEMO;
-    console.log('(no config - demo: 24 invented reviews of two invented scheduling apps, coded by the default word list)');
+    console.log('(no config, so a demo: 24 invented reviews of two invented scheduling apps, coded by the default word list)');
   }
   try { console.log(render(run(cfg))); }
   catch (e) {

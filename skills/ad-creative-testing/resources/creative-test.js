@@ -13,7 +13,7 @@
  *   node creative-test.js '<json-config>'    # your own
  *   node creative-test.js --help
  *
- * CONFIG (JSON) - include "plan", "read", or both
+ * CONFIG (JSON): include "plan", "read", or both
  *
  *   {
  *     "metric": "cpi" | "ctr" | "cvr",
@@ -29,7 +29,7 @@
  *     },
  *     "read": {
  *       "variants": [                          // first one is the control
- *         { "name": "Control - product shot", "change": "", "impressions": 60000,
+ *         { "name": "Control: product shot", "change": "", "impressions": 60000,
  *           "clicks": 540, "conversions": 118, "spend": 1800 }
  *       ],
  *       "plannedUnitsPerVariant": 60000        // optional: from the plan
@@ -51,7 +51,7 @@ process.argv = process.argv.map((a, i) =>
 
 'use strict';
 
-/* aaj:core:begin - copied verbatim into any AAJ tool that runs this engine */
+/* aaj:core:begin: copied verbatim into any AAJ tool that runs this engine */
 var MAX_DAYS_DEFAULT = 28;   // a test that needs longer than this rarely stays clean
 var UNEVEN_DELIVERY = 2;     // one variant got more than 2x another's units
 var MIN_EVENTS = 10;         // below this many events in any arm, nothing is readable
@@ -244,7 +244,7 @@ function render(r) {
   const L = [];
   if (r.plan) {
     const p = r.plan;
-    L.push('PLAN - ' + METRICS[p.metric].label);
+    L.push('PLAN: ' + METRICS[p.metric].label);
     L.push(`  ${p.variants} variants (${p.comparisons} comparison${p.comparisons > 1 ? 's' : ''} with the control), alpha per comparison ${p.alphaPerComparison.toFixed(4)}`);
     L.push(`  Needs ${p.perVariant.toLocaleString('en-US')} ${METRICS[p.metric].unit} per variant, ${p.total.toLocaleString('en-US')} in all: about ${p.days} days.`);
     L.push(p.feasible ? `  Fits inside ${p.maxDays} days${p.maxDaysGiven ? '' : " (AAJ's default limit)"}. Run it to the planned size before reading it.` : (p.maxDaysGiven ? `  Longer than the ${p.maxDays} days you allowed. Options:` : `  Longer than ${p.maxDays} days (AAJ's default limit; give maxDays for yours). Options:`));
@@ -253,14 +253,14 @@ function render(r) {
   }
   if (r.read) {
     const x = r.read;
-    L.push('READ - ' + x.metricLabel);
+    L.push('READ: ' + x.metricLabel);
     L.push(`  ${x.verdict.headline.toUpperCase()}: ${x.verdict.body}`);
     L.push('');
     x.variants.forEach((v, i) => {
       const ci = v.interval ? `${pct(v.interval.low, 2)} to ${pct(v.interval.high, 2)}` : '-';
       const tail = i === 0 ? 'control' : `lift ${v.lift == null ? '-' : (v.lift >= 0 ? '+' : '') + Math.round(v.lift * 100) + '%'}, p ${fmtP(v.p)}${v.significant ? ' *' : ''}`;
       const cpr = v.costPerResult != null ? `, ${v.costPerResult.toFixed(2)} per conversion` : '';
-      L.push(`  ${v.name}: ${pct(v.rate, 3)} (${ci}) on ${v.units.toLocaleString('en-US')} - ${tail}${cpr}`);
+      L.push(`  ${v.name}: ${pct(v.rate, 3)} (${ci}) on ${v.units.toLocaleString('en-US')}; ${tail}${cpr}`);
     });
     if (x.findings.length) {
       L.push('');
@@ -279,7 +279,7 @@ const DEMO = {
   read: {
     plannedUnitsPerVariant: 121173,
     variants: [
-      { name: 'Control - product screenshot', impressions: 124000, clicks: 1110, conversions: 246, spend: 3720 },
+      { name: 'Control (product screenshot)', impressions: 124000, clicks: 1110, conversions: 246, spend: 3720 },
       { name: 'Customer quote', change: 'headline is a customer quote', impressions: 123500, clicks: 1195, conversions: 345, spend: 3705 },
       { name: 'Price in the headline', change: 'price shown in the headline', impressions: 124500, clicks: 915, conversions: 269, spend: 3735 },
     ],
@@ -299,7 +299,7 @@ function main() {
     strictLimits(cfg, limitRules());
   } else {
     cfg = DEMO;
-    console.log('(no config - demo: an invented three-variant ad test, planned and then read)\n');
+    console.log('(no config, so a demo: an invented three-variant ad test, planned and then read)\n');
   }
   try { console.log(render(run(cfg))); }
   catch (e) {

@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /*
- * AAJ Structured Data for AI Search - JSON-LD checker
+ * AAJ Structured Data for AI Search: JSON-LD checker
  * Part of the "structured-data-for-ai-search" Agent Skill.
  *
  * Checks the JSON-LD on one page against the type you say the page is:
  * Google Search Central's required and recommended properties for that type
  * (where Google documents it), schema.org's definitions (where Google does not),
- * dates and structure, and - when you supply the page's visible text - whether
+ * dates and structure, and (when you supply the page's visible text) whether
  * the markup says anything the page does not show. Every finding names its source.
  *
  * USAGE
@@ -31,7 +31,7 @@
  *                                    // the page may be read a time zone ahead; the day after gets a note.
  *   }
  *
- * GENERATE - the fix step: build JSON-LD, meta tags and an llms.txt from your own facts,
+ * GENERATE: the fix step: build JSON-LD, meta tags and an llms.txt from your own facts,
  * then check what was built (against your page text, if you give it):
  *
  *   { "generate": {
@@ -133,7 +133,7 @@ process.argv = process.argv.map((a, i) =>
 
 'use strict';
 
-/* aaj:core:begin - the JSON-LD checking core. If a browser tool ever embeds
+/* aaj:core:begin: the JSON-LD checking core. If a browser tool ever embeds
    this engine, copy this block verbatim and guard it byte for byte. */
 function die(msg, hint) {
   const e = new Error(msg);
@@ -1638,7 +1638,7 @@ function generate(cfg) {
 /* ─────────────────────────── rendering ─────────────────────────── */
 
 function renderGenerate(r) {
-  const L = ['', `AAJ - STRUCTURED DATA, META TAGS AND LLMS.TXT (${r.pageType} page)`, '-'.repeat(66), `  ${r.verdict.headline.toUpperCase()} - ${r.verdict.body}`];
+  const L = ['', `AAJ STRUCTURED DATA, META TAGS AND LLMS.TXT (${r.pageType} page)`, '-'.repeat(66), `  ${r.verdict.headline.toUpperCase()}: ${r.verdict.body}`];
   L.push('', 'JSON-LD (paste into the page <head>)', r.jsonldHtml || '  (none for this page type)');
   L.push('', 'META TAGS (paste into the page <head>)', r.metaHtml);
   if (r.llmsTxt !== null) L.push('', 'LLMS.TXT (save as /llms.txt)', r.llmsTxt.trimEnd());
@@ -1659,9 +1659,9 @@ function render(r) {
   if (r.mode === 'generate') return renderGenerate(r);
   const L = [];
   L.push('');
-  L.push(`AAJ - STRUCTURED DATA CHECK${r.pageType ? ' (' + KINDS[r.pageType].page.replace(/^an? /, '') + ')' : ''}`);
+  L.push(`AAJ STRUCTURED DATA CHECK${r.pageType ? ' (' + KINDS[r.pageType].page.replace(/^an? /, '') + ')' : ''}`);
   L.push('-'.repeat(66));
-  L.push(`  ${r.verdict.headline.toUpperCase()} - ${r.verdict.body}`);
+  L.push(`  ${r.verdict.headline.toUpperCase()}: ${r.verdict.body}`);
   const some = (rows, sep) => rows.slice(0, 12).join(sep) + (rows.length > 12 ? sep + 'and ' + (rows.length - 12) + ' more' : '');
   L.push(`  Nodes found: ${some(r.found.map((f) => f.types.join('/')), ', ') || 'none'}`);
   L.push(`  Checked: ${some(r.checked.map((c) => c.type + ' at ' + c.path), '; ') || 'nothing'}   Visible text: ${r.visibleTextChecked ? 'compared' : 'not supplied'}`);
@@ -1723,7 +1723,7 @@ function main() {
   let cfg;
   if (arg === undefined || arg === '--demo') {
     cfg = DEMO;
-    console.log('(no config - demo: a fictional SaaS pricing page whose markup shows a price and rating the page does not)');
+    console.log('(no config, so a demo: a fictional SaaS pricing page whose markup shows a price and rating the page does not)');
   } else {
     // An unset shell variable arrives as an empty argument: that must never be answered with the demo.
     if (!arg.trim()) stop('The argument is empty.', 'Give a JSON config in quotes, or --demo.');

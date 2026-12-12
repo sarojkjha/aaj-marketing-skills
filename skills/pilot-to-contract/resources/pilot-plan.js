@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * AAJ Pilot-to-Contract - pilot plan engine
+ * AAJ Pilot-to-Contract: pilot plan engine
  * Part of the "pilot-to-contract" Agent Skill.
  *
  * Plans a pilot so it can turn into a contract: a dated timeline worked back
@@ -73,7 +73,7 @@ process.argv = process.argv.map((a, i) =>
 
 'use strict';
 
-/* aaj:core:begin - copied verbatim into aajconsult.com/tools/pilot-to-contract-planner.
+/* aaj:core:begin: copied verbatim into aajconsult.com/tools/pilot-to-contract-planner.
    If this block changes, re-copy it there; the site's verify script runs the same cases. */
 function die(msg, hint) {
   const e = new Error(msg);
@@ -426,9 +426,9 @@ function toCSV(r) {
 function render(r) {
   const L = [];
   L.push('');
-  L.push(`AAJ - PILOT-TO-CONTRACT PLAN${r.buyerName ? ': ' + r.buyerName : ''} (${r.buyerLabel})`);
+  L.push(`AAJ PILOT-TO-CONTRACT PLAN${r.buyerName ? ': ' + r.buyerName : ''} (${r.buyerLabel})`);
   L.push('-'.repeat(70));
-  L.push(`  ${r.verdict.headline.toUpperCase()} - ${r.verdict.body}`);
+  L.push(`  ${r.verdict.headline.toUpperCase()}: ${r.verdict.body}`);
   L.push('');
   L.push('TIMELINE');
   if (r.assumedWeeks.length) L.push(`  Assumed (AAJ defaults, not your dates): ${r.assumedWeeks.join('; ')}. Give your own to change them.`);
@@ -496,7 +496,7 @@ function main() {
     catch (e) { console.error('error: Invalid JSON. Run --help for the schema.\n       ' + e.message); process.exit(1); }
   } else {
     cfg = DEMO;
-    if (fmt === 'text') console.log('(no config - demo: a fictional district; the readout lands after its budget decision, no economic buyer, a free pilot with partial terms, four criteria with gaps)');
+    if (fmt === 'text') console.log('(no config, so a demo: a fictional district; the readout lands after its budget decision, no economic buyer, a free pilot with partial terms, four criteria with gaps)');
   }
   try {
     const r = plan(cfg);

@@ -13,7 +13,7 @@
         "",
         "(demo: nothing passing. Add flags for what you do have, or --all)",
         "",
-        "AAJ · AGENT READINESS",
+        "AAJ AGENT READINESS",
         "──────────────────────────────────────────────────────────────────",
         "  Score  ░░░░░░░░░░  0/100",
         "  BLOCKED: Content doesn't render without JavaScript. Fix that before anything else: the rest of the score is theoretical until an agent can read the page.",
@@ -217,7 +217,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ · AGENT READINESS",
+        "AAJ AGENT READINESS",
         "──────────────────────────────────────────────────────────────────",
         "  Score  █████░░░░░  54/100",
         "  WEAK: An agent can read the site but can't reliably evaluate or transact.",

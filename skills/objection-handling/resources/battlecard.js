@@ -47,7 +47,7 @@ process.argv = process.argv.map((a, i) =>
 
 'use strict';
 
-/* aaj:core:begin - copied verbatim into aajconsult.com/tools/battlecard-builder.
+/* aaj:core:begin: copied verbatim into aajconsult.com/tools/battlecard-builder.
    If this block changes, re-copy it there; the site's verify script runs the same cases. */
 function die(msg, hint) {
   const e = new Error(msg);
@@ -112,7 +112,7 @@ function build(cfg) {
   // ---- where we win: every point needs proof
   if (!win.length) add('fix', 'no-win', `Nothing listed where ${str(cfg.you)} wins. A rep with no reason to choose you will compete on price.`);
   win.forEach((w) => {
-    if (!has(w.proof)) add('fix', 'win-no-proof', `"${w.point}" has no proof. Without a customer result, a demo moment or a checkable fact, it is an opinion - and the buyer has heard the rival's opinion too.`);
+    if (!has(w.proof)) add('fix', 'win-no-proof', `"${w.point}" has no proof. Without a customer result, a demo moment or a checkable fact, it is an opinion, and the buyer has heard the rival's opinion too.`);
   });
 
   // ---- where they win: honesty is the credibility of the whole card
@@ -123,12 +123,12 @@ function build(cfg) {
 
   // ---- facts about the competitor: sourced and dated
   facts.forEach((f) => {
-    if (!has(f.source)) add('fix', 'fact-unsourced', `"${f.claim}" has no source. An unsourced claim about a competitor is the one a buyer is most likely to check - and repeat back to them.`);
+    if (!has(f.source)) add('fix', 'fact-unsourced', `"${f.claim}" has no source. An unsourced claim about a competitor is the one a buyer is most likely to check, and repeat back to them.`);
     const d = parseDate(f.checked);
     if (!d) add('improve', 'fact-undated', `"${f.claim}" has no date it was last checked. Competitors change pricing and features; the rep needs to know how old this is.`);
     else {
       const age = Math.round((now - d) / 86400000);
-      if (age > STALE_DAYS) add('fix', 'fact-stale', `"${f.claim}" was last checked ${age} days ago. Re-check it before a rep uses it - this engine flags anything older than ${STALE_DAYS} days.`);
+      if (age > STALE_DAYS) add('fix', 'fact-stale', `"${f.claim}" was last checked ${age} days ago. Re-check it before a rep uses it: this engine flags anything older than ${STALE_DAYS} days.`);
     }
   });
 
@@ -140,10 +140,10 @@ function build(cfg) {
     ['acknowledge', 'reframe', 'prove'].forEach((k) => {
       if (has(o[k]) && o[k].length < MIN_ANSWER_CHARS) add('improve', 'objection-thin', `The ${k} step for "${o.objection}" is very short. A slogan is not an answer a rep can say out loud.`);
     });
-    if (!TYPES.includes(o.type)) add('improve', 'objection-untyped', `"${o.objection}" is not classified. Say whether it is a real blocker, a misunderstanding or a smokescreen - each needs a different response.`);
+    if (!TYPES.includes(o.type)) add('improve', 'objection-untyped', `"${o.objection}" is not classified. Say whether it is a real blocker, a misunderstanding or a smokescreen: each needs a different response.`);
   });
   if (objections.some((o) => o.type === 'blocker') && !disqualifiers.length) {
-    add('improve', 'blocker-no-walk', 'There is a real blocker but no disqualifier. Some blockers mean the deal is the wrong fit - say when to walk rather than overcome.');
+    add('improve', 'blocker-no-walk', 'There is a real blocker but no disqualifier. Some blockers mean the deal is the wrong fit: say when to walk rather than overcome.');
   }
 
   // ---- questions and disqualifiers
@@ -172,7 +172,7 @@ function build(cfg) {
     if (!Number.isInteger(won) || !Number.isInteger(lost) || won < 0 || lost < 0) die('"record.won" and "record.lost" must be whole numbers of decided deals.');
     const n = won + lost;
     record = { won, lost, n, interval: wilson(won, n, 1.645) };
-    if (n === 0) add('improve', 'no-deals', `No decided deals against ${str(cfg.competitor)} yet. Until there are, this card is a hypothesis - mark it as one.`);
+    if (n === 0) add('improve', 'no-deals', `No decided deals against ${str(cfg.competitor)} yet. Until there are, this card is a hypothesis: mark it as one.`);
   } else {
     add('improve', 'no-record', `No deal record against ${str(cfg.competitor)}. Add won and lost counts from your CRM, so the card rests on outcomes rather than impressions.`);
   }
@@ -198,9 +198,9 @@ function pct(v) { return Math.round(v * 100) + '%'; }
 function render(r) {
   const L = [];
   L.push('');
-  L.push(`AAJ - BATTLECARD: ${r.you} vs ${r.competitor}`);
+  L.push(`AAJ BATTLECARD: ${r.you} vs ${r.competitor}`);
   L.push('-'.repeat(66));
-  L.push(`  ${r.verdict.headline.toUpperCase()} - ${r.verdict.body}`);
+  L.push(`  ${r.verdict.headline.toUpperCase()}: ${r.verdict.body}`);
   if (r.record && r.record.n > 0) {
     const i = r.record.interval;
     L.push(`  Record: won ${r.record.won} of ${r.record.n} decided deals (${pct(i.rate)}; plausibly ${pct(i.low)} to ${pct(i.high)})`);
@@ -260,7 +260,7 @@ function main() {
     catch (e) { console.error('error: Invalid JSON. Run --help for the schema.\n       ' + e.message); process.exit(1); }
   } else {
     cfg = DEMO;
-    console.log('(no config - demo: two invented products; one stale fact, one unanswered blocker, no disqualifiers)');
+    console.log('(no config, so a demo: two invented products; one stale fact, one unanswered blocker, no disqualifiers)');
   }
   try {
     console.log(render(build(cfg)));

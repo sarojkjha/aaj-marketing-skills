@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * AAJ Lead Handoff & SLA Checker - engine
+ * AAJ Lead Handoff & SLA Checker: engine
  * Part of the "lead-handoff-sla" Agent Skill.
  *
  * Checks whether the marketing-to-sales handoff is doing what the SLA says:
@@ -86,7 +86,7 @@ process.argv = process.argv.map((a, i) =>
 
 'use strict';
 
-/* aaj:core:begin - copied verbatim into aajconsult.com/tools/lead-handoff-sla-checker.
+/* aaj:core:begin: copied verbatim into aajconsult.com/tools/lead-handoff-sla-checker.
    If this block changes, re-copy it there; the site's verify script checks it byte for byte. */
 function die(msg, hint) {
   const e = new Error(msg);
@@ -499,7 +499,7 @@ function analyze(cfg) {
 
 function rateLine(r, label) {
   if (!r.den) return `${label}: no data`;
-  return `${label}: ${pct(r.rate)} (${r.num} of ${r.den}; 90% range ${pct(r.low)} to ${pct(r.high)})${r.directional ? ' - directional, n < ' + MIN_N : ''}`;
+  return `${label}: ${pct(r.rate)} (${r.num} of ${r.den}; 90% range ${pct(r.low)} to ${pct(r.high)})${r.directional ? '; directional, n < ' + MIN_N : ''}`;
 }
 
 // cfg is the input as given: a compliance target the user did not set is labelled as the AAJ sheet's, not theirs.
@@ -509,9 +509,9 @@ function render(r, cfg = {}) {
   const sla = (cfg && cfg.sla) || {};
   const targetSet = sla.complianceTarget !== undefined && sla.complianceTarget !== null && sla.complianceTarget !== '';
   L.push('');
-  L.push('AAJ - LEAD HANDOFF & SLA CHECK');
+  L.push('AAJ LEAD HANDOFF & SLA CHECK');
   L.push('-'.repeat(66));
-  L.push(`  ${r.verdict.headline.toUpperCase()} - ${r.verdict.body}`);
+  L.push(`  ${r.verdict.headline.toUpperCase()}: ${r.verdict.body}`);
   L.push(`  ${r.counts.leads} leads, ${r.counts.mqls} MQLs, ${r.counts.due} due for a first touch (as of ${r.asOf || '-'})`);
   if (!targetSet) L.push(`  The ${pct(R.complianceTarget)} compliance goal is the AAJ sheet's starting value, not one you set (sla.complianceTarget).`);
   L.push('');
@@ -519,7 +519,7 @@ function render(r, cfg = {}) {
   L.push('  ' + rateLine(R.compliance, `Touched within target (goal ${pct(R.complianceTarget)})`));
   L.push(`  Median time to first touch: ${fmtH(R.medianHours)} across ${plural(R.touched, 'touched MQL')}`);
   if (R.slowest) L.push(`  Slowest touched: ${R.slowest.id} at ${fmtH(R.slowest.hours)} (1 lead)`);
-  L.push(`  Never touched, past target: ${R.neverTouched.length}${R.neverTouched.length ? ' - ' + idList(R.neverTouched) : ''}`);
+  L.push(`  Never touched, past target: ${R.neverTouched.length}${R.neverTouched.length ? ' (' + idList(R.neverTouched) + ')' : ''}`);
   if (R.notYetDue) L.push(`  Not yet due: ${R.notYetDue}`);
   if (R.businessHours && R.offHoursLate !== null) L.push(`  Late or untouched leads that became MQLs outside ${r.rules.workHours}: ${R.offHoursLate}`);
   L.push('');
@@ -528,7 +528,7 @@ function render(r, cfg = {}) {
   L.push(`  accepted ${A.accepted} | converted ${A.converted} | rejected ${A.rejected} | open ${A.open}`);
   if (A.windowHours !== null) {
     L.push('  ' + (A.decidedWithin ? rateLine(A.decidedWithin, `Decided within ${fmtH(A.windowHours)}`) : `Decided within ${fmtH(A.windowHours)}: no decision times`));
-    L.push(`  Open past the window: ${A.limbo.length}${A.limbo.length ? ' - ' + idList(A.limbo) : ''}`);
+    L.push(`  Open past the window: ${A.limbo.length}${A.limbo.length ? ' (' + idList(A.limbo) + ')' : ''}`);
   }
   if (A.reasons.length) L.push('  Rejection reasons: ' + A.reasons.map((x) => `${x.reason} (${x.count})`).join(', '));
   L.push('  ' + rateLine(r.conversion, 'Accepted MQLs that converted'));
@@ -541,7 +541,7 @@ function render(r, cfg = {}) {
     L.push('');
     L.push(`VOLUME (${V.start} to ${V.end}, ${fmt1(V.weeks)} weeks)`);
     if (V.tooShort) L.push(`  ${plural(V.mqls, 'MQL')} in less than a week of data: too short to check the weekly promise.`);
-    else L.push(`  ${V.mqls} MQLs = ${fmt1(V.perWeek)} a week${V.promised !== null ? ` against ${fmt1(V.promised)} promised - ${V.met ? 'met on average' : 'missed'}${V.fullWeeks ? `; ${V.fullWeeksBelow} of ${V.fullWeeks} full weeks fell short` : ''}` : ' (no promise given)'}`);
+    else L.push(`  ${V.mqls} MQLs = ${fmt1(V.perWeek)} a week${V.promised !== null ? ` against ${fmt1(V.promised)} promised: ${V.met ? 'met on average' : 'missed'}${V.fullWeeks ? `; ${V.fullWeeksBelow} of ${V.fullWeeks} full weeks fell short` : ''}` : ' (no promise given)'}`);
     L.push('  ' + V.buckets.map((b) => `${b.start}: ${b.count}${b.partial ? '*' : ''}`).join('  ') + (V.buckets.some((b) => b.partial) ? '   (* part week)' : ''));
   }
   L.push('');
@@ -657,7 +657,7 @@ function main() {
     strictLimits(cfg, limitRules());
   } else {
     cfg = DEMO;
-    if (!asJson) console.log('(demo: Example Co., fictional - 54 leads over four weeks; SLA settings are example inputs, not benchmarks)');
+    if (!asJson) console.log('(demo: Example Co., fictional, with 54 leads over four weeks; SLA settings are example inputs, not benchmarks)');
   }
   try {
     const r = analyze(cfg);

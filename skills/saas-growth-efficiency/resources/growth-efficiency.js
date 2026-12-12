@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /*
- * AAJ SaaS Growth Efficiency - engine
+ * AAJ SaaS Growth Efficiency: engine
  * Part of the "saas-growth-efficiency" Agent Skill.
  *
- * The efficiency numbers investors and boards ask about - magic number, burn
- * multiple, quick ratio, Rule of 40 and CAC payback - from figures a founder
+ * The efficiency numbers investors and boards ask about: magic number, burn
+ * multiple, quick ratio, Rule of 40 and CAC payback: from figures a founder
  * already has, each read against what its own source wrote, with the source
  * linked, and what it would take to reach each source's line. With the ARR a
  * quarter started on, it adds net and gross revenue retention for the quarter.
@@ -47,7 +47,7 @@
  *     "currency": "$"              // optional
  *   }
  *
- *   Net new ARR is the figure entered; else new + expansion - churned - contraction
+ *   Net new ARR is the figure entered; else new + expansion (churned) contraction
  *   when new and churned are given; else this quarter's revenue change x 4.
  *
  *   The Rule of 40 from amounts, each in place of its rate (give a rate or its amounts, not both):
@@ -76,7 +76,7 @@
  *   Burn multiple  netBurn / netNewArr
  *   Quick ratio    (newArr + expansionArr) / (churnedArr + contractionArr)
  *   Rule of 40     growthYoY + profitMargin, in percentage points. From amounts: growth is
- *                  arr / arrYearAgo - 1, and the operating margin is
+ *                  arr / arrYearAgo: 1, and the operating margin is
  *                  (grossProfitLtm - operatingExpensesLtm) / revenueLtm.
  *   CAC payback    smPrior x 12 / (netNewArr x grossMargin), in months. Bessemer
  *                  defines payback only in words (months to repay S&M spend on a
@@ -120,7 +120,7 @@ process.argv = process.argv.map((a, i) =>
 
 'use strict';
 
-/* aaj:core:begin - copied verbatim into any AAJ tool that runs this engine */
+/* aaj:core:begin: copied verbatim into any AAJ tool that runs this engine */
 // Every reading below comes from the source named beside it. AAJ adds no thresholds of its own;
 // the CAC payback formula and the fix-first order are AAJ's and are labelled so.
 var SOURCES = {
@@ -961,7 +961,7 @@ function main() {
     let cfg;
     if (rest.length === 0 || rest.includes('--demo')) {
       cfg = DEMO;
-      console.log('(' + (rest.length ? 'demo' : 'no config - demo') + ': Example Co., a fictional company, with invented numbers)\n');
+      console.log('(' + (rest.length ? 'demo' : 'no config, so a demo') + ': Example Co., a fictional company, with invented numbers)\n');
     } else {
       try { cfg = JSON.parse(rest[0]); }
       catch (e) { console.error('error: Invalid JSON. Run --help for the schema.'); process.exit(1); }

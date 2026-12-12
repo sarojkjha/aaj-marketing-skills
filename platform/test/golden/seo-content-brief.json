@@ -10,9 +10,9 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "(no config - demo with example inputs: the results read as a guide, the plan is a comparison, the answer block is short, an existing page already serves the intent, and Search Console shows a second page of yours for the query)",
+        "(no config, so a demo with example inputs: the results read as a guide, the plan is a comparison, the answer block is short, an existing page already serves the intent, and Search Console shows a second page of yours for the query)",
         "",
-        "Content brief check - how to choose a pricing model for b2b saas",
+        "Content brief check: how to choose a pricing model for b2b saas",
         "Verdict: Not ready for a writer (1 blocker, 5 smaller gaps)",
         "Answer block: 31 words (target 40-60)",
         "What ranks today: 6 titles read as: Guide or explainer x3, Listicle or roundup x1, Comparison or versus x1, Definition x1. That points to Informational intent.",
@@ -24,7 +24,7 @@
         "  -  The results disagree with your format. What ranks looks like “Guide or explainer”; you are planning “Comparison or versus”. Arguing with the results rarely works: do it deliberately or not at all.",
         "  -  The results disagree with your intent. The ranking pages read as informational; you have chosen commercial investigation.",
         "  -  Answer block is 31 words. Under 40 words usually means the answer is not actually answered.",
-        "  !  Blocker: An existing page already serves this intent. /blog/saas-pricing-models - commercial. Usually the answer is to improve that page rather than publish a second one.",
+        "  !  Blocker: An existing page already serves this intent. /blog/saas-pricing-models (commercial). Usually the answer is to improve that page rather than publish a second one.",
         "  -  A page of yours already appears for this query. https://example.com/pricing (130 of 540 impressions, position 18.2). Say in the notes whether this page replaces it, merges with it or links to it.",
         "  -  1 of 3 headings is not a question. Question-shaped H2s answered in the first two sentences are what make a page extractable.",
         "",
@@ -60,7 +60,7 @@
         "- /tools/pricing-arpu-modeler",
         "",
         "## Existing pages on this topic",
-        "- /blog/saas-pricing-models - commercial",
+        "- /blog/saas-pricing-models (commercial)",
         "",
         "## Your pages Google already shows for this query",
         "Search Console, filtered to “how to choose a pricing model for b2b saas”: 2 pages, 540 impressions, 15 clicks.",
@@ -81,7 +81,7 @@
         "## Intent evidence",
         "6 ranking titles read as: Guide or explainer x3, Listicle or roundup x1, Comparison or versus x1, Definition x1. Informational intent.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -93,7 +93,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - ltv cac ratio",
+        "Content brief check: ltv cac ratio",
         "Verdict: Ready, with gaps (0 blockers, 3 smaller gaps)",
         "Answer block: 50 words (inside the 40-60 window)",
         "What ranks today: 3 titles read as: Definition x1, Tool or calculator x1. Intent unclear: the titles split evenly.",
@@ -146,7 +146,7 @@
         "## Intent evidence",
         "3 ranking titles read as: Definition x1, Tool or calculator x1. Intent unclear: the titles split evenly.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -158,7 +158,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - ltv cac ratio",
+        "Content brief check: ltv cac ratio",
         "Verdict: Ready, with gaps (0 blockers, 3 smaller gaps)",
         "Answer block: 50 words (inside the 40-60 window)",
         "What ranks today: 4 titles read as: Definition x1, Listicle or roundup x1, Tool or calculator x1, Comparison or versus x1. That points to Commercial investigation intent.",
@@ -212,7 +212,7 @@
         "## Intent evidence",
         "4 ranking titles read as: Definition x1, Listicle or roundup x1, Tool or calculator x1, Comparison or versus x1. Commercial investigation intent.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -224,7 +224,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - ltv cac ratio",
+        "Content brief check: ltv cac ratio",
         "Verdict: Ready, with gaps (0 blockers, 3 smaller gaps)",
         "Answer block: 50 words (inside the 40-60 window)",
         "What ranks today: 2 titles read as: Definition x1, Listicle or roundup x1. Intent unclear: the titles split evenly.",
@@ -276,7 +276,7 @@
         "## Intent evidence",
         "2 ranking titles read as: Definition x1, Listicle or roundup x1. Intent unclear: the titles split evenly.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -288,7 +288,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - what is a content brief",
+        "Content brief check: what is a content brief",
         "Verdict: Ready for a writer (0 blockers, 0 smaller gaps)",
         "Answer block: 52 words (inside the 40-60 window)",
         "What ranks today: 3 titles read as: Definition x2, Guide or explainer x1. That points to Informational intent.",
@@ -338,7 +338,7 @@
         "## Intent evidence",
         "3 ranking titles read as: Definition x2, Guide or explainer x1. Informational intent.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -350,7 +350,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - (no query)",
+        "Content brief check: (no query)",
         "Verdict: Not ready for a writer (6 blockers, 6 smaller gaps)",
         "Answer block: 0 words (target 40-60)",
         "Intent is inferred: nothing was pasted from the results page, so the intent is a guess rather than a reading.",
@@ -389,7 +389,7 @@
         "- (none listed)",
         "",
         "## Sources the writer must cite",
-        "- (none named - do not let the writer invent one)",
+        "- (none named; do not let the writer invent one)",
         "",
         "## Internal links in",
         "- (none)",
@@ -401,9 +401,9 @@
         "(not set)",
         "",
         "## Intent evidence",
-        "No ranking results were pasted - intent is inferred, not read. Verify before writing.",
+        "No ranking results were pasted, so intent is inferred, not read. Verify before writing.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -415,7 +415,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - what is a content brief",
+        "Content brief check: what is a content brief",
         "Verdict: Ready for a writer (0 blockers, 0 smaller gaps)",
         "Answer block: 52 words (inside the 40-60 window)",
         "What ranks today: 3 titles read as: Definition x2, Guide or explainer x1. That points to Informational intent.",
@@ -458,15 +458,15 @@
         "Cited in AI answers for the query within 90 days",
         "",
         "## What ranks today",
-        "- What Is a Content Brief? - https://example.com/best-tools-guide",
-        "- Content brief definition - https://example.org/calculator",
-        "- How to write a content brief: a guide - https://example.net/vs/template",
+        "- What Is a Content Brief? (https://example.com/best-tools-guide)",
+        "- Content brief definition (https://example.org/calculator)",
+        "- How to write a content brief: a guide (https://example.net/vs/template)",
         "- https://example.com/a-link-on-its-own",
         "",
         "## Intent evidence",
         "3 ranking titles read as: Definition x2, Guide or explainer x1. Informational intent.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -478,7 +478,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - what is a content brief",
+        "Content brief check: what is a content brief",
         "Verdict: Ready for a writer (0 blockers, 0 smaller gaps)",
         "Answer block: 52 words (inside the 40-60 window)",
         "What ranks today: 4 titles read as: Guide or explainer x2, Listicle or roundup x1. That points to Informational intent.",
@@ -529,7 +529,7 @@
         "## Intent evidence",
         "4 ranking titles read as: Guide or explainer x2, Listicle or roundup x1. Informational intent.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -541,7 +541,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - what is a content brief",
+        "Content brief check: what is a content brief",
         "Verdict: Not ready for a writer (1 blocker, 0 smaller gaps)",
         "Answer block: 52 words (inside the 40-60 window)",
         "Intent is inferred: only links were pasted, with no titles to read, so the intent is a guess rather than a reading.",
@@ -588,9 +588,9 @@
         "- www.example.org/two",
         "",
         "## Intent evidence",
-        "Only links were pasted, no titles - intent is inferred, not read. Verify before writing.",
+        "Only links were pasted, no titles, so intent is inferred, not read. Verify before writing.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -602,7 +602,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - what is a content brief",
+        "Content brief check: what is a content brief",
         "Verdict: Not ready for a writer (1 blocker, 0 smaller gaps)",
         "Answer block: 52 words (inside the 40-60 window)",
         "What ranks today: 3 titles read as: Definition x2, Guide or explainer x1. That points to Informational intent.",
@@ -658,7 +658,7 @@
         "## Intent evidence",
         "3 ranking titles read as: Definition x2, Guide or explainer x1. Informational intent.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -670,7 +670,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - what is a content brief",
+        "Content brief check: what is a content brief",
         "Verdict: Ready for a writer (0 blockers, 0 smaller gaps)",
         "Answer block: 52 words (inside the 40-60 window)",
         "What ranks today: 3 titles read as: Definition x2, Guide or explainer x1. That points to Informational intent.",
@@ -727,7 +727,7 @@
         "## Intent evidence",
         "3 ranking titles read as: Definition x2, Guide or explainer x1. Informational intent.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -739,7 +739,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - what is a content brief",
+        "Content brief check: what is a content brief",
         "Verdict: Not ready for a writer (1 blocker, 0 smaller gaps)",
         "Answer block: 52 words (inside the 40-60 window)",
         "What ranks today: 3 titles read as: Definition x2, Guide or explainer x1. That points to Informational intent.",
@@ -798,7 +798,7 @@
         "## Intent evidence",
         "3 ranking titles read as: Definition x2, Guide or explainer x1. Informational intent.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -810,7 +810,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - what is a content brief",
+        "Content brief check: what is a content brief",
         "Verdict: Ready, with gaps (0 blockers, 1 smaller gap)",
         "Answer block: 52 words (inside the 40-60 window)",
         "What ranks today: 3 titles read as: Definition x2, Guide or explainer x1. That points to Informational intent.",
@@ -866,7 +866,7 @@
         "## Intent evidence",
         "3 ranking titles read as: Definition x2, Guide or explainer x1. Informational intent.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -878,7 +878,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - what is a content brief",
+        "Content brief check: what is a content brief",
         "Verdict: Not ready for a writer (1 blocker, 0 smaller gaps)",
         "Answer block: 52 words (inside the 40-60 window)",
         "What ranks today: 3 titles read as: Definition x2, Guide or explainer x1. That points to Informational intent.",
@@ -934,7 +934,7 @@
         "## Intent evidence",
         "3 ranking titles read as: Definition x2, Guide or explainer x1. Informational intent.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -946,7 +946,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - what is a content brief",
+        "Content brief check: what is a content brief",
         "Verdict: Ready, with gaps (0 blockers, 1 smaller gap)",
         "Answer block: 52 words (inside the 40-60 window)",
         "What ranks today: 3 titles read as: Definition x2, Guide or explainer x1. That points to Informational intent.",
@@ -1004,7 +1004,7 @@
         "## Intent evidence",
         "3 ranking titles read as: Definition x2, Guide or explainer x1. Informational intent.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -1016,7 +1016,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - what is a content brief",
+        "Content brief check: what is a content brief",
         "Verdict: Ready, with gaps (0 blockers, 1 smaller gap)",
         "Answer block: 52 words (inside the 40-60 window)",
         "What ranks today: 3 titles read as: Definition x2, Guide or explainer x1. That points to Informational intent.",
@@ -1074,7 +1074,7 @@
         "## Intent evidence",
         "3 ranking titles read as: Definition x2, Guide or explainer x1. Informational intent.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -1086,7 +1086,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - what is a content brief",
+        "Content brief check: what is a content brief",
         "Verdict: Not ready for a writer (1 blocker, 0 smaller gaps)",
         "Answer block: 52 words (inside the 40-60 window)",
         "What ranks today: 3 titles read as: Definition x2, Guide or explainer x1. That points to Informational intent.",
@@ -1142,7 +1142,7 @@
         "## Intent evidence",
         "3 ranking titles read as: Definition x2, Guide or explainer x1. Informational intent.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -1154,7 +1154,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - what is a content brief",
+        "Content brief check: what is a content brief",
         "Verdict: Ready for a writer (0 blockers, 0 smaller gaps)",
         "Answer block: 52 words (inside the 40-60 window)",
         "What ranks today: 3 titles read as: Definition x2, Guide or explainer x1. That points to Informational intent.",
@@ -1208,7 +1208,7 @@
         "## Intent evidence",
         "3 ranking titles read as: Definition x2, Guide or explainer x1. Informational intent.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -1220,7 +1220,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - what is a content brief",
+        "Content brief check: what is a content brief",
         "Verdict: Ready, with gaps (0 blockers, 1 smaller gap)",
         "Answer block: 52 words (inside the 40-60 window)",
         "What ranks today: 3 titles read as: Definition x2, Guide or explainer x1. That points to Informational intent.",
@@ -1274,7 +1274,7 @@
         "## Intent evidence",
         "3 ranking titles read as: Definition x2, Guide or explainer x1. Informational intent.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -1286,7 +1286,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - what is a content brief",
+        "Content brief check: what is a content brief",
         "Verdict: Ready, with gaps (0 blockers, 1 smaller gap)",
         "Answer block: 52 words (inside the 40-60 window)",
         "What ranks today: 3 titles read as: Definition x2, Guide or explainer x1. That points to Informational intent.",
@@ -1342,7 +1342,7 @@
         "## Intent evidence",
         "3 ranking titles read as: Definition x2, Guide or explainer x1. Informational intent.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -1354,7 +1354,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - what is a content brief",
+        "Content brief check: what is a content brief",
         "Verdict: Ready, with gaps (0 blockers, 1 smaller gap)",
         "Answer block: 52 words (inside the 40-60 window)",
         "What ranks today: 3 titles read as: Definition x2, Guide or explainer x1. That points to Informational intent.",
@@ -1410,7 +1410,7 @@
         "## Intent evidence",
         "3 ranking titles read as: Definition x2, Guide or explainer x1. Informational intent.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -1422,7 +1422,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - what is a content brief",
+        "Content brief check: what is a content brief",
         "Verdict: Ready, with gaps (0 blockers, 1 smaller gap)",
         "Answer block: 52 words (inside the 40-60 window)",
         "What ranks today: 3 titles read as: Definition x2, Guide or explainer x1. That points to Informational intent.",
@@ -1498,7 +1498,7 @@
         "## Intent evidence",
         "3 ranking titles read as: Definition x2, Guide or explainer x1. Informational intent.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -1632,7 +1632,7 @@
         "    },",
         "    \"pageText\": null",
         "  },",
-        "  \"brief\": \"# Content brief: what is a content brief\\n\\n**Intent:** Informational\\n**Format:** Definition or \\\"what is\\\"\\n**Reader:** Content leads at seed-stage startups who brief freelance writers\\n**Next action:** Open the Content Brief Builder\\n**Schema:** Article\\n\\n## Answer block (40-60 words, near the top)\\nA content brief tells a writer what job a page does before any of it is written: the search intent it serves, the one question it answers in 40 to 60 words near the top, the topics it must cover to read as complete, and the named sources that back its claims.\\n\\n## Must cover\\n- search intent\\n- answer block\\n- named sources\\n\\n## Headings\\n- What is a content brief?\\n- What goes in a content brief?\\n\\n## Sources the writer must cite\\n- Example Co. editorial handbook, 2026 edition (fictional) - https://example.com/handbook\\n\\n## Internal links in\\n- /blog/what-is-geo-ai-citations\\n\\n## Existing pages on this topic\\n- /tools/seo-geo-readiness-scorer - transactional\\n\\n## Your pages Google already shows for this query\\nSearch Console, filtered to “what is a content brief”: 2 pages, 500 impressions, 10 clicks.\\n- https://example.com/blog/content-briefs: 80% of impressions (400), 10 clicks, position 6.2, on page one\\n- https://example.com/pricing: 20% of impressions (100), 0 clicks, position 22.5\\n\\n## Success criteria\\nCited in AI answers for the query within 90 days\\n\\n## What ranks today\\n- What Is a Content Brief?\\n- Content brief definition and examples\\n- How to write a content brief: a guide\\n\\n## Intent evidence\\n3 ranking titles read as: Definition x2, Guide or explainer x1. Informational intent.\\n\\n_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_\"",
+        "  \"brief\": \"# Content brief: what is a content brief\\n\\n**Intent:** Informational\\n**Format:** Definition or \\\"what is\\\"\\n**Reader:** Content leads at seed-stage startups who brief freelance writers\\n**Next action:** Open the Content Brief Builder\\n**Schema:** Article\\n\\n## Answer block (40-60 words, near the top)\\nA content brief tells a writer what job a page does before any of it is written: the search intent it serves, the one question it answers in 40 to 60 words near the top, the topics it must cover to read as complete, and the named sources that back its claims.\\n\\n## Must cover\\n- search intent\\n- answer block\\n- named sources\\n\\n## Headings\\n- What is a content brief?\\n- What goes in a content brief?\\n\\n## Sources the writer must cite\\n- Example Co. editorial handbook, 2026 edition (fictional) - https://example.com/handbook\\n\\n## Internal links in\\n- /blog/what-is-geo-ai-citations\\n\\n## Existing pages on this topic\\n- /tools/seo-geo-readiness-scorer - transactional\\n\\n## Your pages Google already shows for this query\\nSearch Console, filtered to “what is a content brief”: 2 pages, 500 impressions, 10 clicks.\\n- https://example.com/blog/content-briefs: 80% of impressions (400), 10 clicks, position 6.2, on page one\\n- https://example.com/pricing: 20% of impressions (100), 0 clicks, position 22.5\\n\\n## Success criteria\\nCited in AI answers for the query within 90 days\\n\\n## What ranks today\\n- What Is a Content Brief?\\n- Content brief definition and examples\\n- How to write a content brief: a guide\\n\\n## Intent evidence\\n3 ranking titles read as: Definition x2, Guide or explainer x1. Informational intent.\\n\\n_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_\"",
         "}"
       ],
       "stderr": []
@@ -1645,7 +1645,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - what is a content brief",
+        "Content brief check: what is a content brief",
         "Verdict: Ready, with gaps (0 blockers, 1 smaller gap)",
         "Answer block: 52 words (inside the 40-60 window)",
         "What ranks today: 4 titles read as: Definition x2, Guide or explainer x1. That points to Informational intent.",
@@ -1694,12 +1694,12 @@
         "- What Is a Content Brief?",
         "- Content brief definition and examples",
         "- How to write a content brief: a guide",
-        "- Content Brief Templates for Teams - https://example.org/templates (AI draft, not checked)",
+        "- Content Brief Templates for Teams (https://example.org/templates) (AI draft, not checked)",
         "",
         "## Intent evidence",
         "4 ranking titles read as: Definition x2, Guide or explainer x1. Informational intent. 1 of the 4 titles came from an AI's reading of the results and is not checked.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -1711,7 +1711,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - what is a content brief",
+        "Content brief check: what is a content brief",
         "Verdict: Not ready for a writer (1 blocker, 1 smaller gap)",
         "Answer block: 52 words (inside the 40-60 window)",
         "What ranks today: 3 titles read as: Definition x2, Guide or explainer x1. That points to Informational intent.",
@@ -1765,7 +1765,7 @@
         "## Intent evidence",
         "3 ranking titles read as: Definition x2, Guide or explainer x1. Informational intent.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -1777,7 +1777,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - what is a content brief",
+        "Content brief check: what is a content brief",
         "Verdict: Ready for a writer (0 blockers, 0 smaller gaps)",
         "Answer block: 52 words (inside the 40-60 window)",
         "What ranks today: 3 titles read as: Definition x2, Guide or explainer x1. That points to Informational intent.",
@@ -1830,7 +1830,7 @@
         "## Intent evidence",
         "3 ranking titles read as: Definition x2, Guide or explainer x1. Informational intent.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -1842,7 +1842,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - what is a content brief",
+        "Content brief check: what is a content brief",
         "Verdict: Ready for a writer (0 blockers, 0 smaller gaps)",
         "Answer block: 52 words (inside the 40-60 window)",
         "What ranks today: 3 titles read as: Definition x2, Guide or explainer x1. That points to Informational intent.",
@@ -1895,7 +1895,7 @@
         "## Intent evidence",
         "3 ranking titles read as: Definition x2, Guide or explainer x1. Informational intent.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -1907,7 +1907,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - what is a content brief",
+        "Content brief check: what is a content brief",
         "Verdict: Ready, with gaps (0 blockers, 1 smaller gap)",
         "Answer block: 52 words (inside the 40-60 window)",
         "What ranks today: 3 titles read as: Definition x2, Guide or explainer x1. That points to Informational intent.",
@@ -1961,7 +1961,7 @@
         "## Intent evidence",
         "3 ranking titles read as: Definition x2, Guide or explainer x1. Informational intent.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -1973,7 +1973,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - what is a content brief",
+        "Content brief check: what is a content brief",
         "Verdict: Ready for a writer (0 blockers, 0 smaller gaps)",
         "Answer block: 52 words (inside the 40-60 window)",
         "What ranks today: 3 titles read as: Definition x2, Guide or explainer x1. That points to Informational intent.",
@@ -2025,7 +2025,7 @@
         "## Intent evidence",
         "3 ranking titles read as: Definition x2, Guide or explainer x1. Informational intent.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -2037,7 +2037,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - what is a content brief",
+        "Content brief check: what is a content brief",
         "Verdict: Not ready for a writer (1 blocker, 1 smaller gap)",
         "Answer block: 52 words (inside the 40-60 window)",
         "What ranks today: 3 titles read as: Definition x2, Guide or explainer x1. That points to Informational intent.",
@@ -2096,7 +2096,7 @@
         "## Intent evidence",
         "3 ranking titles read as: Definition x2, Guide or explainer x1. Informational intent.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -2108,7 +2108,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - what is a content brief",
+        "Content brief check: what is a content brief",
         "Verdict: Ready, with gaps (0 blockers, 1 smaller gap)",
         "Answer block: 52 words (inside the 40-60 window)",
         "What ranks today: 3 titles read as: Definition x2, Guide or explainer x1. That points to Informational intent.",
@@ -2168,7 +2168,7 @@
         "## Intent evidence",
         "3 ranking titles read as: Definition x2, Guide or explainer x1. Informational intent.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -2271,7 +2271,7 @@
         "    },",
         "    \"pageText\": null",
         "  },",
-        "  \"brief\": \"# Content brief: what is a content brief\\n\\n**Intent:** Informational\\n**Format:** Definition or \\\"what is\\\"\\n**Reader:** Content leads at seed-stage startups who brief freelance writers\\n**Next action:** Open the Content Brief Builder\\n**Schema:** Article\\n\\n## Answer block (40-60 words, near the top)\\nA content brief tells a writer what job a page does before any of it is written: the search intent it serves, the one question it answers in 40 to 60 words near the top, the topics it must cover to read as complete, and the named sources that back its claims.\\n\\n## Must cover\\n- search intent\\n- answer block\\n- named sources\\n\\n## Headings\\n- What is a content brief?\\n- What goes in a content brief?\\n\\n## Sources the writer must cite\\n- Example Co. editorial handbook, 2026 edition (fictional) - https://example.com/handbook\\n\\n## Internal links in\\n- /blog/what-is-geo-ai-citations\\n\\n## Existing pages on this topic\\n- /tools/seo-geo-readiness-scorer - transactional\\n\\n## Your pages Google already shows for this query\\nThe Search Console rows were filtered to “content brief template”, not this query, so they are left out.\\n\\n## Success criteria\\nCited in AI answers for the query within 90 days\\n\\n## What ranks today\\n- What Is a Content Brief?\\n- Content brief definition and examples\\n- How to write a content brief: a guide\\n\\n## Intent evidence\\n3 ranking titles read as: Definition x2, Guide or explainer x1. Informational intent.\\n\\n_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_\"",
+        "  \"brief\": \"# Content brief: what is a content brief\\n\\n**Intent:** Informational\\n**Format:** Definition or \\\"what is\\\"\\n**Reader:** Content leads at seed-stage startups who brief freelance writers\\n**Next action:** Open the Content Brief Builder\\n**Schema:** Article\\n\\n## Answer block (40-60 words, near the top)\\nA content brief tells a writer what job a page does before any of it is written: the search intent it serves, the one question it answers in 40 to 60 words near the top, the topics it must cover to read as complete, and the named sources that back its claims.\\n\\n## Must cover\\n- search intent\\n- answer block\\n- named sources\\n\\n## Headings\\n- What is a content brief?\\n- What goes in a content brief?\\n\\n## Sources the writer must cite\\n- Example Co. editorial handbook, 2026 edition (fictional) - https://example.com/handbook\\n\\n## Internal links in\\n- /blog/what-is-geo-ai-citations\\n\\n## Existing pages on this topic\\n- /tools/seo-geo-readiness-scorer - transactional\\n\\n## Your pages Google already shows for this query\\nThe Search Console rows were filtered to “content brief template”, not this query, so they are left out.\\n\\n## Success criteria\\nCited in AI answers for the query within 90 days\\n\\n## What ranks today\\n- What Is a Content Brief?\\n- Content brief definition and examples\\n- How to write a content brief: a guide\\n\\n## Intent evidence\\n3 ranking titles read as: Definition x2, Guide or explainer x1. Informational intent.\\n\\n_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_\"",
         "}"
       ],
       "stderr": []
@@ -2284,7 +2284,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - what is a content brief",
+        "Content brief check: what is a content brief",
         "Verdict: Ready for a writer (0 blockers, 0 smaller gaps)",
         "Answer block: 52 words (inside the 40-60 window)",
         "What ranks today: 3 titles read as: Definition x2, Guide or explainer x1. That points to Informational intent.",
@@ -2341,7 +2341,7 @@
         "## Intent evidence",
         "3 ranking titles read as: Definition x2, Guide or explainer x1. Informational intent.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -2353,7 +2353,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - what is a content brief",
+        "Content brief check: what is a content brief",
         "Verdict: Ready, with gaps (0 blockers, 1 smaller gap)",
         "Answer block: 52 words (inside the 40-60 window)",
         "What ranks today: 3 titles read as: Definition x2, Guide or explainer x1. That points to Informational intent.",
@@ -2407,7 +2407,7 @@
         "## Intent evidence",
         "3 ranking titles read as: Definition x2, Guide or explainer x1. Informational intent.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -2419,7 +2419,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - what is a content brief",
+        "Content brief check: what is a content brief",
         "Verdict: Ready, with gaps (0 blockers, 1 smaller gap)",
         "Answer block: 39 words (target 40-60)",
         "What ranks today: 3 titles read as: Definition x2, Guide or explainer x1. That points to Informational intent.",
@@ -2469,7 +2469,7 @@
         "## Intent evidence",
         "3 ranking titles read as: Definition x2, Guide or explainer x1. Informational intent.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -2481,7 +2481,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - what is a content brief",
+        "Content brief check: what is a content brief",
         "Verdict: Ready for a writer (0 blockers, 0 smaller gaps)",
         "Answer block: 40 words (inside the 40-60 window)",
         "What ranks today: 3 titles read as: Definition x2, Guide or explainer x1. That points to Informational intent.",
@@ -2531,7 +2531,7 @@
         "## Intent evidence",
         "3 ranking titles read as: Definition x2, Guide or explainer x1. Informational intent.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -2543,7 +2543,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - what is a content brief",
+        "Content brief check: what is a content brief",
         "Verdict: Ready for a writer (0 blockers, 0 smaller gaps)",
         "Answer block: 60 words (inside the 40-60 window)",
         "What ranks today: 3 titles read as: Definition x2, Guide or explainer x1. That points to Informational intent.",
@@ -2593,7 +2593,7 @@
         "## Intent evidence",
         "3 ranking titles read as: Definition x2, Guide or explainer x1. Informational intent.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -2605,7 +2605,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - what is a content brief",
+        "Content brief check: what is a content brief",
         "Verdict: Ready, with gaps (0 blockers, 1 smaller gap)",
         "Answer block: 61 words (target 40-60)",
         "What ranks today: 3 titles read as: Definition x2, Guide or explainer x1. That points to Informational intent.",
@@ -2655,7 +2655,7 @@
         "## Intent evidence",
         "3 ranking titles read as: Definition x2, Guide or explainer x1. Informational intent.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -2667,7 +2667,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - what is a content brief",
+        "Content brief check: what is a content brief",
         "Verdict: Ready, with gaps (0 blockers, 1 smaller gap)",
         "Answer block: 1 word (target 40-60)",
         "What ranks today: 3 titles read as: Definition x2, Guide or explainer x1. That points to Informational intent.",
@@ -2717,7 +2717,7 @@
         "## Intent evidence",
         "3 ranking titles read as: Definition x2, Guide or explainer x1. Informational intent.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -2729,7 +2729,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - what is a content brief",
+        "Content brief check: what is a content brief",
         "Verdict: Ready for a writer (0 blockers, 0 smaller gaps)",
         "Answer block: 52 words (inside the 40-60 window)",
         "What ranks today: 1 title reads as: Definition x1. That points to Informational intent.",
@@ -2777,7 +2777,7 @@
         "## Intent evidence",
         "1 ranking title reads as: Definition x1. Informational intent.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -3124,7 +3124,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - how to choose a pricing model for b2b saas",
+        "Content brief check: how to choose a pricing model for b2b saas",
         "Verdict: Ready, with gaps (0 blockers, 7 smaller gaps)",
         "Answer block: 43 words (inside the 40-60 window)",
         "What ranks today: 2 titles read as: Guide or explainer x1, Listicle or roundup x1. Intent unclear: the titles split evenly.",
@@ -3200,7 +3200,7 @@
         "## Intent evidence",
         "2 ranking titles read as: Guide or explainer x1, Listicle or roundup x1. Intent unclear: the titles split evenly.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -3212,7 +3212,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - how to choose a pricing model for b2b saas",
+        "Content brief check: how to choose a pricing model for b2b saas",
         "Verdict: Ready, with gaps (0 blockers, 7 smaller gaps)",
         "Answer block: 43 words (inside the 40-60 window)",
         "What ranks today: 2 titles read as: Guide or explainer x1, Listicle or roundup x1. Intent unclear: the titles split evenly.",
@@ -3288,7 +3288,7 @@
         "## Intent evidence",
         "2 ranking titles read as: Guide or explainer x1, Listicle or roundup x1. Intent unclear: the titles split evenly.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -3300,7 +3300,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - how to choose a pricing model for b2b saas",
+        "Content brief check: how to choose a pricing model for b2b saas",
         "Verdict: Ready, with gaps (0 blockers, 7 smaller gaps)",
         "Answer block: 43 words (inside the 40-60 window)",
         "What ranks today: 2 titles read as: Guide or explainer x1, Listicle or roundup x1. Intent unclear: the titles split evenly.",
@@ -3376,7 +3376,7 @@
         "## Intent evidence",
         "2 ranking titles read as: Guide or explainer x1, Listicle or roundup x1. Intent unclear: the titles split evenly.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -3388,7 +3388,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - saas pricing model",
+        "Content brief check: saas pricing model",
         "Verdict: Not ready for a writer (5 blockers, 6 smaller gaps)",
         "Answer block: 0 words (target 40-60)",
         "Intent is inferred: nothing was pasted from the results page, so the intent is a guess rather than a reading.",
@@ -3433,7 +3433,7 @@
         "- (none listed)",
         "",
         "## Sources the writer must cite",
-        "- (none named - do not let the writer invent one)",
+        "- (none named; do not let the writer invent one)",
         "",
         "## Internal links in",
         "- (none)",
@@ -3445,9 +3445,9 @@
         "(not set)",
         "",
         "## Intent evidence",
-        "No ranking results were pasted - intent is inferred, not read. Verify before writing.",
+        "No ranking results were pasted, so intent is inferred, not read. Verify before writing.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -3459,7 +3459,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - saas pricing model",
+        "Content brief check: saas pricing model",
         "Verdict: Not ready for a writer (4 blockers, 6 smaller gaps)",
         "Answer block: 43 words (inside the 40-60 window)",
         "Intent is inferred: nothing was pasted from the results page, so the intent is a guess rather than a reading.",
@@ -3503,7 +3503,7 @@
         "- (none listed)",
         "",
         "## Sources the writer must cite",
-        "- (none named - do not let the writer invent one)",
+        "- (none named; do not let the writer invent one)",
         "",
         "## Internal links in",
         "- (none)",
@@ -3515,9 +3515,9 @@
         "(not set)",
         "",
         "## Intent evidence",
-        "No ranking results were pasted - intent is inferred, not read. Verify before writing.",
+        "No ranking results were pasted, so intent is inferred, not read. Verify before writing.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -3529,7 +3529,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - saas pricing model",
+        "Content brief check: saas pricing model",
         "Verdict: Not ready for a writer (4 blockers, 6 smaller gaps)",
         "Answer block: 43 words (inside the 40-60 window)",
         "Intent is inferred: nothing was pasted from the results page, so the intent is a guess rather than a reading.",
@@ -3573,7 +3573,7 @@
         "- (none listed)",
         "",
         "## Sources the writer must cite",
-        "- (none named - do not let the writer invent one)",
+        "- (none named; do not let the writer invent one)",
         "",
         "## Internal links in",
         "- (none)",
@@ -3585,9 +3585,9 @@
         "(not set)",
         "",
         "## Intent evidence",
-        "No ranking results were pasted - intent is inferred, not read. Verify before writing.",
+        "No ranking results were pasted, so intent is inferred, not read. Verify before writing.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -3599,7 +3599,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - how to choose a pricing model for b2b saas",
+        "Content brief check: how to choose a pricing model for b2b saas",
         "Verdict: Ready, with gaps (0 blockers, 7 smaller gaps)",
         "Answer block: 43 words (inside the 40-60 window)",
         "What ranks today: 2 titles read as: Guide or explainer x1, Listicle or roundup x1. Intent unclear: the titles split evenly.",
@@ -3675,7 +3675,7 @@
         "## Intent evidence",
         "2 ranking titles read as: Guide or explainer x1, Listicle or roundup x1. Intent unclear: the titles split evenly.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -3858,7 +3858,7 @@
         "      \"pct\": 82",
         "    }",
         "  },",
-        "  \"brief\": \"# Content brief: how to choose a pricing model for b2b saas\\n\\n**Intent:** Commercial investigation\\n**Format:** (not set)\\n**Reader:** (not set)\\n**Next action:** Pricing ARPU Modeler\\n**Schema:** (not set)\\n\\n_1 line below came from an AI and has not been checked. It is marked._\\n\\n## Answer block (40-60 words, near the top)\\nPick the pricing model that tracks the value a customer gets: per seat when value grows with users, usage-based when it grows with volume, and flat tiers when neither scales cleanly. Test the choice with five customers before you change the price page.\\n\\n## Must cover\\n- per-seat pricing\\n- usage-based pricing\\n- value metric\\n- packaging\\n\\n## Headings\\n- Which pricing model fits a B2B SaaS product?\\n- Per seat or usage-based?\\n- How to test a pricing change\\n\\n## Sources the writer must cite\\n- OpenView SaaS Benchmarks - https://openviewpartners.com/benchmarks\\n- Your own win-loss notes (AI draft, not checked)\\n\\n## Internal links in\\n- (none)\\n\\n## Existing pages on this topic\\n- (none)\\n\\n## Success criteria\\n(not set)\\n\\n## What ranks today\\n- How to Choose a SaaS Pricing Model: A Complete Guide\\n- 7 SaaS Pricing Models Compared\\n\\n## Intent evidence\\n2 ranking titles read as: Guide or explainer x1, Listicle or roundup x1. Intent unclear: the titles split evenly.\\n\\n_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_\"",
+        "  \"brief\": \"# Content brief: how to choose a pricing model for b2b saas\\n\\n**Intent:** Commercial investigation\\n**Format:** (not set)\\n**Reader:** (not set)\\n**Next action:** Pricing ARPU Modeler\\n**Schema:** (not set)\\n\\n_1 line below came from an AI and has not been checked. It is marked._\\n\\n## Answer block (40-60 words, near the top)\\nPick the pricing model that tracks the value a customer gets: per seat when value grows with users, usage-based when it grows with volume, and flat tiers when neither scales cleanly. Test the choice with five customers before you change the price page.\\n\\n## Must cover\\n- per-seat pricing\\n- usage-based pricing\\n- value metric\\n- packaging\\n\\n## Headings\\n- Which pricing model fits a B2B SaaS product?\\n- Per seat or usage-based?\\n- How to test a pricing change\\n\\n## Sources the writer must cite\\n- OpenView SaaS Benchmarks - https://openviewpartners.com/benchmarks\\n- Your own win-loss notes (AI draft, not checked)\\n\\n## Internal links in\\n- (none)\\n\\n## Existing pages on this topic\\n- (none)\\n\\n## Success criteria\\n(not set)\\n\\n## What ranks today\\n- How to Choose a SaaS Pricing Model: A Complete Guide\\n- 7 SaaS Pricing Models Compared\\n\\n## Intent evidence\\n2 ranking titles read as: Guide or explainer x1, Listicle or roundup x1. Intent unclear: the titles split evenly.\\n\\n_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_\"",
         "}"
       ],
       "stderr": []
@@ -3900,7 +3900,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - saas pricing pages",
+        "Content brief check: saas pricing pages",
         "Verdict: Not ready for a writer (5 blockers, 5 smaller gaps)",
         "Answer block: 0 words (target 40-60)",
         "Intent is inferred: nothing was pasted from the results page, so the intent is a guess rather than a reading.",
@@ -3947,7 +3947,7 @@
         "- (none listed)",
         "",
         "## Sources the writer must cite",
-        "- (none named - do not let the writer invent one)",
+        "- (none named; do not let the writer invent one)",
         "",
         "## Internal links in",
         "- (none)",
@@ -3959,9 +3959,9 @@
         "(not set)",
         "",
         "## Intent evidence",
-        "No ranking results were pasted - intent is inferred, not read. Verify before writing.",
+        "No ranking results were pasted, so intent is inferred, not read. Verify before writing.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -3973,7 +3973,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - pricing and packaging",
+        "Content brief check: pricing and packaging",
         "Verdict: Not ready for a writer (5 blockers, 5 smaller gaps)",
         "Answer block: 0 words (target 40-60)",
         "Intent is inferred: nothing was pasted from the results page, so the intent is a guess rather than a reading.",
@@ -4018,7 +4018,7 @@
         "- (none listed)",
         "",
         "## Sources the writer must cite",
-        "- (none named - do not let the writer invent one)",
+        "- (none named; do not let the writer invent one)",
         "",
         "## Internal links in",
         "- (none)",
@@ -4030,9 +4030,9 @@
         "(not set)",
         "",
         "## Intent evidence",
-        "No ranking results were pasted - intent is inferred, not read. Verify before writing.",
+        "No ranking results were pasted, so intent is inferred, not read. Verify before writing.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -4044,7 +4044,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - saas pricing",
+        "Content brief check: saas pricing",
         "Verdict: Not ready for a writer (5 blockers, 6 smaller gaps)",
         "Answer block: 0 words (target 40-60)",
         "Intent is inferred: nothing was pasted from the results page, so the intent is a guess rather than a reading.",
@@ -4090,7 +4090,7 @@
         "- Line one",
         "",
         "## Sources the writer must cite",
-        "- (none named - do not let the writer invent one)",
+        "- (none named; do not let the writer invent one)",
         "",
         "## Internal links in",
         "- (none)",
@@ -4102,9 +4102,9 @@
         "(not set)",
         "",
         "## Intent evidence",
-        "No ranking results were pasted - intent is inferred, not read. Verify before writing.",
+        "No ranking results were pasted, so intent is inferred, not read. Verify before writing.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -4116,7 +4116,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - saas pricing model",
+        "Content brief check: saas pricing model",
         "Verdict: Not ready for a writer (4 blockers, 7 smaller gaps)",
         "Answer block: 31 words (target 40-60)",
         "Intent is inferred: nothing was pasted from the results page, so the intent is a guess rather than a reading.",
@@ -4161,7 +4161,7 @@
         "- (none listed)",
         "",
         "## Sources the writer must cite",
-        "- (none named - do not let the writer invent one)",
+        "- (none named; do not let the writer invent one)",
         "",
         "## Internal links in",
         "- (none)",
@@ -4173,9 +4173,9 @@
         "(not set)",
         "",
         "## Intent evidence",
-        "No ranking results were pasted - intent is inferred, not read. Verify before writing.",
+        "No ranking results were pasted, so intent is inferred, not read. Verify before writing.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -4187,7 +4187,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - how to choose a pricing model",
+        "Content brief check: how to choose a pricing model",
         "Verdict: Ready for a writer (0 blockers, 0 smaller gaps)",
         "Answer block: 43 words (inside the 40-60 window)",
         "What ranks today: 1 title reads as: Guide or explainer x1. That points to Informational intent.",
@@ -4242,7 +4242,7 @@
         "## Intent evidence",
         "1 ranking title reads as: Guide or explainer x1. Informational intent.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -4254,7 +4254,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - how to choose a pricing model",
+        "Content brief check: how to choose a pricing model",
         "Verdict: Ready for a writer (0 blockers, 0 smaller gaps)",
         "Answer block: 43 words (inside the 40-60 window)",
         "What ranks today: 1 title reads as: Guide or explainer x1. That points to Informational intent.",
@@ -4309,7 +4309,7 @@
         "## Intent evidence",
         "1 ranking title reads as: Guide or explainer x1. Informational intent.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -4321,7 +4321,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - how to choose a pricing model",
+        "Content brief check: how to choose a pricing model",
         "Verdict: Ready for a writer (0 blockers, 0 smaller gaps)",
         "Answer block: 43 words (inside the 40-60 window)",
         "What ranks today: 1 title reads as: Guide or explainer x1. That points to Informational intent.",
@@ -4376,7 +4376,7 @@
         "## Intent evidence",
         "1 ranking title reads as: Guide or explainer x1. Informational intent.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -4388,7 +4388,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - how to choose a pricing model",
+        "Content brief check: how to choose a pricing model",
         "Verdict: Ready for a writer (0 blockers, 0 smaller gaps)",
         "Answer block: 43 words (inside the 40-60 window)",
         "What ranks today: 1 title reads as: Guide or explainer x1. That points to Informational intent.",
@@ -4443,7 +4443,7 @@
         "## Intent evidence",
         "1 ranking title reads as: Guide or explainer x1. Informational intent.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -4455,7 +4455,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - how to choose a pricing model",
+        "Content brief check: how to choose a pricing model",
         "Verdict: Ready for a writer (0 blockers, 0 smaller gaps)",
         "Answer block: 43 words (inside the 40-60 window)",
         "What ranks today: 1 title reads as: Tool or calculator x1. That points to Transactional intent.",
@@ -4500,7 +4500,7 @@
         "## Intent evidence",
         "1 ranking title reads as: Tool or calculator x1. Transactional intent.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -4512,7 +4512,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - how to choose a pricing model",
+        "Content brief check: how to choose a pricing model",
         "Verdict: Ready for a writer (0 blockers, 0 smaller gaps)",
         "Answer block: 47 words (inside the 40-60 window)",
         "What ranks today: 1 title reads as: Guide or explainer x1. That points to Informational intent.",
@@ -4557,7 +4557,7 @@
         "## Intent evidence",
         "1 ranking title reads as: Guide or explainer x1. Informational intent.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -4569,7 +4569,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - how to choose a pricing model",
+        "Content brief check: how to choose a pricing model",
         "Verdict: Ready for a writer (0 blockers, 0 smaller gaps)",
         "Answer block: 43 words (inside the 40-60 window)",
         "What ranks today: 1 title reads as: Guide or explainer x1. That points to Informational intent.",
@@ -4624,7 +4624,7 @@
         "## Intent evidence",
         "1 ranking title reads as: Guide or explainer x1. Informational intent.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     },
@@ -4636,7 +4636,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "Content brief check - मार्केटिंग रणनीति",
+        "Content brief check: मार्केटिंग रणनीति",
         "Verdict: Ready for a writer (0 blockers, 0 smaller gaps)",
         "Answer block: 43 words (inside the 40-60 window)",
         "What ranks today: 1 title reads as: Guide or explainer x1. That points to Informational intent.",
@@ -4691,7 +4691,7 @@
         "## Intent evidence",
         "1 ranking title reads as: Guide or explainer x1. Informational intent.",
         "",
-        "_Built with the AAJ Content Brief Builder - aajconsult.com/tools/content-brief-builder_"
+        "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
     }

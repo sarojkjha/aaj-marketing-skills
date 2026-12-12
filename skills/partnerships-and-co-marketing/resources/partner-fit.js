@@ -226,11 +226,11 @@ if (require.main === module && (process.argv.includes("--demo") || process.argv.
   if (!process.argv.includes("--demo")) console.log("(no input, so this is the built-in demo. Run --help to see how to pass your own.)");
   const P = (...a) => console.log(...a);
   const show = (r) => {
-    P(`\n${r.name}: ${r.score}/${r.max} · ${r.tier}`);
+    P(`\n${r.name}: ${r.score}/${r.max}, ${r.tier}`);
     P(r.verdict);
     r.checks.forEach(c => P(`  ${c.label.padEnd(26)} ${String(c.points).padStart(2)}/${c.max}  ${c.band}${c.note ? ": " + c.note : ""}`));
     r.blockers.forEach(b => P("  ! " + b));
-    r.notes.forEach(n => P("  · " + n));
+    r.notes.forEach(n => P("  - " + n));
   };
 
   const GOAL = "We want qualified pipeline from mid-market HR teams within one quarter";
@@ -279,7 +279,7 @@ if (require.main === module && (process.argv.includes("--demo") || process.argv.
     const r = reviewPartnership(c);
     P(`\n${r.partner}: ${r.verdict}`);
     P(r.reason);
-    P(`  ${r.signups} sign-ups · ${r.qualified} qualified (${r.qualifiedRate}%) · pipeline ${r.pipeline.toLocaleString("en-US")}`);
+    P(`  ${r.signups} sign-ups, ${r.qualified} qualified (${r.qualifiedRate}%), pipeline ${r.pipeline.toLocaleString("en-US")}`);
     r.findings.forEach(f => P("  - " + f));
   });
 

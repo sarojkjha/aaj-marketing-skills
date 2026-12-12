@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * AAJ Comparison Pages - fairness checker
+ * AAJ Comparison Pages: fairness checker
  * Part of the "comparison-pages" Agent Skill.
  *
  * Checks an "X vs Y" or "alternatives to X" page before it ships: every fact
@@ -36,7 +36,7 @@
  *   }
  *
  * Rules of this engine (stated so a reader can argue with them): a fact about a
- * rival unchecked for more than 90 days is stale - the same rule as AAJ's
+ * rival unchecked for more than 90 days is stale: the same rule as AAJ's
  * battlecard engine; every rival must win or tie at least one criterion.
  * The wording scan reuses the battlecard engine's approach (disparaging words and
  * absolutes a buyer can disprove with one counterexample), plus a few
@@ -57,7 +57,7 @@ process.argv = process.argv.map((a, i) =>
 
 'use strict';
 
-/* aaj:core:begin - the comparison checking core. If a browser tool ever embeds
+/* aaj:core:begin: the comparison checking core. If a browser tool ever embeds
    this engine, copy this block verbatim and guard it byte for byte. */
 function die(msg, hint) {
   const e = new Error(msg);
@@ -202,9 +202,9 @@ function check(cfg) {
 function render(r) {
   const L = [];
   L.push('');
-  L.push(`AAJ - COMPARISON PAGE CHECK: ${r.us} ${r.pageType === 'vs' ? 'vs ' + r.rivals.join(', ') : 'alternatives (' + r.rivals.join(', ') + ')'}`);
+  L.push(`AAJ COMPARISON PAGE CHECK: ${r.us} ${r.pageType === 'vs' ? 'vs ' + r.rivals.join(', ') : 'alternatives (' + r.rivals.join(', ') + ')'}`);
   L.push('-'.repeat(66));
-  L.push(`  ${r.verdict.headline.toUpperCase()} - ${r.verdict.body}`);
+  L.push(`  ${r.verdict.headline.toUpperCase()}: ${r.verdict.body}`);
   L.push('');
   L.push('WHO WINS WHAT');
   r.tally.forEach((t) => L.push(`  vs ${t.rival}: ${r.us} ${t.us}, ${t.rival} ${t.them}, tie ${t.tie}, depends ${t.depends} (of ${t.rows} criteria)`));
@@ -252,7 +252,7 @@ function main() {
     catch (e) { console.error('error: Invalid JSON. Run --help for the schema.\n       ' + e.message); process.exit(1); }
   } else {
     cfg = DEMO;
-    console.log('(no config - demo: two invented products; one stale and one unsourced rival fact, a loaded word, no methodology)');
+    console.log('(no config, so a demo: two invented products; one stale and one unsourced rival fact, a loaded word, no methodology)');
   }
   try {
     console.log(render(check(cfg)));

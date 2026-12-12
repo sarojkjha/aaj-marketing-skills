@@ -19,7 +19,7 @@ metadata:
   difficulty: Starter
   card: >-
     Maps who must say yes, what each must believe, and who you cannot reach, then orders the next conversations.
-  version: 1.0.1
+  version: 1.0.2
   topic: sales-pipeline
   secondary_topics: [audience-research, strategy-positioning]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]

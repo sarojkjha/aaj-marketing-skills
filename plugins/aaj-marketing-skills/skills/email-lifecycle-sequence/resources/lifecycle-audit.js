@@ -131,7 +131,7 @@ function report(o, r) {
   const [fLevel, fNote] = fatigueVerdict(r.day14, r.day30);
   const L = [];
   L.push("");
-  L.push("AAJ · LIFECYCLE COVERAGE AUDIT");
+  L.push("AAJ LIFECYCLE COVERAGE AUDIT");
   L.push("─".repeat(64));
   L.push(`  Coverage    ${r.covered.length}/${r.stages.length} sequences  (${f1(r.coveragePct)}%)`);
   L.push(`  Send load   ${fLevel}: ${fNote}`);

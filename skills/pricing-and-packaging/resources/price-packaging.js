@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * price-packaging.js - AAJ pricing-and-packaging
+ * price-packaging.js: AAJ pricing-and-packaging
  *
  * Models a tiered price list. Each tier has a monthly price and the number of
  * customers on it. The free Pricing & ARPU Modeler on aajconsult.com runs this
@@ -125,7 +125,7 @@ process.argv = process.argv.map((a, i) =>
 
 "use strict";
 
-/* aaj:core:begin - the pricing model and input checks. The free Pricing & ARPU Modeler on
+/* aaj:core:begin: the pricing model and input checks. The free Pricing & ARPU Modeler on
    aajconsult.com embeds this block verbatim; the site's verify script checks it byte for byte. */
 
 // Where this engine draws its lines. The two ratios are AAJ's rules of thumb, not benchmarks.

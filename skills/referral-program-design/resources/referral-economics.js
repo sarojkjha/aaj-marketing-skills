@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /*
- * AAJ Referral Program Design - referral economics engine
+ * AAJ Referral Program Design: referral economics engine
  * Part of the "referral-program-design" Agent Skill.
  *
- * Runs one period of a referral program as a funnel - customers asked, customers
- * who refer, referrals, referred customers - and prices it: referral CAC, the most
+ * Runs one period of a referral program as a funnel: customers asked, customers
+ * who refer, referrals, referred customers, and prices it: referral CAC, the most
  * you can pay in rewards before referral costs more than the channel it replaces,
  * payback, LTV:CAC, and the k-factor the program adds. Every rate is yours: your
  * measured numbers, or assumptions you mark as assumptions. The engine holds no
@@ -15,7 +15,7 @@
  *   node referral-economics.js '<json-config>' # your own
  *   node referral-economics.js --help
  *
- * CONFIG (JSON) - rates are shares between 0 and 1, money in one currency
+ * CONFIG (JSON): rates are shares between 0 and 1, money in one currency
  *
  *   {
  *     "period": "quarter",              // label only
@@ -63,7 +63,7 @@ process.argv = process.argv.map((a, i) =>
 
 'use strict';
 
-/* aaj:core:begin - the referral economics core. If a browser tool ever embeds
+/* aaj:core:begin: the referral economics core. If a browser tool ever embeds
    this engine, copy this block verbatim and guard it byte for byte. */
 function die(msg, hint) {
   const e = new Error(msg);
@@ -230,7 +230,7 @@ function model(cfg) {
     add('improve', 'reward-large', `A reward (${fmt(Math.max(rewardReferrer, rewardFriend))}) is larger than one month of customer spend (${fmt(monthlySpend)}). In a bank field experiment, larger rewards brought more referred customers but less profitable ones (Wolters, Schulze and Gedenk, 2020, doi:10.1287/mksc.2020.1242). AAJ's post suggests starting at a fraction of one month's spend and testing up only if referrals stay low.`);
   }
   if (shareAsked >= 1) {
-    add('improve', 'ask-everyone', 'Every customer is asked. Ask customers who are getting value, at a success moment - promoters, renewals, a milestone reached - not the whole list at once.');
+    add('improve', 'ask-everyone', 'Every customer is asked. Ask customers who are getting value, at a success moment (promoters, renewals, a milestone reached) not the whole list at once.');
   }
   if (fixedCost === null) {
     add('improve', 'no-fixed-cost', 'No fixed cost given, so referral CAC counts rewards only. Staff time and tooling are real costs; add them as "fixedCost".');
@@ -279,9 +279,9 @@ function render(r, cur) {
   const n1 = (v) => (Math.round(v * 10) / 10).toLocaleString('en-US');
   const L = [];
   L.push('');
-  L.push(`AAJ - REFERRAL ECONOMICS (one ${r.period})`);
+  L.push(`AAJ REFERRAL ECONOMICS (one ${r.period})`);
   L.push('-'.repeat(66));
-  L.push(`  ${r.verdict.headline.toUpperCase()} - ${r.verdict.body}`);
+  L.push(`  ${r.verdict.headline.toUpperCase()}: ${r.verdict.body}`);
   L.push('');
   L.push('FUNNEL');
   L.push(`  ${n1(r.funnel.customers)} customers -> ${n1(r.funnel.asked)} asked -> ${n1(r.funnel.referrers)} refer -> ${n1(r.funnel.referrals)} referrals -> ${n1(r.funnel.newCustomers)} new customers`);
@@ -341,7 +341,7 @@ function main() {
     strictLimits(cfg, limitRules());
   } else {
     cfg = DEMO;
-    console.log('(no config - demo: a fictional B2B SaaS company; every rate is an example input, not a benchmark)');
+    console.log('(no config, so a demo: a fictional B2B SaaS company; every rate is an example input, not a benchmark)');
   }
   try {
     console.log(render(model(cfg), cfg.currency));

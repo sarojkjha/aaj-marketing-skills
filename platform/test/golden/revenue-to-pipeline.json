@@ -10,7 +10,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "(no config - demo: Example Co., a fictional company, with invented numbers)",
+        "(no config, so a demo: Example Co., a fictional company, with invented numbers)",
         "",
         "REVENUE-TO-PIPELINE PLAN",
         "══════════════════════════════════════════════════════════",

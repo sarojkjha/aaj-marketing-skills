@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * AAJ Cohort Retention Curves - engine
+ * AAJ Cohort Retention Curves: engine
  * Part of the "cohort-retention-curves" Agent Skill.
  *
  * Builds the average retention curve from cohorts of different ages, says
@@ -15,7 +15,7 @@
  *   node cohort-curve.js --help
  *   One input a run: the demo, a file or one JSON argument.
  *
- * CONFIG (JSON) - the data as ONE of: cohorts, table, customers, events or log.
+ * CONFIG (JSON): the data as ONE of: cohorts, table, customers, events or log.
  *
  *   {
  *     "label": "Example Co., customers by signup month",  // optional
@@ -111,9 +111,9 @@ process.argv = process.argv.map((a, i) =>
 
 'use strict';
 
-/* aaj:core:begin - copied verbatim into any AAJ tool that runs this engine */
+/* aaj:core:begin: copied verbatim into any AAJ tool that runs this engine */
 /*
- * AAJ Cohort Retention Curve Builder - engine.
+ * AAJ Cohort Retention Curve Builder: engine.
  *
  * Input is either a cohort table (one row per cohort, one column per period,
  * counts or percentages) or one row per customer with a start and an end date,
@@ -1175,7 +1175,7 @@ function main() {
     catch (e) { console.error('error: Invalid JSON. Run --help for the schema.'); process.exit(1); }
   } else {
     cfg = DEMO;
-    console.log('(' + (demo ? 'demo' : 'no config - demo') + ': Example Co., a fictional company, with invented numbers)\n');
+    console.log('(' + (demo ? 'demo' : 'no config, so a demo') + ': Example Co., a fictional company, with invented numbers)\n');
   }
   try { console.log(render(run(cfg))); }
   catch (e) {

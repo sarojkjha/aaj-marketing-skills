@@ -93,7 +93,7 @@ function validate(cfg) {
       }
       // The silent-wrong-answer case: a rate given as a percentage under 1.
       if (v > 0 && v < 0.001) {
-        die(`${where}: "${k}" of ${v} is under 0.1% - almost certainly a unit mistake.`);
+        die(`${where}: "${k}" of ${v} is under 0.1%: almost certainly a unit mistake.`);
       }
     }
   });
@@ -151,7 +151,7 @@ function design(cfg) {
     note = 'The list is too big for the team and too small for the number at the same time. One of the three has to move: the target, the team, or the conversion rates.';
   } else if (overCommitted) {
     verdict = 'OVER-COMMITTED';
-    note = 'The plan would hit the number if it were run, and it cannot be run. Cut the list to what the team can actually touch - a shorter list worked properly beats a long one touched once.';
+    note = 'The plan would hit the number if it were run, and it cannot be run. Cut the list to what the team can actually touch: a shorter list worked properly beats a long one touched once.';
   } else if (underSized) {
     verdict = 'UNDER-SIZED';
     note = 'The team can run this list comfortably, and it will not produce the pipeline. Widen the list or raise the target rates deliberately, not hopefully.';
@@ -184,7 +184,7 @@ const padL = (s, n) => ' '.repeat(Math.max(0, n - String(s).length)) + String(s)
 function render(r) {
   const L = [];
   L.push('');
-  L.push('AAJ - ABM PROGRAM DESIGN');
+  L.push('AAJ ABM PROGRAM DESIGN');
   L.push('='.repeat(72));
   L.push('');
   L.push(`  ${r.verdict}`);
@@ -216,7 +216,7 @@ function render(r) {
       // Telling someone to find 2,000 more accounts is arithmetically correct
       // and useless. Past roughly 5x, the list is not the thing that is wrong.
       L.push(`  Closing this gap with list size alone would need ${one(mult)}x the accounts`);
-      L.push('  you have. At that multiple the list is not the problem - the target,');
+      L.push('  you have. At that multiple the list is not the problem: the target,');
       L.push('  the ACV or the conversion rates are. Check those before recruiting more');
       L.push('  accounts you also cannot touch.');
       L.push('');
@@ -242,8 +242,8 @@ function render(r) {
   L.push('HOURS PER OPPORTUNITY');
   L.push('-'.repeat(72));
   L.push('  Where the effort actually converts. A tier that costs many hours per');
-  L.push('  opportunity is not necessarily wrong - it may be the only route into');
-  L.push('  the accounts worth most - but it should be a decision, not a surprise.');
+  L.push('  opportunity is not necessarily wrong: it may be the only route into');
+  L.push('  the accounts worth most, but it should be a decision, not a surprise.');
   r.tiers.forEach((t) => {
     const hrs = t.opps > 0 ? (t.hoursPerMonth * r.months) / t.opps : null;
     L.push(`    ${pad(t.name, 22)} ${hrs === null ? 'no opportunities' : one(hrs) + ' hours'}`);
@@ -295,7 +295,7 @@ function main() {
     strictLimits(cfg, limitRules());
   } else {
     cfg = DEMO;
-    console.log('(no config - demo: 380 accounts across three tiers, two people at eight hours a week, $3M target)');
+    console.log('(no config, so a demo: 380 accounts across three tiers, two people at eight hours a week, $3M target)');
   }
   console.log(render(design(cfg)));
 }

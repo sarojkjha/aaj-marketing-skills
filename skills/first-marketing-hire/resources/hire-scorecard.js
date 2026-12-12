@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * AAJ First Marketing Hire Scorecard - engine
+ * AAJ First Marketing Hire Scorecard: engine
  * Part of the "first-marketing-hire" Agent Skill.
  *
  * AAJ's position: a first marketing hire is decided on evidence against a
@@ -66,7 +66,7 @@ process.argv = process.argv.map((a, i) =>
 
 'use strict';
 
-/* aaj:core:begin - copied verbatim into any AAJ tool that runs this engine */
+/* aaj:core:begin: copied verbatim into any AAJ tool that runs this engine */
 var SCALE_MIN = 1, SCALE_MAX = 4;    // 1 strong no, 2 no, 3 yes, 4 strong yes (no middle option)
 var MUST_HAVE_BAR = 3;               // a must-have needs an average of "yes" unless the profile sets its own bar (AAJ's rule)
 var HIRE_AT = 3.0;                   // weighted score a hire must reach unless the profile sets hireAt (AAJ's rule)
@@ -302,16 +302,16 @@ function rulesOut() {
 function render(r) {
   const L = [];
   const ro = r.role;
-  L.push(`ROLE - ${ro.title}${ro.stage ? ' (' + ro.stage + ')' : ''}${ro.channelFocus ? '; channel focus: ' + ro.channelFocus : ''}`);
+  L.push(`ROLE: ${ro.title}${ro.stage ? ' (' + ro.stage + ')' : ''}${ro.channelFocus ? '; channel focus: ' + ro.channelFocus : ''}`);
   ro.outcomes.forEach((o) => L.push(`  ${o.month != null ? 'By month ' + o.month : 'Outcome'}: ${o.outcome}`));
   L.push('  Competencies (weight, bar):');
-  ro.competencies.forEach((c) => L.push(`    ${c.mustHave ? '[must] ' : '       '}${c.name} - ${c.weightPct}%${c.mustHave ? ', bar ' + c.bar : ''}`));
+  ro.competencies.forEach((c) => L.push(`    ${c.mustHave ? '[must] ' : '       '}${c.name}: ${c.weightPct}%${c.mustHave ? ', bar ' + c.bar : ''}`));
   L.push(`  Hire line: weighted ${ro.hireAt.toFixed(2)} on a 1-4 scale.`);
   if (ro.stageNote) L.push(`  Stage: ${ro.stageNote}`);
   ro.warnings.forEach((w) => L.push(`  ! ${w}`));
   L.push('');
   r.candidates.forEach((c) => {
-    L.push(`${c.rank}. ${c.name} - ${c.verdict.call.toUpperCase()} - weighted ${c.weightedScore == null ? 'n/a' : c.weightedScore.toFixed(2)} (with unevidenced ratings: ${c.weightedScoreIncludingUnevidenced == null ? 'n/a' : c.weightedScoreIncludingUnevidenced.toFixed(2)}); evidence covers ${c.coveragePct}% of the weight`);
+    L.push(`${c.rank}. ${c.name}: ${c.verdict.call.toUpperCase()}, weighted ${c.weightedScore == null ? 'n/a' : c.weightedScore.toFixed(2)} (with unevidenced ratings: ${c.weightedScoreIncludingUnevidenced == null ? 'n/a' : c.weightedScoreIncludingUnevidenced.toFixed(2)}); evidence covers ${c.coveragePct}% of the weight`);
     c.competencies.forEach((k) => {
       const who = k.interviewers.map((x) => `${x.interviewer} ${x.mean}${x.evidencedMean == null ? '*' : ''}`).join(', ');
       L.push(`     ${k.mustHave ? '[must] ' : ''}${k.name}: ${k.score == null ? 'no evidenced rating' : k.score}${k.belowBar ? ' BELOW BAR ' + k.bar : ''}${k.disagreement ? ' SPLIT ' + k.spread : ''}${who ? '  (' + who + ')' : ''}`);
@@ -405,7 +405,7 @@ function main() {
     strictShapes(cfg, shapeRules());
   } else {
     cfg = DEMO;
-    console.log('(no config - demo: three FICTIONAL candidates for a FICTIONAL seed-stage first marketer role at Example Co.; every weight and rating is an example input, not a benchmark)\n');
+    console.log('(no config, so a demo: three FICTIONAL candidates for a FICTIONAL seed-stage first marketer role at Example Co.; every weight and rating is an example input, not a benchmark)\n');
   }
   try { console.log(render(run(cfg))); }
   catch (e) {

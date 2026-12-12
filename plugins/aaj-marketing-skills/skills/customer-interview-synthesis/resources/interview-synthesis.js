@@ -49,7 +49,7 @@ process.argv = process.argv.map((a, i) =>
 
 'use strict';
 
-/* aaj:core:begin - copied verbatim into any AAJ tool that runs this engine */
+/* aaj:core:begin: copied verbatim into any AAJ tool that runs this engine */
 var MIN_INTERVIEWS = 5;        // below this many interviews nothing is a pattern and saturation is not judged (engine rule)
 var PATTERN_SHARE = 0.4;       // a theme raised in at least this share of interviews ... (engine rule)
 var PATTERN_MIN = 3;           // ... and by at least this many people is a pattern (engine rule)
@@ -158,14 +158,14 @@ function run(cfg) { return synthesise(cfg); }
 const pct = (v) => v == null ? '-' : Math.round(v * 100) + '%';
 function render(r) {
   const L = [];
-  L.push(`THEMES across ${r.interviews} interviews${r.question ? ' - ' + r.question : ''} (segments: ${Object.keys(r.segments).map((s) => s + ' ' + r.segments[s]).join(', ')})`);
+  L.push(`THEMES across ${r.interviews} interviews${r.question ? ': ' + r.question : ''} (segments: ${Object.keys(r.segments).map((s) => s + ' ' + r.segments[s]).join(', ')})`);
   r.themes.forEach((t) => {
     L.push(`  ${t.status.toUpperCase().padEnd(8)} ${t.theme}: ${t.interviews} of ${r.interviews} (${pct(t.share)}), severity ${t.meanSeverity == null ? '-' : t.meanSeverity.toFixed(1)}, priority ${t.priority.toFixed(2)}${t.wouldPay ? ', ' + t.wouldPay + ' would pay' : ''}${t.segmentSpecific ? ', mostly ' + t.segmentSpecific : ''}`);
     if (t.quotes.length) L.push(`           "${t.quotes[0].text}" (${t.quotes[0].id})`);
     if (t.workarounds.length) L.push(`           workarounds: ${t.workarounds.join('; ')}`);
   });
   L.push('');
-  L.push(`SATURATION: ${r.saturation.perInterview.map((x) => x.id + ' +' + x.newThemes).join(', ')}; ${r.saturation.newThemesInWindow} new in the last ${r.saturation.window}${r.saturation.saturated ? ' - saturated' : ''}`);
+  L.push(`SATURATION: ${r.saturation.perInterview.map((x) => x.id + ' +' + x.newThemes).join(', ')}; ${r.saturation.newThemesInWindow} new in the last ${r.saturation.window}${r.saturation.saturated ? ', saturated' : ''}`);
   r.findings.forEach((f) => L.push(`  ${f.level === 'fix' ? '!' : '-'} ${f.text}`));
   L.push(`${r.verdict.level.toUpperCase()}: ${r.verdict.text}`);
   return L.join('\n');
@@ -200,7 +200,7 @@ function main() {
     strictShapes(cfg, shapeRules());
   } else {
     cfg = DEMO;
-    console.log('(no config - demo: eight invented interviews with contractors in two segments)\n');
+    console.log('(no config, so a demo: eight invented interviews with contractors in two segments)\n');
   }
   try { console.log(render(run(cfg))); }
   catch (e) {

@@ -232,7 +232,7 @@ if (require.main === module && (process.argv.includes("--demo") || process.argv.
   const P = (...a) => console.log(...a);
   const show = (r) => {
     P(`\n"${r.purpose}"`);
-    P(`${r.score}/${r.max} (${r.pct}%) · ${r.verdict}`);
+    P(`${r.score}/${r.max} (${r.pct}%). ${r.verdict}`);
     P(r.reason);
     const failed = r.checks.filter(c => !c.pass);
     if (failed.length) {

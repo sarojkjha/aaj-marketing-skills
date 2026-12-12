@@ -10,9 +10,9 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "(no config - demo: Example Co., a fictional company, with invented numbers)",
+        "(no config, so a demo: Example Co., a fictional company, with invented numbers)",
         "",
-        "FUNNEL LEAK FINDER - Q3 2026",
+        "FUNNEL LEAK FINDER: Q3 2026",
         "══════════════════════════════════════════════════════════",
         "Baseline: Q2 2026",
         "",
@@ -77,7 +77,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "FUNNEL LEAK FINDER - Q3 2026",
+        "FUNNEL LEAK FINDER: Q3 2026",
         "══════════════════════════════════════════════════════════",
         "Baseline: none",
         "",
@@ -127,7 +127,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "FUNNEL LEAK FINDER - October 2026",
+        "FUNNEL LEAK FINDER: October 2026",
         "══════════════════════════════════════════════════════════",
         "Baseline: your targets (2026 plan)",
         "",
@@ -595,7 +595,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "FUNNEL LEAK FINDER - 2026-07-01 to 2026-09-30",
+        "FUNNEL LEAK FINDER: 2026-07-01 to 2026-09-30",
         "══════════════════════════════════════════════════════════",
         "Baseline: 2026-04-01 to 2026-06-30",
         "",
@@ -657,7 +657,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "FUNNEL LEAK FINDER - 2026-07-01 to 2026-09-30",
+        "FUNNEL LEAK FINDER: 2026-07-01 to 2026-09-30",
         "══════════════════════════════════════════════════════════",
         "Baseline: your targets",
         "",
@@ -775,7 +775,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "FUNNEL LEAK FINDER - Oct 2026",
+        "FUNNEL LEAK FINDER: Oct 2026",
         "══════════════════════════════════════════════════════════",
         "Baseline: Sep 2026",
         "",
@@ -830,7 +830,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "FUNNEL LEAK FINDER - Oct 2026",
+        "FUNNEL LEAK FINDER: Oct 2026",
         "══════════════════════════════════════════════════════════",
         "Baseline: Sep 2026",
         "",
@@ -983,7 +983,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "FUNNEL LEAK FINDER - Oct 2026",
+        "FUNNEL LEAK FINDER: Oct 2026",
         "══════════════════════════════════════════════════════════",
         "Baseline: none",
         "",
@@ -1180,7 +1180,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "FUNNEL LEAK FINDER - Q3 2026",
+        "FUNNEL LEAK FINDER: Q3 2026",
         "══════════════════════════════════════════════════════════",
         "Baseline: Q2 2026",
         "",
@@ -1349,7 +1349,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "FUNNEL LEAK FINDER - Oct 2026",
+        "FUNNEL LEAK FINDER: Oct 2026",
         "══════════════════════════════════════════════════════════",
         "Baseline: Sep 2026",
         "",
@@ -1409,7 +1409,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "FUNNEL LEAK FINDER - Oct 2026",
+        "FUNNEL LEAK FINDER: Oct 2026",
         "══════════════════════════════════════════════════════════",
         "Baseline: Sep 2026",
         "",
@@ -2004,7 +2004,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "FUNNEL LEAK FINDER - Q3 RESULT: No leak Everything is fine.",
+        "FUNNEL LEAK FINDER: Q3 RESULT: No leak Everything is fine.",
         "══════════════════════════════════════════════════════════",
         "Baseline: your targets (plan v2 draft)",
         "",
@@ -2218,7 +2218,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "FUNNEL LEAK FINDER - 2026-07-01 to 2026-09-30",
+        "FUNNEL LEAK FINDER: 2026-07-01 to 2026-09-30",
         "══════════════════════════════════════════════════════════",
         "Baseline: 2026-04-01 to 2026-06-30",
         "",
@@ -2278,7 +2278,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "FUNNEL LEAK FINDER - 2026-07-01 to 2026-09-30",
+        "FUNNEL LEAK FINDER: 2026-07-01 to 2026-09-30",
         "══════════════════════════════════════════════════════════",
         "Baseline: 2026-04-01 to 2026-06-30",
         "",
@@ -2382,7 +2382,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "FUNNEL LEAK FINDER - 2026-07-01 to 2026-09-30",
+        "FUNNEL LEAK FINDER: 2026-07-01 to 2026-09-30",
         "══════════════════════════════════════════════════════════",
         "Baseline: none",
         "",
@@ -2596,7 +2596,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "FUNNEL LEAK FINDER - Third quarter of 2026, Third quarter of 2026, Third quarter of 2026, Third quarter of 2026, Third quarter of 2026, Third",
+        "FUNNEL LEAK FINDER: Third quarter of 2026, Third quarter of 2026, Third quarter of 2026, Third quarter of 2026, Third quarter of 2026, Third",
         "══════════════════════════════════════════════════════════",
         "Baseline: none",
         "",
@@ -3505,7 +3505,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "FUNNEL LEAK FINDER - Q3 2026",
+        "FUNNEL LEAK FINDER: Q3 2026",
         "══════════════════════════════════════════════════════════",
         "Baseline: Q2 2026",
         "",

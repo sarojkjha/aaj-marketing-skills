@@ -4,8 +4,8 @@
  * Part of the "marketing-maturity-assessment" Agent Skill.
  *
  * AAJ's position: marketing maturity is how well the function works as a
- * connected system - position, demand, conversion, pipeline, retention,
- * measurement - not how many tactics are running. The engine scores the
+ * connected system: position, demand, conversion, pipeline, retention,
+ * measurement, not how many tactics are running. The engine scores the
  * same 18 statements as AAJ's Marketing Maturity Scorecard (0-3 each, six
  * dimensions normalised to 0-100, equal weights, four qualitative bands),
  * names the weak links to fix first for your stage, asks for the evidence
@@ -22,7 +22,7 @@
  *
  *   {
  *     "stage": "seed",                       // pre-seed | seed | series-a | series-b (optional; tailors the focus)
- *     "answers": {                           // 0 Not yet, 1 Partly, 2 Mostly, 3 Fully - three per dimension, in question order
+ *     "answers": {                           // 0 Not yet, 1 Partly, 2 Mostly, 3 Fully: three per dimension, in question order
  *       "positioning": [3, 2, 2],
  *       "audience":    [2, 1, 1],
  *       "conversion":  [2, 2, 0],
@@ -55,7 +55,7 @@ process.argv = process.argv.map((a, i) =>
 
 'use strict';
 
-/* aaj:core:begin - copied verbatim into any AAJ tool that runs this engine */
+/* aaj:core:begin: copied verbatim into any AAJ tool that runs this engine */
 var SCALE = ['Not yet', 'Partly', 'Mostly', 'Fully'];
 var BANDS = [
   { min: 85, label: 'Compounding', read: 'A mature system where the math compounds. The work now is finding the next leverage point, not fixing fundamentals.' },
@@ -183,7 +183,7 @@ function run(cfg) { return assess(cfg); }
 /* ─────────────────────────── render ─────────────────────────── */
 function render(r) {
   const L = [];
-  L.push(`MATURITY ${r.overall}/100 - ${r.band.toUpperCase()}${r.stageLabel ? ' (' + r.stageLabel + ')' : ''}`);
+  L.push(`MATURITY ${r.overall}/100, ${r.band.toUpperCase()}${r.stageLabel ? ' (' + r.stageLabel + ')' : ''}`);
   L.push(`  ${r.bandRead}`);
   if (r.stageNote) L.push(`  ${r.stageNote}`);
   L.push('');
@@ -193,9 +193,9 @@ function render(r) {
     L.push(`  ${d.name.padEnd(26)} ${String(d.score).padStart(3)}  ${d.band.padEnd(12)} answers ${d.answers.map((a) => SCALE[a]).join(' / ')}${dl && dl.change ? '  (' + (dl.change > 0 ? '+' : '') + dl.change + ' since last run)' : ''}${r.stageFocus.indexOf(d.id) > -1 ? '  [stage focus]' : ''}`);
   });
   L.push('');
-  L.push('WEAK LINKS - fix in this order');
+  L.push('WEAK LINKS: fix in this order');
   r.weakLinks.forEach((w, i) => {
-    L.push(`  ${i + 1}. ${w.name} (${w.score})${w.inStageFocus ? ' - in your stage focus' : ''}: ${w.read}`);
+    L.push(`  ${i + 1}. ${w.name} (${w.score})${w.inStageFocus ? ', in your stage focus' : ''}: ${w.read}`);
     L.push(`     Move: ${w.move} Skills: ${w.skills.join(', ')}. Evidence to check: ${w.evidence}.`);
   });
   if (r.delta) L.push(`\nCHANGE since previous run: overall ${r.delta.overall > 0 ? '+' : ''}${r.delta.overall}`);
@@ -219,7 +219,7 @@ function main() {
   if (arg === '--help' || arg === '-h') {
     console.log(require('fs').readFileSync(__filename, 'utf8').split('*/')[0].replace(/^#!.*\n/, '').replace(/^\/\*/, ''));
     console.log('DIMENSIONS AND STATEMENTS (answer 0 Not yet, 1 Partly, 2 Mostly, 3 Fully)\n');
-    DIMS.forEach((d) => { console.log(d.id + ' - ' + d.name); d.qs.forEach((q, i) => console.log('  ' + (i + 1) + '. ' + q)); console.log(''); });
+    DIMS.forEach((d) => { console.log(d.id + ': ' + d.name); d.qs.forEach((q, i) => console.log('  ' + (i + 1) + '. ' + q)); console.log(''); });
     process.exit(0);
   }
   let cfg;
@@ -227,7 +227,7 @@ function main() {
     try { cfg = JSON.parse(arg); } catch (e) { console.error('error: Invalid JSON. Run --help for the schema.\n       ' + e.message); process.exit(1); }
   } else {
     cfg = DEMO;
-    console.log('(no config - demo: an invented seed-stage company, with a previous run for comparison)\n');
+    console.log('(no config, so a demo: an invented seed-stage company, with a previous run for comparison)\n');
   }
   try { console.log(render(run(cfg))); }
   catch (e) {

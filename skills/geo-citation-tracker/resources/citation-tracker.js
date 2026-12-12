@@ -114,7 +114,7 @@ const pts = (x) => `${x >= 0 ? '+' : ''}${(x * 100).toFixed(1)} pts`;
 
 function bar(value, width = 24) {
   const filled = Math.round(Math.max(0, Math.min(1, value)) * width);
-  return '█'.repeat(filled) + '·'.repeat(width - filled);
+  return '█'.repeat(filled) + '░'.repeat(width - filled);
 }
 
 function pad(s, n) { s = String(s); return s + ' '.repeat(Math.max(0, n - s.length)); }
@@ -280,7 +280,7 @@ function readout(cfg) {
   const sov = (totalMentioned + compTotal) ? totalMentioned / (totalMentioned + compTotal) : 0;
 
   const out = [];
-  out.push(`GEO CITATION TRACKER: READOUT · ${brand}${cfg.runDate ? ` · ${cfg.runDate}` : ''}`);
+  out.push(`GEO CITATION TRACKER: READOUT: ${brand}${cfg.runDate ? `, ${cfg.runDate}` : ''}`);
   out.push('═'.repeat(60));
   out.push('');
   out.push(`VERDICT   ${verdictFor(presence)}`);

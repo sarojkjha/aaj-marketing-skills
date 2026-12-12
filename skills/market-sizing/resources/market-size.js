@@ -9,7 +9,7 @@
  *
  *   TAM  every account in the segments you named, times what one would pay
  *   SAM  the share of those that fit your ICP and that your channels can reach
- *   SOM  what your capacity can actually win in a year - never "1% of SAM"
+ *   SOM  what your capacity can actually win in a year, never "1% of SAM"
  *
  * USAGE
  *   node market-size.js                    # demo
@@ -83,8 +83,8 @@ function validate(cfg) {
     const at = `segments[${i}]${s && s.name ? ` ("${s.name}")` : ''}`;
     if (!s || typeof s !== 'object') die(`${at} must be an object.`);
     if (!(typeof s.name === "string" && s.name.trim().length > 0)) die(`${at} needs a "name".`);
-    if (num(s.accounts) === null || s.accounts <= 0) die(`${at}: "accounts" must be a positive number - the count of companies (or buyers) in the segment.`);
-    if (num(s.acv) === null || s.acv <= 0) die(`${at}: "acv" must be a positive number - what one account pays per year.`);
+    if (num(s.accounts) === null || s.accounts <= 0) die(`${at}: "accounts" must be a positive number: the count of companies (or buyers) in the segment.`);
+    if (num(s.acv) === null || s.acv <= 0) die(`${at}: "acv" must be a positive number: what one account pays per year.`);
     if (s.fitShare !== undefined && !frac(s.fitShare)) die(`${at}: "fitShare" must be a fraction between 0 and 1.`, 'Write 40% as 0.4.');
     if (s.reachableShare !== undefined && !frac(s.reachableShare)) die(`${at}: "reachableShare" must be a fraction between 0 and 1.`, 'Write 70% as 0.7.');
   });
@@ -175,14 +175,14 @@ function size(cfg) {
   if (cfg.acvBasis === 'aspirational') findings.push({ level: 'fix', id: 'acv-aspirational',
     text: 'The ACV is aspirational. Size the market on the price people pay today, and show the aspirational version separately if you must.' });
   else if (cfg.acvBasis === undefined) findings.push({ level: 'improve', id: 'acv-basis',
-    text: 'The ACV basis is not stated. Say whether it is current pricing or planned pricing - a reader will assume the more flattering one.' });
+    text: 'The ACV basis is not stated. Say whether it is current pricing or planned pricing: a reader will assume the more flattering one.' });
 
   // ---- SOM from capacity
   const wins = winsPerYear(cfg.capacity);
   let som = null, somAccounts = null, impliedShare = null, claim = null;
   if (wins === null) {
     findings.push({ level: 'fix', id: 'no-capacity',
-      text: 'No capacity given, so there is no SOM. The obtainable market is what your team and channels can win in a year, not a share of SAM - add "capacity".' });
+      text: 'No capacity given, so there is no SOM. The obtainable market is what your team and channels can win in a year, not a share of SAM: add "capacity".' });
   } else {
     somAccounts = Math.min(wins, samAccounts);
     som = somAccounts * samAcv;
@@ -210,7 +210,7 @@ function size(cfg) {
     if (!hasText(cfg.topDown.source)) findings.push({ level: 'fix', id: 'topdown-unsourced',
       text: 'The top-down figure has no source. An unsourced analyst number is worse than none, because it looks authoritative.' });
     if (ratio > TRIANGULATION_TOLERANCE || ratio < 1 / TRIANGULATION_TOLERANCE) findings.push({ level: 'improve', id: 'triangulation-gap',
-      text: `The bottom-up TAM is ${ratio >= 1 ? fmtX(ratio) + ' larger than' : fmtX(1 / ratio) + ' smaller than'} the top-down figure. A gap that wide usually means the two are not counting the same market - compare their definitions before quoting either.` });
+      text: `The bottom-up TAM is ${ratio >= 1 ? fmtX(ratio) + ' larger than' : fmtX(1 / ratio) + ' smaller than'} the top-down figure. A gap that wide usually means the two are not counting the same market: compare their definitions before quoting either.` });
   }
 
   // ---- which assumption to verify first: the unsourced input under the
@@ -259,16 +259,16 @@ function money(v, cur) {
 function render(r) {
   const c = r.currency, L = [];
   L.push('');
-  L.push('AAJ - MARKET SIZING');
+  L.push('AAJ MARKET SIZING');
   L.push('-'.repeat(66));
-  L.push(`  ${r.verdict.headline.toUpperCase()} - ${r.verdict.body}`);
+  L.push(`  ${r.verdict.headline.toUpperCase()}: ${r.verdict.body}`);
   L.push('');
   L.push(`  TAM  ${money(r.tam, c).padEnd(12)} ${fmtN(r.tamAccounts)} accounts`);
   L.push(`  SAM  ${money(r.sam, c).padEnd(12)} ${fmtN(r.samAccounts)} accounts that fit and can be reached`);
   if (r.som !== null) {
     L.push(`  SOM  ${money(r.som, c).padEnd(12)} ${fmtN(r.somAccounts)} wins a year from current capacity (${pct(r.impliedShare)} of SAM)`);
   } else {
-    L.push('  SOM  not computed - no capacity given');
+    L.push('  SOM  not computed: no capacity given');
   }
   L.push('');
   L.push('BY SEGMENT');
@@ -291,7 +291,7 @@ function render(r) {
   if (r.verifyFirst) {
     L.push('');
     L.push('VERIFY FIRST');
-    L.push(`  The ${r.verifyFirst.weakest} for "${r.verifyFirst.name}" - it sits under ${pct(r.verifyFirst.samShare)} of SAM.`);
+    L.push(`  The ${r.verifyFirst.weakest} for "${r.verifyFirst.name}": it sits under ${pct(r.verifyFirst.samShare)} of SAM.`);
   }
   if (r.findings.length) {
     L.push('');
@@ -334,7 +334,7 @@ function main() {
     strictLimits(cfg, limitRules());
   } else {
     cfg = DEMO;
-    console.log('(no config - demo: two illustrative logistics segments, a two-person sales team, and an unsourced top-down figure)');
+    console.log('(no config, so a demo: two illustrative logistics segments, a two-person sales team, and an unsourced top-down figure)');
   }
   try {
     console.log(render(size(cfg)));

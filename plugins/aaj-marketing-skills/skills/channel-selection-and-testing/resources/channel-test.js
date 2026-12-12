@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /*
- * AAJ Channel Test Budget - engine
+ * AAJ Channel Test Budget: engine
  * Part of the "channel-selection-and-testing" Agent Skill.
  *
  * How much to spend, and for how long, before judging a new acquisition
- * channel - and the rule for stopping early. AAJ's position: most channel
+ * channel, and the rule for stopping early. AAJ's position: most channel
  * tests are judged on too little data, and most "it didn't work" verdicts are
  * really "we stopped before it could tell". The engine sizes the test from your
  * own cost per click and conversion rates, reads it on leads (customers arrive
@@ -16,7 +16,7 @@
  *   node channel-test.js '<json-config>'    # your own
  *   node channel-test.js --help
  *
- * CONFIG (JSON) - money in one currency; rates as fractions (0.03 = 3%)
+ * CONFIG (JSON): money in one currency; rates as fractions (0.03 = 3%)
  *
  *   {
  *     "targetCpa": 3000,            // the most you will pay to win one customer (> 0)
@@ -65,7 +65,7 @@ process.argv = process.argv.map((a, i) =>
 
 'use strict';
 
-/* aaj:core:begin - copied verbatim into any AAJ tool that runs this engine */
+/* aaj:core:begin: copied verbatim into any AAJ tool that runs this engine */
 // Rules of this engine, stated where they are used so a reader can argue with them.
 // These are AAJ's defaults, not industry benchmarks; every one can be overridden.
 var DEFAULT_PRECISION = 0.3;   // read cost per lead to within ±30% on both sides
@@ -397,8 +397,8 @@ function render(r) {
   const st = r.settings;
   L.push('CHANNEL TEST BUDGET');
   L.push('═'.repeat(58));
-  L.push(`Target ${money(st.targetCpa)} a customer · ${money(st.weeklyBudget)} a week` +
-    (st.testBudget != null ? ` · test budget ${money(st.testBudget)}` : '') + ` · up to ${st.maxWeeks} weeks${(st.defaulted || []).indexOf('maxWeeks') >= 0 ? " (AAJ's default)" : ''}`);
+  L.push(`Target ${money(st.targetCpa)} a customer, ${money(st.weeklyBudget)} a week` +
+    (st.testBudget != null ? `, test budget ${money(st.testBudget)}` : '') + `, up to ${st.maxWeeks} weeks${(st.defaulted || []).indexOf('maxWeeks') >= 0 ? " (AAJ's default)" : ''}`);
   {
     const a = [];
     if ((st.defaulted || []).indexOf('salesCycleDays') >= 0) a.push('a sales cycle of 0 days');
@@ -414,12 +414,12 @@ function render(r) {
     L.push('WHICH TO TEST FIRST');
     r.ranking.forEach((name, i) => {
       const c = r.channels.find((x) => x.name === name);
-      L.push(`  ${i + 1}. ${name.padEnd(22)} ${c.headline.padEnd(32)} ${money(c.leadRead.spend)} · ${c.leadRead.weeks} wk`);
+      L.push(`  ${i + 1}. ${name.padEnd(22)} ${c.headline.padEnd(32)} ${money(c.leadRead.spend)}, ${c.leadRead.weeks} wk`);
     });
     L.push('');
   }
   r.channels.forEach((c) => {
-    L.push(`${c.name.toUpperCase()} - ${c.headline.toUpperCase()}`);
+    L.push(`${c.name.toUpperCase()}: ${c.headline.toUpperCase()}`);
     L.push('─'.repeat(58));
     L.push('  ' + c.body);
     L.push('');
@@ -428,11 +428,11 @@ function render(r) {
     L.push(`  Cost per customer   ${money(c.expectedCac)}   on your own rates; ${c.onPaper === 'clears' ? 'clears' : 'misses'} the target`);
     L.push(`  Break-even          clicks must become leads at ${pct(c.breakEvenClickToLead, 2)} or better (you entered ${pct(c.clickToLead, 2)})`);
     L.push('');
-    L.push(`  Lead read           ${c.leadRead.leads} leads · ${money(c.leadRead.spend)} · ${c.leadRead.weeks} weeks (${money(c.leadRead.perWeek)} a week)`);
-    L.push(`  Customer read       ${c.customerRead.customers} customers · ${money(c.customerRead.spend)} · ${c.customerRead.weeks} weeks${c.customerRead.feasible ? '' : ((st.defaulted || []).indexOf('maxWeeks') >= 0 && st.testBudget == null ? ` - beyond the ${st.maxWeeks}-week default limit` : ' - beyond your limits')}`);
+    L.push(`  Lead read           ${c.leadRead.leads} leads, ${money(c.leadRead.spend)}, ${c.leadRead.weeks} weeks (${money(c.leadRead.perWeek)} a week)`);
+    L.push(`  Customer read       ${c.customerRead.customers} customers, ${money(c.customerRead.spend)}, ${c.customerRead.weeks} weeks${c.customerRead.feasible ? '' : ((st.defaulted || []).indexOf('maxWeeks') >= 0 && st.testBudget == null ? `, beyond the ${st.maxWeeks}-week default limit` : ', beyond your limits')}`);
     L.push(`  Zero customers      ${pct(c.zeroCustomerChance, 0)} chance of none by the end of the lead read at your own rates (${pct(c.zeroCustomerChanceOnTarget, 0)} if exactly on target), with every sale closed`);
     L.push('');
-    L.push('  STOP RULE - check once a week; stop if you reach this spend with this many leads or fewer:');
+    L.push('  STOP RULE: check once a week; stop if you reach this spend with this many leads or fewer:');
     c.stopRule.forEach((s) => L.push(`    ${s.leads === 0 ? 'no leads' : String(s.leads).padStart(3) + (s.leads === 1 ? ' lead ' : ' leads')}  by ${money(s.spend)}`));
     L.push(`    (a channel on its ${money(c.targetCpl)} target cost per lead hits a line by mistake less than ${Math.round((1 - st.confidence) * 100)}% of the time over all ${c.checks} weekly checks)`);
     if (c.options.length) {
@@ -443,14 +443,14 @@ function render(r) {
     if (c.progress) {
       const p = c.progress;
       L.push('');
-      L.push(`  PROGRESS - ${p.headline.toUpperCase()}`);
+      L.push(`  PROGRESS (${p.headline.toUpperCase()})`);
       L.push(`    ${money(p.spent)} spent, ${p.leads} lead${p.leads === 1 ? '' : 's'}` + (p.customers != null ? `, ${p.customers} customer${p.customers === 1 ? '' : 's'}` : '') +
         `; on target you would expect about ${p.expectedLeadsOnTarget.toFixed(1)} leads by now.`);
       if (p.cpl != null) L.push(`    Cost per lead ${money(p.cpl)} (range ${money(p.cplRange.low)} to ${money(p.cplRange.high)}); implies about ${money(p.impliedCac)} a customer at ${pct(c.leadToCustomer)} lead-to-customer.`);
       L.push('    ' + p.body);
       if (p.status === 'continue') L.push(`    ${p.leadsToGo} more leads to finish the read. Stop if you reach ${money(p.nextStopSpend)} with ${p.leads === 0 ? 'no leads' : p.leads + ' or fewer'}.`);
       if (p.status === 'ahead') L.push(`    ${p.leadsToGo} more leads to finish the read.`);
-      if (p.customerCac != null) L.push(`    Spend per customer so far ${money(p.customerCac)} - read this only after a full sales cycle.`);
+      if (p.customerCac != null) L.push(`    Spend per customer so far ${money(p.customerCac)}; read this only after a full sales cycle.`);
     }
     L.push('');
   });
@@ -477,7 +477,7 @@ function main() {
   let cfg;
   if (argv.length === 0 || argv.includes('--demo')) {
     cfg = DEMO;
-    console.log('(no config - demo: Example Co., a fictional company, with invented numbers)\n');
+    console.log('(no config, so a demo: Example Co., a fictional company, with invented numbers)\n');
   } else {
     try { cfg = JSON.parse(argv[0]); }
     catch (e) { console.error('error: Invalid JSON. Run --help for the schema.\n       ' + e.message); process.exit(1); }

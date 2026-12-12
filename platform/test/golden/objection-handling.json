@@ -10,11 +10,11 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "(no config - demo: two invented products; one stale fact, one unanswered blocker, no disqualifiers)",
+        "(no config, so a demo: two invented products; one stale fact, one unanswered blocker, no disqualifiers)",
         "",
-        "AAJ - BATTLECARD: Ledgerline vs Tallybook",
+        "AAJ BATTLECARD: Ledgerline vs Tallybook",
         "------------------------------------------------------------------",
-        "  FIX BEFORE SHARING - 2 issues would cost a rep credibility in front of a buyer. Fix those first.",
+        "  FIX BEFORE SHARING: 2 issues would cost a rep credibility in front of a buyer. Fix those first.",
         "  Record: won 7 of 12 decided deals (58%; plausibly 36% to 78%)",
         "",
         "WHERE WE WIN",
@@ -46,11 +46,11 @@
         "  - Their multi-entity plan is priced per entity  [their public pricing page, 2026-04-02]",
         "",
         "BEFORE SHARING",
-        "  !  \"Their multi-entity plan is priced per entity\" was last checked 177 days ago. Re-check it before a rep uses it - this engine flags anything older than 90 days.",
+        "  !  \"Their multi-entity plan is priced per entity\" was last checked 177 days ago. Re-check it before a rep uses it: this engine flags anything older than 90 days.",
         "  !  \"We need an app we already use\" is missing reframe, prove. Each response needs all three: agree with what is true, change the frame, then show evidence.",
         "  -  \"Lower entry price for a single entity\" is acknowledged with nothing after it. Add when it matters less for this buyer, so the rep has somewhere to go.",
         "  -  The acknowledge step for \"We need an app we already use\" is very short. A slogan is not an answer a rep can say out loud.",
-        "  -  There is a real blocker but no disqualifier. Some blockers mean the deal is the wrong fit - say when to walk rather than overcome.",
+        "  -  There is a real blocker but no disqualifier. Some blockers mean the deal is the wrong fit: say when to walk rather than overcome.",
         "  -  \"How many entities do you expect to run in a year\" is not phrased as a question.",
         "  -  No disqualifiers. Name the situations where the rival is the better fit and the rep should walk away."
       ],
@@ -65,9 +65,9 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ - BATTLECARD: Ledgerline vs Tallybook",
+        "AAJ BATTLECARD: Ledgerline vs Tallybook",
         "------------------------------------------------------------------",
-        "  FIX BEFORE SHARING - 1 issue would cost a rep credibility in front of a buyer. Fix those first.",
+        "  FIX BEFORE SHARING: 1 issue would cost a rep credibility in front of a buyer. Fix those first.",
         "  Record: won 7 of 12 decided deals (58%; plausibly 36% to 78%)",
         "",
         "WHERE WE WIN",
@@ -95,7 +95,7 @@
         "  - Single entity with payroll as the main need",
         "",
         "BEFORE SHARING",
-        "  !  \"Consolidation is a Pro add-on\" was last checked 178 days ago. Re-check it before a rep uses it - this engine flags anything older than 90 days."
+        "  !  \"Consolidation is a Pro add-on\" was last checked 178 days ago. Re-check it before a rep uses it: this engine flags anything older than 90 days."
       ],
       "stderr": []
     }

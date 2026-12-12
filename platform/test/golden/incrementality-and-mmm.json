@@ -13,7 +13,7 @@
         "",
         "(demo with built-in numbers: pass options or --help)",
         "",
-        "AAJ · INCREMENTALITY TEST DESIGN",
+        "AAJ INCREMENTALITY TEST DESIGN",
         "────────────────────────────────────────────────────────────────",
         "  Baseline rate           2.50%",
         "  Detecting a lift of     15% relative  (2.50% → 2.88%)",
@@ -55,7 +55,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ · INCREMENTALITY READOUT",
+        "AAJ INCREMENTALITY READOUT",
         "────────────────────────────────────────────────────────────────",
         "  INCREMENTAL: the lift is real at the chosen confidence level.",
         "",
@@ -109,7 +109,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ · INCREMENTALITY READOUT",
+        "AAJ INCREMENTALITY READOUT",
         "────────────────────────────────────────────────────────────────",
         "  INCREMENTAL: the lift is real at the chosen confidence level.",
         "",
@@ -162,7 +162,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ · INCREMENTALITY TEST DESIGN",
+        "AAJ INCREMENTALITY TEST DESIGN",
         "────────────────────────────────────────────────────────────────",
         "  Baseline rate           2.50%",
         "  Detecting a lift of     15% relative  (2.50% → 2.88%)",
@@ -205,7 +205,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ · INCREMENTALITY READOUT",
+        "AAJ INCREMENTALITY READOUT",
         "────────────────────────────────────────────────────────────────",
         "  INCREMENTAL: the lift is real at the chosen confidence level.",
         "",
@@ -299,7 +299,7 @@
       "exitCode": 0,
       "stdout": [
         "",
-        "AAJ · INCREMENTALITY TEST DESIGN",
+        "AAJ INCREMENTALITY TEST DESIGN",
         "────────────────────────────────────────────────────────────────",
         "  Baseline rate           2.50%",
         "  Detecting a lift of     1e-9% relative  (2.50% → 2.50%)",

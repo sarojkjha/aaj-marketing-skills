@@ -18,7 +18,7 @@ metadata:
   difficulty: Intermediate
   card: >-
     Finds the Pareto of why deals are actually lost, by revenue.
-  version: 1.1.2
+  version: 1.1.3
   sprint: gtm-pipeline
   topic: sales-pipeline
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]

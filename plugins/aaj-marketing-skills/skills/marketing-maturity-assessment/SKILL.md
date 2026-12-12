@@ -21,7 +21,7 @@ metadata:
   difficulty: Starter
   card: >-
     Scores marketing as a system across six dimensions, and names the weak links to fix first for your stage.
-  version: 1.0.1
+  version: 1.0.2
   topic: ops-ai-team
   secondary_topics: [gtm-growth-planning, analytics-budget]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]

@@ -4,8 +4,8 @@
  * Part of the "creator-partnerships" Agent Skill.
  *
  * AAJ's position: pay for the buyers a creator actually reaches, not for their
- * follower count, and judge the result on what it sold - tracked and
- * self-reported - rather than on views. The engine compares creators on your
+ * follower count, and judge the result on what it sold: tracked and
+ * self-reported, rather than on views. The engine compares creators on your
  * own shortlist against each other, so it needs no outside benchmark.
  *
  * USAGE
@@ -13,7 +13,7 @@
  *   node creator-fit.js '<json-config>'    # your own
  *   node creator-fit.js --help
  *
- * CONFIG (JSON) - "shortlist", "contract", "results": any or all
+ * CONFIG (JSON): "shortlist", "contract", "results": any or all
  *
  *   {
  *     "shortlist": [
@@ -49,7 +49,7 @@ process.argv = process.argv.map((a, i) =>
 
 'use strict';
 
-/* aaj:core:begin - copied verbatim into any AAJ tool that runs this engine */
+/* aaj:core:begin: copied verbatim into any AAJ tool that runs this engine */
 var SPONSORED_SHARE_MAX = 0.5;  // above this share of recent posts sponsored, the feed is an ad feed
 var MIN_CONVERSIONS = 5;        // below this many attributed conversions, a creator's result is too early to judge
 var CONTRACT_TERMS = [
@@ -80,11 +80,11 @@ function scoreShortlist(list) {
       add('fix', 'followers-only', 'Only a follower count was given. A follower count is not how many people see a post; ask for median views on their last ten posts.');
     } else throw inputError('"' + name + '" needs avgViews (preferred) or followers.');
     var match = isNum(c.audienceMatchShare) && c.audienceMatchShare >= 0 && c.audienceMatchShare <= 1 ? c.audienceMatchShare : null;
-    if (match === null) add('fix', 'no-audience-data', 'No audience match share. Ask for the audience breakdown from their platform analytics - location, age, job or industry where available - and count the share that fits your buyer.');
+    if (match === null) add('fix', 'no-audience-data', 'No audience match share. Ask for the audience breakdown from their platform analytics (location, age, job or industry where available) and count the share that fits your buyer.');
     else if (!String(c.audienceMatchSource || '').trim()) add('improve', 'audience-unsourced', 'The audience match share has no source. A media-kit claim is not the same as a screenshot of their analytics.');
     var sponsoredShare = isNum(c.recentPosts) && c.recentPosts > 0 && isNum(c.sponsoredPosts) ? c.sponsoredPosts / c.recentPosts : null;
     if (sponsoredShare !== null && sponsoredShare > SPONSORED_SHARE_MAX) add('improve', 'ad-feed', Math.round(sponsoredShare * 100) + '% of their recent posts are sponsored. Before paying for one, compare how their sponsored posts perform against their own; this engine flags anything above ' + Math.round(SPONSORED_SHARE_MAX * 100) + '%.');
-    if (c.disclosesSponsorships === false) add('fix', 'no-disclosure', 'Their past sponsored posts do not disclose the paid relationship. The FTC expects clear disclosure, and expects brands to monitor the people promoting them - make disclosure a written term or pass.');
+    if (c.disclosesSponsorships === false) add('fix', 'no-disclosure', 'Their past sponsored posts do not disclose the paid relationship. The FTC expects clear disclosure, and expects brands to monitor the people promoting them: make disclosure a written term or pass.');
     else if (c.disclosesSponsorships !== true) add('improve', 'disclosure-unknown', 'Check three of their past sponsored posts for a clear disclosure placed with the endorsement, not only in a bio or behind "more".');
     var engagementPerView = isNum(c.avgEngagements) && reach ? c.avgEngagements / reach : null;
     var matched = match !== null ? reach * match : null;
@@ -132,7 +132,7 @@ function readResults(res) {
     // creator), so tracked + survey is an upper bound on conversions and gives a floor on cost.
     var cpaFloor = tracked + survey ? c.fee / (tracked + survey) : null;
     var verdict;
-    if (tracked + survey < MIN_CONVERSIONS) verdict = { level: 'too-early', text: 'Fewer than ' + MIN_CONVERSIONS + ' conversions from tracking and survey combined - too few to judge. This engine treats ' + MIN_CONVERSIONS + ' as the floor.' };
+    if (tracked + survey < MIN_CONVERSIONS) verdict = { level: 'too-early', text: 'Fewer than ' + MIN_CONVERSIONS + ' conversions from tracking and survey combined: too few to judge. This engine treats ' + MIN_CONVERSIONS + ' as the floor.' };
     else if (!target) verdict = { level: 'no-target', text: 'Set a target cost per acquisition to get a keep, renegotiate or drop call.' };
     else if (cpaTracked !== null && cpaTracked <= target) verdict = { level: 'keep', text: 'Tracked conversions alone come in at or under target. Keep, and consider a longer arrangement.' };
     else if (cpaFloor !== null && cpaFloor <= target) verdict = { level: 'renegotiate', text: 'Only hits target if every survey mention is counted as extra. Renegotiate toward a lower fixed fee plus a per-conversion payment, or run once more with a stronger offer.' };
@@ -196,22 +196,22 @@ const money = (v) => v == null ? '-' : Math.round(v).toLocaleString('en-US');
 function render(r) {
   const L = [];
   if (r.shortlist) {
-    L.push('SHORTLIST - cost per thousand people who fit your buyer');
+    L.push('SHORTLIST: cost per thousand people who fit your buyer');
     r.shortlist.creators.forEach((c) => {
       const cost = c.costPerThousandMatched == null ? 'needs data' : money(c.costPerThousandMatched) + ' per 1,000 matched' + (c.vsBest && c.vsBest > 1.05 ? ` (${c.vsBest.toFixed(1)}x the best on this list)` : c.vsBest ? ' (best on this list)' : '');
-      L.push(`  ${c.name}${c.platform ? ' (' + c.platform + ')' : ''}: fee ${money(c.fee)}, reach ${money(c.reach)} ${c.reachBasis}, match ${c.audienceMatchShare == null ? '-' : Math.round(c.audienceMatchShare * 100) + '%'} - ${cost}`);
+      L.push(`  ${c.name}${c.platform ? ' (' + c.platform + ')' : ''}: fee ${money(c.fee)}, reach ${money(c.reach)} ${c.reachBasis}, match ${c.audienceMatchShare == null ? '-' : Math.round(c.audienceMatchShare * 100) + '%'}; ${cost}`);
       c.findings.forEach((f) => L.push(`     ${f.level === 'fix' ? '!' : '-'} ${f.text}`));
     });
     L.push('');
   }
   if (r.contract) {
-    L.push(r.contract.ready ? 'CONTRACT - all eight terms agreed' : 'CONTRACT - missing terms');
+    L.push(r.contract.ready ? 'CONTRACT: all eight terms agreed' : 'CONTRACT: missing terms');
     r.contract.terms.filter((t) => !t.agreed).forEach((t) => L.push(`  ! ${t.label}: ${t.why}`));
     L.push('');
   }
   if (r.results) {
     const x = r.results;
-    L.push('RESULTS' + (x.targetCpa ? ' - target cost per acquisition ' + money(x.targetCpa) : ''));
+    L.push('RESULTS' + (x.targetCpa ? ', target cost per acquisition ' + money(x.targetCpa) : ''));
     x.creators.forEach((c) => {
       L.push(`  ${c.name}: ${c.tracked} tracked + ${c.survey} survey mentions; ${c.cpaTracked == null ? '-' : money(c.cpaTracked)} per tracked conversion (${c.cpaFloor == null ? '-' : money(c.cpaFloor)} counting survey mentions)`);
       L.push(`     ${c.verdict.level.toUpperCase()}: ${c.verdict.text}`);
@@ -254,7 +254,7 @@ function main() {
     strictLimits(cfg, limitRules());
   } else {
     cfg = DEMO;
-    console.log('(no config - demo: three invented creators, a draft contract, and the results after one round)\n');
+    console.log('(no config, so a demo: three invented creators, a draft contract, and the results after one round)\n');
   }
   try { console.log(render(run(cfg))); }
   catch (e) {

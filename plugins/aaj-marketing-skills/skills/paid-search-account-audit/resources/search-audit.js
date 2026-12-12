@@ -16,7 +16,7 @@
  *   node search-audit.js '<json-config>'    # your own
  *   node search-audit.js --help
  *
- * CONFIG (JSON) - all figures for the same period, usually the last 30 days
+ * CONFIG (JSON): all figures for the same period, usually the last 30 days
  *
  *   {
  *     "targetCpa": 250,                          // your target cost per conversion (from unit economics)
@@ -61,7 +61,7 @@ process.argv = process.argv.map((a, i) =>
 
 'use strict';
 
-/* aaj:core:begin - copied verbatim into any AAJ tool that runs this engine */
+/* aaj:core:begin: copied verbatim into any AAJ tool that runs this engine */
 var MIN_CLICKS_TO_JUDGE = 10;        // a search term or page with fewer clicks than this is not judged (engine rule)
 var MIN_CONV_FOR_AUTO_BID = 30;      // conversions in the period a target-CPA / target-ROAS campaign should have before its bidding is trusted (AAJ's rule)
 var STARVED_LOST_BUDGET = 0.2;       // a campaign under target losing at least this share of impressions to budget is starved (engine rule)
@@ -234,7 +234,7 @@ const convs = (v) => (Math.round(v * 100) / 100).toLocaleString('en-US', { maxim
 const pct = (v, d) => v == null ? '-' : (v * 100).toFixed(d == null ? 0 : d) + '%';
 function render(r) {
   const L = [];
-  L.push(`PAID SEARCH AUDIT${r.targetCpa ? ' - target CPA ' + money(r.targetCpa) : ' - no target CPA given'}. Nothing here is a benchmark.`);
+  L.push(`PAID SEARCH AUDIT${r.targetCpa ? ', target CPA ' + money(r.targetCpa) : ', no target CPA given'}. Nothing here is a benchmark.`);
   if (r.setup) L.push(`  Setup: ${r.setup.items.length - r.setup.missing.length} of ${r.setup.items.length} in place${r.setup.trackingVerified ? '' : ' - CONVERSION TRACKING NOT VERIFIED'}`);
   if (r.campaigns) {
     const c = r.campaigns;
@@ -245,7 +245,7 @@ function render(r) {
   if (r.searchTerms) L.push(`  Search terms: ${r.searchTerms.terms} rows, ${money(r.searchTerms.spend)} spend; waste ${money(r.searchTerms.waste)} (${pct(r.searchTerms.wasteShare)}): ${r.searchTerms.irrelevant.length} irrelevant, ${r.searchTerms.negate.length} zero-conversion; ${r.searchTerms.addAsKeywords.length} winners not yet keywords`);
   if (r.landingPages) L.push(`  Landing pages: ${r.landingPages.pages.length}, median conversion rate ${pct(r.landingPages.medianCvr, 1)}`);
   L.push('');
-  L.push('FIXES - blocking first, then by spend affected');
+  L.push('FIXES: blocking first, then by spend affected');
   r.fixes.forEach((f, i) => L.push(`  ${i + 1}. ${f.level === 'fix' ? '!' : '-'} [${f.area}${f.spendAffected ? ', ' + money(f.spendAffected) : ''}] ${f.text}`));
   L.push('');
   L.push(`${r.verdict.level.toUpperCase()}: ${r.verdict.text}`);
@@ -294,7 +294,7 @@ function main() {
     strictLimits(cfg, limitRules());
   } else {
     cfg = DEMO;
-    console.log('(no config - demo: an invented four-campaign account over 30 days, with its search terms and landing pages)\n');
+    console.log('(no config, so a demo: an invented four-campaign account over 30 days, with its search terms and landing pages)\n');
   }
   try { console.log(render(run(cfg))); }
   catch (e) {

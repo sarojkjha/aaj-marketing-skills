@@ -598,7 +598,7 @@ function run(cfg) {
   const out = [];
   out.push('');
   out.push(own ? 'AAJ Paid Media Budget Allocator: your channels only' : `AAJ Paid Media Budget Allocator: ${preset.label}`);
-  out.push(`Mode: ${mode}  ·  Diminishing returns: ${cfg.diminishingReturns || 'moderate'} (${DR}${cfg.diminishingReturns ? '' : ", AAJ's default"})`);
+  out.push(`Mode: ${mode}. Diminishing returns: ${cfg.diminishingReturns || 'moderate'} (${DR}${cfg.diminishingReturns ? '' : ", AAJ's default"})`);
   if (note) out.push('\n⚠ ' + note + '\n');
   out.push('');
   // A value as wide as its column still gets a space in front, so two figures never run together.
@@ -635,7 +635,7 @@ function run(cfg) {
   if (ltvcac != null) metrics.push(`LTV:CAC ${one(ltvcac)}:1`);
   if (roas != null) metrics.push(`ROAS ${one(roas)}x`);
   if (payback != null) metrics.push(`CAC payback ${one(payback)} mo`);
-  if (metrics.length) out.push(metrics.join('   ·   '));
+  if (metrics.length) out.push(metrics.join('. '));
   const skipped = [ltvcac == null && 'LTV:CAC (give ltv)', roas == null && 'ROAS (give acv)', payback == null && 'CAC payback (give acv and margin)'].filter(Boolean);
   if (skipped.length) out.push('Not computed, because the input was not given: ' + skipped.join(', ') + '.');
   if (ltvcac != null) out.push(ltvcac >= 3 ? '✓ LTV:CAC is above 3:1, David Skok\'s SaaS reference point (paid-media CAC only).' : '▼ LTV:CAC is below 3:1, David Skok\'s SaaS reference point: lift LTV or cut CAC before scaling.');

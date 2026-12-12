@@ -178,7 +178,7 @@ if (require.main === module && (process.argv.includes("--demo") || process.argv.
   const P = (...a) => console.log(...a);
   const show = (r) => {
     P(`\n"${r.headline}"`);
-    P(`${r.type} · ${r.score}/${r.max} (${r.pct}%) · ${r.verdict}`);
+    P(`${r.type}: ${r.score}/${r.max} (${r.pct}%). ${r.verdict}`);
     P(r.reason);
     const failed = r.checks.filter(c => !c.pass);
     if (failed.length) {
@@ -219,7 +219,7 @@ if (require.main === module && (process.argv.includes("--demo") || process.argv.
     hasAttachment: false, offer: "data + two customers on record", sentToCount: 1,
   });
   P("\n=== PITCH CHECK (Step 5) ===");
-  P(`${pitch.words} words - ${pitch.ready ? "ready to send" : "not ready"}`);
+  P(`${pitch.words} words: ${pitch.ready ? "ready to send" : "not ready"}`);
   pitch.issues.forEach(i => P("  - " + i));
   P(pitch.followUpRule);
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * AAJ Beachhead Segment Scorer - engine
+ * AAJ Beachhead Segment Scorer: engine
  * Part of the "beachhead-segment-selection" Agent Skill.
  *
  * Which segment, industry or grade level to go after first. AAJ's position: a
@@ -65,7 +65,7 @@ process.argv = process.argv.map((a, i) =>
 
 'use strict';
 
-/* aaj:core:begin - copied verbatim into any AAJ tool that runs this engine */
+/* aaj:core:begin: copied verbatim into any AAJ tool that runs this engine */
 // Rules of this engine, stated where they are used so a reader can argue with them.
 // These are AAJ's defaults, not industry benchmarks; each can be changed in the config.
 var CRITERIA = ['pain', 'reach', 'budget', 'competition', 'proof'];
@@ -319,7 +319,7 @@ function render(r) {
   L.push('BEACHHEAD SEGMENT SCORER');
   L.push('═'.repeat(58));
   const wEqual = C.every((c) => r.weights[c] === r.weights.pain);
-  L.push('Weights: ' + (wEqual ? 'equal (AAJ default)' : C.map((c) => `${LBL[c]} ${r.weights[c]}`).join(', ')) + (r.knockout ? ' · a 1 on any criterion rules a segment out' + (r.knockoutDefault ? ' (AAJ default)' : '') : ''));
+  L.push('Weights: ' + (wEqual ? 'equal (AAJ default)' : C.map((c) => `${LBL[c]} ${r.weights[c]}`).join(', ')) + (r.knockout ? '; a 1 on any criterion rules a segment out' + (r.knockoutDefault ? ' (AAJ default)' : '') : ''));
   L.push('');
   L.push(r.verdict.headline.toUpperCase());
   L.push('  ' + r.verdict.body);
@@ -377,7 +377,7 @@ function main() {
   let cfg;
   if (argv.length === 0 || argv.includes('--demo')) {
     cfg = DEMO;
-    console.log('(no config - demo: Example Co., a fictional company, with invented scores)\n');
+    console.log('(no config, so a demo: Example Co., a fictional company, with invented scores)\n');
   } else {
     try { cfg = JSON.parse(argv[0]); }
     catch (e) { console.error('error: Invalid JSON. Run --help for the schema.\n       ' + e.message); process.exit(1); }
