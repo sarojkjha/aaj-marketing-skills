@@ -19,12 +19,12 @@ metadata:
   difficulty: Intermediate
   card: >-
     Sizes a webinar backwards from the pipeline it must create, and judges it on meetings and pipeline against cost.
-  version: 1.0.6
+  version: 1.0.7
   topic: pr-partnerships-events
   secondary_topics: [sales-pipeline, gtm-growth-planning]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
   inputs: The pipeline the event must create, your average opportunity value, your own rates for meetings to opportunities, attendees to meetings and registrations to attendance, the registrations you can realistically reach, and every cost including people time; the run-of-show items done; afterwards registrations, live and on-demand attendance, meetings, opportunities, pipeline, your win rate, cost and when the first follow-up went out
-  outputs: The room the target needs - opportunities, meetings, attendees, registrations - with cost per each, the weakest step, and a feasible, stretch or not-feasible call; the run-of-show items still missing; and a repeat, change, stop or too-early verdict on expected revenue against cost
+  outputs: The room the target needs (opportunities, meetings, attendees, registrations), with cost per each, the weakest step, and a feasible, stretch or not-feasible call; the run-of-show items still missing; and a repeat, change, stop or too-early verdict on expected revenue against cost
   related_aaj:
     - https://aajconsult.com/tools/webinar-pipeline-planner
     - https://aajconsult.com/blog/webinar-that-creates-pipeline
@@ -98,18 +98,18 @@ readout with no on-demand figure is asked for one, because most registrants neve
 
 ## Workflow
 
-**Step 1 - Size the room.** Run the plan with your own rates and reach. If it is a stretch, decide
+**Step 1: Size the room.** Run the plan with your own rates and reach. If it is a stretch, decide
 now which lever you will pull, or lower the target.
 
-**Step 2 - Prepare.** Run the run-of-show check a week out and again the day before. Do not send
+**Step 2: Prepare.** Run the run-of-show check a week out and again the day before. Do not send
 the last invitation until the follow-up sequence exists.
 
-**Step 3 - Run it.** One CTA, one qualifying question, and the recording page live within a day.
+**Step 3: Run it.** One CTA, one qualifying question, and the recording page live within a day.
 
-**Step 4 - Follow up within 24 hours**, differently for attendees, no-shows and on-demand viewers,
+**Step 4: Follow up within 24 hours**, differently for attendees, no-shows and on-demand viewers,
 and hand the qualified names to sales on the agreed signal.
 
-**Step 5 - Read it** once the meetings have had time to become opportunities, usually three to six
+**Step 5: Read it** once the meetings have had time to become opportunities, usually three to six
 weeks. Give the engine the counts, the cost and your win rate. Repeat, change or stop.
 
 ## Run the tool
@@ -153,10 +153,10 @@ and per opportunity, expected revenue, the return ratio and the verdict.
 
 ## Related skills
 
-- `partnerships-and-co-marketing` - co-hosting to reach registrations you cannot reach alone
-- `pipeline-and-forecast` - weighting the pipeline the event created
-- `email-lifecycle-sequence` - writing the three follow-up sequences
-- `content-repurposing` - what the recording becomes afterwards
+- `partnerships-and-co-marketing`: co-hosting to reach registrations you cannot reach alone
+- `pipeline-and-forecast`: weighting the pipeline the event created
+- `email-lifecycle-sequence`: writing the three follow-up sequences
+- `content-repurposing`: what the recording becomes afterwards
 
 ## Credits
 

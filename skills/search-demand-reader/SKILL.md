@@ -3,7 +3,7 @@ name: search-demand-reader
 description: >-
   Use when the user wants to know what people search for in their category
   and where the demand is going unmet, using their own Search Console data
-  rather than an estimated keyword tool - reading a Queries export by intent,
+  rather than an estimated keyword tool: reading a Queries export by intent,
   grouping it into topics, finding the topics they already appear for on page
   two or worse, queries split across their own pages, the branded share of
   their traffic, and rival-brand searches they show up in. Also use when the
@@ -20,7 +20,7 @@ metadata:
   difficulty: Starter
   card: >-
     Reads a Search Console Queries export by intent and topic, and names the demand you already appear for but do not yet win.
-  version: 1.0.5
+  version: 1.0.6
   topic: content-seo
   secondary_topics: [audience-research, gtm-growth-planning, ai-search]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -92,20 +92,20 @@ There is no right number; a rising non-branded share is the sign the content pro
 
 ## Workflow
 
-**Step 1 - Export, run, read the verdict.**
+**Step 1: Export, run, read the verdict.**
 
-**Step 2 - Take the largest gap.** Look at its top queries. If one page already holds them, refresh
+**Step 2: Take the largest gap.** Look at its top queries. If one page already holds them, refresh
 it with `seo-content-brief` aimed at that query set. If no page is built for the topic, brief a new
 one. Do not build a page per query.
 
-**Step 3 - Resolve cannibalisation** by choosing the page that should win and pointing the other at
+**Step 3: Resolve cannibalisation** by choosing the page that should win and pointing the other at
 it (a link, a consolidation, or a canonical), then watch the query's position next quarter.
 
-**Step 4 - Put the rival-brand queries into `comparison-pages`.**
+**Step 4: Put the rival-brand queries into `comparison-pages`.**
 
-**Step 5 - Put the rest in the calendar** (`content-calendar-planning`), gaps before new ideas.
+**Step 5: Put the rest in the calendar** (`content-calendar-planning`), gaps before new ideas.
 
-**Step 6 - Re-run quarterly** and track the non-branded share of clicks and the number of gaps.
+**Step 6: Re-run quarterly** and track the non-branded share of clicks and the number of gaps.
 
 ## Run the tool
 
@@ -150,12 +150,12 @@ rival-brand queries, findings and a verdict. Deterministic, offline, no dependen
 
 ## Related skills
 
-- `content-decay` - the same export, read page by page over time
-- `seo-content-brief` - the brief for the gap page
-- `content-calendar-planning` - scheduling gaps and refreshes
-- `market-sizing` - demand you cannot see in search data
-- `aaj-programmatic-seo` - when a gap is a template set, not a page
-- `review-mining` - the language of the demand, from reviews
+- `content-decay`: the same export, read page by page over time
+- `seo-content-brief`: the brief for the gap page
+- `content-calendar-planning`: scheduling gaps and refreshes
+- `market-sizing`: demand you cannot see in search data
+- `aaj-programmatic-seo`: when a gap is a template set, not a page
+- `review-mining`: the language of the demand, from reviews
 
 ## Credits
 

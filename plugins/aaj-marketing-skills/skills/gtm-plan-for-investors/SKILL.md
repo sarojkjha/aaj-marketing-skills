@@ -17,7 +17,7 @@ metadata:
   difficulty: Advanced
   card: >-
     Builds the GTM story an investor can check, from engine-run numbers.
-  version: 1.0.0
+  version: 1.0.1
   topic: gtm-growth-planning
   secondary_topics: [analytics-budget, strategy-positioning]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -145,15 +145,15 @@ Source quoted above:
 
 ## Related skills
 
-- `saas-growth-efficiency` - magic number, burn multiple, Rule of 40 and CAC payback
-- `unit-economics` - CAC, payback and LTV:CAC
-- `beachhead-segment-selection` - the first segment and its evidence
-- `market-sizing` - the bottom-up size of that segment
-- `channel-selection-and-testing` - the working channel and the next test
-- `sales-led-vs-self-serve` - the motion
-- `pipeline-and-forecast` - the pipeline a sales-led plan needs
-- `marketing-budget-planning` - the operating plan after the raise
-- `marketing-report` - the board update that follows
+- `saas-growth-efficiency`: magic number, burn multiple, Rule of 40 and CAC payback
+- `unit-economics`: CAC, payback and LTV:CAC
+- `beachhead-segment-selection`: the first segment and its evidence
+- `market-sizing`: the bottom-up size of that segment
+- `channel-selection-and-testing`: the working channel and the next test
+- `sales-led-vs-self-serve`: the motion
+- `pipeline-and-forecast`: the pipeline a sales-led plan needs
+- `marketing-budget-planning`: the operating plan after the raise
+- `marketing-report`: the board update that follows
 
 ## Credits
 

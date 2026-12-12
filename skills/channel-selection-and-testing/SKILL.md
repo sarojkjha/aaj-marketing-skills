@@ -2,7 +2,7 @@
 name: channel-selection-and-testing
 description: >-
   Use when the user wants to choose which acquisition channel to try first, or
-  to plan and judge a test of a new channel - how much to spend, for how long,
+  to plan and judge a test of a new channel: how much to spend, for how long,
   and when to stop. Also use when the user mentions channel testing, test
   budget, "how much should we spend testing LinkedIn ads", "which channel
   first", trying Google Ads or Meta, cost per lead, or "is this channel
@@ -18,14 +18,14 @@ metadata:
   phase: Design
   difficulty: Intermediate
   card: >-
-    Says how much to spend, and for how long, before judging a channel - and
+    Says how much to spend, and for how long, before judging a channel, and
     when to stop early.
-  version: 1.0.3
+  version: 1.0.4
   topic: paid-media
   secondary_topics: [gtm-growth-planning, analytics-budget]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
   inputs: Target cost per customer, weekly budget, and for each candidate channel its cost per click (or CPM and CTR), the share of clicks that become a lead, and the share of leads that become customers; optionally a total test budget, sales cycle, time limit, and the spend and leads so far
-  outputs: Per channel - expected cost per lead and per customer on the user's own numbers, the leads, spend and weeks a fair read needs, what a customer-level read would take, a stop table and a verdict; across channels - which to test first; with progress - stop, ahead, read complete or keep going
+  outputs: Per channel (expected cost per lead and per customer on the user's own numbers, the leads, spend and weeks a fair read needs, what a customer-level read would take, a stop table and a verdict; across channels), which to test first; with progress (stop, ahead, read complete or keep going)
   related_aaj:
     - https://aajconsult.com/tools/channel-test-budget-calculator
     - https://aajconsult.com/tools/paid-media-budget-allocator
@@ -72,17 +72,17 @@ Do not use it to split an ongoing budget across channels that already work: that
 
 ## Workflow
 
-**Step 1 - Shortlist.** Two to four channels where the buyer already looks. Use evidence: "where did you hear about us" answers, customer interviews, review sites (`review-mining`). AAJ's view: a competitor using a channel is not evidence your buyers are there.
+**Step 1: Shortlist.** Two to four channels where the buyer already looks. Use evidence: "where did you hear about us" answers, customer interviews, review sites (`review-mining`). AAJ's view: a competitor using a channel is not evidence your buyers are there.
 
-**Step 2 - Size.** Run the engine with every shortlisted channel. Drop any that miss on paper unless the user can show a rate is wrong.
+**Step 2: Size.** Run the engine with every shortlisted channel. Drop any that miss on paper unless the user can show a rate is wrong.
 
-**Step 3 - Choose.** Take the engine's recommendation, or the user's reason for overriding it, stated plainly.
+**Step 3: Choose.** Take the engine's recommendation, or the user's reason for overriding it, stated plainly.
 
-**Step 4 - Set up.** One campaign, one offer, one landing page, tracking on the lead event. Note the planned lead count, spend, weeks and stop table where the team will see them.
+**Step 4: Set up.** One campaign, one offer, one landing page, tracking on the lead event. Note the planned lead count, spend, weeks and stop table where the team will see them.
 
-**Step 5 - Run and check weekly.** Once a week, not daily, enter the spend and leads so far as `progress`. The stop rule's error budget assumes one check a week. Act only on what it says: stop, ahead, keep going, or read complete.
+**Step 5: Run and check weekly.** Once a week, not daily, enter the spend and leads so far as `progress`. The stop rule's error budget assumes one check a week. Act only on what it says: stop, ahead, keep going, or read complete.
 
-**Step 6 - Read.** At the planned lead count, compare the cost-per-lead range with the target. Then follow the customers through one full sales cycle before scaling.
+**Step 6: Read.** At the planned lead count, compare the cost-per-lead range with the target. Then follow the customers through one full sales cycle before scaling.
 
 ## Run the tool
 
@@ -124,11 +124,11 @@ The free browser version is at https://aajconsult.com/tools/channel-test-budget-
 
 ## Related skills
 
-- `unit-economics` - the target cost per customer the test is judged against
-- `paid-media-budget-allocation` - splitting spend once channels are proven
-- `marketing-budget-planning` - how much there is to test with
-- `ad-creative-testing` - testing ads inside a channel that works
-- `incrementality-and-mmm` - whether a working channel caused the sales it claims
+- `unit-economics`: the target cost per customer the test is judged against
+- `paid-media-budget-allocation`: splitting spend once channels are proven
+- `marketing-budget-planning`: how much there is to test with
+- `ad-creative-testing`: testing ads inside a channel that works
+- `incrementality-and-mmm`: whether a working channel caused the sales it claims
 
 ## Credits
 

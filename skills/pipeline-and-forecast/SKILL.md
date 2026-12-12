@@ -18,7 +18,7 @@ metadata:
   difficulty: Intermediate
   card: >-
     Weights pipeline by stage and says whether coverage is real.
-  version: 1.3.1
+  version: 1.3.2
   sprint: unit-economics-retention
   topic: sales-pipeline
   secondary_topics: [analytics-budget]
@@ -154,7 +154,7 @@ The forecast engine and its input shape live in `resources/forecast.js`. Stage p
 
 ## Related skills
 
-`sales-process-design` · `target-account-list` · `unit-economics` · `marketing-budget-planning` · `revenue-to-pipeline` · `funnel-leak-finder`
+`sales-process-design`, `target-account-list`, `unit-economics`, `marketing-budget-planning`, `revenue-to-pipeline`, `funnel-leak-finder`
 
 ## Credits
 

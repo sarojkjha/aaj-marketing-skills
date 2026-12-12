@@ -2,31 +2,34 @@
 name: funnel-leak-finder
 description: >-
   Use when the user wants to know which funnel stage is costing them wins,
-  purchases or paid subscribers - after a weak month or quarter, before a
-  pipeline review, or when deciding where to spend fix-it effort. Also use
-  when the user mentions funnel leak, where the funnel leaks, conversion drop,
-  stage conversion, MQL to SQL rate, add-to-cart or checkout rate, install to
-  paid, biggest drop-off, "why did wins fall", or "which stage should we fix".
-  Works for a B2B funnel, an ecommerce store or a subscription app. Compares
-  each stage's rate with a baseline the user gives (last period or their own
-  targets), counts what each shortfall cost, ranks them and flags changes
-  that may be noise. Never names a leak from raw drop-off.
+  purchases, paid subscribers or the last stage of their own funnel: after a
+  weak month or quarter, before a pipeline review, or when deciding where to
+  spend fix-it effort. Also use when the user mentions funnel leak, where the
+  funnel leaks, conversion drop, stage conversion, MQL to SQL rate,
+  add-to-cart or checkout rate, install to paid, biggest drop-off, "why did
+  wins fall", or "which stage should we fix". Works for a B2B funnel, an
+  ecommerce store, a subscription app, or a funnel of 3 to 8 stages with the
+  user's own names. Compares each stage's rate with a baseline the user gives
+  (last period or their own targets), counts what each shortfall cost, ranks
+  them and flags changes that may be noise. Never names a leak from raw
+  drop-off.
 license: MIT
 metadata:
-  search_description: "Find the funnel stage that cost you the most wins, measured against last period or your own targets, with a check for changes that may be noise."
+  search_description: "Find the stage of a B2B, ecommerce, app or custom funnel that cost you the most, against last period or your own targets, with a noise check."
   publisher: AAJ
   slug: funnel-leak-finder
   category: Analytics & Experimentation
   phase: Diagnose
   difficulty: Starter
   card: >-
-    Names the stage that cost the most wins against your own baseline, never
-    from raw drop-off, and flags changes that may be noise.
-  version: 1.4.2
+    Names the stage that cost the most against your own baseline, in a preset
+    funnel or your own stages, never from raw drop-off, and flags changes that
+    may be noise.
+  version: 1.4.3
   topic: analytics-budget
   secondary_topics: [sales-pipeline, website-conversion]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
-  inputs: This period's funnel counts for one of three funnels - B2B (sessions, leads, MQLs, SQLs, opportunities, wins), ecommerce (sessions, product page views if you have them, add to cart, checkout, purchases) or subscription app (installs, sign-ups, activated, started trial if you have it, paid), or 3 to 8 stages with your own names; at least 3 consecutive stages - and a baseline, which is last period's counts or your target rate per stage, with where the targets come from; optionally revenue per win, purchase, paid subscriber or one of your own last stage, and your margin on it
+  inputs: This period's funnel counts for one of three funnels, B2B (sessions, leads, MQLs, SQLs, opportunities, wins), ecommerce (sessions, product page views if you have them, add to cart, checkout, purchases) or subscription app (installs, sign-ups, activated, started trial if you have it, paid), or 3 to 8 stages with your own names; at least 3 consecutive stages, and a baseline, which is last period's counts or your target rate per stage, with where the targets come from; optionally revenue per win, purchase, paid subscriber or one of your own last stage, and your margin on it
   outputs: Each stage's rate against its baseline in points and relative terms, the wins, purchases or paid subscribers (and revenue and profit) each shortfall cost, the stages ranked, the leak named, a noise check per stage, and a plain statement when no baseline was given
   related_aaj:
     - https://aajconsult.com/tools/funnel-leak-finder
@@ -88,13 +91,13 @@ This ranks stages by relative shortfall, not points: a 1-point drop on a 3% rate
 
 ## Workflow
 
-**Step 1 - Gather the counts.** This period, and the baseline period or targets. Same stage definitions, same period length.
+**Step 1: Gather the counts.** This period, and the baseline period or targets. Same stage definitions, same period length.
 
-**Step 2 - Run the engine.** With no baseline it shows the rates and says plainly that no leak can be named. It still shows what a point and a stage are worth, which need no baseline and name no leak.
+**Step 2: Run the engine.** With no baseline it shows the rates and says plainly that no leak can be named. It still shows what a point and a stage are worth, which need no baseline and name no leak.
 
-**Step 3 - Read the leak and its noise check.** If the leak may be noise, say so and suggest confirming it next period, or acting on the firm shortfall the engine names.
+**Step 3: Read the leak and its noise check.** If the leak may be noise, say so and suggest confirming it next period, or acting on the firm shortfall the engine names.
 
-**Step 4 - Diagnose the stage, not the funnel.** Ask what changed at that hand-off: lead source mix, the MQL rule, response time, sales capacity, pricing, a competitor. The engine finds the stage; it does not know why.
+**Step 4: Diagnose the stage, not the funnel.** Ask what changed at that hand-off: lead source mix, the MQL rule, response time, sales capacity, pricing, a competitor. The engine finds the stage; it does not know why.
 
 ## Run the tool
 
@@ -169,11 +172,11 @@ The free browser version is at https://aajconsult.com/tools/funnel-leak-finder a
 
 ## Related skills
 
-- `marketing-report` - the full KPI report these counts come from
-- `pipeline-and-forecast` - whether open pipeline covers the target
-- `ab-test-significance` - testing the fix once you change the leaking stage
-- `lead-handoff-sla` - when the leak is between MQL and SQL, at the hand-off to sales
-- `website-conversion-audit` - when the leak is between sessions and leads, or sessions and add to cart
+- `marketing-report`: the full KPI report these counts come from
+- `pipeline-and-forecast`: whether open pipeline covers the target
+- `ab-test-significance`: testing the fix once you change the leaking stage
+- `lead-handoff-sla`: when the leak is between MQL and SQL, at the hand-off to sales
+- `website-conversion-audit`: when the leak is between sessions and leads, or sessions and add to cart
 
 ## Credits
 

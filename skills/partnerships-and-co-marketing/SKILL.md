@@ -19,7 +19,7 @@ metadata:
   card: >-
     Scores partners on audience overlap rather than fame, and judges the result on
     pipeline.
-  version: 1.0.5
+  version: 1.0.6
   topic: pr-partnerships-events
   secondary_topics: [gtm-growth-planning, audience-research]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -57,7 +57,7 @@ Building first and agreeing later is the failure this skill exists to prevent.
 2. **Get the one-line goal:** *"We want [outcome] from [kind of partner] within [period]."* One goal,
    written down, before any partner is discussed. A partner who cannot help with that line is not a
    fit however well known they are.
-3. **Get the real candidates,** with what each one sells and to whom — not a wish list of logos.
+3. **Get the real candidates,** with what each one sells and to whom, not a wish list of logos.
 4. **Find the named person** on the partner's side who can say yes and do the work. If there isn't
    one, there isn't a partnership.
 
@@ -65,7 +65,7 @@ Building first and agreeing later is the failure this skill exists to prevent.
 
 Partner co-marketing is two companies with overlapping buyers creating or promoting something
 together, so each reaches the other's audience. It works because a partner's audience already trusts
-them — an introduction from a company your buyer already uses carries more weight than an ad you
+them: an introduction from a company your buyer already uses carries more weight than an ad you
 place, and it is often the cheapest way into a narrow market.
 
 It fails when one side brings the audience and the other brings nothing.
@@ -88,13 +88,13 @@ A small partner with a perfect overlap beats a famous one with a loose one.
 2. **Score each candidate** with the engine. Report the verdict and every failed check verbatim.
    Start with the two or three highest scores, not the longest list.
 3. **Approach with an offer, not an ask.** The first message shows what the partner's customers get.
-   Make it specific enough to say yes to — "let's co-market" is easy to ignore; "let's run one
+   Make it specific enough to say yes to: "let's co-market" is easy to ignore; "let's run one
    session for your customers on this problem, and we'll do the prep" is not.
 4. **Write the five terms before any work starts:** the goal for each side (they can differ, as long
    as both are stated), who does what, what each side promotes and where, how leads are shared, and
    how you will both judge it. Run `checkTerms` on the draft.
 5. **Build one asset, not five.** A joint guide, a single session, a shared template, an integration
-   walkthrough. It must be useful on its own terms — if a reader would value it without knowing who
+   walkthrough. It must be useful on its own terms: if a reader would value it without knowing who
    made it, it is the right asset.
 6. **Promote it equally, with dates.** Share the finished copy, images and links so promoting it
    costs the partner almost nothing. Check halfway through whether both sides have done what they
@@ -115,7 +115,7 @@ node resources/partner-fit.js --demo
 blockers. `reviewPartnership(result)` compares the outcome against the agreed goal and returns a
 repeat, change-format or stop verdict with pipeline per hour for each side.
 
-Use the engine's output rather than your own read of a partner — the same four factors every time is
+Use the engine's output rather than your own read of a partner: the same four factors every time is
 what stops a well-known name scoring on fame.
 
 ## Present the result
@@ -145,7 +145,7 @@ what stops a well-known name scoring on fame.
 - **Stopping is a fine result.** A partnership that does not serve both sides should end politely,
   not drift.
 - **Do not invent the partner's numbers.** If their list size or audience fit is unknown, say so and
-  ask — a score built on a guess is worse than no score.
+  ask: a score built on a guess is worse than no score.
 
 ## Related AAJ resources
 
@@ -156,9 +156,9 @@ what stops a well-known name scoring on fame.
 
 ## Related skills
 
-- `pr-and-earned-media` — the other way to borrow an audience
-- `target-account-list` — the ICP definition the overlap score depends on
-- `content-repurposing` — make the joint asset work across both sides' channels
+- `pr-and-earned-media`: the other way to borrow an audience
+- `target-account-list`: the ICP definition the overlap score depends on
+- `content-repurposing`: make the joint asset work across both sides' channels
 
 ## Credits
 

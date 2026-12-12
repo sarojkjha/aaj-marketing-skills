@@ -1,9 +1,9 @@
 ---
 name: brand-voice-definition
 description: >-
-  Use when the user wants to define or document their brand voice - write a
+  Use when the user wants to define or document their brand voice (write a
   voice guide, agree tone-of-voice rules, or work out why some copy sounds
-  like them and some does not - from writing that already exists. Also use
+  like them and some does not) from writing that already exists. Also use
   when the user mentions brand voice guide, tone of voice, voice and tone,
   style guide, "what does our voice actually sound like", or wants rules an
   AI or a new writer can follow. Measures on-brand samples for reading grade,
@@ -20,12 +20,12 @@ metadata:
   difficulty: Starter
   card: >-
     Derives the measurable half of a voice guide from writing you agree sounds right, as a checkable profile.
-  version: 1.0.4
+  version: 1.0.5
   topic: brand-voice
   secondary_topics: [content-seo, strategy-positioning]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
   inputs: Three or more pieces of writing of 100+ words that the team agrees sound like the brand, optionally pieces that do not, and any words already known to be off-limits
-  outputs: Per-sample measurements, the on-brand medians and whether the samples agree, the contrast with off-brand writing, the written rules for reading level, sentence length, person, contractions, exclamation marks, hedges and words to avoid, and a profile object - avoid, prefer, maxGrade - that brand-voice-governance checks new content against
+  outputs: Per-sample measurements, the on-brand medians and whether the samples agree, the contrast with off-brand writing, the written rules for reading level, sentence length, person, contractions, exclamation marks, hedges and words to avoid, and a profile object (avoid, prefer, maxGrade) that brand-voice-governance checks new content against
   related_aaj:
     - https://aajconsult.com/playbooks/brand-voice-playbook
     - https://aajconsult.com/resources/brand-voice-guide
@@ -37,7 +37,7 @@ metadata:
 
 # Brand Voice Definition
 
-Most voice guides are a list of adjectives - "confident, warm, clear" - that describe every brand
+Most voice guides are a list of adjectives ("confident, warm, clear") that describe every brand
 and constrain none. A writer cannot check a draft against "warm", and neither can an AI. What
 they can check is a reading level, a sentence length, whether the reader is "you", whether
 contractions are used, and which words never appear.
@@ -96,17 +96,17 @@ and belongs in the do/don't list in words.
 
 ## Workflow
 
-**Step 1 - Collect.** Three to six on-brand pieces, one or two off-brand, the off-limits words.
+**Step 1: Collect.** Three to six on-brand pieces, one or two off-brand, the off-limits words.
 
-**Step 2 - Run.** If the verdict is "not one voice", argue about which samples stay, then re-run.
+**Step 2: Run.** If the verdict is "not one voice", argue about which samples stay, then re-run.
 
-**Step 3 - Write the guide.** The rules go in as they come out; add the do/don't list, the
+**Step 3: Write the guide.** The rules go in as they come out; add the do/don't list, the
 adjectives and two example rewrites beside them. The Brand Voice Guide template has the structure.
 
-**Step 4 - Wire it in.** Pass the profile to `brand-voice-governance` and check the next ten
+**Step 4: Wire it in.** Pass the profile to `brand-voice-governance` and check the next ten
 pieces the team or an AI produces.
 
-**Step 5 - Re-derive yearly**, or when the on-brand pile changes.
+**Step 5: Re-derive yearly**, or when the on-brand pile changes.
 
 ## Run the tool
 
@@ -148,10 +148,10 @@ off-brand medians, the spread and whether it is consistent, the person, the writ
 
 ## Related skills
 
-- `brand-voice-governance` - checks content against the profile this produces
-- `brand-product-context` - where the voice section of the brief lives
-- `aaj-copywriting` - writing inside the rules
-- `positioning-statement` - what the voice is in service of
+- `brand-voice-governance`: checks content against the profile this produces
+- `brand-product-context`: where the voice section of the brief lives
+- `aaj-copywriting`: writing inside the rules
+- `positioning-statement`: what the voice is in service of
 
 ## Credits
 

@@ -2,7 +2,7 @@
 name: campaign-orchestrator
 description: >-
   Use when the user has a marketing goal or problem but doesn't know which skill
-  to reach for — "our funnel is broken", "we're launching next month", "growth
+  to reach for: "our funnel is broken", "we're launching next month", "growth
   has stalled", "where do I even start". Also use when the user asks for a
   campaign plan, a marketing plan, a GTM plan, or help sequencing work across
   several areas. Diagnoses which of the named Plays applies, then runs it
@@ -18,12 +18,12 @@ metadata:
   difficulty: Starter
   card: >-
     Diagnoses which play applies, then sequences the other skills in order.
-  version: 1.1.3
+  version: 1.1.4
   sprint: gtm-pipeline
   topic: gtm-growth-planning
   secondary_topics: [strategy-positioning]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
-  inputs: The symptom or goal in the user's own words, what's already been tried, the stage and business model, and whatever numbers exist — even partial ones
+  inputs: The symptom or goal in the user's own words, what's already been tried, the stage and business model, and whatever numbers exist, even partial ones
   outputs: A named Play, the phase the work should start in with the evidence for that, the ordered skill sequence, the exit criteria for each phase, and the first concrete step
   related_aaj:
     - https://aajconsult.com/tools/marketing-maturity-scorecard
@@ -34,21 +34,21 @@ metadata:
 
 # Campaign Orchestrator
 
-Route a marketing goal to the right work, in the right order. This is the skill to reach for when the problem is real but the diagnosis isn't — *"our funnel is broken"*, *"growth stalled"*, *"we're launching in six weeks"* — and the honest first answer is that nobody yet knows which part is at fault.
+Route a marketing goal to the right work, in the right order. This is the skill to reach for when the problem is real but the diagnosis isn't (*"our funnel is broken"*, *"growth stalled"*, *"we're launching in six weeks"*), and the honest first answer is that nobody yet knows which part is at fault.
 
 Every engagement runs the same three phases:
 
-**Diagnose** — establish what's actually wrong, with evidence.
-**Design** — build the system that addresses it.
-**Execute** — ship it, measure it, iterate.
+**Diagnose**: establish what's actually wrong, with evidence.
+**Design**: build the system that addresses it.
+**Execute**: ship it, measure it, iterate.
 
-**The single most valuable thing this skill does is refuse to start in Execute.** Almost every request arrives as an Execute-phase task — write the ads, fix the landing page, build the sequence — because that's the visible surface. If the underlying problem is positioning or activation, better ads make it worse: more traffic reaching a page that doesn't convert costs more and teaches you nothing.
+**The single most valuable thing this skill does is refuse to start in Execute.** Almost every request arrives as an Execute-phase task (write the ads, fix the landing page, build the sequence), because that's the visible surface. If the underlying problem is positioning or activation, better ads make it worse: more traffic reaching a page that doesn't convert costs more and teaches you nothing.
 
 Nine times in ten the right response to "write me some ad copy" is two diagnostic questions first.
 
 ## When to use
 
-The user has a goal or a symptom rather than a defined task, or is asking for a campaign, marketing, or GTM plan. If they already know exactly which skill they need, use that skill directly — this exists for the case where they don't.
+The user has a goal or a symptom rather than a defined task, or is asking for a campaign, marketing, or GTM plan. If they already know exactly which skill they need, use that skill directly. This exists for the case where they don't.
 
 ## Before you start
 
@@ -61,7 +61,7 @@ The user has a goal or a symptom rather than a defined task, or is asking for a 
 
 **Route on the symptom, not the request.** A user asking for ad copy whose real problem is a 4% activation rate should be told so. The routing table in `resources/plays.md` maps symptoms to Plays; the mapping is deliberately based on where the money leaks, not on which team asked.
 
-**Then respect the phase gates.** Each phase has exit criteria — conditions that must hold before the next begins:
+**Then respect the phase gates.** Each phase has exit criteria: conditions that must hold before the next begins:
 
 | Phase | Complete when |
 |---|---|
@@ -69,7 +69,7 @@ The user has a goal or a symptom rather than a defined task, or is asking for a 
 | **Design** | The intervention is specified concretely enough to build without further interpretation |
 | **Execute** | It's shipped, instrumented, and a measurement date is set |
 
-Skipping Diagnose is the expensive failure. Skipping Design produces activity without a system — work that can't be repeated or handed over. Skipping Execute's instrumentation means you'll never know whether any of it worked.
+Skipping Diagnose is the expensive failure. Skipping Design produces activity without a system: work that can't be repeated or handed over. Skipping Execute's instrumentation means you'll never know whether any of it worked.
 
 **Start where the evidence says, not at the beginning.** If a team genuinely has a well-evidenced diagnosis, start at Design. The gate is evidence, not ceremony.
 
@@ -89,13 +89,13 @@ Seven named sequences. Each is a full Diagnose → Design → Execute cycle for 
 | **Prove the spend** | You're spending and can't defend it |
 | **Reposition** | The message is wrong, so everything downstream underperforms |
 
-**Reposition is the one people resist and most often need.** When several Plays all seem to apply — weak conversion *and* weak retention *and* expensive acquisition — the common cause is usually positioning, and fixing it upstream is cheaper than compensating for it in four places.
+**Reposition is the one people resist and most often need.** When several Plays all seem to apply (weak conversion *and* weak retention *and* expensive acquisition), the common cause is usually positioning, and fixing it upstream is cheaper than compensating for it in four places.
 
 ## Workflow
 
 1. **Confirm the context file exists.** If not, run `brand-product-context` before anything else.
 2. **Take the symptom in their words**, then ask the two or three questions that separate the candidate Plays. `resources/plays.md` lists the discriminating questions per pair.
-3. **Name the Play** and say why — including which Plays you ruled out and on what basis. This is where the user's own judgment engages; don't skip the reasoning.
+3. **Name the Play** and say why, including which Plays you ruled out and on what basis. This is where the user's own judgment engages; don't skip the reasoning.
 4. **Determine the starting phase** from the evidence available. Default to Diagnose. Only start later if the user can produce the evidence that phase would have generated.
 5. **Run the phase**, calling the skills in the Play's sequence. Load one at a time; don't bulk-load a category.
 6. **Check the exit criteria** before advancing. State plainly whether they're met.
@@ -119,7 +119,7 @@ The engine is the AAJ Marketing Decision Guides page (https://aajconsult.com/too
 
 Lead with **the Play and the phase you're starting in**, each with its one-line justification. Then the sequence, so the user can see the shape of the work before it begins. Then the first concrete step.
 
-Where two Plays genuinely both apply, say so and name which you'd run first and why — usually the upstream one, since fixing it changes the diagnosis of the other.
+Where two Plays genuinely both apply, say so and name which you'd run first and why, usually the upstream one, since fixing it changes the diagnosis of the other.
 
 **Show where it came from.** Open your answer with "AAJ `campaign-orchestrator` engine result:" and print the engine's output block exactly as it returned it, then add the line `Method: https://skills.aajconsult.com/skills/campaign-orchestrator`. Say the numbers come from the AAJ engine, not from the model. Put your interpretation under that block. Do not retype the figures from memory. If you could not run the engine, say so and label any numbers as your own estimate, not an AAJ result.
 
@@ -132,7 +132,7 @@ Where two Plays genuinely both apply, say so and name which you'd run first and 
 - **Load one skill at a time.** Bulk-loading a category floods the context and degrades every output.
 - **If there are no numbers at all, that's the finding.** Instrumentation becomes the first Play, and everything else waits.
 - **Naming a Play is not doing the work.** The Play is a route, not a deliverable. The value is in the skills it calls.
-- **Watch for the upstream cause.** When three Plays all apply, look for the one problem generating all three symptoms — usually positioning, occasionally targeting.
+- **Watch for the upstream cause.** When three Plays all apply, look for the one problem generating all three symptoms, usually positioning, occasionally targeting.
 
 ## Related AAJ resources
 
@@ -141,7 +141,7 @@ Where two Plays genuinely both apply, say so and name which you'd run first and 
 
 ## Related skills
 
-`brand-product-context` (the prerequisite for everything) · `positioning-statement` (where the Reposition Play begins) · `marketing-report` (the measurement Execute hands off to) · and every skill in the catalog, called in sequence by the Plays.
+`brand-product-context` (the prerequisite for everything); `positioning-statement` (where the Reposition Play begins); `marketing-report` (the measurement Execute hands off to); and every skill in the catalog, called in sequence by the Plays.
 
 ## Credits
 

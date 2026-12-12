@@ -19,7 +19,7 @@ metadata:
   card: >-
     Reads each upgrade prompt's funnel with honest intervals and names the prompt
     and stage to fix first.
-  version: 1.0.4
+  version: 1.0.5
   sprint: unit-economics-retention
   topic: pricing-monetization
   secondary_topics: [website-conversion, retention-expansion, gtm-growth-planning]
@@ -138,7 +138,7 @@ The engine returns each prompt's stages and conversion with intervals, its share
 
 ## Related skills
 
-`onboarding-activation` · `pricing-and-packaging` · `ab-test-significance` · `aaj-marketing-psychology` · `lifecycle-and-retention` · `signup-flow-optimizer`
+`onboarding-activation`, `pricing-and-packaging`, `ab-test-significance`, `aaj-marketing-psychology`, `lifecycle-and-retention`, `signup-flow-optimizer`
 
 ## Credits
 

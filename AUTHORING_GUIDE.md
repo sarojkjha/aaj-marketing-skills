@@ -1,6 +1,6 @@
-# AAJ Marketing Skills — Authoring Guide
+# AAJ Marketing Skills: Authoring Guide
 
-The standard every skill in this repo follows. The goal: skills that are **self-contained, agent-runnable, on-brand, and defensible** — grounded in AAJ's tested methodology, not generic advice.
+The standard every skill in this repo follows. The goal: skills that are **self-contained, agent-runnable, on-brand, and defensible**, grounded in AAJ's tested methodology, not generic advice.
 
 ## What a skill is
 
@@ -10,8 +10,8 @@ A markdown file (`SKILL.md`) that gives an AI agent specialized knowledge and a 
 
 ```
 skills/<slug>/
-  SKILL.md              # required — frontmatter + instructions
-  resources/            # optional — bundled files the SKILL.md references
+  SKILL.md              # required: frontmatter + instructions
+  resources/            # optional: bundled files the SKILL.md references
     <script>.js         #   runnable engines/calculators (Node, no deps)
     <data>.md           #   benchmarks, templates, reference data
     output-format.md    #   the presentation format, when useful
@@ -23,13 +23,13 @@ skills/<slug>/
 ## Frontmatter
 
 Required by the Agent Skills spec:
-- **`name`** — kebab-case, ≤ 64 chars, matches the folder. Before you pick one, search [skills.sh](https://skills.sh) for it: if a popular library already publishes a skill under that name, prefix yours with `aaj-` so both install side by side (the five renamed on Oct 11, 2026 are listed in `platform/lib/renamed.mjs`). If you ever rename a published skill, add the old name to that file rather than deleting it.
-- **`description`** — the trigger. Write it as *"Use when the user wants to X, or Y. Also use when the user mentions [keywords] or '[natural phrase]'. Produces [output]."* This is the single most important line: it decides whether the agent loads the skill. Keep it ≤ ~90 words and keyword-rich without keyword-stuffing.
+- **`name`**: kebab-case, ≤ 64 chars, matches the folder. Before you pick one, search [skills.sh](https://skills.sh) for it: if a popular library already publishes a skill under that name, prefix yours with `aaj-` so both install side by side (the five renamed on Oct 11, 2026 are listed in `platform/lib/renamed.mjs`). If you ever rename a published skill, add the old name to that file rather than deleting it.
+- **`description`**: the trigger. Write it as *"Use when the user wants to X, or Y. Also use when the user mentions [keywords] or '[natural phrase]'. Produces [output]."* This is the single most important line: it decides whether the agent loads the skill. Keep it ≤ ~90 words and keyword-rich without keyword-stuffing.
 - **`metadata.search_description`**: the skill page's meta description, written for a person reading search results: one plain sentence, 70 to 160 characters, saying what the skill does and what you get. Not the trigger: no "Use when the user". `check-frontmatter.mjs` fails without it.
 
-AAJ additions (under `metadata:`, read by the catalog sync — this is the **single source of truth**, so the platform never re-types it):
+AAJ additions (under `metadata:`, read by the catalog sync: this is the **single source of truth**, so the platform never re-types it):
 - `publisher` (AAJ), `slug`, `category` (one of the categories in the README catalog), `phase` (Diagnose/Design/Execute), `difficulty`, `version` (semver), `agents`, `inputs`, `outputs`, `tags`.
-- `related_aaj` — playbook/tool URLs. **Nullable**: omit or leave empty when no content exists yet; add the link when AAJ publishes it. Skills ship without it.
+- `related_aaj`: playbook/tool URLs. **Nullable**: omit or leave empty when no content exists yet; add the link when AAJ publishes it. Skills ship without it.
 
 `license: MIT` on every skill.
 
@@ -56,7 +56,7 @@ List related skills in the **Related skills** section so the catalog can build t
 
 ## Credits & licensing
 
-This repo is MIT. The Agent Skills spec and Corey Haines' `coreyhaines31/marketingskills` (MIT) are credited in the repo README as references for structure and coverage. We do **not** copy his skill files — every AAJ skill is independently written. If any third-party text is ever reused, preserve its license notice.
+This repo is MIT. The Agent Skills spec and Corey Haines' `coreyhaines31/marketingskills` (MIT) are credited in the repo README as references for structure and coverage. We do **not** copy his skill files: every AAJ skill is independently written. If any third-party text is ever reused, preserve its license notice.
 
 ## Pre-ship checklist
 

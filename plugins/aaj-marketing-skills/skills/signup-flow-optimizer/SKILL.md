@@ -2,7 +2,7 @@
 name: signup-flow-optimizer
 description: >-
   Use when the user wants to improve a signup, registration, trial-start or
-  checkout flow — reducing form fields, cutting steps, or fixing where people
+  checkout flow: reducing form fields, cutting steps, or fixing where people
   abandon. Also use when the user mentions signup conversion, form abandonment,
   trial start rate, registration flow, checkout friction, or "people visit and
   don't sign up". Scores the flow's friction, ranks what to remove by what it's
@@ -17,7 +17,7 @@ metadata:
   difficulty: Starter
   card: >-
     Scores signup friction and ranks what to remove by what it's worth.
-  version: 1.0.4
+  version: 1.0.5
   sprint: unit-economics-retention
   topic: website-conversion
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -32,11 +32,11 @@ metadata:
 
 # Signup Flow Optimizer
 
-Cut the friction between a visitor who wants your product and an account that exists. Signup flows accumulate fields the way codebases accumulate flags — each one added by someone with a reasonable argument, none ever removed, until the form asks eleven questions to create an account that needs one.
+Cut the friction between a visitor who wants your product and an account that exists. Signup flows accumulate fields the way codebases accumulate flags: each one added by someone with a reasonable argument, none ever removed, until the form asks eleven questions to create an account that needs one.
 
 The costly part is that this friction is invisible from the inside. The team that built the flow knows why every field is there. The visitor sees a wall, and the ones who leave never tell you which field stopped them.
 
-**The governing principle: every field is a question the visitor has to answer before getting anything.** Ask only for what you cannot function without, and collect the rest after they've seen value — when they have a reason to answer.
+**The governing principle: every field is a question the visitor has to answer before getting anything.** Ask only for what you cannot function without, and collect the rest after they've seen value, when they have a reason to answer.
 
 ## When to use
 
@@ -45,7 +45,7 @@ The user is fixing a signup, registration, trial-start, or checkout flow, or ask
 ## Before you start
 
 1. **Read the brand/product context** (`.agents/product-marketing.md`) for the audience and offer.
-2. **Walk the actual flow yourself.** Not the design file — the live flow, on a phone, as a new user. Count every field, every screen, every decision.
+2. **Walk the actual flow yourself.** Not the design file: the live flow, on a phone, as a new user. Count every field, every screen, every decision.
 3. **Get the funnel data.** Where exactly do people drop? Step-level drop-off turns opinion into evidence.
 4. **For each field, ask who needs it and when.** Most exist because a team asked for the data once, not because the account can't be created without it.
 
@@ -55,11 +55,11 @@ Friction comes from three places, and they compound:
 
 **Field count.** The first two or three fields are cheap. Each one after that costs disproportionately, because the visitor is now evaluating whether the whole thing is worth it.
 
-**Step count.** Every screen is another chance to leave, and a multi-step flow with no progress indicator is worse than a longer single page — uncertainty about length is itself a reason to abandon.
+**Step count.** Every screen is another chance to leave, and a multi-step flow with no progress indicator is worse than a longer single page: uncertainty about length is itself a reason to abandon.
 
 **Blocking conditions.** Card required before any value, a mandatory demo booking, email verification that gates entry, no SSO option. These aren't friction so much as walls, and they usually cost more than every field combined.
 
-The order to fix them is not the order they appear. Remove blocking conditions first, then steps, then fields — the engine ranks by what each is worth.
+The order to fix them is not the order they appear. Remove blocking conditions first, then steps, then fields: the engine ranks by what each is worth.
 
 **One caveat that matters:** most non-converters were never going to convert. They're the wrong fit, or browsing, or not ready. Only a slice is genuinely friction-blocked, and honest modelling has to cap the opportunity at that slice rather than assuming everyone who left would have stayed.
 
@@ -80,22 +80,22 @@ node .agents/skills/signup-flow-optimizer/resources/friction-score.js --help
 
 It scores the flow out of 100, shows where the score went (fields, steps, blocking items), and ranks every flagged item by the monthly value of removing it.
 
-The opportunity figures are **capped at the friction-blocked slice** of non-converters — 15% by default, tunable with `--addressable`. Weights are normalised across the full friction set, so the total recoverable can never exceed that slice no matter how many items are flagged. They rank fixes; they don't forecast conversion.
+The opportunity figures are **capped at the friction-blocked slice** of non-converters: 15% by default, tunable with `--addressable`. Weights are normalised across the full friction set, so the total recoverable can never exceed that slice no matter how many items are flagged. They rank fixes; they don't forecast conversion.
 
 ## Workflow
 
-1. **Inventory the flow** — every field, every step, every blocking condition, exactly as it exists live.
+1. **Inventory the flow**: every field, every step, every blocking condition, exactly as it exists live.
 2. **Score it.** Run the engine with real visitor and conversion numbers so the ranking reflects your economics.
 3. **Interrogate every required field.** For each: does the account genuinely fail to work without this, right now? Almost always the honest answer is no for company size, role, phone number, and use case.
 4. **Remove blocking conditions first.** They're the largest single cost and usually the most defensible to change.
 5. **Collapse steps.** Combine screens where the fields belong together; add a progress indicator wherever more than one remains.
-6. **Move the rest to progressive disclosure** — ask after the first value moment, in context, where the visitor has a reason to answer.
+6. **Move the rest to progressive disclosure**: ask after the first value moment, in context, where the visitor has a reason to answer.
 7. **Specify the rebuilt flow** step by step, so it can be handed to a developer without further interpretation.
-8. **Name the test.** One change at a time, measured on account creation *and* on downstream activation — a flow that boosts signups while lowering activation has made things worse.
+8. **Name the test.** One change at a time, measured on account creation *and* on downstream activation: a flow that boosts signups while lowering activation has made things worse.
 
 ## Present the result
 
-Lead with the **score and the ranked fixes** — that's the decision. Then the rebuilt flow, specified concretely. Then the single test to run first, with the metric.
+Lead with the **score and the ranked fixes**. That's the decision. Then the rebuilt flow, specified concretely. Then the single test to run first, with the metric.
 
 Be explicit that the opportunity figures rank rather than forecast, and say which assumption would most change the ranking if it's wrong.
 
@@ -105,7 +105,7 @@ Be explicit that the opportunity figures rank rather than forecast, and say whic
 
 - **Removing fields can hurt if it breaks qualification.** A B2B flow that drops every qualifying field may lift signups and flood sales with unqualified leads. Measure downstream, not just at the form.
 - **Don't fix the flow if the problem is the offer.** If the page before it doesn't make the case, a shorter form converts the same small number of convinced people.
-- **Progressive disclosure isn't the same as asking later anyway.** Ask in context, when the answer helps the user — not as a wall on second visit.
+- **Progressive disclosure isn't the same as asking later anyway.** Ask in context, when the answer helps the user, not as a wall on second visit.
 - **Social sign-in is a genuine trade.** It removes the password decision but adds a provider dependency and a privacy consideration some buyers care about. Offer it alongside email, not instead.
 - **Autofill and input types matter more than they look.** Correct `autocomplete` attributes and mobile keyboard types are among the cheapest conversion wins available.
 - **Errors should be recoverable.** Inline validation, never clearing entered data, and saying what's wrong rather than that something is.
@@ -119,7 +119,7 @@ Be explicit that the opportunity figures rank rather than forecast, and say whic
 
 ## Related skills
 
-`website-conversion-audit` (find where the funnel leaks before fixing this step) · `onboarding-activation` (what happens after the account exists) · `aaj-marketing-psychology` (the decision friction behind the mechanical friction) · `aaj-copywriting` (the microcopy in the flow) · `ab-test-significance` (prove the change worked).
+`website-conversion-audit` (find where the funnel leaks before fixing this step), `onboarding-activation` (what happens after the account exists), `aaj-marketing-psychology` (the decision friction behind the mechanical friction), `aaj-copywriting` (the microcopy in the flow), `ab-test-significance` (prove the change worked).
 
 ## Credits
 

@@ -1,7 +1,7 @@
-# Brand & Product Context — [Company]
+# Brand & Product Context: [Company]
 
 > The canonical brief every AAJ skill reads first. Keep it current.
-> Mark inferred items `(assumption — confirm)` and unknowns `(gap)`. Never fill a gap with a guess.
+> Mark inferred items `(assumption: confirm)` and unknowns `(gap)`. Never fill a gap with a guess.
 
 ## Company
 - Name:
@@ -54,8 +54,8 @@
 - Key conversion points:
 
 ## Competitors
-- [Competitor]: how we differ —
-- [Competitor]: how we differ —
+- [Competitor]: [how we differ]
+- [Competitor]: [how we differ]
 
 ## Constraints & notes
 - Budget:

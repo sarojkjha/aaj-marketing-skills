@@ -4,14 +4,14 @@
 
 If you need an outside reference point while you collect account data, cite one published study by name, year and sample (for example a vendor's annual Google Ads benchmark report) and say which of its figures you used. Don't present these defaults as industry numbers.
 
-All channels use the **funnel** model — `CPC`, `click→lead %`, `lead→customer %` — except pay-per-lead directories (Capterra/G2), which take **cost-per-lead** directly plus a close rate (`model: "cpl"`). `cap` is "scale headroom": the monthly spend beyond which that channel saturates and marginal CAC climbs steeply.
+All channels use the **funnel** model (`CPC`, `click→lead %`, `lead→customer %`) except pay-per-lead directories (Capterra/G2), which take **cost-per-lead** directly plus a close rate (`model: "cpl"`). `cap` is "scale headroom": the monthly spend beyond which that channel saturates and marginal CAC climbs steeply.
 
 ## Channel roles
 
 | Channel | Role | Notes |
 |---|---|---|
 | Google | Capture intent | Harvest in-market search demand; caps at search volume |
-| Microsoft (Bing) | Capture intent | Often cheaper CPCs than Google — check your own auction data; import the Google setup |
+| Microsoft (Bing) | Capture intent | Often cheaper CPCs than Google: check your own auction data; import the Google setup |
 | LinkedIn | B2B targeting | Premium price; job-title and company targeting for B2B |
 | Meta | Reach & demand | Cheap reach/volume, lower intent, needs nurturing |
 | TikTok | Reach & demand | Younger/consumer audiences |
@@ -23,8 +23,8 @@ All channels use the **funnel** model — `CPC`, `click→lead %`, `lead→custo
 
 ## Default sets & placeholder numbers
 
-### B2B SaaS  — ACV $6,000 · margin 80% · LTV $15,000
-Defaults: **Google, LinkedIn, Microsoft, Meta, YouTube** · add-ons: Capterra/G2, Reddit, Quora, X
+### B2B SaaS: ACV $6,000; margin 80%; LTV $15,000
+Defaults: **Google, LinkedIn, Microsoft, Meta, YouTube**; add-ons: Capterra/G2, Reddit, Quora, X
 
 | Channel | CPC | click→lead | lead→customer | cap | Base CAC |
 |---|---|---|---|---|---|
@@ -38,8 +38,8 @@ Defaults: **Google, LinkedIn, Microsoft, Meta, YouTube** · add-ons: Capterra/G2
 | Quora | $2.20 | 5% | 10% | $6,000 | $440 |
 | X | $1.50 | 3% | 6% | $12,000 | $833 |
 
-### Ecommerce  — AOV $80 · margin 60% · LTV $160
-Funnel = click → add-to-cart → purchase. Defaults: **Meta, Google, TikTok, Amazon, Microsoft** · add-ons: Pinterest, YouTube, Snapchat
+### Ecommerce: AOV $80, margin 60%, LTV $160
+Funnel = click → add-to-cart → purchase. Defaults: **Meta, Google, TikTok, Amazon, Microsoft**; add-ons: Pinterest, YouTube, Snapchat
 
 | Channel | CPC | click→cart | cart→purchase | cap | Base CAC |
 |---|---|---|---|---|---|
@@ -52,8 +52,8 @@ Funnel = click → add-to-cart → purchase. Defaults: **Meta, Google, TikTok, A
 | YouTube | $0.50 | 3% | 18% | $50,000 | $93 |
 | Snapchat | $0.50 | 3.5% | 16% | $30,000 | $89 |
 
-### Local / services  — ticket $800 · margin 50% · LTV $2,000
-Defaults: **Google, Meta, Microsoft, YouTube, TikTok** · add-ons: Nextdoor, Yelp, LinkedIn
+### Local / services: ticket $800; margin 50%; LTV $2,000
+Defaults: **Google, Meta, Microsoft, YouTube, TikTok**; add-ons: Nextdoor, Yelp, LinkedIn
 
 | Channel | CPC | click→lead | lead→customer | cap | Base CAC |
 |---|---|---|---|---|---|
@@ -66,8 +66,8 @@ Defaults: **Google, Meta, Microsoft, YouTube, TikTok** · add-ons: Nextdoor, Yel
 | Yelp | $5.00 | 12% | 22% | $10,000 | $189 |
 | LinkedIn | $8.00 | 4% | 10% | $4,000 | $2,000 |
 
-### Marketplace  — first-order $120 · margin 70% · LTV $360
-Defaults: **Google, Meta, TikTok, Microsoft, YouTube** · add-ons: Reddit, Apple Search, Pinterest
+### Marketplace: first-order $120, margin 70%, LTV $360
+Defaults: **Google, Meta, TikTok, Microsoft, YouTube**; add-ons: Reddit, Apple Search, Pinterest
 
 | Channel | CPC | click→lead | lead→customer | cap | Base CAC |
 |---|---|---|---|---|---|
@@ -82,7 +82,7 @@ Defaults: **Google, Meta, TikTok, Microsoft, YouTube** · add-ons: Reddit, Apple
 
 ## Engine config keys
 
-`model`: `saas` | `ecom` | `local` | `market` — picks the default channels + numbers above.
+`model`: `saas` | `ecom` | `local` | `market`: picks the default channels + numbers above.
 `mode`: `budget` | `cac` | `goal`. `diminishingReturns`: `gentle` | `moderate` | `aggressive`.
-`channels[]`: override a default or add a channel — funnel form `{key,cpc,cvr,l2c,cap}` or cpl form `{key,model:"cpl",cpl,l2c,cap}`.
+`channels[]`: override a default or add a channel: funnel form `{key,cpc,cvr,l2c,cap}` or cpl form `{key,model:"cpl",cpl,l2c,cap}`.
 Channel keys: `google microsoft linkedin meta youtube tiktok amazon capterra reddit quora x pinterest snapchat nextdoor yelp applesearch`.

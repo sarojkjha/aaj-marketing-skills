@@ -19,7 +19,7 @@ metadata:
   card: >-
     Scores whether proof would convince a sceptic, and whether you may publish it at
     all.
-  version: 1.0.7
+  version: 1.0.8
   topic: website-conversion
   secondary_topics: [content-seo, sales-pipeline]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -35,7 +35,7 @@ metadata:
 
 # Case Study & Proof
 
-Most startups have results and no proof. The work happened, the customer is happy, the number moved -
+Most startups have results and no proof. The work happened, the customer is happy, the number moved,
 and none of it is on the site, because nobody asked permission at the time and asking now feels
 awkward.
 
@@ -54,11 +54,11 @@ measured, the honest output is a testimonial and a note to instrument the next o
 
 1. **Read the brand/product context** (`.agents/product-marketing.md`) for who the proof has to
    convince and which outcome they care about.
-2. **Get the before number.** Not an estimate made afterwards - what was actually true before the
+2. **Get the before number.** Not an estimate made afterwards: what was actually true before the
    work started. If it does not exist, say so early; it changes what you are building.
 3. **Get what else was changing.** New hires, a pricing change, a seasonal peak. Every real
    engagement has some. Hiding them is what makes a case study collapse under one good question.
-4. **Find out what was agreed in writing.** Not "they were happy" - whether anything was signed, by
+4. **Find out what was agreed in writing.** Not "they were happy": whether anything was signed, by
    whom, and what it covered.
 
 ## Method
@@ -81,7 +81,7 @@ are the two most case studies skip: a baseline, and what else was going on.
 
 **May you publish it?** Separately, and this is the half that can force a takedown. Written
 permission, a named approver, and scope: name, logo, numbers, quote. Each is granted or not granted
-independently - a customer who is happy to be quoted may not want their numbers public, and that is a
+independently: a customer who is happy to be quoted may not want their numbers public, and that is a
 normal answer, not a refusal.
 
 **The two halves fail differently.** Weak proof wastes an asset. Missing permission creates a
@@ -93,23 +93,23 @@ clear. Treat it as the default when permission is partial, not as a consolation 
 
 ## Workflow
 
-**Step 1 - Separate the two questions.** Score the proof and check the permission independently. They
+**Step 1: Separate the two questions.** Score the proof and check the permission independently. They
 have different owners and different fixes, and bundling them is why both stall.
 
-**Step 2 - Score the proof.** Run the engine. If there is no baseline, stop and say plainly that this
+**Step 2: Score the proof.** Run the engine. If there is no baseline, stop and say plainly that this
 is a testimonial. Do not reverse-engineer a before number from memory; that is the point at which a
 case study becomes fiction.
 
-**Step 3 - Check the permission against what the asset actually does.** Not against what you hope to
-publish - against the draft in front of you. Anything used but not covered is a blocker.
+**Step 3: Check the permission against what the asset actually does.** Not against what you hope to
+publish: against the draft in front of you. Anything used but not covered is a blocker.
 
-**Step 4 - Take the fallback when permission is partial.** Write the anonymised version now rather
+**Step 4: Take the fallback when permission is partial.** Write the anonymised version now rather
 than waiting on an email that may not come. A published anonymised case study is worth more than a
 named one in someone's drafts.
 
-**Step 5 - Instrument the next engagement.** The reason permission is awkward is that it is being
+**Step 5: Instrument the next engagement.** The reason permission is awkward is that it is being
 asked for after the fact. Ask at kickoff, when goodwill is highest and there is nothing to approve
-yet - a line in the statement of work covering name, logo, numbers and quote, with a review period.
+yet: a line in the statement of work covering name, logo, numbers and quote, with a review period.
 
 ## Run the tool
 
@@ -126,7 +126,7 @@ relationship reading as strong evidence.
 
 ## Present the result
 
-1. **Which half is the constraint** - proof or permission. Lead with it.
+1. **Which half is the constraint**: proof or permission. Lead with it.
 2. **The credibility score**, with the missing pieces ranked by what they cost.
 3. **Testimonial or case study.** If there is no baseline, say the word "testimonial" plainly.
 4. **The permission verdict**, naming exactly what may be published.
@@ -163,9 +163,9 @@ relationship reading as strong evidence.
 
 ## Related skills
 
-- `aaj-copywriting` — the page the proof sits on
-- `win-loss-analysis` — where the outcomes worth writing up get spotted
-- `brand-voice-governance` — keeping the write-up in your own voice
+- `aaj-copywriting`: the page the proof sits on
+- `win-loss-analysis`: where the outcomes worth writing up get spotted
+- `brand-voice-governance`: keeping the write-up in your own voice
 
 ## Credits
 

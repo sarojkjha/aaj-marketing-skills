@@ -1,13 +1,13 @@
 ---
 name: creator-partnerships
 description: >-
-  Use when the user wants to work with creators or influencers - choosing who
-  to pay, agreeing terms, or judging whether a sponsorship worked - on YouTube,
+  Use when the user wants to work with creators or influencers (choosing who
+  to pay, agreeing terms, or judging whether a sponsorship worked) on YouTube,
   LinkedIn, podcasts, newsletters, TikTok or Instagram. Also use when the user
   mentions influencer marketing, creator marketing, sponsorships, paid posts,
   B2B creators, podcast ads, newsletter sponsorships, or "is this creator worth
   it". Compares creators on the buyers they actually reach rather than follower
-  counts, writes the terms both sides sign - including disclosure - and reads
+  counts, writes the terms both sides sign (including disclosure), and reads
   the result on what it sold, tracked and self-reported.
 license: MIT
 metadata:
@@ -20,7 +20,7 @@ metadata:
   card: >-
     Pays creators for the buyers they reach, not their follower count, and
     judges the result on what it sold.
-  version: 1.0.6
+  version: 1.0.7
   topic: social-community
   secondary_topics: [paid-media, pr-partnerships-events]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -81,8 +81,8 @@ against their own before buying one. It also flags a creator who does not disclo
 
 **Disclosure is not optional, and it is partly yours.** In the US, the FTC expects an influencer to
 disclose any financial, employment, personal or family relationship with a brand. The disclosure
-should sit with the endorsement itself so it is hard to miss - not only in a profile, at the end, or
-behind "more" - and in a video it belongs in the video. The FTC also expects advertisers to have
+should sit with the endorsement itself so it is hard to miss (not only in a profile, at the end, or
+behind "more"), and in a video it belongs in the video. The FTC also expects advertisers to have
 reasonable programs to train and monitor the people promoting them. Put the wording and placement in
 the contract and review posts before they go live. Outside the US, check the local rules.
 
@@ -111,18 +111,18 @@ ceiling) and cost counting every survey mention as extra (the floor). The call:
 
 ## Workflow
 
-**Step 1 - Shortlist.** Five to ten creators your buyers already follow. Collect views, audience
+**Step 1: Shortlist.** Five to ten creators your buyers already follow. Collect views, audience
 breakdown, sponsored history and fee for each.
 
-**Step 2 - Compare.** Run the engine's shortlist check. Fill the gaps it names; drop anyone who will
+**Step 2: Compare.** Run the engine's shortlist check. Fill the gaps it names; drop anyone who will
 not share analytics.
 
-**Step 3 - Agree the terms.** Run the contract check until all eight are agreed, with disclosure
+**Step 3: Agree the terms.** Run the contract check until all eight are agreed, with disclosure
 wording written out.
 
-**Step 4 - Track.** Code, tagged link and the survey question live before the first post.
+**Step 4: Track.** Code, tagged link and the survey question live before the first post.
 
-**Step 5 - Read and decide.** After the posts have had time to work, give the engine each creator's
+**Step 5: Read and decide.** After the posts have had time to work, give the engine each creator's
 fee, tracked conversions and survey mentions against your target. Renew, renegotiate or stop per
 creator, not for the programme as a whole.
 
@@ -159,8 +159,8 @@ with both cost figures.
 
 ## Sources
 
-- FTC, [Disclosures 101 for Social Media Influencers](https://www.ftc.gov/business-guidance/resources/disclosures-101-social-media-influencers) - when to disclose, and where and how.
-- FTC, [FTC's Endorsement Guides: What People Are Asking](https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides) - advertisers' responsibility to train and monitor the people who promote them.
+- FTC, [Disclosures 101 for Social Media Influencers](https://www.ftc.gov/business-guidance/resources/disclosures-101-social-media-influencers), when to disclose, and where and how.
+- FTC, [FTC's Endorsement Guides: What People Are Asking](https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides), advertisers' responsibility to train and monitor the people who promote them.
 
 ## Related AAJ resources
 
@@ -170,10 +170,10 @@ with both cost figures.
 
 ## Related skills
 
-- `partnerships-and-co-marketing` - the same discipline with a company as the partner
-- `founder-led-content` - building your own audience instead of renting one
-- `paid-media-budget-allocation` - where creator spend sits against other paid channels
-- `content-repurposing` - reusing creator content, once usage rights allow it
+- `partnerships-and-co-marketing`: the same discipline with a company as the partner
+- `founder-led-content`: building your own audience instead of renting one
+- `paid-media-budget-allocation`: where creator spend sits against other paid channels
+- `content-repurposing`: reusing creator content, once usage rights allow it
 
 ## Credits
 

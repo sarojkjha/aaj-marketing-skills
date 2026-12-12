@@ -20,7 +20,7 @@ metadata:
   card: >-
     Turns a revenue target into the leads, MQLs, SQLs, opportunities and wins
     it takes, from your own rates.
-  version: 1.0.3
+  version: 1.0.4
   topic: sales-pipeline
   secondary_topics: [gtm-growth-planning, analytics-budget]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -80,15 +80,15 @@ rates from counts = next stage's count / this stage's count, last period
 
 ## Workflow
 
-**Step 1 - Gather the target, deal size and period.** Confirm the target is new revenue.
+**Step 1: Gather the target, deal size and period.** Confirm the target is new revenue.
 
-**Step 2 - Gather the rates.** Typed rates, or last period's counts at each stage. Ask which stages the team uses.
+**Step 2: Gather the rates.** Typed rates, or last period's counts at each stage. Ask which stages the team uses.
 
-**Step 3 - Add what sharpens the plan.** Revenue already expected from open pipeline (a weighted figure, from `pipeline-and-forecast` if there is none), the sales cycle in days, and what each stage produces per month now.
+**Step 3: Add what sharpens the plan.** Revenue already expected from open pipeline (a weighted figure, from `pipeline-and-forecast` if there is none), the sales cycle in days, and what each stage produces per month now.
 
-**Step 4 - Run the engine.**
+**Step 4: Run the engine.**
 
-**Step 5 - Read the plan.** Lead with the monthly volume at the top of the funnel and the stage furthest short. Then the lead time.
+**Step 5: Read the plan.** Lead with the monthly volume at the top of the funnel and the stage furthest short. Then the lead time.
 
 ## Run the tool
 
@@ -130,10 +130,10 @@ The free browser version is at https://aajconsult.com/tools/revenue-to-pipeline-
 
 ## Related skills
 
-- `pipeline-and-forecast` - the weighted forecast of open deals, and the expected revenue this plan subtracts
-- `marketing-report` - last period's funnel counts, which give the rates
-- `unit-economics` - whether each win at this deal size pays back what it costs
-- `marketing-budget-planning` - what the plan's volume costs to create
+- `pipeline-and-forecast`: the weighted forecast of open deals, and the expected revenue this plan subtracts
+- `marketing-report`: last period's funnel counts, which give the rates
+- `unit-economics`: whether each win at this deal size pays back what it costs
+- `marketing-budget-planning`: what the plan's volume costs to create
 
 ## Credits
 

@@ -18,7 +18,7 @@ metadata:
   card: >-
     Produces a positioning statement pressure-tested against the competitive
     alternative.
-  version: 1.2.4
+  version: 1.2.5
   sprint: positioning-message
   topic: strategy-positioning
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -33,11 +33,11 @@ metadata:
 
 # Positioning Statement
 
-Write positioning that is **specific, differentiated, and defensible** — a clear statement of who the product is for, what unique value it delivers, and why it beats the alternative. Vague positioning ("the leading platform for modern teams") is the default failure mode; the job is to make it concrete and provable.
+Write positioning that is **specific, differentiated, and defensible**: a clear statement of who the product is for, what unique value it delivers, and why it beats the alternative. Vague positioning ("the leading platform for modern teams") is the default failure mode; the job is to make it concrete and provable.
 
 ## When to use
 
-The user is defining or refining how a product is described — a positioning statement, value proposition, homepage hero, or category narrative.
+The user is defining or refining how a product is described: a positioning statement, value proposition, homepage hero, or category narrative.
 
 ## Before you start
 
@@ -46,7 +46,7 @@ The user is defining or refining how a product is described — a positioning st
 
 ## Method
 
-Strong positioning answers four questions without hedging: **for whom, in what category, what unique value, versus what alternative.** Specificity wins — a narrow "for whom" and a concrete differentiator beat broad superlatives. Every claim must be defensible with proof; if it isn't, cut it or soften it. See `resources/positioning-template.md` for the frameworks, a worked example, and the pressure-test.
+Strong positioning answers four questions without hedging: **for whom, in what category, what unique value, versus what alternative.** Specificity wins: a narrow "for whom" and a concrete differentiator beat broad superlatives. Every claim must be defensible with proof; if it isn't, cut it or soften it. See `resources/positioning-template.md` for the frameworks, a worked example, and the pressure-test.
 
 ## Workflow
 
@@ -90,7 +90,7 @@ Use the output format in `resources/positioning-template.md`: the core statement
 
 ## Related skills
 
-`customer-survey-design` and `persona-builder` (sharpen the "for whom") · `win-loss-analysis` (sharpen the "versus what") · `aaj-copywriting` (turn positioning into page copy).
+`customer-survey-design` and `persona-builder` (sharpen the "for whom"), `win-loss-analysis` (sharpen the "versus what"), `aaj-copywriting` (turn positioning into page copy).
 
 ## Credits
 

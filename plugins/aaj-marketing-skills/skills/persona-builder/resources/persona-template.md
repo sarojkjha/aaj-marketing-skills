@@ -8,9 +8,9 @@
 
 ## Persona: [name / role label]
 - **Role & context:** [title, team, what their day looks like]
-- **Primary goal:** [what they're trying to achieve — the outcome they're measured on]
-- **Pains / frustrations:** [what's blocking that goal today] — *(evidence: [quote/source] or HYPOTHESIS)*
-- **Buying trigger:** [the event that starts a search] — *(evidence or HYPOTHESIS)*
+- **Primary goal:** [what they're trying to achieve: the outcome they're measured on]
+- **Pains / frustrations:** [what's blocking that goal today], *(evidence: [quote/source] or hypothesis)*
+- **Buying trigger:** [the event that starts a search]: *(evidence or hypothesis)*
 - **Decision criteria:** [what they compare on]
 - **Objections:** [top 2–3 reasons they'd hesitate or say no]
 - **Where they research:** [channels, communities, sources they trust]
@@ -18,7 +18,7 @@
 - **Message that matters:** [the one thing to say to this persona]
 - **Reach them via:** [the channels that fit, feeding paid-media / content choices]
 
-(Repeat for each persona — aim for 1–3 real buyers, not a roster.)
+(Repeat for each persona: aim for 1–3 real buyers, not a roster.)
 
 ## B2B buying committee (if applicable)
 | Role | Cares about | Could block on |

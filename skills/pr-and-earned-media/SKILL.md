@@ -1,7 +1,7 @@
 ---
 name: pr-and-earned-media
 description: >-
-  Use when the user wants press coverage without a PR agency — pitching
+  Use when the user wants press coverage without a PR agency: pitching
   journalists, newsletter writers, podcast hosts or analysts, and deciding
   whether a story is worth pitching at all. Also use when the user mentions PR,
   earned media, press, media list, journalist pitch, press release, newsworthy,
@@ -18,7 +18,7 @@ metadata:
   difficulty: Intermediate
   card: >-
     Scores a story before it is pitched, and aims it at twenty of the right people.
-  version: 1.0.4
+  version: 1.0.5
   topic: pr-partnerships-events
   secondary_topics: [brand-voice, gtm-growth-planning]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -34,7 +34,7 @@ metadata:
 
 # PR & Earned Media
 
-Get coverage you did not pay for, without an agency. The work is not writing a press release — it is
+Get coverage you did not pay for, without an agency. The work is not writing a press release. It is
 deciding whether you have a story, proving you can back it, aiming it at twenty of the right people,
 and having the materials ready when one says yes.
 
@@ -55,7 +55,7 @@ replace.
    *"We want [audience] to see us in [outlet] so that [outcome]."* Every later step serves that line.
 3. **Get the evidence.** For any figure: where it came from, over what period, and whether the method
    is written down. For a customer result: whether written permission exists. If the user cannot
-   produce these, say so and stop — an unbacked figure costs the relationship, not just the story.
+   produce these, say so and stop: an unbacked figure costs the relationship, not just the story.
 
 ## Method
 
@@ -77,20 +77,20 @@ left, there was never a story. **The forward test:** would a reader send this to
 
 ## Workflow
 
-1. **Name the job** (one line, as above). Refuse to proceed without it — it is what makes an outlet
+1. **Name the job** (one line, as above). Refuse to proceed without it. It is what makes an outlet
    list arguable rather than arbitrary.
 2. **Score the story.** Run the engine below. Report the verdict and every failed check verbatim.
    Do not soften a "Do not pitch yet".
 3. **Fix or replace the story** if it is blocked. Usually the fix is a different angle on the same
    quarter's work, not a new event.
-4. **Build the list — twenty names, not two thousand.** For each: what they cover, what they wrote
+4. **Build the list: twenty names, not two thousand.** For each: what they cover, what they wrote
    recently, and why this story fits their beat. If the third column is empty, the name does not
    belong on the list. Never invent outlets or reporter names; if you do not have real ones, say so
    and describe the type of outlet to look for instead.
 5. **Become a source before pitching.** Publish the data on the company's own site first, answer
    journalist requests in the field, engage with their work honestly.
 6. **Draft one pitch per person, under 200 words.** Subject line is the story, not the company.
-   First two lines: what is new and why their readers care. Then the offer — the data, an interview,
+   First two lines: what is new and why their readers care. Then the offer: the data, an interview,
    a customer who will talk. No attachments; link instead. Run `checkPitch` on the draft.
 7. **Ready the materials before the first send:** press page, current headshots, logo pack, the
    written method, and any customer who has agreed in writing to speak.
@@ -110,7 +110,7 @@ node resources/newsworthiness.js --demo
 are not ready. `checkPitch(pitch)` applies the Step 5 rules to a draft: subject line, length,
 personalisation, attachments, named offer, and how many people it is going to.
 
-Use the engine's output rather than your own judgement of newsworthiness — it is the same rubric
+Use the engine's output rather than your own judgement of newsworthiness. It is the same rubric
 every time, which is the point.
 
 ## Present the result
@@ -134,13 +134,13 @@ Keep the verdict plain. "Do not pitch yet" is more useful than an encouraging sc
   so and describe the beat to search for.
 - **Never pitch a figure the user cannot source.** One figure that falls apart costs the source
   relationship for every future story.
-- **No customer result without written permission** — no logos, no numbers, no name.
+- **No customer result without written permission**: no logos, no numbers, no name.
 - **Paid placement is advertising,** even when it looks like an article. Label it sponsored and do
   not count it as press.
 - **Mass sends reach nobody.** One pitch, one person, one beat.
 - **Do not promise coverage.** Nothing here makes an editor publish. Reply rate is the only part of
   this the user controls.
-- **Judge it on the user's own numbers** — reply rate, pieces published in the Step 1 outlets, and
+- **Judge it on the user's own numbers**: reply rate, pieces published in the Step 1 outlets, and
   how many buyers mention coverage when asked how they heard of you. Industry averages describe
   other people's lists.
 - **An agency is rarely right at Seed to Series B.** The founder is the most credible source the
@@ -154,9 +154,9 @@ Keep the verdict plain. "Do not pitch yet" is more useful than an encouraging sc
 
 ## Related skills
 
-- `content-repurposing` — make one piece of coverage work across channels
-- `brand-voice-governance` — keep the pitch and the commentary sounding like the company
-- `aaj-copywriting` — sharpen the subject line and the first two lines
+- `content-repurposing`: make one piece of coverage work across channels
+- `brand-voice-governance`: keep the pitch and the commentary sounding like the company
+- `aaj-copywriting`: sharpen the subject line and the first two lines
 
 ## Credits
 

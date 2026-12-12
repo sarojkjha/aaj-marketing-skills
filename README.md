@@ -25,16 +25,16 @@ Built by [Saroj Jha](https://github.com/sarojkjha) / [AAJ](https://aajconsult.co
 - [What a runnable engine means](#what-a-runnable-engine-means)
 - [The catalog](#the-catalog)
 <!-- aaj:begin catalog-contents -->
-  - [Strategy & Positioning](#strategy-positioning) — 15 skills, 10 engines
-  - [Research & Personas](#research-personas) — 4 skills, 3 engines
-  - [SEO, GEO & AEO](#seo-geo-aeo) — 10 skills, 9 engines
-  - [Content & Copy](#content-copy) — 11 skills, 10 engines
-  - [Conversion & Web](#conversion-web) — 6 skills, 4 engines
-  - [Paid Media & Budgeting](#paid-media-budgeting) — 5 skills, 5 engines
-  - [Analytics & Experimentation](#analytics-experimentation) — 6 skills, 6 engines
-  - [Sales & Pipeline](#sales-pipeline) — 13 skills, 10 engines
-  - [Retention & Lifecycle](#retention-lifecycle) — 4 skills, 3 engines
-  - [Growth, Retention & RevOps](#growth-retention-revops) — 10 skills, 9 engines
+  - [Strategy & Positioning](#strategy-positioning): 15 skills, 10 engines
+  - [Research & Personas](#research-personas): 4 skills, 3 engines
+  - [SEO, GEO & AEO](#seo-geo-aeo): 10 skills, 9 engines
+  - [Content & Copy](#content-copy): 11 skills, 10 engines
+  - [Conversion & Web](#conversion-web): 6 skills, 4 engines
+  - [Paid Media & Budgeting](#paid-media-budgeting): 5 skills, 5 engines
+  - [Analytics & Experimentation](#analytics-experimentation): 6 skills, 6 engines
+  - [Sales & Pipeline](#sales-pipeline): 13 skills, 10 engines
+  - [Retention & Lifecycle](#retention-lifecycle): 4 skills, 3 engines
+  - [Growth, Retention & RevOps](#growth-retention-revops): 10 skills, 9 engines
 <!-- aaj:end catalog-contents -->
 - [Engines at a glance](#engines-at-a-glance)
 - [Methodology](#methodology)
@@ -115,7 +115,7 @@ codex plugin add aaj-marketing-skills@aaj
 ## Use it from an MCP client
 
 Instead of installing the skills into a project, you can expose all <!-- aaj:n skills -->84<!-- aaj:/n --> skills and
-all <!-- aaj:n engines -->69<!-- aaj:/n --> engines to any MCP client — Claude Desktop, Claude Code, Cursor, Windsurf —
+all <!-- aaj:n engines -->69<!-- aaj:/n --> engines to any MCP client (Claude Desktop, Claude Code, Cursor, Windsurf)
 as five tools:
 
 | Tool | What it does |
@@ -188,12 +188,12 @@ Vendor MCP servers bring the data; the engines turn it into a verdict. Each reci
 
 ## What a runnable engine means
 
-Most agent skills are instructions. These are too — but <!-- aaj:n engines -->69<!-- aaj:/n --> of them also ship a dependency-free Node script that does the arithmetic and returns a judgement.
+Most agent skills are instructions. These are too, but <!-- aaj:n engines -->69<!-- aaj:/n --> of them also ship a dependency-free Node script that does the arithmetic and returns a judgement.
 
 | | Instruction-only skill | Skill with an engine |
 |---|---|---|
 | Output | Guidance the agent paraphrases | Deterministic numbers |
-| Reproducible | No | Yes — same input, same output |
+| Reproducible | No | Yes: same input, same output |
 | Verifiable | You trust the model | You read the code |
 | Runs without an agent | No | Yes, `node …` |
 
@@ -282,7 +282,7 @@ Every engine accepts `--demo` (a worked example, no config), `--help` (the input
 | | Skill | What it does | Phase |
 |---|---|---|---|
 | **E** | [`ad-creative-testing`](skills/ad-creative-testing) | Sizes a creative test before it runs, and refuses to name a winner the data cannot back. | Execute |
-| **E** | [`channel-selection-and-testing`](skills/channel-selection-and-testing) | Says how much to spend, and for how long, before judging a channel - and when to stop early. | Design |
+| **E** | [`channel-selection-and-testing`](skills/channel-selection-and-testing) | Says how much to spend, and for how long, before judging a channel, and when to stop early. | Design |
 | **E** | [`marketing-budget-planning`](skills/marketing-budget-planning) | Sizes a marketing budget by stage, shows where each figure comes from, and splits it by function. | Design |
 | **E** | [`paid-media-budget-allocation`](skills/paid-media-budget-allocation) | Splits spend across channels to hit a CAC target, with diminishing returns modelled. | Design |
 | **E** | [`paid-search-account-audit`](skills/paid-search-account-audit) | Audits a search account against its own target: tracking, waste, starved winners, pages. Fixes ranked by spend. | Diagnose |
@@ -292,7 +292,7 @@ Every engine accepts `--demo` (a worked example, no config), `--help` (the input
 | | Skill | What it does | Phase |
 |---|---|---|---|
 | **E** | [`ab-test-significance`](skills/ab-test-significance) | Checks whether an A/B result is significant, or sizes a test before you run it. | Execute |
-| **E** | [`funnel-leak-finder`](skills/funnel-leak-finder) | Names the stage that cost the most wins against your own baseline, never from raw drop-off, and flags changes that may be noise. | Diagnose |
+| **E** | [`funnel-leak-finder`](skills/funnel-leak-finder) | Names the stage that cost the most against your own baseline, in a preset funnel or your own stages, never from raw drop-off, and flags changes that may be noise. | Diagnose |
 | **E** | [`incrementality-and-mmm`](skills/incrementality-and-mmm) | Designs and reads holdout tests honestly, including whether they could ever have answered. | Diagnose |
 | **E** | [`marketing-report`](skills/marketing-report) | Turns funnel, spend and pipeline numbers into a board-ready narrative. | Execute |
 | **E** | [`saas-growth-efficiency`](skills/saas-growth-efficiency) | Magic number, burn multiple, quick ratio, Rule of 40 and CAC payback, each read against its source's own words, over one quarter or a trend. | Diagnose |
@@ -425,11 +425,11 @@ Every runnable engine, and the command to try it:
 
 ## Methodology
 
-Every skill is tagged to a phase, and the ordering is deliberate — the catalog refuses to let you execute before you have diagnosed.
+Every skill is tagged to a phase, and the ordering is deliberate: the catalog refuses to let you execute before you have diagnosed.
 
-- **Diagnose** (<!-- aaj:n phase-diagnose -->24<!-- aaj:/n --> skills) — find out what is actually broken before choosing a fix.
-- **Design** (<!-- aaj:n phase-design -->30<!-- aaj:/n --> skills) — decide the approach, with the trade-offs stated.
-- **Execute** (<!-- aaj:n phase-execute -->30<!-- aaj:/n --> skills) — build and ship it.
+- **Diagnose** (<!-- aaj:n phase-diagnose -->24<!-- aaj:/n --> skills): find out what is actually broken before choosing a fix.
+- **Design** (<!-- aaj:n phase-design -->30<!-- aaj:/n --> skills): decide the approach, with the trade-offs stated.
+- **Execute** (<!-- aaj:n phase-execute -->30<!-- aaj:/n --> skills): build and ship it.
 
 If you do not know where to start, `campaign-orchestrator` diagnoses which play applies and sequences the rest for you.
 
@@ -445,7 +445,7 @@ See [AUTHORING_GUIDE.md](AUTHORING_GUIDE.md) for the standard every skill follow
 
 ## Credits & license
 
-[MIT](LICENSE) — use freely, commercially or otherwise.
+[MIT](LICENSE): use freely, commercially or otherwise.
 
 Built by Saroj Jha / [AAJ](https://aajconsult.com), a marketing consultancy for Seed–Series B startups. The [Agent Skills spec](https://agentskills.io) and Corey Haines' [`coreyhaines31/marketingskills`](https://github.com/coreyhaines31/marketingskills) (MIT) were references for structure and topic coverage; all AAJ skills are independently written and grounded in AAJ's own tools and methodology.
 

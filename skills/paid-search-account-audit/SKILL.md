@@ -2,13 +2,13 @@
 name: paid-search-account-audit
 description: >-
   Use when the user wants to audit a Google Ads or Microsoft Ads search
-  account - their own, a client's, or one inherited from an agency - and
+  account (their own, a client's, or one inherited from an agency), and
   find where the spend is wasted and where it is starved. Also use when the
   user mentions Google Ads audit, PPC audit, paid search review, search
   terms report, negative keywords, wasted ad spend, impression share lost to
   budget, "is our agency doing a good job", or "why is our CPA so high".
-  Reads the account against its own target and its own numbers - never a
-  published benchmark - in a fixed order: tracking, waste, starved winners,
+  Reads the account against its own target and its own numbers (never a
+  published benchmark) in a fixed order: tracking, waste, starved winners,
   landing pages, with fixes ranked by the spend they touch.
 license: MIT
 metadata:
@@ -20,12 +20,12 @@ metadata:
   difficulty: Intermediate
   card: >-
     Audits a search account against its own target: tracking, waste, starved winners, pages. Fixes ranked by spend.
-  version: 1.0.6
+  version: 1.0.7
   topic: paid-media
   secondary_topics: [website-conversion, analytics-budget]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
   inputs: Your target cost per conversion; nine setup checks (conversion tracking verified, CRM outcomes imported, brand separated, and so on); per campaign, type, spend, clicks, impressions, conversions, bid strategy and impression share lost to budget and rank; the search terms report with spend, clicks, conversions and whether each is a keyword; regex patterns for terms that can never convert for you; and per landing page, spend, clicks, conversions, message match and mobile usability
-  outputs: Account, brand and non-brand CPA; the share of spend in campaigns and terms that produced nothing; every campaign's findings (no conversions, starved winner, far over target, thin automated bidding); the terms to negate and the winners to add as keywords; the pages that do not convert or do not match the ad; a single fix list ranked blocking-first then by spend; and a verdict - foundations, waste, scale, fix or healthy
+  outputs: Account, brand and non-brand CPA; the share of spend in campaigns and terms that produced nothing; every campaign's findings (no conversions, starved winner, far over target, thin automated bidding); the terms to negate and the winners to add as keywords; the pages that do not convert or do not match the ad; a single fix list ranked blocking-first then by spend; and a verdict (foundations, waste, scale, fix or healthy)
   related_aaj:
     - https://aajconsult.com/tools/google-ads-account-audit
     - https://aajconsult.com/playbooks/digital-advertising-playbook
@@ -80,7 +80,7 @@ tracking setup makes the verdict "foundations" whatever else is found.
 
 **Campaigns, against your target.** Per campaign: CPA, CTR and conversion rate are reported, not
 judged against anyone else. Findings: ten or more clicks and no conversions (blocking); CPA under
-target while losing 20% or more of impressions to budget - a starved winner, and the cheapest
+target while losing 20% or more of impressions to budget: a starved winner, and the cheapest
 growth in the account; CPA more than twice target on three or more conversions; automated bidding
 (target CPA, target ROAS, maximise conversions) on fewer than 30 conversions in the period, which
 is AAJ's rule for when the algorithm is still guessing; Performance Max without brand exclusions
@@ -102,17 +102,17 @@ healthy.
 
 ## Workflow
 
-**Step 1 - Foundations.** Run the setup check. Fix tracking before reading anything else.
+**Step 1: Foundations.** Run the setup check. Fix tracking before reading anything else.
 
-**Step 2 - Stop the waste.** Negatives into a shared list; pause campaigns with clicks and
+**Step 2: Stop the waste.** Negatives into a shared list; pause campaigns with clicks and
 nothing to show.
 
-**Step 3 - Feed the winner.** Move the freed budget to the campaign under target that is losing
+**Step 3: Feed the winner.** Move the freed budget to the campaign under target that is losing
 impressions to budget.
 
-**Step 4 - Fix the pages.** Message match on the pages the biggest campaigns land on.
+**Step 4: Fix the pages.** Message match on the pages the biggest campaigns land on.
 
-**Step 5 - Re-run in 30 days** with a clean period. The waste share and the non-brand CPA are the
+**Step 5: Re-run in 30 days** with a clean period. The waste share and the non-brand CPA are the
 two numbers to watch.
 
 ## Run the tool
@@ -155,11 +155,11 @@ may be omitted.
 
 ## Related skills
 
-- `paid-media-budget-allocation` - where search sits against other channels
-- `ad-creative-testing` - testing the ads once the account is clean
-- `landing-page-brief` - fixing the pages the audit flags
-- `unit-economics` - the target CPA this audit reads against
-- `incrementality-and-mmm` - whether brand search spend is incremental at all
+- `paid-media-budget-allocation`: where search sits against other channels
+- `ad-creative-testing`: testing the ads once the account is clean
+- `landing-page-brief`: fixing the pages the audit flags
+- `unit-economics`: the target CPA this audit reads against
+- `incrementality-and-mmm`: whether brand search spend is incremental at all
 
 ## Credits
 

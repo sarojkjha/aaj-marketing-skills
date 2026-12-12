@@ -2,7 +2,7 @@
 name: saas-growth-efficiency
 description: >-
   Use when the user wants to know how efficiently a SaaS company turns spend
-  into growth - for a board deck, an investor update, a fundraise or a budget
+  into growth: for a board deck, an investor update, a fundraise or a budget
   decision. Also use when the user mentions magic number, burn multiple, Rule
   of 40, CAC payback, sales efficiency, capital efficiency, "what will
   investors ask", or "are we growing efficiently". Computes magic number,
@@ -23,7 +23,7 @@ metadata:
   card: >-
     Magic number, burn multiple, quick ratio, Rule of 40 and CAC payback, each
     read against its source's own words, over one quarter or a trend.
-  version: 1.3.2
+  version: 1.3.3
   topic: analytics-budget
   secondary_topics: [gtm-growth-planning, pricing-monetization]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -99,17 +99,17 @@ Net new ARR is the tracked figure when entered; else new plus expansion, less ch
 
 ## Workflow
 
-**Step 1 - Gather the quarters.** For each quarter: recurring revenue, sales and marketing expense, net burn, net new ARR or its movements (new, expansion, churned, contraction), cash and gross margin. Add growth and profit margin, or a profit amount. For retention, add the ARR each quarter started on. One quarter works; four to eight show the trend.
+**Step 1: Gather the quarters.** For each quarter: recurring revenue, sales and marketing expense, net burn, net new ARR or its movements (new, expansion, churned, contraction), cash and gross margin. Add growth and profit margin, or a profit amount. For retention, add the ARR each quarter started on. One quarter works; four to eight show the trend.
 
-**Step 2 - Run the engine.** Give what you have; each metric computes when its inputs are present, and the output lists what the rest need.
+**Step 2: Run the engine.** Give what you have; each metric computes when its inputs are present, and the output lists what the rest need.
 
-**Step 3 - Read each number against its source.** Use the source's words, not a threshold from a blog.
+**Step 3: Read each number against its source.** Use the source's words, not a threshold from a blog.
 
-**Step 4 - Check the trend.** Run the last four to eight quarters as a table. One quarter can mislead.
+**Step 4: Check the trend.** Run the last four to eight quarters as a table. One quarter can mislead.
 
-**Step 5 - Read what it would take.** Each number short of its line comes with the figure that would reach it. Use it to set a target, not as a forecast.
+**Step 5: Read what it would take.** Each number short of its line comes with the figure that would reach it. Use it to set a target, not as a forecast.
 
-**Step 6 - Act on the fix-first line**, and say plainly that it is AAJ's view.
+**Step 6: Act on the fix-first line**, and say plainly that it is AAJ's view.
 
 ## Run the tool
 
@@ -160,11 +160,11 @@ The free browser version is at https://aajconsult.com/tools/saas-growth-efficien
 
 ## Related skills
 
-- `unit-economics` - LTV, CAC and payback by customer and cohort
-- `marketing-report` - the full monthly report these numbers sit in
-- `marketing-budget-planning` - what the efficiency numbers say about next year's budget
-- `pipeline-and-forecast` - whether next quarter's new ARR is reachable
-- `lifecycle-and-retention` - churn and expansion, which move net new ARR and the quick ratio, and the annual retention reading
+- `unit-economics`: LTV, CAC and payback by customer and cohort
+- `marketing-report`: the full monthly report these numbers sit in
+- `marketing-budget-planning`: what the efficiency numbers say about next year's budget
+- `pipeline-and-forecast`: whether next quarter's new ARR is reachable
+- `lifecycle-and-retention`: churn and expansion, which move net new ARR and the quick ratio, and the annual retention reading
 
 ## Credits
 

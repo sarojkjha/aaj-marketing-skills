@@ -194,7 +194,7 @@ async function main() {
     if (VIA_FUNCTION) {
       delete row.category_id;
       const words = (row.body_md || '').split(/\s+/).filter(Boolean).length;
-      if (!words) console.warn(`  ! ${slug}: empty body — page will render as a stub`);
+      if (!words) console.warn(`  ! ${slug}: empty body, so the page will render as a stub`);
       const demoNote = row.demo_output ? `, demo ${row.demo_output.length}c` : (hasEngine ? ', DEMO MISSING' : '');
       pending.push({
         label: `${data.name}  (${words} words${demoNote})`,
@@ -207,7 +207,7 @@ async function main() {
       });
       continue;
     }
-    if (!catByName[m.category]) console.warn(`  ! ${slug}: category "${m.category}" not found — run seed-categories.sql`);
+    if (!catByName[m.category]) console.warn(`  ! ${slug}: category "${m.category}" not found; run seed-categories.sql`);
 
     // Upsert, tolerating a column this database has not been given yet. When a
     // column is missing (for example secondary_topics, added to the schema after
@@ -219,7 +219,7 @@ async function main() {
       if (!uErr) break;
       const missing = /Could not find the '([^']+)' column/.exec(uErr.message || '');
       if (!missing || !(missing[1] in row)) break;
-      console.warn(`  ! ${slug}: no '${missing[1]}' column in this database — syncing without it. Add the column, then re-run.`);
+      console.warn(`  ! ${slug}: no '${missing[1]}' column in this database, so syncing without it. Add the column, then re-run.`);
       delete row[missing[1]];
     }
     if (uErr) { console.error(`  ✗ ${slug}:`, uErr.message); continue; }
@@ -240,7 +240,7 @@ async function main() {
 
     ok++;
     const words = (row.body_md || '').split(/\s+/).filter(Boolean).length;
-    if (!words) console.warn(`  ! ${slug}: empty body — page will render as a stub`);
+    if (!words) console.warn(`  ! ${slug}: empty body, so the page will render as a stub`);
     const demoNote = row.demo_output ? `, demo ${row.demo_output.length}c` : (hasEngine ? ', DEMO MISSING' : '');
     console.log(`  ✓ ${data.name}  (${words} words${demoNote})`);
   }

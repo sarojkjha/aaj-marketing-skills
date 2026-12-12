@@ -10,12 +10,12 @@ Classify from the SERP, not the keyword. Whatever dominates the top ten *is* the
 
 | Intent | SERP signals | Format that ranks | Business role |
 |---|---|---|---|
-| **Informational** | Guides, definitions, PAA boxes, featured snippet | Guide, explainer, definition | Top of funnel — build authority, capture email |
-| **Commercial investigation** | Listicles, "best/vs/alternatives", reviews | Comparison, listicle, buyer's guide | Mid funnel — this is where buyers decide |
-| **Transactional** | Product pages, pricing, ads above fold | Landing page, pricing, service page | Bottom funnel — route to the offer |
+| **Informational** | Guides, definitions, PAA boxes, featured snippet | Guide, explainer, definition | Top of funnel: build authority, capture email |
+| **Commercial investigation** | Listicles, "best/vs/alternatives", reviews | Comparison, listicle, buyer's guide | Mid funnel: this is where buyers decide |
+| **Transactional** | Product pages, pricing, ads above fold | Landing page, pricing, service page | Bottom funnel: route to the offer |
 | **Navigational** | One brand dominates | Don't compete unless it's your brand | None |
 
-**Mixed SERPs** — where the top ten contain two formats — mean the engine hasn't settled the intent. Pick the format that matches your business outcome and expect a longer climb.
+**Mixed SERPs** (where the top ten contain two formats) mean the engine hasn't settled the intent. Pick the format that matches your business outcome and expect a longer climb.
 
 **The tell for a wasted brief:** if every result is a tool and you're planning a 2,000-word essay, you will not rank. Build the tool or pick another query.
 
@@ -26,9 +26,9 @@ Classify from the SERP, not the keyword. Whatever dominates the top ten *is* the
 Run this before writing anything. Two pages targeting one intent split authority and frequently both slide.
 
 1. List existing pages that mention the topic.
-2. For each, ask: **does it target the same intent** — not the same keyword, the same *intent*?
+2. For each, ask: **does it target the same intent**, not the same keyword, the same *intent*?
 3. If yes, the decision is almost always to improve the existing page, not publish a second one.
-4. If genuinely different intents (e.g. "what is X" vs "X vs Y"), proceed — and cross-link them explicitly so the distinction is legible to both readers and crawlers.
+4. If genuinely different intents (e.g. "what is X" vs "X vs Y"), proceed, and cross-link them explicitly so the distinction is legible to both readers and crawlers.
 
 **Use Search Console when you have it.** It shows which of your pages Google already answers this query with, which a list from memory cannot. Google's help page for the Performance report gives the steps under "See pages shown for a specific query":
 
@@ -69,16 +69,16 @@ Answer: "For B2B SaaS, net revenue retention above 100% means the existing
          base grows without new logos. SaaS Capital's 2026 survey puts the
          median at 103% for bootstrapped companies between $3M and $20M
          ARR. Below 100%, new sales are replacing churn rather than adding
-         to it. Read NRR alongside GRR — a high NRR can mask a leaky base."
+         to it. Read NRR alongside GRR: a high NRR can mask a leaky base."
 ```
 
 ---
 
-## 4. Coverage — entities, not word count
+## 4. Coverage: entities, not word count
 
 List what the page must address to read as complete on the topic. Sources: what the ranking pages all cover, the People Also Ask box, and the questions a real buyer asks.
 
-Completeness against the topic is the target. Length is a byproduct — briefing "2,000 words" produces padding, and padding makes a page worse on every dimension that matters.
+Completeness against the topic is the target. Length is a byproduct: briefing "2,000 words" produces padding, and padding makes a page worse on every dimension that matters.
 
 ---
 
@@ -86,10 +86,10 @@ Completeness against the topic is the target. Length is a byproduct — briefing
 
 What makes this page worth *citing* rather than summarising. The GEO study (Aggarwal et al., KDD 2024) found quotations, statistics and cited sources raised a page's share of an AI answer by roughly 27 to 41%, inside a fixed context of five sources. Two end-to-end studies since (C-SEO Bench, Puerto et al., NeurIPS 2025; SAGEO Arena, Kim et al., 2026) found the gains don't carry reliably once retrieval and ranking are part of the test. Brief for them because they make the page checkable and worth citing, not for a predicted lift. Brief for these deliberately:
 
-- **Named sources per claim** — specify which. "Include a statistic" produces a fabricated statistic.
-- **Precise statistics** — real numbers with attribution.
-- **Original data or a real example** — the thing nobody else can copy.
-- **Terminology precision** — use the exact terms practitioners use.
+- **Named sources per claim**: specify which. "Include a statistic" produces a fabricated statistic.
+- **Precise statistics**: real numbers with attribution.
+- **Original data or a real example**: the thing nobody else can copy.
+- **Terminology precision**: use the exact terms practitioners use.
 
 ---
 
@@ -100,7 +100,7 @@ What makes this page worth *citing* rather than summarising. The GEO study (Agga
 
 ## Target & intent
 - Query: [primary]
-- Secondary: [2-4 close variants — same intent only]
+- Secondary: [2-4 close variants, same intent only]
 - Intent: [informational / commercial / transactional]
 - Evidence: [what the SERP actually shows]
 - Format required: [guide / comparison / tool / listicle]
@@ -119,13 +119,13 @@ What makes this page worth *citing* rather than summarising. The GEO study (Agga
 ## Cannibalisation check
 - Existing pages on this topic: [list, with the intent each serves]
 - Search Console, filtered to the query: [pages shown, share of impressions, position]
-- Decision: [new page / improve existing] — [why]
+- Decision: [new page / improve existing], because [why]
 
 ## The answer block  (first ~100 words, 40-60 words)
 > [Write it here. If you can't, the topic isn't clear enough to brief.]
 
 ## Structure
-H1: [title — the promise, not the keyword]
+H1: [a title that states the promise, not the keyword]
   [Answer block]
 H2: [question form]
   → answer in first 2 sentences, then elaborate
@@ -140,7 +140,7 @@ H2: FAQ
 - [ ] [entity/subtopic]
 
 ## Citability requirements
-- Sources to cite: [named — not "a study"]
+- Sources to cite: [named, not "a study"]
 - Statistics required: [which, from where]
 - Original element: [data, example, or framework only we have]
 
@@ -170,15 +170,15 @@ H2: FAQ
 ## Target & intent
 - Query: how much should a startup spend on marketing
 - Secondary: startup marketing budget, marketing budget percentage revenue
-- Intent: Informational, with commercial-investigation overlap — searchers
+- Intent: Informational, with commercial-investigation overlap; searchers
   are budgeting now and several will hire help
-- Evidence: SERP is benchmark guides plus two calculators. Mixed intent —
+- Evidence: SERP is benchmark guides plus two calculators. Mixed intent:
   the calculator results signal people want a number applied to their own case
 - Format required: Guide with an embedded calculation, linking to the tool
 
 ## Audience
 - Who: Seed–Series B founders and first marketing hires setting a budget
-- Awareness state: Problem-aware — they know they need a number, not which
+- Awareness state: Problem-aware; they know they need a number, not which
 - What they already believe: "there's a standard percentage"
 - What they need to see: that the percentage depends on stage and motion,
   and a way to compute their own
@@ -221,8 +221,8 @@ H2: FAQ
 - [ ] B2B vs B2C differences
 
 ## Citability requirements
-- Sources to cite: Gartner CMO Spend Survey, and one SaaS benchmark source
-  — named, with the year
+- Sources to cite: Gartner CMO Spend Survey, and one SaaS benchmark source,
+  named, with the year
 - Statistics required: the benchmark percentage range, with attribution
 - Original element: the worked calculation from customer target to budget
 
@@ -234,7 +234,7 @@ H2: FAQ
 - URL: /blog/how-much-should-a-startup-spend-on-marketing
 - Title tag: How Much Should a Startup Spend on Marketing? (2026 Benchmarks)
 - Meta description: The median private B2B SaaS company spends 8% of ARR
-  on marketing (SaaS Capital, 2026) — but for a startup the percentage is
+  on marketing (SaaS Capital, 2026), but for a startup the percentage is
   the wrong starting point. Here's the method that holds up.
 - Schema: Article
 
@@ -252,7 +252,7 @@ Before handing a brief to a writer:
 - [ ] Intent classified from an actual SERP, not inferred from the keyword
 - [ ] Every title, heading, entity and source an AI proposed has been checked against the live pages
 - [ ] Cannibalisation checked against existing pages, and against Search Console when it is available
-- [ ] Answer block written — 40–60 words, standalone
+- [ ] Answer block written: 40–60 words, standalone
 - [ ] H2s phrased as real questions
 - [ ] Entities listed; no word-count target
 - [ ] Every required statistic has a named source

@@ -9,9 +9,9 @@
 ## Topic clusters
 For each theme:
 - **Cluster:** [theme]
-  - **Pillar:** [comprehensive asset — the thing to rank/be cited for]
+  - **Pillar:** [comprehensive asset: the thing to rank/be cited for]
   - **Cluster pieces:** [3–6 supporting pieces, each a sub-question; all link to the pillar]
-  - **Persona / funnel stage:** [who / TOFU·MOFU·BOFU]
+  - **Persona / funnel stage:** [who / TOFU, MOFU or BOFU]
 
 ## Schedule
 | Date | Cluster | Title | Format | Persona | Stage | Primary keyword / question | CTA |
@@ -20,15 +20,15 @@ For each theme:
 | … | | | | | | | |
 
 ## Repurposing flow (per core asset)
-AAJ pattern — one asset becomes a week of distribution:
+AAJ pattern: one asset becomes a week of distribution:
 1. **Core asset** (pillar/blog/tool) →
 2. **Companion guide** (deeper or adjacent angle) →
-3. **Social:** LinkedIn carousel · X thread · 2–3 LinkedIn posts · newsletter feature.
+3. **Social:** LinkedIn carousel, X thread, 2–3 LinkedIn posts, newsletter feature.
 
 | Core asset | Companion | Carousel | X thread | LinkedIn posts | Newsletter |
 |---|---|---|---|---|---|
 | [pillar] | [guide] | [angle] | [angle] | [angles] | [feature] |
 
 ## SEO/GEO/AEO per piece
-- [ ] Answer-first intro (40–60 words) · question-first H2s · internal links up to the pillar.
+- [ ] Answer-first intro (40–60 words), question-first H2s, internal links up to the pillar.
 - [ ] FAQ + schema where it fits; hand to `geo-content-optimization` for citation work.

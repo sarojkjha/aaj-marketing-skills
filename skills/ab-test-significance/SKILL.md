@@ -18,7 +18,7 @@ metadata:
   difficulty: Starter
   card: >-
     Checks whether an A/B result is significant, or sizes a test before you run it.
-  version: 1.2.5
+  version: 1.2.6
   sprint: unit-economics-retention
   topic: analytics-budget
   secondary_topics: [website-conversion]
@@ -60,10 +60,10 @@ It returns rates (or averages), relative and absolute lift, the test statistic a
 
 ## Interpret the result
 
-- **Significant** (p < 1 − confidence) means the difference is unlikely to be chance at that level — the winner is real. **Not significant** means keep running or treat as no detected difference; it does **not** prove the variants are equal.
+- **Significant** (p < 1 − confidence) means the difference is unlikely to be chance at that level: the winner is real. **Not significant** means keep running or treat as no detected difference; it does **not** prove the variants are equal.
 - **Sample ratio mismatch.** The engine tests the visitor counts against the planned split with a chi-square test and flags a mismatch below p = 0.0005, the threshold Microsoft's Experimentation Platform uses ([Fabijan et al., 2020](https://www.microsoft.com/en-us/research/articles/diagnosing-sample-ratio-mismatch-in-a-b-testing/)). A mismatch usually means a redirect, bot or tracking problem; find the cause before trusting the verdict.
 - **Averages** use Welch's t-test with Welch-Satterthwaite degrees of freedom ([NIST/SEMATECH 1.3.5.3](https://itl.nist.gov/div898/handbook/eda/section3/eda353.htm)), which does not assume the two arms have the same spread. Revenue per visitor is skewed by a few large orders, so the test needs more visitors than a conversion test to see the same lift.
-- **Size the test first.** If the required sample (plan mode) is far above your traffic, the test can't realistically resolve that small a lift — pick a bigger change or a longer window.
+- **Size the test first.** If the required sample (plan mode) is far above your traffic, the test can't realistically resolve that small a lift: pick a bigger change or a longer window.
 
 ## Present the result
 
@@ -89,7 +89,7 @@ It returns rates (or averages), relative and absolute lift, the test statistic a
 
 ## Related skills
 
-`website-conversion-audit` (find what to test) · `aaj-marketing-psychology` (generate hypotheses) · `marketing-report` (measure correctly).
+`website-conversion-audit` (find what to test), `aaj-marketing-psychology` (generate hypotheses), `marketing-report` (measure correctly).
 
 ## Credits
 

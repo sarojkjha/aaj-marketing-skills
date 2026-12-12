@@ -22,7 +22,7 @@ metadata:
   card: >-
     Maps schema types to pages, then checks each page's JSON-LD against Google's
     docs and the visible text.
-  version: 1.4.2
+  version: 1.4.3
   sprint: ai-visibility
   topic: ai-search
   secondary_topics: [content-seo, website-conversion]
@@ -192,7 +192,7 @@ The `twitter:card` tag is AAJ's addition; the engine labels it so.
 
 ## Related skills
 
-`seo-geo-aeo-audit` · `geo-content-optimization` · `agent-readiness-audit` · `aaj-programmatic-seo` · `comparison-pages`
+`seo-geo-aeo-audit`, `geo-content-optimization`, `agent-readiness-audit`, `aaj-programmatic-seo`, `comparison-pages`
 
 ## Credits
 

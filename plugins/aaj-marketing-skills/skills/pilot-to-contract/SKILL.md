@@ -18,7 +18,7 @@ metadata:
   difficulty: Intermediate
   card: >-
     Plans a pilot backwards from the buyer's budget date, so a pilot that works becomes a contract.
-  version: 1.0.3
+  version: 1.0.4
   sprint: gtm-pipeline
   topic: sales-pipeline
   secondary_topics: [industry-playbooks, gtm-growth-planning]
@@ -140,7 +140,7 @@ A short pilot produces usage data, feedback and, with a baseline, a before-and-a
 
 ## Related skills
 
-`sales-process-design` · `discovery-call-framework` · `pipeline-and-forecast` · `objection-handling` · `case-study-and-proof` · `win-loss-analysis`
+`sales-process-design`, `discovery-call-framework`, `pipeline-and-forecast`, `objection-handling`, `case-study-and-proof`, `win-loss-analysis`
 
 ## Credits
 

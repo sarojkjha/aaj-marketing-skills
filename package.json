@@ -17,6 +17,7 @@
     "counts:phrases": "node platform/scripts/generate-readme.mjs --phrases",
     "sync:tools": "node platform/scripts/sync-tools.mjs",
     "check:tools": "node platform/scripts/sync-tools.mjs --check",
+    "check:style": "node platform/scripts/check-house-style.mjs",
     "mcp:build": "node platform/mcp-worker/build.mjs",
     "mcp:test": "node platform/mcp-worker/test.mjs",
     "mcp:smoke": "node platform/mcp/smoke-test.mjs",

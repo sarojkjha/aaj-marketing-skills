@@ -1,16 +1,16 @@
 # GEO / AEO optimization checklist
 
-Work top to bottom. Each item is a citation or snippet signal — apply the ones that fit, never fake the inputs.
+Work top to bottom. Each item is a citation or snippet signal: apply the ones that fit, never fake the inputs.
 
 ## Answer-first (AEO)
 - [ ] A 40–60-word passage at the top that fully answers the page's core question on its own.
 - [ ] H2s phrased as the exact questions users ask ("How much…", "How do I…", "Which…").
-- [ ] Every section is self-contained — readable and quotable without the rest of the page.
+- [ ] Every section is self-contained: readable and quotable without the rest of the page.
 - [ ] At least one comparison table or clean list for extractable blocks.
 
 ## Citation signals (GEO)
 The 2024 GEO study (Aggarwal et al., KDD 2024) measured these inside a fixed five-source context: quotations about +41%, statistics +31%, cited sources +27%, technical terms +18% on share of the answer. End-to-end studies since (SAGEO Arena, KDD 2026; C-SEO Bench, NeurIPS 2025) found the gains don't carry reliably across real retrieval. Apply them because they make claims checkable, and never quote a lift to a client.
-- [ ] **Statistics**: concrete numbers, percentages, data points — each sourced.
+- [ ] **Statistics**: concrete numbers, percentages, data points, each sourced.
 - [ ] **Inline citations**: claims attributed to named, primary sources.
 - [ ] **Quotations**: at least one attributed quotation.
 - [ ] **Precise terminology**: exact domain terms, not vague synonyms.
@@ -23,7 +23,7 @@ The 2024 GEO study (Aggarwal et al., KDD 2024) measured these inside a fixed fiv
 - [ ] Visible "Updated [date]".
 
 ## Prerequisite
-- [ ] Page serves rendered HTML to bots (a raw fetch with a GPTBot user agent shows the content). If it's an empty SPA shell, **stop** — fix SSR/prerender first; nothing here is visible otherwise.
+- [ ] Page serves rendered HTML to bots (a raw fetch with a GPTBot user agent shows the content). If it's an empty SPA shell, **stop**: fix SSR/prerender first; nothing here is visible otherwise.
 
 ## Example transformation
 

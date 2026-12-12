@@ -1,8 +1,8 @@
 ---
 name: ai-marketing-governance
 description: >-
-  Use when a marketing team has adopted AI faster than anyone wrote rules for it
-  — deciding which tools are approved, what must never go into a prompt, who
+  Use when a marketing team has adopted AI faster than anyone wrote rules for it:
+  deciding which tools are approved, what must never go into a prompt, who
   reviews before publish, and how AI-drafted claims get fact-checked. Also use
   when the user mentions AI policy, AI governance, AI usage rules, AI disclosure,
   hallucinated citations, fake statistics, made-up sources, prompt data leakage,
@@ -20,7 +20,7 @@ metadata:
   card: >-
     Scores whether a team's AI use is governed, and refuses citations that cannot be
     checked.
-  version: 1.0.5
+  version: 1.0.6
   topic: ops-ai-team
   secondary_topics: [brand-voice, content-seo]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -49,7 +49,7 @@ can adopt this week, someone is about to publish AI-drafted content, or a figure
 checking before it ships.
 
 Do not use this to write an aspirational AI ethics statement. A policy nobody owns is a document,
-not a policy — every section here ends in a name.
+not a policy: every section here ends in a name.
 
 ## Before you start
 
@@ -59,7 +59,7 @@ not a policy — every section here ends in a name.
 3. **Get the plan tier for each tool,** because whether it trains on inputs depends on it. Business
    and enterprise tiers usually do not; consumer tiers often do, and the default is rarely the safe
    one. If the user does not know, that is the first finding, not a blocker to note later.
-4. **Get the reviewer's name.** Not "the team" — a person.
+4. **Get the reviewer's name.** Not "the team": a person.
 
 ## Method
 
@@ -79,7 +79,7 @@ evidence:
 
 The first is real, and even it is easy to get wrong: an older CB Insights edition put the figure at
 42%, and the page that used to host it now serves a newer edition with different numbers. The edition
-and the year travel with the figure, or the figure is wrong. The second does not exist. To a reader — and to the model that wrote them — they
+and the year travel with the figure, or the figure is wrong. The second does not exist. To a reader (and to the model that wrote them), they
 are indistinguishable. That is not carelessness; it is what generation does when no document is in
 the loop.
 
@@ -90,11 +90,11 @@ time, each from a document the user has opened themselves.
 
 1. **Score adoption readiness.** Run the engine. Report the verdict and every failed check verbatim.
    Lead with the blockers.
-2. **Fill the approved-tools table** — task, tool, who may use it, notes. Anything not on the list
+2. **Fill the approved-tools table**: task, tool, who may use it, notes. Anything not on the list
    needs the owner's approval before use on company work. Review it quarterly; tools change faster
    than policies do.
 3. **Verify the training setting** rather than assuming it, and write the answer down with the date
-   and who checked: *Our plan trains on inputs: Yes / No · Verified on [date] by [name]*.
+   and who checked: *Our plan trains on inputs: Yes / No, Verified on [date] by [name]*.
 4. **Write the never-in-a-prompt list** and keep it concrete: customer names and lists; unannounced
    pricing, roadmap or financials; anything under NDA; employee records and compensation;
    credentials, API keys and tokens; and anything the user would not be comfortable seeing in a
@@ -107,10 +107,10 @@ time, each from a document the user has opened themselves.
    - Would I be comfortable if a customer knew AI drafted it?
 
    If any answer is no, it does not ship. The reviewer's name goes in the doc, the ticket or the CMS
-   field — somewhere it survives the week.
+   field: somewhere it survives the week.
 6. **Check every citation** with `checkCitation`. A published figure carries the organisation that
-   ran the study (not the one that repeated it), the document's title and date — and edition, if it
-   is an annual — the sample (how many, of what, measured when), and a link on that organisation's
+   ran the study (not the one that repeated it), the document's title and date (and edition, if it
+   is an annual), the sample (how many, of what, measured when), and a link on that organisation's
    own domain.
 7. **Set the disclosure line.** Disclose where the reader's judgement depends on who wrote it: a
    founder's personal note, a customer story, a case study, anything under a named byline that the
@@ -131,7 +131,7 @@ before the team should be publishing AI-drafted work at all. `checkCitation(cita
 section-5 rules to one source, and `checkDraft(draft)` sweeps a draft for unsourced figures,
 never-cite patterns and missing disclosure.
 
-Use the engine's output rather than your own read of a source — the same rules every time is the
+Use the engine's output rather than your own read of a source: the same rules every time is the
 point.
 
 ## Present the result
@@ -160,11 +160,11 @@ point.
   shortcut rather than a fabrication.
 - **Never publish AI-generated words under a named person's byline** without that person reading and
   approving them.
-- **If a claim needs a number that cannot be found, the claim is wrong** — not under-researched. This
+- **If a claim needs a number that cannot be found, the claim is wrong**: not under-researched. This
   is the line that saves the most trouble.
 - **Never cite** an AI-generated aggregator or "research" page that republishes other people's work;
   a publisher's index, tag or category page (a citation resolves to one document); a preprint
-  described as a conference or journal paper — label it a preprint with its identifier; anything
+  described as a conference or journal paper: label it a preprint with its identifier; anything
   reached "via" a third party, because *via* in a source list is a confession; or a firm that no
   longer exists, for a figure that cannot be opened today.
 - **Do not accept the plan's privacy default.** Check whether the tier trains on inputs, write the
@@ -183,9 +183,9 @@ point.
 
 ## Related skills
 
-- `brand-voice-governance` — the "does it sound like us" half of the review gate, at scale
-- `seo-content-brief` — where citation targets get chosen before drafting starts
-- `aaj-copywriting` — the drafting this policy governs
+- `brand-voice-governance`: the "does it sound like us" half of the review gate, at scale
+- `seo-content-brief`: where citation targets get chosen before drafting starts
+- `aaj-copywriting`: the drafting this policy governs
 
 ## Credits
 

@@ -1,9 +1,9 @@
 ---
 name: community-and-dark-social
 description: >-
-  Use when the user wants to market in the places analytics cannot see -
-  Slack and WhatsApp groups, private communities, podcasts, forwarded emails,
-  AI assistants - or asks whether to start a community of their own. Also use
+  Use when the user wants to market in the places analytics cannot see
+  (Slack and WhatsApp groups, private communities, podcasts, forwarded emails,
+  AI assistants), or asks whether to start a community of their own. Also use
   when the user mentions dark social, word of mouth, "direct" traffic that
   makes no sense, community-led growth, community marketing, or how to
   measure something that has no referrer. Maps where buyers already talk
@@ -19,12 +19,12 @@ metadata:
   difficulty: Intermediate
   card: >-
     Maps where buyers already talk, decides whether to open your own community, and measures dark social by asking.
-  version: 1.0.7
+  version: 1.0.8
   topic: social-community
   secondary_topics: [analytics-budget, content-seo]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
   inputs: The communities, people, podcasts and newsletters your customers named when asked where they get advice, with how many named each, how many leads mentioned it, and whether your team is present and answering there; for your own community, the recurring conversation, the host and their hours, the plan for when it goes quiet, and how many people have asked for it; for measurement, two or more periods of coded "How did you hear about us?" answers, branded search impressions, direct sessions to deep pages, and pipeline
-  outputs: The map ranked by evidence with every place you should be in and are not, every room you pitched in, and your coverage; a go, not-yet or no on opening your own community with what is missing; and a trend read - working, wrong people, growing, going quiet or flat - across dark share, branded search, deep-page direct traffic and pipeline
+  outputs: The map ranked by evidence with every place you should be in and are not, every room you pitched in, and your coverage; a go, not-yet or no on opening your own community with what is missing; and a trend read (working, wrong people, growing, going quiet or flat) across dark share, branded search, deep-page direct traffic and pipeline
   related_aaj:
     - https://aajconsult.com/playbooks/community-dark-social-playbook
     - https://aajconsult.com/tools/self-reported-attribution-coder
@@ -106,21 +106,21 @@ engine rules.
 
 ## Workflow
 
-**Step 1 - Map.** Twenty customers, three questions, a count per place. Add the coded form answers.
+**Step 1: Map.** Twenty customers, three questions, a count per place. Add the coded form answers.
 
-**Step 2 - Show up.** Run the map check. Join the gaps as a person, read for two weeks, then
+**Step 2: Show up.** Run the map check. Join the gaps as a person, read for two weeks, then
 answer. Fix any room you pitched in.
 
-**Step 3 - Decide on your own room.** Run the community check. If it says not yet, keep showing up
+**Step 3: Decide on your own room.** Run the community check. If it says not yet, keep showing up
 in other people's rooms and re-run when members are asking.
 
-**Step 4 - Measure monthly.** Two periods minimum, three is better. Run the measurement read and
+**Step 4: Measure monthly.** Two periods minimum, three is better. Run the measurement read and
 pick one thing to change next month, written down.
 
-**Step 5 - Feed the visible funnel.** Retarget readers of the pieces that get forwarded, invite
+**Step 5: Feed the visible funnel.** Retarget readers of the pieces that get forwarded, invite
 community members to what you gate, and brief sales on the conversations to expect.
 
-**Step 6 - Redo the map quarterly.** It moves.
+**Step 6: Redo the map quarterly.** It moves.
 
 ## Run the tool
 
@@ -156,14 +156,14 @@ verdict.
 
 ## Sources
 
-- Wikipedia, [Dark social media](https://en.wikipedia.org/wiki/Dark_social_media) - Alexis
+- Wikipedia, [Dark social media](https://en.wikipedia.org/wiki/Dark_social_media): Alexis
   Madrigal coined the term in The Atlantic, October 2012, for sharing of URLs with no referrer.
-- Gartner, [Win more B2B sales deals](https://www.gartner.com/en/sales/insights/win-more-b2b-sales-deals) -
-  buying groups spend 17% of their purchase time meeting with potential suppliers.
-- Forrester's 2024 Buyers' Journey Survey, reported by [Digital Commerce 360](https://www.digitalcommerce360.com/2025/07/07/forrester-b2b-buyers-choose-vendors-before-the-buying-process-begins/) -
-  92% of B2B buyers start with at least one vendor in mind, 41% with a single preferred vendor.
-- Gartner, [67% of B2B Buyers Prefer a Rep-Free Experience](https://www.gartner.com/en/newsroom/press-releases/2026-03-09-gartner-sales-survey-finds-67-percent-of-b2b-buyers-prefer-a-rep-free-experience) -
-  9 March 2026, survey of 646 B2B buyers.
+- Gartner, [Win more B2B sales deals](https://www.gartner.com/en/sales/insights/win-more-b2b-sales-deals):
+buying groups spend 17% of their purchase time meeting with potential suppliers.
+- Forrester's 2024 Buyers' Journey Survey, reported by [Digital Commerce 360](https://www.digitalcommerce360.com/2025/07/07/forrester-b2b-buyers-choose-vendors-before-the-buying-process-begins/):
+92% of B2B buyers start with at least one vendor in mind, 41% with a single preferred vendor.
+- Gartner, [67% of B2B Buyers Prefer a Rep-Free Experience](https://www.gartner.com/en/newsroom/press-releases/2026-03-09-gartner-sales-survey-finds-67-percent-of-b2b-buyers-prefer-a-rep-free-experience):
+9 March 2026, survey of 646 B2B buyers.
 
 ## Related AAJ resources
 
@@ -174,10 +174,10 @@ verdict.
 
 ## Related skills
 
-- `founder-led-content` - the founder's public channel; this skill is the private one
-- `creator-partnerships` - when the trusted person is paid
-- `aaj-marketing-loops` - which loop the forwarded piece feeds
-- `marketing-report` - putting the trend read in front of the board
+- `founder-led-content`: the founder's public channel; this skill is the private one
+- `creator-partnerships`: when the trusted person is paid
+- `aaj-marketing-loops`: which loop the forwarded piece feeds
+- `marketing-report`: putting the trend read in front of the board
 
 ## Credits
 

@@ -1,8 +1,8 @@
 ---
 name: review-mining
 description: >-
-  Use when the user wants to turn public reviews - G2, Capterra, app stores,
-  Reddit threads, support tickets - into customer research: what people
+  Use when the user wants to turn public reviews (G2, Capterra, app stores,
+  Reddit threads, support tickets) into customer research: what people
   complain about and praise, where a competitor is weak, why people switched,
   what features they ask for, and the words happy customers use. Also use when
   the user mentions review mining, voice of customer, G2 reviews, competitor
@@ -20,7 +20,7 @@ metadata:
   difficulty: Starter
   card: >-
     Codes pasted reviews of you and your rivals into themes, switching reasons, feature asks and buyer language.
-  version: 1.0.4
+  version: 1.0.5
   topic: audience-research
   secondary_topics: [strategy-positioning, content-seo, sales-pipeline]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -98,20 +98,20 @@ the pain your comparison page should name.
 
 ## Workflow
 
-**Step 1 - Paste the reviews** with product, rating, source and date. Run the engine.
+**Step 1: Paste the reviews** with product, rating, source and date. Run the engine.
 
-**Step 2 - Read the coverage line.** Below 60% coded (engine rule) the word list did not fit the
+**Step 2: Read the coverage line.** Below 60% coded (engine rule) the word list did not fit the
 category: add `lexicon` entries from the uncoded reviews, or code by hand, and re-run.
 
-**Step 3 - Spot-check ten lexicon-coded reviews.** A word list matches words, not meaning.
+**Step 3: Spot-check ten lexicon-coded reviews.** A word list matches words, not meaning.
 
-**Step 4 - Take the opportunities into `comparison-pages` and `objection-handling`,** each with
+**Step 4: Take the opportunities into `comparison-pages` and `objection-handling`,** each with
 the rival quote the engine attached as the evidence behind the claim.
 
-**Step 5 - Take fix-first to the product team** with its quotes, and the feature asks grouped by
+**Step 5: Take fix-first to the product team** with its quotes, and the feature asks grouped by
 theme.
 
-**Step 6 - Take the praise phrases into `positioning-statement` and `aaj-copywriting`.** Test them
+**Step 6: Take the praise phrases into `positioning-statement` and `aaj-copywriting`.** Test them
 against your current headline with the Five-Second Message Test.
 
 ## Run the tool
@@ -160,11 +160,11 @@ Deterministic, offline, no dependencies.
 
 ## Related skills
 
-- `customer-interview-synthesis` - the same counting discipline for your own interviews
-- `positioning-statement` - where the praise phrases go
-- `comparison-pages` and `objection-handling` - where the opportunities go, with their quotes
-- `aaj-copywriting` - scoring copy that uses the buyer's language
-- `win-loss-analysis` - the switching story from your own closed deals
+- `customer-interview-synthesis`: the same counting discipline for your own interviews
+- `positioning-statement`: where the praise phrases go
+- `comparison-pages` and `objection-handling`: where the opportunities go, with their quotes
+- `aaj-copywriting`: scoring copy that uses the buyer's language
+- `win-loss-analysis`: the switching story from your own closed deals
 
 ## Credits
 

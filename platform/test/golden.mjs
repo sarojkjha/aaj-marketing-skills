@@ -147,7 +147,7 @@ for (const engine of selected) {
       const fx = { engine: engine.id, file: relative(ROOT, engine.file), cases: [{ name: "built-in worked example", source: "the engine's --demo", args: ["--demo"], ...run(engine, ["--demo"]) }] };
       writeFileSync(path, JSON.stringify(fx, null, 2) + "\n");
       written++;
-      console.log(`created ${rel} (demo only) - read it, and add a case with your own input`);
+      console.log(`created ${rel} (demo only): read it, and add a case with your own input`);
       continue;
     }
     failed++;

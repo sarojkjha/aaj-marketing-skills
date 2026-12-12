@@ -75,5 +75,5 @@ export function describeBuild(b) {
     `commit ${b.commit || "unknown"}${b.builtAt ? ` built ${b.builtAt}` : ""}`,
     `${b.skills} skills, ${b.engines} engines`,
     `engine hash ${b.engineHash}`,
-  ].join(" · ");
+  ].join("; ");
 }

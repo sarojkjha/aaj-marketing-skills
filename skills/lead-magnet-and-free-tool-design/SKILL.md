@@ -19,7 +19,7 @@ metadata:
   difficulty: Starter
   card: >-
     Scores lead-magnet and free-tool ideas on the job they do against build effort, and judges live ones on qualified leads.
-  version: 1.0.6
+  version: 1.0.7
   topic: website-conversion
   secondary_topics: [content-seo, gtm-growth-planning]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -41,8 +41,8 @@ everyone. It collects hundreds of emails and almost no buyers, because the peopl
 guide about a topic are people interested in the topic, not people with the problem you solve.
 
 AAJ's rule is the reverse: **ungate ideas, gate tools.** Publish the thinking openly, because its
-job is to travel and be forwarded. Ask for an email only for something that does a job - a
-calculator, a template, an assessment - where the trade is fair and the inputs tell you who is
+job is to travel and be forwarded. Ask for an email only for something that does a job (a
+calculator, a template, an assessment) where the trade is fair and the inputs tell you who is
 asking. This skill scores ideas on that rule and on four others, ranks them against the effort to
 build them, and afterwards judges a live magnet on the qualified leads it produces, never on
 downloads.
@@ -68,7 +68,7 @@ Do not use it to design the landing page or the form. `landing-page-brief` specs
 
 **Score each idea out of ten (AAJ's rules).** A specific buyer problem, +2. Appeals only to your
 buyer, +2. A useful answer within ten minutes, +2 (within thirty, +1). Reusable, so the same person
-comes back, +2. Inputs that reveal fit - stage, size, spend - +1. A named next step, +1. The score
+comes back, +2. Inputs that reveal fit (stage, size, spend) +1. A named next step, +1. The score
 is then divided by build hours, and the list is ranked by score per ten hours, so a twelve-hour
 template can beat a hundred-hour assessment.
 
@@ -84,26 +84,26 @@ half of starters finishing points at the flow (both engine rules). The verdict:
 
 - **keep:** at least 40% of emails fit your buyer, and cost per qualified lead is within target if
   you gave one;
-- **fix cost:** the leads fit but cost too much - cheaper traffic or a lighter build, not a new
+- **fix cost:** the leads fit but cost too much: cheaper traffic or a lighter build, not a new
   magnet;
-- **fix fit:** 20-40% fit - narrow the promise, or add an input that puts off everyone else; also
+- **fix fit:** 20-40% fit: narrow the promise, or add an input that puts off everyone else; also
   when fit is poor but qualified leads are cheap, in which case segment the list before emailing it;
-- **retire:** under 20% fit and not cheap - it is building the wrong list;
+- **retire:** under 20% fit and not cheap, so it is building the wrong list;
 - **too early:** fewer than twenty emails (an engine rule).
 
 ## Workflow
 
-**Step 1 - Candidates.** Five to ten ideas, each with the problem it solves and an hours estimate.
+**Step 1: Candidates.** Five to ten ideas, each with the problem it solves and an hours estimate.
 
-**Step 2 - Score.** Run the engine. Fix the flagged ones or drop them. Take the top of the ranking.
+**Step 2: Score.** Run the engine. Fix the flagged ones or drop them. Take the top of the ranking.
 
-**Step 3 - Build the smallest useful version.** A calculator with four inputs before a model with
+**Step 3: Build the smallest useful version.** A calculator with four inputs before a model with
 forty. Put the email ask at the result, not the door, unless the inputs themselves qualify.
 
-**Step 4 - Write the next step first.** The email or page a person sees after their answer is
+**Step 4: Write the next step first.** The email or page a person sees after their answer is
 where the magnet earns its keep.
 
-**Step 5 - Read it after twenty emails**, then monthly. Keep, fix or retire per magnet.
+**Step 5: Read it after twenty emails**, then monthly. Keep, fix or retire per magnet.
 
 ## Run the tool
 
@@ -142,11 +142,11 @@ findings and verdict.
 
 ## Related skills
 
-- `landing-page-brief` - the page that offers the magnet
-- `signup-flow-optimizer` - the form and flow once the magnet is chosen
-- `website-conversion-audit` - where the page loses people
-- `content-repurposing` - turning the ungated thinking into the pieces that travel
-- `email-lifecycle-sequence` - the sequence after the email arrives
+- `landing-page-brief`: the page that offers the magnet
+- `signup-flow-optimizer`: the form and flow once the magnet is chosen
+- `website-conversion-audit`: where the page loses people
+- `content-repurposing`: turning the ungated thinking into the pieces that travel
+- `email-lifecycle-sequence`: the sequence after the email arrives
 
 ## Credits
 

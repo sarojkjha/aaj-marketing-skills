@@ -2,7 +2,7 @@
 name: beachhead-segment-selection
 description: >-
   Use when the user has several possible markets and must choose one to win
-  first - which industry, which company size, which grade level or subject,
+  first, which industry, which company size, which grade level or subject,
   which kind of buyer. Also use when the user mentions beachhead, first market,
   ideal first segment, "we could serve ten industries, how do I pick one",
   "one grade level or one subject first", niche down, or focus. Scores each
@@ -21,7 +21,7 @@ metadata:
   card: >-
     Picks the segment to win first from evidence, and says when the pick is
     still a guess.
-  version: 1.0.4
+  version: 1.0.5
   topic: strategy-positioning
   secondary_topics: [gtm-growth-planning, audience-research]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -78,17 +78,17 @@ Do not use it to size the market for a pitch deck (`market-sizing`) or to rank i
 
 ## Workflow
 
-**Step 1 - List and narrow.** Write two to ten candidate segments. Drop any you cannot name ten buyers in.
+**Step 1: List and narrow.** Write two to ten candidate segments. Drop any you cannot name ten buyers in.
 
-**Step 2 - Gather evidence.** For each segment and criterion, write what you know and where it came from. Use `customer-interview-synthesis` for interview notes and `review-mining` for public reviews.
+**Step 2: Gather evidence.** For each segment and criterion, write what you know and where it came from. Use `customer-interview-synthesis` for interview notes and `review-mining` for public reviews.
 
-**Step 3 - Score.** Score each criterion against the rubric. Score from the evidence, not from hope; where there is none, score anyway and leave the evidence blank so the engine flags it.
+**Step 3: Score.** Score each criterion against the rubric. Score from the evidence, not from hope; where there is none, score anyway and leave the evidence blank so the engine flags it.
 
-**Step 4 - Run the engine** and read the verdict.
+**Step 4: Run the engine** and read the verdict.
 
-**Step 5 - Close the gap.** If the verdict is leaning, get the evidence it names, re-score, and run it again. If it is clear, write the choice down with the runner-up and the date to revisit it.
+**Step 5: Close the gap.** If the verdict is leaning, get the evidence it names, re-score, and run it again. If it is clear, write the choice down with the runner-up and the date to revisit it.
 
-**Step 6 - Act on it.** Position for that segment (`positioning-statement`), list the accounts (`target-account-list`), and test the channels that reach it (`channel-selection-and-testing`).
+**Step 6: Act on it.** Position for that segment (`positioning-statement`), list the accounts (`target-account-list`), and test the channels that reach it (`channel-selection-and-testing`).
 
 ## Run the tool
 
@@ -130,11 +130,11 @@ The free browser version is at https://aajconsult.com/tools/beachhead-segment-sc
 
 ## Related skills
 
-- `market-sizing` - how big the chosen segment is, for a plan or a deck
-- `customer-interview-synthesis` - turning interviews into the evidence behind each score
-- `positioning-statement` - positioning for the segment you pick
-- `target-account-list` - which accounts to go after inside it
-- `channel-selection-and-testing` - which channel reaches it, and how much to spend finding out
+- `market-sizing`: how big the chosen segment is, for a plan or a deck
+- `customer-interview-synthesis`: turning interviews into the evidence behind each score
+- `positioning-statement`: positioning for the segment you pick
+- `target-account-list`: which accounts to go after inside it
+- `channel-selection-and-testing`: which channel reaches it, and how much to spend finding out
 
 ## Credits
 

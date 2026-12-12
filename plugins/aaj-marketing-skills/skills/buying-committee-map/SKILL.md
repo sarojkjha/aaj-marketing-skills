@@ -2,8 +2,8 @@
 name: buying-committee-map
 description: >-
   Use when the user is working a B2B deal, or marketing to a B2B segment, and
-  needs to know everyone who has to say yes - the champion, the budget owner,
-  the users, security, legal, procurement, the blocker - what each must come
+  needs to know everyone who has to say yes (the champion, the budget owner,
+  the users, security, legal, procurement, the blocker) what each must come
   to believe, whether they can be reached, and which asset answers them. Also
   use when the user mentions buying committee, buying group, stakeholder map,
   multi-threading, economic buyer, "who signs", deal stalled, single-threaded,
@@ -19,7 +19,7 @@ metadata:
   difficulty: Starter
   card: >-
     Maps who must say yes, what each must believe, and who you cannot reach, then orders the next conversations.
-  version: 1.0.3
+  version: 1.0.4
   topic: sales-pipeline
   secondary_topics: [audience-research, strategy-positioning]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -88,21 +88,21 @@ measure, not a win probability.
 
 ## Workflow
 
-**Step 1 - Draw the map** with the champion, in the champion's words: "who signs, who else has to
+**Step 1: Draw the map** with the champion, in the champion's words: "who signs, who else has to
 say yes, who could say no, who will use it, who reviews security?"
 
-**Step 2 - Run the engine.** Take the verdict and the first next conversation.
+**Step 2: Run the engine.** Take the verdict and the first next conversation.
 
-**Step 3 - Handle the blocker first-hand.** Hear the objection yourself; a relayed objection is
+**Step 3: Handle the blocker first-hand.** Hear the objection yourself; a relayed objection is
 half an objection. `objection-handling` gives the structure.
 
-**Step 4 - Reach the economic buyer.** Equip the champion with a one-page case for that person,
+**Step 4: Reach the economic buyer.** Equip the champion with a one-page case for that person,
 then ask for twenty minutes. If the champion will not make the introduction, that is information.
 
-**Step 5 - Build the missing assets** in the order of the roles that block the close, with
+**Step 5: Build the missing assets** in the order of the roles that block the close, with
 `aaj-sales-enablement`; put security answers in the Security Questionnaire Answer Library.
 
-**Step 6 - Re-run before each pipeline review.** The stances change; the map should too.
+**Step 6: Re-run before each pipeline review.** The stances change; the map should too.
 
 For a segment rather than a deal, run it with typical titles and no names: the asset list is the
 campaign plan, one piece per role.
@@ -148,12 +148,12 @@ a verdict. Deterministic, offline, no dependencies.
 
 ## Related skills
 
-- `aaj-sales-enablement` - building the assets the map says are missing
-- `objection-handling` - the blocker conversation
-- `persona-builder` - the beliefs and triggers for each role
-- `discovery-call-framework` - the questions that draw the map
-- `pipeline-and-forecast` - the forecast, which this does not replace
-- `abm-program-design` - the same map at programme scale
+- `aaj-sales-enablement`: building the assets the map says are missing
+- `objection-handling`: the blocker conversation
+- `persona-builder`: the beliefs and triggers for each role
+- `discovery-call-framework`: the questions that draw the map
+- `pipeline-and-forecast`: the forecast, which this does not replace
+- `abm-program-design`: the same map at programme scale
 
 ## Credits
 

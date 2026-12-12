@@ -1,8 +1,8 @@
 ---
 name: unit-economics
 description: >-
-  Use when the user wants to calculate or sanity-check unit economics — LTV,
-  CAC, the LTV:CAC ratio, and CAC payback — for a subscription, ecommerce, or
+  Use when the user wants to calculate or sanity-check unit economics (LTV,
+  CAC, the LTV:CAC ratio, and CAC payback) for a subscription, ecommerce, or
   services business. Also use when the user mentions lifetime value, customer
   acquisition cost, payback period, churn, contribution margin, or "are our
   unit economics healthy / can we afford to spend more." Produces the metrics
@@ -18,7 +18,7 @@ metadata:
   card: >-
     Computes LTV, CAC, payback and the ratio, then returns a verdict against
     named reference points.
-  version: 1.2.3
+  version: 1.2.4
   sprint: unit-economics-retention
   topic: analytics-budget
   secondary_topics: [pricing-monetization]
@@ -34,7 +34,7 @@ metadata:
 
 # Unit Economics & LTV:CAC
 
-Establish whether a business can profitably acquire customers — the foundation under every budget and growth decision. Get **LTV**, **LTV:CAC**, and **CAC payback**, then judge them against named reference points. This is usually the first thing to run before any paid-media or budget work.
+Establish whether a business can profitably acquire customers: the foundation under every budget and growth decision. Get **LTV**, **LTV:CAC**, and **CAC payback**, then judge them against named reference points. This is usually the first thing to run before any paid-media or budget work.
 
 ## When to use
 
@@ -63,7 +63,7 @@ Everywhere:    LTV:CAC = LTV ÷ CAC
                (the payback part applies only when a payback bar does)
 ```
 
-Always use **gross-margin** LTV (revenue × margin), not revenue LTV — revenue you don't keep can't pay back acquisition.
+Always use **gross-margin** LTV (revenue × margin), not revenue LTV: revenue you don't keep can't pay back acquisition.
 
 ## Run the engine
 
@@ -79,8 +79,8 @@ It prints LTV, LTV:CAC, payback, and a verdict, plus a JSON block.
 
 ## Interpret the result
 
-- **LTV:CAC above 3:1** is David Skok's reference point for SaaS ([SaaS Metrics 2.0](https://www.forentrepreneurs.com/saas-metrics-2/)); he notes the best SaaS businesses sometimes reach 7 or 8. Below 3:1, fix economics before scaling spend. For ecommerce and services the engine shows 3:1 as a SaaS reference point, not a benchmark for those models. A very high ratio can mean under-investment if demand exists — that's AAJ's read, not a benchmark.
-- **CAC payback:** Skok puts the line at 12 months for SaaS. Bessemer's guideline ([Scaling to $100 Million](https://www.bvp.com/atlas/scaling-to-100-million), 2021) varies by segment: under 12 months for SMB, 18 for mid-market, 24 for enterprise — set `"segment"` to use it. There is no sourced payback guideline in this skill for ecommerce or services; set `"paybackTargetMonths"` from your own cash runway to get a verdict.
+- **LTV:CAC above 3:1** is David Skok's reference point for SaaS ([SaaS Metrics 2.0](https://www.forentrepreneurs.com/saas-metrics-2/)); he notes the best SaaS businesses sometimes reach 7 or 8. Below 3:1, fix economics before scaling spend. For ecommerce and services the engine shows 3:1 as a SaaS reference point, not a benchmark for those models. A very high ratio can mean under-investment if demand exists. That's AAJ's read, not a benchmark.
+- **CAC payback:** Skok puts the line at 12 months for SaaS. Bessemer's guideline ([Scaling to $100 Million](https://www.bvp.com/atlas/scaling-to-100-million), 2021) varies by segment: under 12 months for SMB, 18 for mid-market, 24 for enterprise. Set `"segment"` to use it. There is no sourced payback guideline in this skill for ecommerce or services; set `"paybackTargetMonths"` from your own cash runway to get a verdict.
 - **CAC ceiling:** the most you can pay to win a customer and still hold the ratio target and, where a bar applies, the payback bar. The engine names which one sets it. It is arithmetic on the inputs, not a benchmark; a founder raising the target ratio lowers the ceiling.
 - The biggest LTV levers are usually **retention/churn and margin**, not ARPA. A small churn improvement compounds through LTV.
 
@@ -103,7 +103,7 @@ Lead with the three numbers (LTV, LTV:CAC, payback), then the verdict and the CA
 
 ## Related skills
 
-`paid-media-budget-allocation` (uses the CAC ceiling this produces) · `marketing-budget-planning` · `lifecycle-and-retention` (the biggest LTV lever).
+`paid-media-budget-allocation` (uses the CAC ceiling this produces), `marketing-budget-planning`, `lifecycle-and-retention` (the biggest LTV lever).
 
 ## Credits
 

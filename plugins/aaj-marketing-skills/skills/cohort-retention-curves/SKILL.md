@@ -23,7 +23,7 @@ metadata:
   card: >-
     Chains cohorts of different ages into one retention curve, finds where it
     levels off, tests newer cohorts against older ones and splits each period into new and earlier cohorts.
-  version: 1.3.2
+  version: 1.3.3
   topic: retention-expansion
   secondary_topics: [analytics-budget]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -90,15 +90,15 @@ The three tool rules are AAJ's choices, not benchmarks.
 
 ## Workflow
 
-**Step 1 - Gather the data.** Same period length and the same definition of "active" for every cohort.
+**Step 1: Gather the data.** Same period length and the same definition of "active" for every cohort.
 
-**Step 2 - Run the engine.** It refuses data it cannot read and says why. Fix the data rather than dropping the rows.
+**Step 2: Run the engine.** It refuses data it cannot read and says why. Fix the data rather than dropping the rows.
 
-**Step 3 - Read the shape.** Does it level off, and where? Read the band before reading small differences.
+**Step 3: Read the shape.** Does it level off, and where? Read the band before reading small differences.
 
-**Step 4 - Read newer against older.** If the difference is significant, ask what changed between the two groups: channel, plan, product, onboarding, pricing.
+**Step 4: Read newer against older.** If the difference is significant, ask what changed between the two groups: channel, plan, product, onboarding, pricing.
 
-**Step 5 - Split and re-run.** The curve shows what happened, not why. Split the table by channel or plan and run each part.
+**Step 5: Split and re-run.** The curve shows what happened, not why. Split the table by channel or plan and run each part.
 
 ## Run the tool
 
@@ -152,10 +152,10 @@ The free browser version is at https://aajconsult.com/tools/cohort-retention-cur
 
 ## Related skills
 
-- `lifecycle-and-retention` - churn, NRR, GRR and the retention plan for one period of revenue movement
-- `onboarding-activation` - getting new users to the moment the product works for them, where the first drop in the curve happens
-- `unit-economics` - the lifetime value this retention drives
-- `saas-growth-efficiency` - how retention feeds growth efficiency
+- `lifecycle-and-retention`: churn, NRR, GRR and the retention plan for one period of revenue movement
+- `onboarding-activation`: getting new users to the moment the product works for them, where the first drop in the curve happens
+- `unit-economics`: the lifetime value this retention drives
+- `saas-growth-efficiency`: how retention feeds growth efficiency
 
 ## Credits
 

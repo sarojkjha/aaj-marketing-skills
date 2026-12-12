@@ -112,16 +112,16 @@ if (!readmeHadMarkers) {
   const one = (re, rep, label) => {
     const before = t;
     t = t.replace(re, rep);
-    if (t === before) fail(`README anchor not found: ${label} — nothing was written`);
+    if (t === before) fail(`README anchor not found: ${label}, so nothing was written`);
     if (before.match(new RegExp(re.source, re.flags.replace("g", "") + "g"))?.length !== 1)
-      fail(`README anchor matched more than once: ${label} — nothing was written`);
+      fail(`README anchor matched more than once: ${label}, so nothing was written`);
   };
 
   one(/^# (\d+) Marketing Skills/m, (_m, v) => `# ${n("skills", v)} Marketing Skills`, "title skill count");
   one(/AI agents\. (\d+) run real engines\./, (_m, v) => `AI agents. ${n("engines", v)} run real engines.`, "title engine count");
   one(/\*\*(\d+) of the (\d+) ship a runnable engine\*\*/,
       (_m, e, s) => `**${n("engines", e)} of the ${n("skills", s)} ship a runnable engine**`, "intro sentence");
-  one(/(  - \[Strategy & Positioning\][\s\S]*?revops\) — \d+ skills?, \d+ engines?)/,
+  one(/(  - \[Strategy & Positioning\][\s\S]*?revops\)(?::| —) \d+ skills?, \d+ engines?)/,
       (_m, b) => `<!-- aaj:begin catalog-contents -->\n${b}\n<!-- aaj:end catalog-contents -->`, "contents list");
   one(/(### Strategy & Positioning\n[\s\S]*?\n)(\n---\n\n## Engines at a glance)/,
       (_m, b, tail) => `<!-- aaj:begin catalog -->\n${b.replace(/\n+$/, "")}\n<!-- aaj:end catalog -->\n${tail}`, "catalog tables");
@@ -137,7 +137,7 @@ if (!readmeHadMarkers) {
 /* ---------------- write ---------------- */
 
 if (!planned.length && !newReadme) {
-  console.log(`nothing to do — ${already} skills already carry a card, README already marked up`);
+  console.log(`nothing to do: ${already} skills already carry a card, README already marked up`);
   process.exit(0);
 }
 for (const [p, out, slug] of planned) { writeFileSync(p, out); console.log(`  card  ${slug}`); }

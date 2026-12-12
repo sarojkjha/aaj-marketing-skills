@@ -2,7 +2,7 @@
 name: aaj-programmatic-seo
 description: >-
   Use when the user wants to generate many search-targeted pages from a template
-  and a dataset — location pages, comparison pages, integration pages, calculator
+  and a dataset: location pages, comparison pages, integration pages, calculator
   pages, "best X for Y" pages. Also use when the user mentions programmatic SEO,
   pSEO, scaled content, template pages, or "we have a database, can we turn it
   into pages". Models whether the build pays back before anything gets written,
@@ -17,7 +17,7 @@ metadata:
   difficulty: Intermediate
   card: >-
     Models whether a template-page build pays back before anything gets written.
-  version: 1.0.5
+  version: 1.0.6
   sprint: ai-visibility
   topic: content-seo
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -31,9 +31,9 @@ metadata:
 
 # Programmatic SEO
 
-Generate hundreds or thousands of pages from a template and a dataset — but **decide whether it pays back before writing the first one**. Programmatic SEO fails in a predictable way: a team multiplies page count by search volume, gets a large number, builds ten thousand pages, and discovers that most were never indexed and almost none rank.
+Generate hundreds or thousands of pages from a template and a dataset, but **decide whether it pays back before writing the first one**. Programmatic SEO fails in a predictable way: a team multiplies page count by search volume, gets a large number, builds ten thousand pages, and discovers that most were never indexed and almost none rank.
 
-The arithmetic that matters isn't `pages × volume`. It's the funnel: how many pages get indexed, how many of those reach page one, and what each one is worth. Run that first. It kills most programmatic projects, which is the point — the ones it doesn't kill are worth doing properly.
+The arithmetic that matters isn't `pages × volume`. It's the funnel: how many pages get indexed, how many of those reach page one, and what each one is worth. Run that first. It kills most programmatic projects, which is the point: the ones it doesn't kill are worth doing properly.
 
 The second thing that decides the outcome is whether each page deserves to exist. A page assembled from a template and facts anyone can look up is what Google's scaled-content-abuse policy targets. Unique per-page data is not a nice-to-have; it is the difference between an asset and a liability.
 
@@ -52,11 +52,11 @@ The user has a dataset, a directory, or a head-term × modifier pattern and want
 
 Three gates, in order. Fail any and stop.
 
-**Gate 1 — Does the maths work?** Run the engine. Model the indexation and ranking funnel honestly rather than assuming every page ranks. If payback runs past 18 months, this is a long bet on a channel a single core update can reset.
+**Gate 1: Does the maths work?** Run the engine. Model the indexation and ranking funnel honestly rather than assuming every page ranks. If payback runs past 18 months, this is a long bet on a channel a single core update can reset.
 
-**Gate 2 — Does each page deserve to exist?** Every page needs something a competitor can't trivially reproduce: proprietary data, computed results, genuine reviews, real inventory. Template + public facts is the doorway-page pattern.
+**Gate 2: Does each page deserve to exist?** Every page needs something a competitor can't trivially reproduce: proprietary data, computed results, genuine reviews, real inventory. Template + public facts is the doorway-page pattern.
 
-**Gate 3 — Can the site support it?** Crawl budget, internal linking, and site architecture decide whether pages get indexed at all. A thousand orphaned pages reachable only from a sitemap will mostly sit unindexed.
+**Gate 3: Can the site support it?** Crawl budget, internal linking, and site architecture decide whether pages get indexed at all. A thousand orphaned pages reachable only from a sitemap will mostly sit unindexed.
 
 Only then spec the template.
 
@@ -76,20 +76,20 @@ node .agents/skills/aaj-programmatic-seo/resources/pseo-model.js --json --pages 
 node .agents/skills/aaj-programmatic-seo/resources/pseo-model.js --help
 ```
 
-It runs the funnel (pages → indexed → ranking), projects sessions, conversions and value, computes payback and cost per ranking page, and flags the failure patterns — thin query volume, missing per-page data, doorway-scale builds, optimistic indexation assumptions.
+It runs the funnel (pages → indexed → ranking), projects sessions, conversions and value, computes payback and cost per ranking page, and flags the failure patterns: thin query volume, missing per-page data, doorway-scale builds, optimistic indexation assumptions.
 
-The defaults — 60% of pages indexed, 30% of those reaching page 1 — mean about 18% of built pages earn any traffic. Both rates are AAJ assumptions chosen to be sobering, not measured industry rates. CTR by position comes from Backlinko's study of 4 million Google results (2019, updated April 2025), which predates AI Overviews; the AI Overview drag is an AAJ assumption informed by Ahrefs' February 2026 finding of a 58% lower position-1 CTR where an overview shows. Override every assumption with your own Search Console data as soon as you have it — the model's job is to make the assumptions explicit, not to be right by default.
+The defaults (60% of pages indexed, 30% of those reaching page 1) mean about 18% of built pages earn any traffic. Both rates are AAJ assumptions chosen to be sobering, not measured industry rates. CTR by position comes from Backlinko's study of 4 million Google results (2019, updated April 2025), which predates AI Overviews; the AI Overview drag is an AAJ assumption informed by Ahrefs' February 2026 finding of a 58% lower position-1 CTR where an overview shows. Override every assumption with your own Search Console data as soon as you have it: the model's job is to make the assumptions explicit, not to be right by default.
 
 ## Workflow
 
-1. **Define the pattern** — head term, modifiers, and the data source behind each page.
+1. **Define the pattern**: head term, modifiers, and the data source behind each page.
 2. **Estimate honestly.** Pull real volume for a sample of the long tail rather than extrapolating from the head term, which is always higher.
-3. **Run the engine.** If the verdict is DON'T BUILD, say so and explain which input would have to change.
-4. **Pilot 50 pages.** Never launch the full set. Fifty pages tells you the real indexation rate, the real ranking rate, and the real conversion rate — then re-run the model with actual numbers.
-5. **Spec the template** — the fixed structure, the variable slots, and critically the unique element per page.
-6. **Plan indexation** — internal linking from real pages (not just a sitemap), hub pages, crawl-budget considerations, and how new pages get discovered.
-7. **Set the quality bar** — the minimum each page must contain to ship. Pages that fail it don't publish.
-8. **Stage the rollout** — 50 → measure → 500 → measure → full set. Each gate is a re-run of the model with observed data.
+3. **Run the engine.** If the verdict is "Don't build", say so and explain which input would have to change.
+4. **Pilot 50 pages.** Never launch the full set. Fifty pages tells you the real indexation rate, the real ranking rate, and the real conversion rate: then re-run the model with actual numbers.
+5. **Spec the template**: the fixed structure, the variable slots, and critically the unique element per page.
+6. **Plan indexation**: internal linking from real pages (not just a sitemap), hub pages, crawl-budget considerations, and how new pages get discovered.
+7. **Set the quality bar**: the minimum each page must contain to ship. Pages that fail it don't publish.
+8. **Stage the rollout**: 50 → measure → 500 → measure → full set. Each gate is a re-run of the model with observed data.
 
 ## Present the result
 
@@ -118,7 +118,7 @@ If the recommendation is not to build, say it plainly and name the one input tha
 
 ## Related skills
 
-`seo-content-brief` (when it should be one page, not a template) · `seo-geo-aeo-audit` (whether the site can support the build) · `geo-content-optimization` (make the template output citable) · `unit-economics` (the value-per-conversion input this model depends on).
+`seo-content-brief` (when it should be one page, not a template), `seo-geo-aeo-audit` (whether the site can support the build), `geo-content-optimization` (make the template output citable), `unit-economics` (the value-per-conversion input this model depends on).
 
 ## Credits
 

@@ -17,7 +17,7 @@ metadata:
   difficulty: Intermediate
   card: >-
     Picks the demo format for each buying stage and keeps AI demos honest.
-  version: 1.0.0
+  version: 1.0.1
   topic: website-conversion
   secondary_topics: [sales-pipeline, gtm-growth-planning]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -127,13 +127,13 @@ Sources quoted above:
 
 ## Related skills
 
-- `sales-led-vs-self-serve` - which motion, and so which demos you need
-- `signup-flow-optimizer` - the step right after a self-serve demo
-- `onboarding-activation` - getting from signup to the moment it works
-- `claims-and-proof-check` - checking every claim the demo makes
-- `ab-test-significance` - sizing and reading a test of two demo versions
-- `product-launch` - where a launch video fits in the launch plan
-- `discovery-call-framework` - what to learn before a live demo
+- `sales-led-vs-self-serve`: which motion, and so which demos you need
+- `signup-flow-optimizer`: the step right after a self-serve demo
+- `onboarding-activation`: getting from signup to the moment it works
+- `claims-and-proof-check`: checking every claim the demo makes
+- `ab-test-significance`: sizing and reading a test of two demo versions
+- `product-launch`: where a launch video fits in the launch plan
+- `discovery-call-framework`: what to learn before a live demo
 
 ## Credits
 

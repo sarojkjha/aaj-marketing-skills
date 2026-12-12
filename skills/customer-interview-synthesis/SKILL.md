@@ -3,7 +3,7 @@ name: customer-interview-synthesis
 description: >-
   Use when the user has done, or is doing, customer or buyer interviews and
   wants to turn the notes into something a persona, a positioning statement
-  or a roadmap can rest on - or wants to know whether they have done enough
+  or a roadmap can rest on, or wants to know whether they have done enough
   interviews. Also use when the user mentions customer interviews, discovery
   interviews, user research synthesis, affinity mapping, jobs-to-be-done
   interviews, "what did we learn from the calls", or "how many interviews do
@@ -20,12 +20,12 @@ metadata:
   difficulty: Starter
   card: >-
     Turns coded interview notes into ranked patterns and anecdotes, and says whether you can stop interviewing.
-  version: 1.0.6
+  version: 1.0.7
   topic: audience-research
   secondary_topics: [strategy-positioning, gtm-growth-planning]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
   inputs: Interview notes coded into themes, in the order the interviews were done, each with the segment of the person, a severity of 1 to 3 per theme, and optionally a quote, the workaround they use today and whether they said they would pay
-  outputs: Every theme with the number and share of interviews raising it, its mean severity, a priority, a pattern / emerging / anecdote status, whether it belongs to one segment, quotes and workarounds; how many new themes each interview added; and a verdict - enough, keep going, too few, or saturated with no pattern
+  outputs: Every theme with the number and share of interviews raising it, its mean severity, a priority, a pattern / emerging / anecdote status, whether it belongs to one segment, quotes and workarounds; how many new themes each interview added; and a verdict (enough, keep going, too few, or saturated with no pattern)
   related_aaj:
     - https://aajconsult.com/tools/persona-builder
     - https://aajconsult.com/tools/survey-studio
@@ -42,8 +42,8 @@ comes out of that is usually a portrait of the quotable one. Synthesis is the st
 that: count which problems came up across people, not how many times one person said it; weight
 each by what it costs them; and stop interviewing when new people stop adding new problems.
 
-This skill does the counting. You do the coding - reading the notes and tagging each thing a
-person said with a theme and a severity - because the judgement of what two people meant by
+This skill does the counting. You do the coding (reading the notes and tagging each thing a
+person said with a theme and a severity), because the judgement of what two people meant by
 different words is yours. The engine then tells you which themes are patterns, which are one
 person's afternoon, which belong to one segment, and whether to book more interviews.
 
@@ -85,7 +85,7 @@ from one segment (an engine rule) is marked as that segment's. That is a persona
 the last three interviews (an engine rule), with at least five done, means the segment has
 saturated. Then:
 
-- **enough:** saturated with at least one pattern - stop and act on the top one;
+- **enough:** saturated with at least one pattern: stop and act on the top one;
 - **saturated, no pattern:** the problems are spread thin; the segment is too broad or the
   problem you are looking for is not theirs;
 - **keep going:** new themes still arriving; re-run after every two or three interviews;
@@ -97,16 +97,16 @@ segment are flagged when others have one.
 
 ## Workflow
 
-**Step 1 - Code** each interview the day it happens, while it is fresh.
+**Step 1: Code** each interview the day it happens, while it is fresh.
 
-**Step 2 - Run after five**, then after every two or three.
+**Step 2: Run after five**, then after every two or three.
 
-**Step 3 - Merge** near-duplicate themes the engine shows you side by side, and re-run.
+**Step 3: Merge** near-duplicate themes the engine shows you side by side, and re-run.
 
-**Step 4 - Stop when it says enough.** Take the top pattern, its quotes and workarounds into
+**Step 4: Stop when it says enough.** Take the top pattern, its quotes and workarounds into
 `positioning-statement` and `persona-builder`.
 
-**Step 5 - Open the next segment** if a segment-specific theme is worth a persona of its own.
+**Step 5: Open the next segment** if a segment-specific theme is worth a persona of its own.
 
 ## Run the tool
 
@@ -145,10 +145,10 @@ the verdict.
 
 ## Related skills
 
-- `persona-builder` - the persona the patterns feed
-- `customer-survey-design` - quantifying a pattern across a larger sample
-- `positioning-statement` - positioning on the top pattern
-- `win-loss-analysis` - the same discipline for lost deals
+- `persona-builder`: the persona the patterns feed
+- `customer-survey-design`: quantifying a pattern across a larger sample
+- `positioning-statement`: positioning on the top pattern
+- `win-loss-analysis`: the same discipline for lost deals
 
 ## Credits
 
