@@ -129,7 +129,7 @@ function synthesise(cfg) {
       segmentSpecific: conc !== null && conc >= SEGMENT_CONCENTRATION && count >= 2 ? topSeg : null, segments: t.segments,
       wouldPay: t.wouldPay, workarounds: t.workarounds.slice(0, 3), quotes: t.quotes, firstSeenAt: t.firstSeenAt };
   });
-  rows.sort(function (a, b) { return b.priority - a.priority || b.interviews - a.interviews || a.theme.localeCompare(b.theme); });
+  rows.sort(function (a, b) { return b.priority - a.priority || b.interviews - a.interviews || a.theme.localeCompare(b.theme, 'en'); });
   var lastWindow = newPerInterview.slice(-SATURATION_WINDOW);
   var newInWindow = lastWindow.reduce(function (a, x) { return a + x.newThemes; }, 0);
   var saturated = N >= MIN_INTERVIEWS && N > SATURATION_WINDOW && newInWindow === 0;

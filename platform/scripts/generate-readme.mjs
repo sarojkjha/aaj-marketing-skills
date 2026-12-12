@@ -99,7 +99,7 @@ function build(skills) {
 
   const byCategory = new Map(CATEGORY_ORDER.map((c) => [c, []]));
   for (const s of skills) byCategory.get(s.category).push(s);
-  for (const [, list] of byCategory) list.sort((a, b) => a.slug.localeCompare(b.slug));
+  for (const [, list] of byCategory) list.sort((a, b) => a.slug.localeCompare(b.slug, "en"));
 
   const used = CATEGORY_ORDER.filter((c) => byCategory.get(c).length);
   const engines = skills.filter((s) => s.hasEngine);

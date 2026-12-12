@@ -93,7 +93,7 @@ function readMap(list) {
     return { name: name, kind: String(p.kind || ''), namedByBuyers: names, selfReportedMentions: mentions, evidence: evidence,
       present: p.present === true, answering: p.answering === true, status: status, findings: findings };
   });
-  rows.sort(function (a, b) { return b.evidence - a.evidence || a.name.localeCompare(b.name); });
+  rows.sort(function (a, b) { return b.evidence - a.evidence || a.name.localeCompare(b.name, 'en'); });
   var named = rows.filter(function (r) { return r.namedByBuyers >= MIN_NAMES_FOR_PRESENCE; });
   var coveredCount = named.filter(function (r) { return r.present && r.answering; }).length;
   return { places: rows, buyerNamedPlaces: named.length, presentAndAnswering: coveredCount,

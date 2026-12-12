@@ -300,7 +300,7 @@ function validateAudit(c) {
 }
 
 function audit(c) {
-  const items = c.published.slice().sort((a, b) => a.date.localeCompare(b.date));
+  const items = c.published.slice().sort((a, b) => a.date.localeCompare(b.date, 'en'));
   const gaps = [];
   for (let i = 1; i < items.length; i++) {
     gaps.push(Math.round((parseDate(items[i].date, 'date') - parseDate(items[i - 1].date, 'date')) / 86400000));

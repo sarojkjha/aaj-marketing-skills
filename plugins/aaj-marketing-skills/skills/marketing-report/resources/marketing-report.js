@@ -86,11 +86,11 @@ function validate(c){
   return errs;
 }
 
-function money(n){ return '$' + Math.round(n).toLocaleString(); }
-function one(n){ return (Math.round(n*10)/10).toLocaleString(); }
-function pct(n){ return (Math.round(n*10)/10).toLocaleString() + '%'; }
+function money(n){ return '$' + Math.round(n).toLocaleString('en-US'); }
+function one(n){ return (Math.round(n*10)/10).toLocaleString('en-US'); }
+function pct(n){ return (Math.round(n*10)/10).toLocaleString('en-US') + '%'; }
 function signed(n){ return (n>=0?'+':'') + one(n) + '%'; }
-function pctA(n){ return (n<1 ? Math.round(n*100)/100 : Math.round(n*10)/10).toLocaleString() + '%'; }
+function pctA(n){ return (n<1 ? Math.round(n*100)/100 : Math.round(n*10)/10).toLocaleString('en-US') + '%'; }
 
 function funnel(c){
   var stages = [];

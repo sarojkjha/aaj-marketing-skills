@@ -19,7 +19,7 @@ metadata:
   card: >-
     Splits spend across channels to hit a CAC target, with diminishing returns
     modelled.
-  version: 1.3.2
+  version: 1.3.3
   sprint: unit-economics-retention
   topic: paid-media
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]

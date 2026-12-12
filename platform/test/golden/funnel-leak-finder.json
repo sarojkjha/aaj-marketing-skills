@@ -4239,6 +4239,5 @@
         "Run --help for the schema, or --demo for a worked example."
       ]
     }
-  ],
-  "anyLocale": true
+  ]
 }

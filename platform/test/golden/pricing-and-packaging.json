@@ -1,7 +1,6 @@
 {
   "engine": "pricing-and-packaging",
   "file": "skills/pricing-and-packaging/resources/price-packaging.js",
-  "anyLocale": true,
   "cases": [
     {
       "name": "built-in worked example",

@@ -22,10 +22,13 @@
  * with toLocaleString), and the clock pinned by freeze-clock.cjs, so engines
  * that default "today" to the current date give the same answer every day.
  *
- * A fixture with "anyLocale": true also runs every case under a second language
- * setting (de_DE) and fails if a single character changes. An engine that fixes
- * its number format carries it, so "$1,285,543" cannot go back to "$1.285.543"
- * on a German machine.
+ * Every case also runs under a second language setting (sv_SE) and fails if a
+ * single character changes, so "$1,285,543" cannot become "$1 285 543" or
+ * "$1.285.543" on another machine, and names sort the same everywhere (Swedish
+ * sorts "Ö" after "Z"). The engine's source must also name a locale wherever it
+ * formats or sorts: toLocaleString("en-US"), localeCompare(b, "en"),
+ * Intl.NumberFormat("en-US"). (Dec 2026: six engines printed "$3.000.000" on a
+ * German machine, and eight sorted names by the machine's language.)
  *
  * House style (Dec 2026): no engine prints a spaced em dash as punctuation, in a
  * recorded output or in its --help text. Use a colon, a comma or two sentences.
@@ -45,10 +48,12 @@ const FIXTURES = join(HERE, "golden");
 const CLOCK = join(HERE, "freeze-clock.cjs");
 const NOW = "2026-10-23T12:00:00Z";
 const ENV = { NODE_ENV: "production", TZ: "UTC", LANG: "en_US.UTF-8", LC_ALL: "en_US.UTF-8", AAJ_GOLDEN_NOW: NOW };
-const OTHER_LOCALE = "de_DE.UTF-8";
+const OTHER_LOCALE = "sv_SE.UTF-8";
 // One space, the dash, then more text or the end of the line. Two or more spaces before
 // the dash is a column of values, where the dash stands for "none".
 const SPACED_DASH = /\S \u2014(?= \S|$)/;
+// toLocaleString(), toLocaleDateString(undefined, ...), localeCompare(b), new Intl.NumberFormat() and the like.
+const NO_LOCALE = /\.toLocale(?:String|DateString|TimeString)\(\s*(?:\)|undefined\b)|\.localeCompare\([^,()]*(?:\([^()]*\))?[^,()]*\)|\bIntl\.[A-Za-z]+\(\s*(?:\)|undefined\b)/;
 
 const args = process.argv.slice(2);
 const update = args.includes("--update");
@@ -141,7 +146,7 @@ for (const engine of selected) {
       const d = firstDiff(c[stream] || [], got[stream]);
       if (d) bad.push(`${stream} differs at line ${d.line} (${(c[stream] || []).length} lines expected, ${got[stream].length} now)\n      expected ${show(d.want)}\n      got      ${show(d.got)}`);
     }
-    if (fx.anyLocale && !bad.length) {
+    if (!bad.length) {
       const other = run(engine, c.args, OTHER_LOCALE);
       for (const stream of ["stdout", "stderr"]) {
         const d = firstDiff(got[stream], other[stream]);
@@ -154,6 +159,13 @@ for (const engine of selected) {
     }
     if (bad.length) msgs.push(`  case "${c.name}":\n    ${bad.join("\n    ")}`);
     else passedCases++;
+  }
+  {
+    // Formatting or sorting that follows the machine's language (see the header).
+    const src = readFileSync(engine.file, "utf8").split("\n");
+    src.forEach((l, i) => {
+      if (NO_LOCALE.test(l.replace(/\/\/.*$/, ""))) msgs.push(`  ${relative(ROOT, engine.file)}:${i + 1} formats or sorts without naming a locale: pass "en-US" (or "en" to localeCompare)\n      ${show(l.trim())}`);
+    });
   }
   {
     const help = run(engine, ["--help"]);
