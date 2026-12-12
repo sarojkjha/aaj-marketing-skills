@@ -28,7 +28,7 @@
  *     "intent":   "informational" | "commercial" | "transactional" | "navigational",
  *     "format":   "guide" | "listicle" | "comparison" | "definition" | "tool" | "template",
  *     "answer":   "the 40-60 word answer block",
- *     "existing": ["/blog/some-page - commercial"],          // your pages on the topic, with the intent each serves
+ *     "existing": ["/blog/some-page - commercial"],          // your pages on the topic, with the intent each serves (read after the page)
  *     "pages":    [{ "page": "https://example.com/blog/some-page", "clicks": 12, "impressions": 410, "position": 9.4 }],
  *                                                            // the Pages table of a Search Console export filtered to one query
  *     "pagesFor": "the query that export was filtered to",   // required with "pages"
@@ -71,8 +71,11 @@
  * PAGE TEXT CHECK (when "pageText" is given)
  *   The written page is read for headings (Markdown #, HTML h1-h6, or, with
  *   neither, short lines that stand alone) and paragraphs, then checked against
- *   the brief, item by item. Words are compared in lower case without common
- *   short words (the, how, what...) and without a plural s.
+ *   the brief, item by item. A heading inside a wrapping <div> or list item is
+ *   still a heading. Code blocks, HTML comments, scripts, styles and menus
+ *   (<nav>) are not read. Words are compared in lower case without common short
+ *   words (the, how, what...) and without a plural s; a dash or an ampersand
+ *   standing alone is not a word.
  *   - The query in the title (the first heading, or the first line) and in the
  *     first 100 words: all its words covers it, 60% or more partly covers it.
  *   - The answer block: a paragraph of 40 to 60 words among the first three,
@@ -139,7 +142,8 @@ function toLines(v) {
   var s = Array.isArray(v) ? v.map(function (x) { return x == null ? "" : String(x); }).join("\n") : text(v);
   return s.split("\n").map(function (x) { return x.trim(); }).filter(Boolean);
 }
-function words(s) { return String(s).split(/\s+/).filter(Boolean).length; }
+// A word holds a letter or a digit: a dash, an ampersand or a bullet standing alone is not a word.
+function words(s) { return String(s).split(/\s+/).filter(function (w) { return /[\p{L}\p{N}]/u.test(w); }).length; }
 function plural(n, one, many) { return n + " " + (n === 1 ? one : many); }
 function fmtInt(x) { return String(x).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
 function listOf(parts) { return parts.length < 2 ? parts.join("") : parts.slice(0, -1).join(", ") + " and " + parts[parts.length - 1]; }
@@ -303,7 +307,7 @@ function stem(w) {
 }
 /** The topic words of a text: lower case, no short common words, no plural s. */
 function topicWords(s) {
-  return String(s || "").toLowerCase().replace(/[\u2019']/g, "'").split(/[^\p{L}\p{N}']+/u)
+  return String(s || "").toLowerCase().replace(/[\u2019']/g, "'").split(/[^\p{L}\p{M}\p{N}']+/u)
     .map(function (w) { return w.replace(/^'+|'+$/g, ""); }).filter(function (w) { return w && !STOP[w]; }).map(stem);
 }
 function wordSet(s) { var o = {}; topicWords(s).forEach(function (w) { o[w] = true; }); return o; }
@@ -315,9 +319,21 @@ function shareIn(of, inSet) {
   var found = u.filter(function (w) { return inSet[w]; }).length;
   return { share: found / u.length, found: found, of: u.length };
 }
+// HTML entities, in one pass, so "&amp;lt;" stays "&lt;": the five XML ones, the typographic ones a CMS writes
+// (curly quotes, dashes, the ellipsis) and any numeric one, decimal or hex. An entity it does not know stays as written.
+var ENTITY = { nbsp: " ", amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", lsquo: "\u2018", rsquo: "\u2019", sbquo: "\u201a",
+  ldquo: "\u201c", rdquo: "\u201d", bdquo: "\u201e", ndash: "\u2013", mdash: "\u2014", hellip: "\u2026", bull: "\u2022",
+  laquo: "\u00ab", raquo: "\u00bb", lsaquo: "\u2039", rsaquo: "\u203a", copy: "\u00a9", reg: "\u00ae", trade: "\u2122",
+  deg: "\u00b0", times: "\u00d7", divide: "\u00f7", euro: "\u20ac", pound: "\u00a3", yen: "\u00a5", cent: "\u00a2",
+  sect: "\u00a7", para: "\u00b6", shy: "", zwnj: "", zwj: "", thinsp: " ", ensp: " ", emsp: " " };
 function decode(s) {
-  return s.replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
-    .replace(/&#(\d+);/g, function (m, d) { return String.fromCharCode(+d); });
+  return s.replace(/&(#[xX][0-9a-fA-F]{1,6}|#\d{1,7}|[A-Za-z][A-Za-z0-9]{1,8});/g, function (m, e) {
+    if (e.charAt(0) === "#") {
+      var c = /^#x/i.test(e) ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+      return c > 0 && c <= 0x10ffff && !(c >= 0xd800 && c <= 0xdfff) ? String.fromCodePoint(c) : m;
+    }
+    return ENTITY.hasOwnProperty(e) ? ENTITY[e] : m;
+  });
 }
 /**
  * The page as written: headings and paragraphs, in order. HTML h1-h6 or Markdown # mark headings;
@@ -329,16 +345,34 @@ function readPageText(raw) {
   var blocks = [], from = "none";
   if (/<\s*(h[1-6]|p|div|li|br|article|section)\b/i.test(src)) {
     from = "html";
-    src = src.replace(/<\s*(script|style)\b[\s\S]*?<\/\s*\1\s*>/gi, " ");
-    var re = /<\s*h([1-6])\b[^>]*>([\s\S]*?)<\/\s*h\1\s*>|<\s*(?:p|li|div|td|blockquote)\b[^>]*>([\s\S]*?)<\/\s*(?:p|li|div|td|blockquote)\s*>/gi, m;
-    while ((m = re.exec(src))) {
-      var inner = decode((m[2] != null ? m[2] : m[3]).replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
-      if (inner) blocks.push({ heading: m[2] != null, text: inner });
-    }
-    if (!blocks.length) { from = "none"; src = decode(src.replace(/<[^>]+>/g, "\n")); }
+    // Each block tag ends a paragraph and each heading is marked, so a heading inside a wrapping <div>, <li>
+    // or <td> is still read as a heading. Comments, scripts, styles, menus and code blocks are not read.
+    var marked = src.replace(/<!--[\s\S]*?-->/g, " ")
+      .replace(/<\s*(script|style|template|noscript)\b[\s\S]*?<\/\s*\1\s*>/gi, " ")
+      .replace(/<\s*(nav|pre)\b[\s\S]*?<\/\s*\1\s*>/gi, "\n\n")
+      .replace(/<\s*h[1-6]\b[^>]*>/gi, "\n\n\u0001").replace(/<\/\s*h[1-6]\s*>/gi, "\u0002\n\n")
+      .replace(/<\s*br\s*\/?\s*>/gi, " ")
+      .replace(/<\/?\s*(p|div|li|ul|ol|dl|dt|dd|td|th|tr|table|thead|tbody|blockquote|article|section|header|footer|main|aside|figure|figcaption|details|summary)\b[^>]*>/gi, "\n\n")
+      .replace(/<[^>]*>/g, " ");
+    decode(marked).split(/\u0001([^\u0002]*)\u0002/).forEach(function (part, i) {
+      if (i % 2) { var h = part.replace(/\s+/g, " ").trim(); if (h) blocks.push({ heading: true, text: h }); return; }
+      part.replace(/[\u0001\u0002]/g, " ").split(/\n\s*\n/).forEach(function (c) {
+        c = c.replace(/\s+/g, " ").trim();
+        if (c) blocks.push({ heading: false, text: c });
+      });
+    });
+    if (!blocks.length) from = "none";
   }
   if (!blocks.length) {
-    var lines = src.split("\n"), para = [];
+    // A fenced code block (``` or ~~~) is not prose: its lines are not read, so "# install" in one is not a heading.
+    var lines = [], fence = null;
+    src.split("\n").forEach(function (l) {
+      var f = /^\s{0,3}(`{3,}|~{3,})/.exec(l);
+      if (fence) { if (f && f[1].charAt(0) === fence.charAt(0) && f[1].length >= fence.length && !/\S/.test(l.replace(f[0], ""))) { fence = null; lines.push(""); } return; }
+      if (f) { fence = f[1]; lines.push(""); return; }
+      lines.push(l);
+    });
+    var para = [];
     var flush = function () { if (para.length) { blocks.push({ heading: false, text: para.join(" ").replace(/\s+/g, " ").trim() }); para = []; } };
     var md = lines.some(function (l) { return /^\s{0,3}#{1,6}\s+\S/.test(l); });
     if (md) from = "markdown";
@@ -415,7 +449,8 @@ function checkPageText(n) {
   n.sources.filter(function (l) { return !draft["$" + l]; }).forEach(function (l) {
     var link = linkOf(l), name = titleOf(l), site = "";
     if (link) site = link.replace(/^https?:\/\//i, "").replace(/^www\./i, "").split(/[\/?#]/)[0].toLowerCase();
-    var bySite = !!site && low.indexOf(site) >= 0;
+    // The site as a whole name: "s.com" is not found inside "towers.com".
+    var bySite = !!site && new RegExp("(^|[^a-z0-9.-])" + site.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![a-z0-9-])").test(low);
     var byName = name ? shareIn(name, all).share >= MATCH_SHARE : false;
     add("sources", name || site || l, bySite || byName ? "covered" : "missing", bySite ? "its site " + site + " is named" : byName ? "its name is in the text" : "");
   });
@@ -472,13 +507,20 @@ function tallyText(s, noun) {
     (s.ranked.map(function (r) { return FORMAT_LABEL[r[0]] + " x" + r[1]; }).join(", ") || "no clear format signal");
 }
 
-// The intents a line of "existing" names for a page ("/blog/x - commercial").
+// A line of "existing" is a page and what it serves ("/blog/x - commercial"). Its intent is read from what follows
+// the page, never from the page's own link: "/blog/transactional-email-guide - informational" is informational.
+function existingPage(l) { var w = l.split(/\s+/)[0]; return isPage(w) ? w : ""; }
+function existingSays(l, intent) {
+  var page = existingPage(l), rest = page ? l.slice(l.indexOf(page) + page.length) : l;
+  return new RegExp("\\b" + intent + "\\b", "i").test(rest);
+}
+// The intents a line of "existing" names for a page.
 function intentsNamed(n, page) {
   var out = [];
   n.existing.forEach(function (l) {
-    if (!samePage(l.split(/\s+/)[0], page)) return;
+    if (!samePage(existingPage(l), page)) return;
     Object.keys(INTENT_LABEL).forEach(function (k) {
-      if (new RegExp("\\b" + k + "\\b", "i").test(l) && out.indexOf(k) < 0) out.push(k);
+      if (existingSays(l, k) && out.indexOf(k) < 0) out.push(k);
     });
   });
   return out;
@@ -599,7 +641,7 @@ function build(input) {
 
   // cannibalisation: an existing page claiming the same intent (the page this brief updates is not a second page)
   var clash = existing.filter(function (l) {
-    return intent && new RegExp("\\b" + intent + "\\b", "i").test(l) && !(n.updates && samePage(n.updates, l.split(/\s+/)[0]));
+    return intent && existingSays(l, intent) && !(n.updates && samePage(n.updates, existingPage(l)));
   });
   if (clash.length) {
     add("block", "An existing page already serves this intent",

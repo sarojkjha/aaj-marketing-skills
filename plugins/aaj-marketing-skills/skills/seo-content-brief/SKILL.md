@@ -19,7 +19,7 @@ metadata:
   difficulty: Starter
   card: >-
     Produces a writer-ready brief: intent, answer block, entities, internal links.
-  version: 1.3.0
+  version: 1.4.0
   sprint: ai-visibility
   topic: content-seo
   secondary_topics: [ai-search]
