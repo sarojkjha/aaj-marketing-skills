@@ -8,12 +8,12 @@
  * come either typed in directly or derived from last period's stage counts.
  * AAJ supplies no conversion rates and no benchmarks: every rate is yours.
  *
- * USAGE
+ * Usage
  *   node pipeline-plan.js                    # demo (Example Co., invented numbers)
  *   node pipeline-plan.js '<json-config>'    # your own
  *   node pipeline-plan.js --help
  *
- * CONFIG (JSON). Money in one currency; rates as fractions (0.35 = 35%).
+ * Config (JSON). Money in one currency; rates as fractions (0.35 = 35%).
  *
  *   {
  *     "target": 600000,          // new revenue to win in the period
@@ -37,12 +37,12 @@
  *     "currency": "$"            // optional
  *   }
  *
- * STAGES, top to bottom: leads, mqls, sqls, opps, wins. Use any of them in that
+ * Stages, top to bottom: leads, mqls, sqls, opps, wins. Use any of them in that
  * order, ending at wins; a team with no MQL stage gives leads, sqls, opps, wins.
  * Rate names join two stages: leadsToMqls, leadsToSqls (no MQL stage), mqlsToSqls,
  * sqlsToOpps, oppsToWins, and so on. The rates must form one unbroken chain.
  *
- * MATH
+ * Math
  *   still to win        = target - expected (never below 0)
  *   wins needed         = still to win / dealSize
  *   stage needed        = needed at the next stage / rate from this stage to the next
@@ -315,7 +315,7 @@ function render(r) {
   const pad = (t, w) => (t + ' '.repeat(w)).slice(0, Math.max(w, t.length));
   const lpad = (t, w) => (' '.repeat(w) + t).slice(-Math.max(w, t.length));
   const L = [];
-  L.push('REVENUE-TO-PIPELINE PLAN');
+  L.push('Revenue-to-pipeline plan');
   L.push('═'.repeat(58));
   L.push(`Period                       ${s.period ? s.period + ', ' : ''}${s.periodMonths} month${s.periodMonths === 1 ? '' : 's'}`);
   L.push(`Revenue target               ${money(r.target)}`);
@@ -324,23 +324,23 @@ function render(r) {
   L.push(`Average deal size            ${money(s.dealSize)}`);
   L.push(`Rates                        ${r.rateSource === 'entered' ? 'as you entered them' : "from last period's counts"}`);
   L.push('');
-  L.push(pad('STAGE', 15) + lpad('RATE ON', 9) + lpad('EXACT', 12) + lpad('NEEDED', 10) + lpad('PER MONTH', 11));
+  L.push(pad('Stage', 15) + lpad('Rate on', 9) + lpad('Exact', 12) + lpad('Needed', 10) + lpad('Per month', 11));
   r.stages.forEach((row) => {
     L.push(pad(row.label, 15) + lpad(row.rateToNext == null ? '-' : pct(row.rateToNext), 9) + lpad(one(row.neededExact), 12) + lpad(count(row.needed), 10) + lpad(one(row.perMonth), 11));
   });
   L.push('');
-  L.push('  RATE ON is the rate from each stage to the next one listed.');
+  L.push('  Rate on is the rate from each stage to the next one listed.');
   L.push('  Counts round up at each stage, from the whole number below it:');
-  L.push('  you cannot win 0.4 of a deal. EXACT is before rounding.');
-  L.push('  PER MONTH is the rounded count spread evenly over the period.');
+  L.push('  you cannot win 0.4 of a deal. Exact is before rounding.');
+  L.push('  Per month is the rounded count spread evenly over the period.');
   if (r.rateSource === 'last period') {
     L.push('');
-    L.push('LAST PERIOD');
+    L.push('Last period');
     L.push('  ' + r.stages.map((row) => `${row.label} ${count(row.lastCount)}`).join(' > '));
   }
   if (r.gapStages) {
     L.push('');
-    L.push('MONTHLY GAP (need per month vs what you produce per month now)');
+    L.push('Monthly gap (need per month vs what you produce per month now)');
     r.stages.filter((row) => row.current != null).forEach((row) => {
       L.push('  ' + pad(row.label, 15) + `need ${num(row.perMonth)}, have ${num(row.current)}: ` +
         (row.status === 'short' ? `short ${num(row.gap)} (${pct(row.gapShare)} of need)` : 'covered'));
@@ -350,13 +350,13 @@ function render(r) {
   }
   if (r.leadTime) {
     L.push('');
-    L.push('LEAD TIME');
+    L.push('Lead time');
     wrap(r.leadTime.text, 70).forEach((x) => L.push('  ' + x));
   }
   const notes = r.notes;
   if (notes.length) {
     L.push('');
-    L.push('NOTES');
+    L.push('Notes');
     notes.forEach((n) => wrap(n, 70).forEach((x, i) => L.push((i ? '    ' : '  - ') + x)));
   }
   return L.join('\n');

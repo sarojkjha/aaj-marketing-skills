@@ -158,7 +158,7 @@ function design(cfg) {
   const perRun = perArm * engines;
 
   const out = [];
-  out.push('GEO CITATION TRACKER: PROMPT SET DESIGN');
+  out.push('GEO citation tracker: prompt set design');
   out.push('═'.repeat(60));
   out.push('');
   out.push(`Baseline presence rate      ${pct(p1)}`);
@@ -167,8 +167,8 @@ function design(cfg) {
   out.push(`Engines tracked             ${engines}`);
   out.push('');
   out.push('─'.repeat(60));
-  out.push(`PROMPTS PER ENGINE, PER RUN    ${perArm}`);
-  out.push(`TOTAL QUERIES PER RUN          ${perRun}   (${perArm} × ${engines} engines)`);
+  out.push(`Prompts per engine, per run    ${perArm}`);
+  out.push(`Total queries per run          ${perRun}   (${perArm} × ${engines} engines)`);
   out.push('─'.repeat(60));
   out.push('');
 
@@ -184,14 +184,14 @@ function design(cfg) {
   out.push('');
 
   if (perArm > 100) {
-    out.push('⚠  VIABILITY WARNING');
+    out.push('⚠  Viability warning');
     out.push(`   ${perArm} prompts per engine is a heavy manual run. Either accept a`);
     out.push('   larger detectable change, track fewer engines, or treat this as');
     out.push('   directional monitoring rather than measurement, and say so in the report.');
     out.push('');
   }
 
-  out.push(`Cadence: ${cadence}. Hold the prompt set FIXED between runs: changing`);
+  out.push(`Cadence: ${cadence}. Hold the prompt set fixed between runs: changing`);
   out.push('prompts changes the measurement, and the delta becomes uninterpretable.');
   return out.join('\n');
 }
@@ -280,10 +280,10 @@ function readout(cfg) {
   const sov = (totalMentioned + compTotal) ? totalMentioned / (totalMentioned + compTotal) : 0;
 
   const out = [];
-  out.push(`GEO CITATION TRACKER: READOUT: ${brand}${cfg.runDate ? `, ${cfg.runDate}` : ''}`);
+  out.push(`GEO citation tracker: readout: ${brand}${cfg.runDate ? `, ${cfg.runDate}` : ''}`);
   out.push('═'.repeat(60));
   out.push('');
-  out.push(`VERDICT   ${verdictFor(presence)}`);
+  out.push(`Verdict   ${sentenceCase(verdictFor(presence))}`);
   out.push('');
   out.push(`  Presence rate     ${padL(pct(presence), 7)}  ${bar(presence)}   named in ${totalMentioned}/${totalN} answers`);
   out.push(`  Citation rate     ${padL(pct(citation), 7)}  ${bar(citation)}   own domain sourced in ${totalCited}/${totalN}`);
@@ -292,7 +292,7 @@ function readout(cfg) {
   out.push('');
 
   // Per-engine table
-  out.push('BY ENGINE');
+  out.push('By engine');
   out.push(`  ${pad('engine', 14)}${padL('n', 5)}${padL('presence', 11)}${padL('citation', 11)}${padL('visibility', 12)}`);
   for (const [name, s] of Object.entries(perEngine)) {
     out.push(`  ${pad(name, 14)}${padL(s.n, 5)}${padL(pct(s.presenceRate), 11)}${padL(pct(s.citationRate), 11)}${padL((s.visibility * 100).toFixed(1), 12)}`);
@@ -302,7 +302,7 @@ function readout(cfg) {
   // Competitive leaderboard
   const board = [[brand, totalMentioned], ...Object.entries(allCompetitors)]
     .sort((a, b) => b[1] - a[1]);
-  out.push('SHARE OF VOICE');
+  out.push('Share of voice');
   const boardTotal = board.reduce((a, b) => a + b[1], 0) || 1;
   for (const [name, count] of board) {
     const share = count / boardTotal;
@@ -313,7 +313,7 @@ function readout(cfg) {
 
   // Framing
   if (totalMentioned > 0) {
-    out.push('FRAMING (of answers where mentioned)');
+    out.push('Framing (of answers where mentioned)');
     out.push(`  recommended ${framingTotal.recommended}   neutral ${framingTotal.neutral}   negative ${framingTotal.negative}`);
     out.push('');
   }
@@ -325,16 +325,16 @@ function readout(cfg) {
   const mdeText = mdeRaw >= 1
     ? 'larger than the entire 0-100% scale: this prompt set cannot detect any change at all'
     : `${(mdeRaw * 100).toFixed(1)} pts`;
-  out.push('MOVEMENT');
+  out.push('Movement');
   if (prior && typeof prior.mentioned === 'number' && typeof prior.prompts === 'number') {
     const priorPresence = prior.prompts ? prior.mentioned / prior.prompts : 0;
     const delta = presence - priorPresence;
     const test = twoProportionTest(prior.mentioned, prior.prompts, totalMentioned, totalN);
     out.push(`  Presence  ${pct(priorPresence)} → ${pct(presence)}   ${pts(delta)}   p = ${test.p.toFixed(3)}`);
     if (test.p < alpha) {
-      out.push(`  → REAL MOVEMENT. The change is larger than run-to-run noise (p < ${alpha}).`);
+      out.push(`  → Real movement. The change is larger than run-to-run noise (p < ${alpha}).`);
     } else {
-      out.push('  → NOT DISTINGUISHABLE FROM NOISE. Do not report this as a result.');
+      out.push('  → Not distinguishable from noise. Do not report this as a result.');
       out.push(`     At n = ${totalN}, the smallest change you could reliably detect is ${mdeText}.`);
     }
     if (typeof prior.cited === 'number') {
@@ -350,7 +350,7 @@ function readout(cfg) {
   out.push('');
 
   // Diagnosis
-  out.push('WHAT THIS MEANS');
+  out.push('What this means');
   if (presence < 0.10) {
     out.push('  Effectively absent from AI answers on your own category prompts.');
     out.push('  → Check rendering first with seo-geo-aeo-audit. On a client-side-rendered');
@@ -483,7 +483,7 @@ AAJ geo-citation-tracker engine
   node citation-tracker.js --demo
   node citation-tracker.js --help
 
-DESIGN: how many prompts before a change is detectable
+Design: how many prompts before a change is detectable
   {
     "baselinePresence": 0.30,      // current % of answers naming the brand
     "detectAbsoluteLift": 0.15,    // change worth detecting, in absolute points
@@ -493,7 +493,7 @@ DESIGN: how many prompts before a change is detectable
     "cadence": "monthly"
   }
 
-READOUT: score a completed run
+Readout: score a completed run
   {
     "brand": "Example Co.",
     "runDate": "2026-07-24",
@@ -511,7 +511,7 @@ READOUT: score a completed run
     "prior": { "mentioned": 10, "cited": 4, "prompts": 40 }   // optional
   }
 
-TREND: runs over time (2 to 60 runs, any order; sorted by date)
+Trend: runs over time (2 to 60 runs, any order; sorted by date)
   {
     "brand": "Example Co.",
     "runs": [
@@ -612,11 +612,11 @@ function main() {
   }
 
   if (argv.includes('--demo')) {
-    console.log('▸ DEMO 1: design mode\n');
+    console.log('▸ Demo 1: design mode\n');
     console.log(design(DEMO_DESIGN));
-    console.log('\n\n▸ DEMO 2: readout mode\n');
+    console.log('\n\n▸ Demo 2: readout mode\n');
     console.log(readout(DEMO_READOUT));
-    console.log('\n\n▸ DEMO 3: trend mode\n');
+    console.log('\n\n▸ Demo 3: trend mode\n');
     console.log(trend(DEMO_TREND));
     console.log('\n(Demo data. Replace with a real logged run.)');
     return;
@@ -715,6 +715,16 @@ function strictShapes(cfg, rules, fail) {
   return cfg;
 }
 
+
+// A verdict or label in sentence case, as house style has it: "not-viable", "NOT VIABLE" and
+// "NOT VIABLE (pilot)" read "Not viable", "Not viable" and "Not viable (pilot)". Ordinary text keeps its acronyms.
+function sentenceCase(s) {
+  s = String(s);
+  if (/[A-Z]/.test(s) && s === s.toUpperCase()) s = s.toLowerCase();
+  else s = s.replace(/^[A-Z][A-Z'\u2019 -]*[A-Z](?=$| \(|:)/, (m) => m.toLowerCase());
+  if (/^[a-z]+(?:-[a-z]+)+$/.test(s)) s = s.replace(/-/g, ' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 if (require.main === module) main();
 
 module.exports = {

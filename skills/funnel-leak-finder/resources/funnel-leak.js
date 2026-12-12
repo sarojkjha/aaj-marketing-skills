@@ -12,12 +12,12 @@
  * says nothing about where wins were lost. Without a baseline the engine shows
  * the stage rates and says no leak can be named.
  *
- * USAGE
+ * Usage
  *   node funnel-leak.js                    # demo (Example Co., invented numbers)
  *   node funnel-leak.js '<json-config>'    # your own
  *   node funnel-leak.js --help
  *
- * CONFIG (JSON): this period's counts, plus ONE baseline: prior or targets.
+ * Config (JSON): this period's counts, plus ONE baseline: prior or targets.
  * Stage fields depend on "funnel". Give at least 3, consecutive (no gaps), as
  * whole numbers. The arithmetic is the same for every funnel.
  *
@@ -66,7 +66,7 @@
  *   signupsToActivated, activatedToPaid, and with trials, activatedToTrials
  *   and trialsToPaid.
  *
- *   YOUR OWN STAGES ("funnel": "custom"): 3 to 8 stages, each with a name, in
+ *   Your own stages ("funnel": "custom"): 3 to 8 stages, each with a name, in
  *   order. Last period's counts and target rates are lists in the same order.
  *   {
  *     "funnel": "custom", "period": "Q3 2026",
@@ -87,12 +87,12 @@
  *   fraction (40% is 0.4). It needs the revenue field, and turns revenue lost
  *   into profit lost as well.
  *
- *   LIMITS. A stage count is a whole number up to 1,000,000,000,000. The
+ *   Limits. A stage count is a whole number up to 1,000,000,000,000. The
  *   revenue field goes up to 1,000,000,000. "currency" is text ("$", "EUR"); a
  *   currency written in letters is printed with a space before the figure. A
  *   label ("period", "targetSource") is one line: line breaks become spaces.
  *
- * COUNTS FROM CRM CONTACTS (b2b only): in place of the stage counts, give the contacts and
+ * Counts from CRM contacts (b2b only): in place of the stage counts, give the contacts and
  * two date ranges, and the engine counts the stages itself. Use this when an
  * agent reads a CRM: it passes each contact's stage dates as the CRM returns
  * them and never counts or compares dates itself.
@@ -121,7 +121,7 @@
  *   The result says how many contacts fell in each period and how many fell
  *   in neither. A period with no contacts in it stops the run.
  *
- * HOW A LEAK IS NAMED
+ * How a leak is named
  *   For each transition (one stage to the next): rate now = next / this.
  *   Wins lost at a stage = what the last stage would have been with that one
  *   stage at its baseline rate, holding the top-of-funnel count and every other
@@ -130,7 +130,7 @@
  *   stage's figure holds the others still, so the figures do not add up to
  *   the total change.
  *
- * WHAT A POINT AND A STAGE ARE WORTH (no baseline needed, nothing ranked)
+ * What a point and a stage are worth (no baseline needed, nothing ranked)
  *   One more point at a step, every other step as it is: the last stage times
  *   one point over the step's rate (a rate above 99% can only rise to 100%).
  *   It is not a ranking of where to act: a point is always worth the most where
@@ -140,7 +140,7 @@
  *   stage, how many of it one of the last stage takes, and, with the revenue
  *   field, what one of it is worth (revenue x that share).
  *
- * HOW FIGURES ARE PRINTED
+ * How figures are printed
  *   A figure that is not zero never prints as zero, and two rates that differ
  *   never print as the same rate: each is shown with as many decimals as that
  *   takes (29.99% against 30.00%). A printed 1 takes the singular (1 more win).
@@ -752,17 +752,17 @@ function render(r) {
   const cur = r.inputs.currency;
   const unit = r.outcome.unit;
   const L = [];
-  L.push('FUNNEL LEAK FINDER' + (r.period ? ': ' + r.period : ''));
+  L.push('Funnel leak finder' + (r.period ? ': ' + r.period : ''));
   L.push('═'.repeat(58));
   L.push(r.baseline ? 'Baseline: ' + r.baselineLabel : 'Baseline: none');
   L.push('');
-  L.push('STAGES');
+  L.push('Stages');
   // Columns are as wide as the longest name and figure, and no narrower than they were for the B2B funnel.
   const labelW = Math.max(16, ...r.stages.map((s) => s.label.length + 1));
   const countW = Math.max(9, ...r.stages.map((s) => fmtCount(s.count).length));
   r.stages.forEach((s) => L.push('  ' + (s.label + ':').padEnd(labelW) + ' ' + fmtCount(s.count).padStart(countW) + (s.priorCount != null ? '   (prior ' + fmtCount(s.priorCount) + ')' : '')));
   L.push('');
-  L.push('TRANSITIONS');
+  L.push('Transitions');
   const nameW = Math.max(26, ...r.transitions.map((t) => (t.fromLabel + ' -> ' + t.toLabel).length));
   r.transitions.forEach((t) => {
     const name = (t.fromLabel + ' -> ' + t.toLabel).padEnd(nameW);
@@ -777,11 +777,11 @@ function render(r) {
   L.push('');
   if (r.volume) L.push(r.volume.label + ' (volume, not ranked): ' + fmtCount(r.volume.count) + ' vs ' + fmtCount(r.volume.priorCount) + ' (' + fmtRel(r.volume.changeRel) + ')');
   if (r.volume) L.push('');
-  L.push('RESULT: ' + r.verdict.headline);
+  L.push('Result: ' + r.verdict.headline);
   L.push('  ' + r.verdict.text);
-  if (r.notes.length) { L.push(''); L.push('NOTES'); r.notes.forEach((n) => L.push('  - ' + n)); }
+  if (r.notes.length) { L.push(''); L.push('Notes'); r.notes.forEach((n) => L.push('  - ' + n)); }
   // What one more point is worth: not ranked, with the relative lift a point stands for beside it.
-  L.push(''); L.push('WHAT ONE MORE POINT IS WORTH (this period\'s counts, every other step as it is)');
+  L.push(''); L.push('What one more point is worth (this period\'s counts, every other step as it is)');
   r.transitions.forEach((t) => {
     const p = t.point, name = (t.fromLabel + ' -> ' + t.toLabel).padEnd(nameW);
     if (!(p.points > 0)) { L.push('  ' + name + ' already at 100%'); return; }
@@ -793,18 +793,18 @@ function render(r) {
   L.push('  ' + (r.stages[0].label + ' +10% (volume)').padEnd(nameW) + ' '.repeat(21) + '+' + fmtUnits(r.volumeLift.gain, r.outcome) + (r.volumeLift.revenue !== null ? ', ' + fmtMoney(r.volumeLift.revenue, cur) : '') + (r.volumeLift.profit !== null ? ' (' + fmtMoney(r.volumeLift.profit, cur) + ' profit)' : ''));
   // What each stage is worth, at this period's rates. Needs at least one in the last stage.
   if (r.outcome.count > 0) {
-    L.push(''); L.push('WHAT EACH STAGE IS WORTH (at this period\'s rates)');
+    L.push(''); L.push('What each stage is worth (at this period\'s rates)');
     r.stages.slice(0, -1).forEach((s) => {
       const per = fmtCount(s.perOutcome);
       L.push('  ' + (s.label + ':').padEnd(labelW) + ' ' + fmtRate(s.reach).padStart(8) + ' reach ' + r.outcome.unit + ';  1 ' + r.outcome.one + ' takes ' + per + ' ' + (per === '1' ? s.one : s.unit) +
         (s.valueEach !== null ? ';  ' + fmtMoneyEach(s.valueEach, cur) + ' each' + (s.profitEach !== null ? ' (' + fmtMoneyEach(s.profitEach, cur) + ' profit)' : '') : ''));
     });
   }
-  if (r.view.length) { L.push(''); L.push("AAJ'S VIEW"); r.view.forEach((n) => L.push('  - ' + n)); }
+  if (r.view.length) { L.push(''); L.push("AAJ'S view"); r.view.forEach((n) => L.push('  - ' + n)); }
   if (r.baseline) {
     const s = r.baseline === 'prior' ? r.sources.twoProportion : r.sources.oneProportion;
     L.push('');
-    L.push('NOISE CHECK SOURCE');
+    L.push('Noise check source');
     L.push('  ' + s.who + ', "' + s.title + '": ' + s.url);
   }
   return L.join('\n');
@@ -835,7 +835,7 @@ function main() {
     let note = '';
     if (cfg && typeof cfg === 'object' && !Array.isArray(cfg) && cfg.contacts !== undefined) { const c = fromContacts(cfg); cfg = c.cfg; note = c.note; }
     const text = render(run(cfg));
-    console.log(note ? text + '\n\nCOUNTED FROM CONTACTS\n  ' + note : text);
+    console.log(note ? text + '\n\nCounted from contacts\n  ' + note : text);
   }
   catch (e) {
     if (!e.isInputError) throw e;

@@ -21,7 +21,7 @@ metadata:
   card: >-
     Scores a founder's channel setup, and checks a post against the themes only they
     can write.
-  version: 1.0.4
+  version: 1.0.5
   topic: social-community
   secondary_topics: [brand-voice, content-seo]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]

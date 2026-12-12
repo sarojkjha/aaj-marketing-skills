@@ -242,7 +242,7 @@ if (require.main === module && (process.argv.includes("--demo") || process.argv.
     P(`bank: ${r.bankSize} drafts${r.bankRepeats.length ? `, repeats: ${r.bankRepeats.join("; ")}` : ""}${r.bankOffTheme.length ? `, off-theme: ${r.bankOffTheme.join("; ")}` : ""}`);
   };
 
-  P("=== A. THE USUAL START (post first, work it out later) ===");
+  P("=== A. The usual start (post first, work it out later) ===");
   show(scoreSetup({
     purpose: "",
     themes: [
@@ -255,7 +255,7 @@ if (require.main === module && (process.argv.includes("--demo") || process.argv.
     attribution: {},
   }));
 
-  P("\n=== B. THE SAME FOUNDER, SET UP PROPERLY ===");
+  P("\n=== B. The same founder, set up properly ===");
   show(scoreSetup({
     purpose: "I help mid-market HR leaders fix onboarding that stalls in the first 30 days",
     themes: [
@@ -278,7 +278,7 @@ if (require.main === module && (process.argv.includes("--demo") || process.argv.
     attribution: { askedOnIntakeForm: true, askedOnFirstCall: true },
   }));
 
-  P("\n=== DRAFT CHECK (Step 6) ===");
+  P("\n=== Draft check (Step 6) ===");
   const bad = checkPost({
     text: "I've been thinking a lot about onboarding lately.\n\nMost companies get it wrong. 70% of new hires decide in the first month.\n\nAgree? 👇",
     firstLineCarriesThePoint: false,

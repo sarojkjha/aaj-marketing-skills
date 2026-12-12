@@ -11,12 +11,12 @@
  *   SAM  the share of those that fit your ICP and that your channels can reach
  *   SOM  what your capacity can actually win in a year, never "1% of SAM"
  *
- * USAGE
+ * Usage
  *   node market-size.js                    # demo
  *   node market-size.js '<json-config>'    # your own
  *   node market-size.js --help
  *
- * CONFIG (JSON)
+ * Config (JSON)
  *
  *   {
  *     "segments": [
@@ -259,9 +259,9 @@ function money(v, cur) {
 function render(r) {
   const c = r.currency, L = [];
   L.push('');
-  L.push('AAJ MARKET SIZING');
+  L.push('AAJ market sizing');
   L.push('-'.repeat(66));
-  L.push(`  ${r.verdict.headline.toUpperCase()}: ${r.verdict.body}`);
+  L.push(`  ${sentenceCase(r.verdict.headline)}: ${r.verdict.body}`);
   L.push('');
   L.push(`  TAM  ${money(r.tam, c).padEnd(12)} ${fmtN(r.tamAccounts)} accounts`);
   L.push(`  SAM  ${money(r.sam, c).padEnd(12)} ${fmtN(r.samAccounts)} accounts that fit and can be reached`);
@@ -271,31 +271,31 @@ function render(r) {
     L.push('  SOM  not computed: no capacity given');
   }
   L.push('');
-  L.push('BY SEGMENT');
+  L.push('By segment');
   r.segments.forEach((s) => {
     L.push(`  ${s.name}`);
     L.push(`    ${fmtN(s.tamAccounts)} accounts x ${pct(s.fit)} fit${s.assumedFit ? ' (assumed)' : ''} x ${pct(s.reach)} reachable${s.assumedReach ? ' (assumed)' : ''} x ${money(s.acv, c)} ACV = SAM ${money(s.sam, c)}`);
   });
   if (r.claim) {
     L.push('');
-    L.push('CLAIMED SHARE');
+    L.push('Claimed share');
     L.push(`  ${pct(r.claim.share)} of SAM needs ${fmtN(r.claim.neededWins)} wins a year; capacity delivers ${fmtN(r.claim.capacityWins)}. ${r.claim.supported ? 'Supported.' : 'Not supported.'}`);
   }
   if (r.triangulation) {
     L.push('');
-    L.push('TRIANGULATION');
+    L.push('Triangulation');
     const t = r.triangulation;
     const rel = t.ratio >= 1 ? fmtX(t.ratio) + ' the size of it' : fmtX(1 / t.ratio) + ' smaller';
     L.push(`  Top-down ${money(t.value, c)}${t.source ? ' (' + t.source + ')' : ' (no source)'}; bottom-up TAM is ${rel}.`);
   }
   if (r.verifyFirst) {
     L.push('');
-    L.push('VERIFY FIRST');
+    L.push('Verify first');
     L.push(`  The ${r.verifyFirst.weakest} for "${r.verifyFirst.name}": it sits under ${pct(r.verifyFirst.samShare)} of SAM.`);
   }
   if (r.findings.length) {
     L.push('');
-    L.push('FINDINGS');
+    L.push('Findings');
     r.findings.filter((f) => f.level === 'fix').forEach((f) => L.push(`  !  ${f.text}`));
     r.findings.filter((f) => f.level === 'improve').forEach((f) => L.push(`  -  ${f.text}`));
   }
@@ -439,6 +439,16 @@ function strictLimits(cfg, rules, fail) {
   return cfg;
 }
 
+
+// A verdict or label in sentence case, as house style has it: "not-viable", "NOT VIABLE" and
+// "NOT VIABLE (pilot)" read "Not viable", "Not viable" and "Not viable (pilot)". Ordinary text keeps its acronyms.
+function sentenceCase(s) {
+  s = String(s);
+  if (/[A-Z]/.test(s) && s === s.toUpperCase()) s = s.toLowerCase();
+  else s = s.replace(/^[A-Z][A-Z'\u2019 -]*[A-Z](?=$| \(|:)/, (m) => m.toLowerCase());
+  if (/^[a-z]+(?:-[a-z]+)+$/.test(s)) s = s.replace(/-/g, ' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 if (require.main === module) main();
 
 module.exports = { size, winsPerYear, TRIANGULATION_TOLERANCE };

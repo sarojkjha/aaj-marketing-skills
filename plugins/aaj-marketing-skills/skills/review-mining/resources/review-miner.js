@@ -12,12 +12,12 @@
  * Where it codes a review itself it uses a word list you can see and change,
  * and it tells you how much of the text that list reached.
  *
- * USAGE
+ * Usage
  *   node review-miner.js                    # demo
  *   node review-miner.js '<json-config>'    # your own
  *   node review-miner.js --help
  *
- * CONFIG (JSON)
+ * Config (JSON)
  *
  *   {
  *     "product": "Fieldnote",                    // your product, as named in the reviews
@@ -267,25 +267,25 @@ var pct = function (v) { return v == null ? '-' : Math.round(v * 100) + '%'; };
 function render(r) {
   var L = [];
   L.push('');
-  L.push('AAJ REVIEW MINER' + (r.product ? ': ' + r.product : ''));
+  L.push('AAJ review miner' + (r.product ? ': ' + r.product : ''));
   L.push('-'.repeat(66));
   L.push('  ' + r.reviews + ' reviews; coded by hand ' + r.coded.byHand + ', by word list ' + r.coded.byLexicon + ', uncoded ' + r.coded.uncoded + ' (coverage ' + pct(r.coded.coverage) + ')');
-  L.push('  ' + r.verdict.level.toUpperCase() + ': ' + r.verdict.text);
+  L.push('  ' + sentenceCase(r.verdict.level) + ': ' + r.verdict.text);
   r.products.forEach(function (p) {
     L.push('');
-    L.push((p.isOwn ? 'YOU (' : 'RIVAL (') + p.product + '): ' + p.reviews + ' reviews, ' + p.praise + ' praise / ' + p.mixed + ' mixed / ' + p.complaint + ' complaint' + (p.unrated ? ' / ' + p.unrated + ' unrated' : ''));
+    L.push((p.isOwn ? 'You (' : 'Rival (') + p.product + '): ' + p.reviews + ' reviews, ' + p.praise + ' praise / ' + p.mixed + ' mixed / ' + p.complaint + ' complaint' + (p.unrated ? ' / ' + p.unrated + ' unrated' : ''));
     p.themes.slice(0, 8).forEach(function (t) {
       L.push('  ' + t.theme.padEnd(18) + t.mentions + ' of ' + p.reviews + ' (' + pct(t.share) + ', ' + pct(t.shareLow) + '-' + pct(t.shareHigh) + ')  praise ' + t.praise + ' / complaint ' + t.complaint + (t.complaintShare != null ? ' (' + pct(t.complaintShare) + ' of rated)' : ''));
       if (t.quotes[0]) L.push('      "' + t.quotes[0] + '"');
     });
   });
-  if (r.opportunities.length) { L.push(''); L.push('OPPORTUNITIES (rival complained about, you not)'); r.opportunities.forEach(function (o) { L.push('  ' + o.theme + ' vs ' + o.rival + ': their complaint share ' + pct(o.rivalComplaintShare) + ', yours ' + pct(o.ownComplaintShare)); }); }
-  if (r.fixFirst) { L.push(''); L.push('FIX FIRST: ' + r.fixFirst.theme + ', ' + r.fixFirst.complaints + ' complaints (' + pct(r.fixFirst.complaintShare) + ' of rated reviews)'); }
-  if (r.switching.length) { L.push(''); L.push('SWITCHING SENTENCES'); r.switching.slice(0, 8).forEach(function (s) { L.push('  [' + s.product + ', ' + s.tone + '] ' + s.text); }); }
-  if (r.featureAsks.length) { L.push(''); L.push('FEATURE ASKS'); r.featureAsks.slice(0, 8).forEach(function (s) { L.push('  [' + s.product + (s.theme ? ', ' + s.theme : '') + '] ' + s.text); }); }
-  if (r.language.praise.length) { L.push(''); L.push('WORDS YOUR HAPPY REVIEWERS USE: ' + r.language.praise.map(function (x) { return '"' + x.phrase + '" (' + x.reviews + ')'; }).join(', ')); }
-  if (r.language.rivalComplaints.length) L.push('WORDS RIVAL COMPLAINTS USE: ' + r.language.rivalComplaints.map(function (x) { return '"' + x.phrase + '" (' + x.reviews + ')'; }).join(', '));
-  if (r.findings.length) { L.push(''); L.push('CHECK'); r.findings.forEach(function (f) { L.push('  ' + (f.level === 'fix' ? '!' : '-') + ' ' + f.text); }); }
+  if (r.opportunities.length) { L.push(''); L.push('Opportunities (rival complained about, you not)'); r.opportunities.forEach(function (o) { L.push('  ' + o.theme + ' vs ' + o.rival + ': their complaint share ' + pct(o.rivalComplaintShare) + ', yours ' + pct(o.ownComplaintShare)); }); }
+  if (r.fixFirst) { L.push(''); L.push('Fix first: ' + r.fixFirst.theme + ', ' + r.fixFirst.complaints + ' complaints (' + pct(r.fixFirst.complaintShare) + ' of rated reviews)'); }
+  if (r.switching.length) { L.push(''); L.push('Switching sentences'); r.switching.slice(0, 8).forEach(function (s) { L.push('  [' + s.product + ', ' + s.tone + '] ' + s.text); }); }
+  if (r.featureAsks.length) { L.push(''); L.push('Feature asks'); r.featureAsks.slice(0, 8).forEach(function (s) { L.push('  [' + s.product + (s.theme ? ', ' + s.theme : '') + '] ' + s.text); }); }
+  if (r.language.praise.length) { L.push(''); L.push('Words your happy reviewers use: ' + r.language.praise.map(function (x) { return '"' + x.phrase + '" (' + x.reviews + ')'; }).join(', ')); }
+  if (r.language.rivalComplaints.length) L.push('Words rival complaints use: ' + r.language.rivalComplaints.map(function (x) { return '"' + x.phrase + '" (' + x.reviews + ')'; }).join(', '));
+  if (r.findings.length) { L.push(''); L.push('Check'); r.findings.forEach(function (f) { L.push('  ' + (f.level === 'fix' ? '!' : '-') + ' ' + f.text); }); }
   L.push('');
   L.push('  Counts of the reviews you pasted. Sentiment comes from star ratings only; themes coded by the word list are a starting point, not a finding.');
   return L.join('\n');
@@ -346,6 +346,16 @@ function main() {
   }
 }
 
+
+// A verdict or label in sentence case, as house style has it: "not-viable", "NOT VIABLE" and
+// "NOT VIABLE (pilot)" read "Not viable", "Not viable" and "Not viable (pilot)". Ordinary text keeps its acronyms.
+function sentenceCase(s) {
+  s = String(s);
+  if (/[A-Z]/.test(s) && s === s.toUpperCase()) s = s.toLowerCase();
+  else s = s.replace(/^[A-Z][A-Z'\u2019 -]*[A-Z](?=$| \(|:)/, (m) => m.toLowerCase());
+  if (/^[a-z]+(?:-[a-z]+)+$/.test(s)) s = s.replace(/-/g, ' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 if (require.main === module) main();
 
 module.exports = { run, mine, wilson, DEFAULT_LEXICON, MIN_REVIEWS, OPP_RIVAL_SHARE, OPP_GAP, LEXICON_COVERAGE };

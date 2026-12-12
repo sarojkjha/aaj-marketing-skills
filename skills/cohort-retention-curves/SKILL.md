@@ -23,7 +23,7 @@ metadata:
   card: >-
     Chains cohorts of different ages into one retention curve, finds where it
     levels off, tests newer cohorts against older ones and splits each period into new and earlier cohorts.
-  version: 1.3.1
+  version: 1.3.2
   topic: retention-expansion
   secondary_topics: [analytics-budget]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]

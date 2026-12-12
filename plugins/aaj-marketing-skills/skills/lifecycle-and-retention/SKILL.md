@@ -18,7 +18,7 @@ metadata:
   difficulty: Intermediate
   card: >-
     Computes churn, NRR, GRR and quick ratio, then diagnoses which one to fix.
-  version: 1.1.2
+  version: 1.1.3
   sprint: unit-economics-retention
   topic: retention-expansion
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]

@@ -8,12 +8,12 @@
  * ours backed by proof, every fact about them sourced and dated, objections
  * answered as acknowledge -> reframe -> prove, and no disparagement.
  *
- * USAGE
+ * Usage
  *   node battlecard.js                    # demo
  *   node battlecard.js '<json-config>'    # your own
  *   node battlecard.js --help
  *
- * CONFIG (JSON)
+ * Config (JSON)
  *
  *   {
  *     "you": "Your product",
@@ -198,24 +198,24 @@ function pct(v) { return Math.round(v * 100) + '%'; }
 function render(r) {
   const L = [];
   L.push('');
-  L.push(`AAJ BATTLECARD: ${r.you} vs ${r.competitor}`);
+  L.push(`AAJ battlecard: ${r.you} vs ${r.competitor}`);
   L.push('-'.repeat(66));
-  L.push(`  ${r.verdict.headline.toUpperCase()}: ${r.verdict.body}`);
+  L.push(`  ${sentenceCase(r.verdict.headline)}: ${r.verdict.body}`);
   if (r.record && r.record.n > 0) {
     const i = r.record.interval;
     L.push(`  Record: won ${r.record.won} of ${r.record.n} decided deals (${pct(i.rate)}; plausibly ${pct(i.low)} to ${pct(i.high)})`);
   }
   const c = r.card;
   const sec = (title, rows) => { if (!rows.length) return; L.push(''); L.push(title); rows.forEach((x) => L.push('  ' + x)); };
-  sec('WHERE WE WIN', c.whereWeWin.map((w) => `- ${w.point}${w.proof ? '\n      proof: ' + w.proof : '   [no proof]'}`));
-  sec('WHERE THEY WIN (be honest)', c.whereTheyWin.map((t) => `- ${t.point}${t.response ? '\n      then: ' + t.response : ''}`));
-  sec('QUESTIONS TO ASK', c.questions.map((q) => `- ${q}`));
-  sec('OBJECTIONS', c.objections.map((o) => `- "${o.objection}" (${o.type || 'unclassified'})\n      acknowledge: ${o.acknowledge || '-'}\n      reframe:     ${o.reframe || '-'}\n      prove:       ${o.prove || '-'}`));
-  sec('FACTS (sourced, dated)', c.facts.map((f) => `- ${f.claim}  [${f.source || 'no source'}, ${f.checked || 'undated'}]`));
-  sec('WALK AWAY WHEN', c.disqualifiers.map((d) => `- ${d}`));
+  sec('Where we win', c.whereWeWin.map((w) => `- ${w.point}${w.proof ? '\n      proof: ' + w.proof : '   [no proof]'}`));
+  sec('Where they win (be honest)', c.whereTheyWin.map((t) => `- ${t.point}${t.response ? '\n      then: ' + t.response : ''}`));
+  sec('Questions to ask', c.questions.map((q) => `- ${q}`));
+  sec('Objections', c.objections.map((o) => `- "${o.objection}" (${o.type || 'unclassified'})\n      acknowledge: ${o.acknowledge || '-'}\n      reframe:     ${o.reframe || '-'}\n      prove:       ${o.prove || '-'}`));
+  sec('Facts (sourced, dated)', c.facts.map((f) => `- ${f.claim}  [${f.source || 'no source'}, ${f.checked || 'undated'}]`));
+  sec('Walk away when', c.disqualifiers.map((d) => `- ${d}`));
   if (r.findings.length) {
     L.push('');
-    L.push('BEFORE SHARING');
+    L.push('Before sharing');
     r.findings.filter((f) => f.level === 'fix').forEach((f) => L.push(`  !  ${f.text}`));
     r.findings.filter((f) => f.level === 'improve').forEach((f) => L.push(`  -  ${f.text}`));
   }
@@ -273,6 +273,16 @@ function main() {
   }
 }
 
+
+// A verdict or label in sentence case, as house style has it: "not-viable", "NOT VIABLE" and
+// "NOT VIABLE (pilot)" read "Not viable", "Not viable" and "Not viable (pilot)". Ordinary text keeps its acronyms.
+function sentenceCase(s) {
+  s = String(s);
+  if (/[A-Z]/.test(s) && s === s.toUpperCase()) s = s.toLowerCase();
+  else s = s.replace(/^[A-Z][A-Z'\u2019 -]*[A-Z](?=$| \(|:)/, (m) => m.toLowerCase());
+  if (/^[a-z]+(?:-[a-z]+)+$/.test(s)) s = s.replace(/-/g, ' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 if (require.main === module) main();
 
 module.exports = { build, wilson, STALE_DAYS, MIN_ANSWER_CHARS };

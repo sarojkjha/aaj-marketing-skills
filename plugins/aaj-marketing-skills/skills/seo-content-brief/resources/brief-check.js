@@ -12,13 +12,13 @@
  * the same format as the AAJ Content Brief Builder
  * (aajconsult.com/tools/content-brief-builder), which runs this exact code.
  *
- * USAGE
+ * Usage
  *   node brief-check.js                       # demo
  *   node brief-check.js '<json-config>'       # your own
  *   node brief-check.js '<json-config>' --json
  *   node brief-check.js --help
  *
- * CONFIG (JSON): every field is optional; a missing field is reported, not an error
+ * Config (JSON): every field is optional; a missing field is reported, not an error
  *
  *   {
  *     "query":    "the target query, as someone would type it",
@@ -44,7 +44,7 @@
  *     "pageText": "the page as written, to check against this brief: Markdown, plain text or HTML"
  *   }
  *
- * RULES (the same ones the page applies)
+ * Rules (the same ones the page applies)
  *   - Intent is read from the ranking titles: each title votes once for its
  *     strongest format signal (listicle, comparison, tool, template,
  *     definition, guide); the top format implies the intent. A link after a
@@ -68,7 +68,7 @@
  *   - The verdict is "Not ready for a writer" with any blocker, "Ready, with
  *     gaps" with only smaller gaps, and "Ready for a writer" with none.
  *
- * PAGE TEXT CHECK (when "pageText" is given)
+ * Page text check (when "pageText" is given)
  *   The written page is read for headings (Markdown #, HTML h1-h6, or, with
  *   neither, short lines that stand alone) and paragraphs, then checked against
  *   the brief, item by item. A heading inside a wrapping <div> or list item is

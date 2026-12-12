@@ -9,12 +9,12 @@
  * the period's rates forward (12 months, or 3 years for annual input) to show
  * where today's base ends up, and what a lower churn rate would keep.
  *
- * USAGE
+ * Usage
  *   node retention.js                  # demo
  *   node retention.js '<json-config>'  # custom
  *   node retention.js --help
  *
- * CONFIG (JSON), one period of movement on the EXISTING base (+ new business):
+ * Config (JSON), one period of movement on the EXISTING base (+ new business):
  *   { "period":"monthly",        // "monthly" | "annual" (labels + lifetime unit)
  *     "startMRR":100000,         // recurring revenue at start of period (required)
  *     "newMRR":12000,            // new-business added this period (quick ratio only)
@@ -27,7 +27,7 @@
  *     "projectPeriods":null }    // optional: periods to carry the rates forward, 1 to 60
  *                                //   (default 12 for monthly, 3 for annual)
  *
- * OR, instead of the totals, one row per customer and the engine works the
+ * Or, instead of the totals, one row per customer and the engine works the
  * movement out (up to 2,000 rows; "id" is optional and is not used):
  *   { "period":"monthly",
  *     "customers":[ {"id":"a","start":500,"end":650},   // paid more: expansion

@@ -5,7 +5,7 @@
  *
  * Sizes a total marketing budget, then splits it across functions.
  *
- * WHERE THE NUMBERS COME FROM
+ * Where the numbers come from
  *   B2B SaaS stage bands are AAJ's working ranges: AAJ's planning view,
  *   not third-party research and not a survey of companies:
  *     pre-seed   30-60% of quarterly burn (revenue is not yet a useful base)
@@ -46,12 +46,12 @@
  *   The function split is an AAJ default to edit, not a benchmark. Pass your
  *   own "split" to replace it.
  *
- * USAGE
+ * Usage
  *   node budget-planner.js                 # demo
  *   node budget-planner.js '<json>'        # custom
  *   node budget-planner.js --help
  *
- * CONFIG (JSON)
+ * Config (JSON)
  *   { "model":"b2b_saas",          // b2b_saas | ecommerce | services | marketplace
  *     "stage":"series_a",          // pre_seed | seed | series_a | series_b | growth | mature
  *     "annualRevenue": 3000000,    // ARR or annual revenue ($): series_a and later, and every non-SaaS model

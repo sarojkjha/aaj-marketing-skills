@@ -11,12 +11,12 @@
  * the break-even price, the usage level where an account stops paying, and the
  * levers that move margin most. It contains no model prices of its own.
  *
- * USAGE
+ * Usage
  *   node inference-pricing.js                    # demo (example prices, not quotes)
  *   node inference-pricing.js '<json-config>'    # your own
  *   node inference-pricing.js --help
  *
- * CONFIG (JSON): money in one currency, per month; shares as fractions (0.7 = 70%)
+ * Config (JSON): money in one currency, per month; shares as fractions (0.7 = 70%)
  *
  *   {
  *     "today": "2026-10-10",                  // optional, for the price-staleness check
@@ -55,7 +55,7 @@
  *     "freeTierLimit": { ... }                // optional: see FREE-TIER LIMIT below
  *   }
  *
- * FREE-TIER LIMIT: the most usage a free tier can afford, from your own conversion
+ * Free-tier limit: the most usage a free tier can afford, from your own conversion
  * and the months of margin you allow it. Give it with the full config above (cost per
  * task, margin and the free tier's own figures come from the model), or on its own
  * with costPerTask and marginPerConversion:
@@ -76,7 +76,7 @@
  *   } }
  *   conversionRate is over a free user's whole time on free, not per month.
  *
- *   BREAK-EVEN CONVERSION: with a current cap, the engine also returns the lowest conversion
+ *   Break-even conversion: with a current cap, the engine also returns the lowest conversion
  *   rate at which that cap stays inside the margin you allow:
  *     (activeShare x usedShareOfCap x currentCap x costPerTask + otherCostPerUser) x monthsOnFree
  *       / (marginPerConversion x marginMonths).
@@ -87,7 +87,7 @@
  *   Most tasks per active free user a month =
  *     (budget / monthsOnFree - otherCostPerUser) / (activeShare x usedShareOfCap x costPerTask), rounded down.
  *
- * RULES OF THIS ENGINE (stated so you can argue with them)
+ * Rules of this engine (stated so you can argue with them)
  *   - Healthy: all-in margin at normal usage meets your target AND the account
  *     still makes money at the spike. Thin: makes money, but misses the target
  *     or loses money at the spike. Underwater: loses money at normal usage.
@@ -538,13 +538,13 @@ function renderLimit(t, L) {
     if (c.breakEvenStatus === 'no-cost') return ['Break-even conversion: none needed. This cap costs nothing.'];
     if (c.breakEvenStatus === 'never') return ['Break-even conversion: none. Converted users bring no margin, so no conversion rate repays this cap.'];
     if (c.breakEvenStatus === 'out-of-reach') return [`Break-even conversion: out of reach. Even if every free user converted, this cap would cost more than the ${f.marginMonths} month${f.marginMonths === 1 ? '' : 's'} of margin you allow.`];
-    return [`BREAK-EVEN CONVERSION: ${pctUp(c.breakEvenConversion)} (at least 1 paying user in every ${c.payingOneIn.toLocaleString('en-US')} free sign-up${c.payingOneIn === 1 ? '' : 's'})`,
+    return [`Break-even conversion: ${pctUp(c.breakEvenConversion)} (at least 1 paying user in every ${c.payingOneIn.toLocaleString('en-US')} free sign-up${c.payingOneIn === 1 ? '' : 's'})`,
       `  = ${money(c.costPerSignup)} per free sign-up over ${f.months} month${f.months === 1 ? '' : 's'} on free / (${money(f.margin)} margin a month x ${f.marginMonths} month${f.marginMonths === 1 ? '' : 's'} of margin you allow)`,
       '  Below this rate, the cap costs more than the margin you allow the free tier.'];
   };
   if (f.conversion === null) {
     const c = t.current;
-    L.push('BREAK-EVEN CONVERSION FOR YOUR CURRENT CAP (no conversion rate given)');
+    L.push('Break-even conversion for your current cap (no conversion rate given)');
     L.push(`  Your current cap of ${c.cap.toLocaleString('en-US')} task${c.cap === 1 ? '' : 's'}${t.source.currentCap === 'entered' ? '' : ' (' + t.source.currentCap + ')'}: ${money(c.costPerFreeUserMonth)} per free user a month, ${money(c.costPerSignup)} over ${f.months} month${f.months === 1 ? '' : 's'} on free.`);
     L.push(`    assumes ${pct(f.active)} of free users are active and they use ${pct(f.used)} of the cap`);
     L.push(`  Cost of one free task: ${money(f.cpt)} (${t.source.costPerTask}). Margin per converted free user: ${money(f.margin)} (${t.source.margin}).`);
@@ -553,7 +553,7 @@ function renderLimit(t, L) {
     if (t.seatPlan && t.source.margin !== 'entered') L.push('  Seat plan: if a converted free user brings a whole account, enter marginPerConversion for the account instead.');
     return;
   }
-  L.push('FREE-TIER LIMIT (from your conversion and the margin you allow the free tier)');
+  L.push('Free-tier limit (from your conversion and the margin you allow the free tier)');
   if (f.margin <= 0) L.push(`  Each converted free user brings ${money(f.margin)} a month before free-tier costs, so nothing is left to pay for a free tier.`);
   else {
     L.push(`  Each free user may cost up to ${money(t.budgetPerFreeUser)} over ${f.months} month${f.months === 1 ? '' : 's'} on free`);
@@ -561,7 +561,7 @@ function renderLimit(t, L) {
     L.push(`  That leaves ${money(t.inferenceBudgetPerMonth)} a month for inference per free user` + (f.other > 0 ? ` after ${money(f.other)} other cost` : ''));
   }
   L.push(`  Cost of one free task: ${money(f.cpt)} (${t.source.costPerTask}). Margin per converted free user: ${money(f.margin)} (${t.source.margin}).`);
-  L.push(`  MOST THE FREE TIER CAN AFFORD: ${capTxt(t.cap, t.status)}`);
+  L.push(`  Most the free tier can afford: ${capTxt(t.cap, t.status)}`);
   L.push(`    a ceiling, not a recommended setting; assumes ${pct(f.active)} of free users are active, they use ${pct(f.used)} of the cap, and conversion doesn't change with the cap`);
   if (t.whatIf.length) {
     L.push('  If conversion is different (AAJ\'s what-ifs):');
@@ -581,7 +581,7 @@ function renderLimit(t, L) {
 
 function render(r) {
   if (r.mode === 'free-tier-limit') {
-    const L = ['', 'AAJ AI FREE-TIER COST LIMIT', '-'.repeat(66)];
+    const L = ['', 'AAJ AI free-tier cost limit', '-'.repeat(66)];
     renderLimit(r.freeTierLimit, L);
     return L.join('\n');
   }
@@ -589,15 +589,15 @@ function render(r) {
   const n = r.normal, s = r.spike, b = r.breakEven;
   const per = r.plan.basis === 'seat' ? 'seat' : 'account';
   L.push('');
-  L.push('AAJ AI INFERENCE COST & USAGE PRICING');
+  L.push('AAJ AI inference cost & usage pricing');
   L.push('-'.repeat(66));
-  L.push(`  ${r.verdict.headline.toUpperCase()}: ${r.verdict.body}`);
+  L.push(`  ${sentenceCase(r.verdict.headline)}: ${r.verdict.body}`);
   L.push('');
-  L.push('INFERENCE COST');
+  L.push('Inference cost');
   n.perTask.forEach((t) => L.push(`  ${t.name.padEnd(34)} ${money(t.costPerTask).padStart(10)} a task  x ${t.perActiveUser} = ${money(t.costPerActiveUser)} per active user`));
   L.push(`  Per active user: ${money(n.costPerUser)} a month (${Math.round(n.tasksPerUser)} tasks; ${money(n.avgCostPerTask)} average a task)`);
   L.push('');
-  L.push(`ONE PAID ACCOUNT, PER MONTH          normal (1x)    spike (${times(r.spikeMultiplier)})`);
+  L.push(`One paid account, per month          normal (1x)    spike (${times(r.spikeMultiplier)})`);
   const row = (k, a, c) => L.push(`  ${k.padEnd(34)} ${a.padStart(12)}   ${c.padStart(12)}`);
   row('Plan revenue', money(n.base), money(s.base));
   row(`Overage revenue (${Math.round(n.overageTasks)} / ${Math.round(s.overageTasks)} tasks)`, money(n.overage), money(s.overage));
@@ -605,9 +605,9 @@ function render(r) {
   row('Other variable costs', money(-n.other), money(-s.other));
   row('Margin before free tier', `${money(n.contribution)} ${pct(n.margin)}`, `${money(s.contribution)} ${pct(s.margin)}`);
   if (n.free) row('Free tier carried', money(-n.freeCarry), money(-s.freeCarry));
-  row('ALL-IN MARGIN', `${money(n.allIn)} ${pct(n.allInMargin)}`, `${money(s.allIn)} ${pct(s.allInMargin)}`);
+  row('All-in margin', `${money(n.allIn)} ${pct(n.allInMargin)}`, `${money(s.allIn)} ${pct(s.allInMargin)}`);
   L.push('');
-  L.push('BREAK-EVENS');
+  L.push('Break-evens');
   L.push(`  Break-even price: ${b.price.reachable ? money(b.price.price) + ' per ' + per + (b.price.coveredByOverage ? ' (overage alone covers costs)' : '') : 'not reachable'}`);
   L.push(`  Price for your ${pct(r.targetMargin)} target: ${b.targetPrice.reachable ? money(b.targetPrice.price) + ' per ' + per : 'not reachable: percentage costs plus the target reach 100%'}`);
   const u = b.usage;
@@ -615,13 +615,13 @@ function render(r) {
   if (n.free) L.push(`  Free tier: ${money(n.free.monthlyCost)} a month, ${money(n.freeCarry)} per paid account`);
   if (r.levers.length) {
     L.push('');
-    L.push('BIGGEST LEVERS (all-in margin per account, per month)');
+    L.push('Biggest levers (all-in margin per account, per month)');
     r.levers.forEach((l, i) => L.push(`  ${i + 1}. ${l.label}: ${l.move} -> +${money(l.gain)} (${pct(l.marginAfter)} margin). ${l.caveat}`));
   }
   if (r.freeTierLimit) { L.push(''); renderLimit(r.freeTierLimit, L); }
   if (r.findings.length) {
     L.push('');
-    L.push('CHECKS');
+    L.push('Checks');
     r.findings.filter((f) => f.level === 'warn').forEach((f) => L.push(`  !  ${f.text}`));
     r.findings.filter((f) => f.level === 'note').forEach((f) => L.push(`  -  ${f.text}`));
   }
@@ -710,6 +710,16 @@ function strictLimits(cfg, rules, fail) {
   return cfg;
 }
 
+
+// A verdict or label in sentence case, as house style has it: "not-viable", "NOT VIABLE" and
+// "NOT VIABLE (pilot)" read "Not viable", "Not viable" and "Not viable (pilot)". Ordinary text keeps its acronyms.
+function sentenceCase(s) {
+  s = String(s);
+  if (/[A-Z]/.test(s) && s === s.toUpperCase()) s = s.toLowerCase();
+  else s = s.replace(/^[A-Z][A-Z'\u2019 -]*[A-Z](?=$| \(|:)/, (m) => m.toLowerCase());
+  if (/^[a-z]+(?:-[a-z]+)+$/.test(s)) s = s.replace(/-/g, ' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 if (require.main === module) main();
 
 module.exports = { build, scenario, normalise, usageBreakEven, priceFor, freeTierLimit, pctUp, STALE_DAYS, DEFAULT_SPIKE, LEVER };

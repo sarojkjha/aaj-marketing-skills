@@ -8,12 +8,12 @@
  * self-reported, rather than on views. The engine compares creators on your
  * own shortlist against each other, so it needs no outside benchmark.
  *
- * USAGE
+ * Usage
  *   node creator-fit.js                    # demo
  *   node creator-fit.js '<json-config>'    # your own
  *   node creator-fit.js --help
  *
- * CONFIG (JSON): "shortlist", "contract", "results": any or all
+ * Config (JSON): "shortlist", "contract", "results": any or all
  *
  *   {
  *     "shortlist": [
@@ -196,7 +196,7 @@ const money = (v) => v == null ? '-' : Math.round(v).toLocaleString('en-US');
 function render(r) {
   const L = [];
   if (r.shortlist) {
-    L.push('SHORTLIST: cost per thousand people who fit your buyer');
+    L.push('Shortlist: cost per thousand people who fit your buyer');
     r.shortlist.creators.forEach((c) => {
       const cost = c.costPerThousandMatched == null ? 'needs data' : money(c.costPerThousandMatched) + ' per 1,000 matched' + (c.vsBest && c.vsBest > 1.05 ? ` (${c.vsBest.toFixed(1)}x the best on this list)` : c.vsBest ? ' (best on this list)' : '');
       L.push(`  ${c.name}${c.platform ? ' (' + c.platform + ')' : ''}: fee ${money(c.fee)}, reach ${money(c.reach)} ${c.reachBasis}, match ${c.audienceMatchShare == null ? '-' : Math.round(c.audienceMatchShare * 100) + '%'}; ${cost}`);
@@ -205,16 +205,16 @@ function render(r) {
     L.push('');
   }
   if (r.contract) {
-    L.push(r.contract.ready ? 'CONTRACT: all eight terms agreed' : 'CONTRACT: missing terms');
+    L.push(r.contract.ready ? 'Contract: all eight terms agreed' : 'Contract: missing terms');
     r.contract.terms.filter((t) => !t.agreed).forEach((t) => L.push(`  ! ${t.label}: ${t.why}`));
     L.push('');
   }
   if (r.results) {
     const x = r.results;
-    L.push('RESULTS' + (x.targetCpa ? ', target cost per acquisition ' + money(x.targetCpa) : ''));
+    L.push('Results' + (x.targetCpa ? ', target cost per acquisition ' + money(x.targetCpa) : ''));
     x.creators.forEach((c) => {
       L.push(`  ${c.name}: ${c.tracked} tracked + ${c.survey} survey mentions; ${c.cpaTracked == null ? '-' : money(c.cpaTracked)} per tracked conversion (${c.cpaFloor == null ? '-' : money(c.cpaFloor)} counting survey mentions)`);
-      L.push(`     ${c.verdict.level.toUpperCase()}: ${c.verdict.text}`);
+      L.push(`     ${sentenceCase(c.verdict.level)}: ${c.verdict.text}`);
     });
   }
   return L.join('\n');
@@ -362,6 +362,16 @@ function strictLimits(cfg, rules, fail) {
   return cfg;
 }
 
+
+// A verdict or label in sentence case, as house style has it: "not-viable", "NOT VIABLE" and
+// "NOT VIABLE (pilot)" read "Not viable", "Not viable" and "Not viable (pilot)". Ordinary text keeps its acronyms.
+function sentenceCase(s) {
+  s = String(s);
+  if (/[A-Z]/.test(s) && s === s.toUpperCase()) s = s.toLowerCase();
+  else s = s.replace(/^[A-Z][A-Z'\u2019 -]*[A-Z](?=$| \(|:)/, (m) => m.toLowerCase());
+  if (/^[a-z]+(?:-[a-z]+)+$/.test(s)) s = s.replace(/-/g, ' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 if (require.main === module) main();
 
 module.exports = { run, scoreShortlist, checkContract, readResults, CONTRACT_TERMS, SPONSORED_SHARE_MAX, MIN_CONVERSIONS };

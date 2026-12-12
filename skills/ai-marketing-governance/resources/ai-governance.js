@@ -265,7 +265,7 @@ if (require.main === module && (process.argv.includes("--demo") || process.argv.
     }
   };
 
-  P("=== A. THE TEAM THAT ADOPTED AI BEFORE ANYONE WROTE RULES ===");
+  P("=== A. The team that adopted AI before anyone wrote rules ===");
   show(scoreReadiness({
     approvedTools: [{ task: "First drafts (blog, email, social)", tool: "AI", whoMayUse: "" }],
     neverInAPrompt: [],
@@ -275,7 +275,7 @@ if (require.main === module && (process.argv.includes("--demo") || process.argv.
     ownership: {},
   }));
 
-  P("\n=== B. THE SAME TEAM, POLICY ADOPTED ===");
+  P("\n=== B. The same team, policy adopted ===");
   show(scoreReadiness({
     approvedTools: [
       { task: "Research and summarising", tool: "Claude (Team)", whoMayUse: "Everyone" },
@@ -293,7 +293,7 @@ if (require.main === module && (process.argv.includes("--demo") || process.argv.
     ownership: { owner: "Priya Raman", nextReview: "2026-12-23" },
   }));
 
-  P("\n=== CITATION CHECK (section 5) ===");
+  P("\n=== Citation check (section 5) ===");
   const real = checkCitation({
     claim: "35% of failed startups cited no market need",
     organisation: "CB Insights", organisationDomain: "cbinsights.com",
@@ -316,7 +316,7 @@ if (require.main === module && (process.argv.includes("--demo") || process.argv.
   fake.issues.forEach(i => P("  - " + i));
   P("  " + fake.rule);
 
-  P("\n=== DRAFT SWEEP ===");
+  P("\n=== Draft sweep ===");
   const sweep = checkDraft({
     text: "Positioning is the cheapest lever you have. Companies with sharp positioning raise 30% faster, and 35% of failed startups cited no market need.",
     citations: [{ figure: "35%", claim: "35% of failed startups cited no market need", organisation: "CB Insights",
@@ -331,7 +331,7 @@ if (require.main === module && (process.argv.includes("--demo") || process.argv.
   P(`figures found: ${sweep.figuresFound.join(", ")} (${sweep.ready ? "ready" : "not ready"})`);
   sweep.issues.forEach(i => P("  - " + i));
 
-  P("\n=== THE FIVE RULES ===");
+  P("\n=== The five rules ===");
   FIVE_RULES.forEach(([r, sub], i) => P(`  0${i + 1}  ${r}\n      ${sub}`));
 }
 

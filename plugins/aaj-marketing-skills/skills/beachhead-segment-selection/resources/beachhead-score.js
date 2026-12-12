@@ -10,12 +10,12 @@
  * segment that fails one outright, picks one, says why the runner-up lost, and
  * checks whether the pick survives different weights and its own assumptions.
  *
- * USAGE
+ * Usage
  *   node beachhead-score.js                    # demo (Example Co., invented scores)
  *   node beachhead-score.js '<json-config>'    # your own
  *   node beachhead-score.js --help
  *
- * CONFIG (JSON)
+ * Config (JSON)
  *
  *   {
  *     "segments": [                          // 2 to 10 candidates
@@ -33,14 +33,14 @@
  *     "revenueTarget": 1000000               // optional: with accounts and acv, the share of the segment you would need
  *   }
  *
- * RUBRIC (1 / 3 / 5; 2 and 4 sit between)
+ * Rubric (1 / 3 / 5; 2 and 4 sit between)
  *   pain         1 nice to have, nobody raised it   3 a known problem with a workaround   5 urgent: budgeted, searched for, raised unprompted
  *   reach        1 no list or channel to reach them 3 reachable, cost unknown             5 named list, shared communities or events, warm intros
  *   budget       1 no one owns a budget for it      3 budget exists but competes           5 an owner who can sign at your price
  *   competition  1 entrenched leader, costly switch 3 alternatives with clear gaps         5 no good alternative; spreadsheets and workarounds
  *   proof        1 no conversations yet             3 interviews or a pilot                5 paying customers and references in this segment
  *
- * OUTPUT
+ * Output
  *   Each segment's 0-100 score, knock-outs, evidence coverage and, with
  *   accounts and acv, its revenue pool and the share of it a target needs;
  *   the pick, why the runner-up lost, whether the pick holds when each weight
@@ -316,15 +316,15 @@ function render(r) {
   const money = (v) => '$' + Math.round(v).toLocaleString('en-US');
   const LBL = { pain: 'Pain', reach: 'Reach', budget: 'Budget', competition: 'Competition', proof: 'Proof' };
   const C = ['pain', 'reach', 'budget', 'competition', 'proof'];
-  L.push('BEACHHEAD SEGMENT SCORER');
+  L.push('Beachhead segment scorer');
   L.push('═'.repeat(58));
   const wEqual = C.every((c) => r.weights[c] === r.weights.pain);
   L.push('Weights: ' + (wEqual ? 'equal (AAJ default)' : C.map((c) => `${LBL[c]} ${r.weights[c]}`).join(', ')) + (r.knockout ? '; a 1 on any criterion rules a segment out' + (r.knockoutDefault ? ' (AAJ default)' : '') : ''));
   L.push('');
-  L.push(r.verdict.headline.toUpperCase());
+  L.push(sentenceCase(r.verdict.headline));
   L.push('  ' + r.verdict.body);
   L.push('');
-  L.push('RANKING' + ' '.repeat(27) + 'Score  Pa Re Bu Co Pr  Evidence');
+  L.push('Ranking' + ' '.repeat(27) + 'Score  Pa Re Bu Co Pr  Evidence');
   r.segments.forEach((s) => {
     const sc = C.map((c) => String(s.scores[c]).padStart(2)).join(' ');
     L.push(`  ${String(s.rank).padStart(2)}. ${(s.name.length > 28 ? s.name.slice(0, 27) + '…' : s.name).padEnd(28)} ${s.eligible ? s.score.toFixed(0).padStart(5) : '  out'}  ${sc}  ${Math.round(s.evidenceCoverage * 5)}/5`);
@@ -333,12 +333,12 @@ function render(r) {
   });
   if (r.pick && r.runnerUp) {
     L.push('');
-    L.push(r.tiedWith.length ? `${r.pick.toUpperCase()} VS ${r.runnerUp.toUpperCase()} (tied: the points cancel out)` : `WHY ${r.runnerUp.toUpperCase()} CAME SECOND (points of the ${r.margin.toFixed(1)}-point gap)`);
+    L.push(r.tiedWith.length ? `${sentenceCase(r.pick)} vs ${r.runnerUp} (tied: the points cancel out)` : `Why ${r.runnerUp} came second (points of the ${r.margin.toFixed(1)}-point gap)`);
     r.comparison.forEach((x) => L.push(`  ${LBL[x.criterion].padEnd(12)} ${x.pick} vs ${x.runnerUp}   ${x.points >= 0 ? '+' : ''}${x.points.toFixed(1)}`));
   }
   if (r.pick) {
     L.push('');
-    L.push('HOW SOLID THE PICK IS');
+    L.push('How solid the pick is');
     L.push(`  Weights   holds in ${r.weightTest.held} of ${r.weightTest.scenarios} changes (each non-zero weight doubled, then halved)` +
       (r.weightTest.flips.length ? '; ' + r.weightTest.flips.map((f) => `${f.tied ? 'ties' : f.pick + ' wins'} when ${LBL[f.criterion].toLowerCase()} is ${f.factor === 2 ? 'doubled' : 'halved'}`).join('; ') : ''));
     const p = r.segments.find((s) => s.name === r.pick);
@@ -486,6 +486,16 @@ function strictLimits(cfg, rules, fail) {
   return cfg;
 }
 
+
+// A verdict or label in sentence case, as house style has it: "not-viable", "NOT VIABLE" and
+// "NOT VIABLE (pilot)" read "Not viable", "Not viable" and "Not viable (pilot)". Ordinary text keeps its acronyms.
+function sentenceCase(s) {
+  s = String(s);
+  if (/[A-Z]/.test(s) && s === s.toUpperCase()) s = s.toLowerCase();
+  else s = s.replace(/^[A-Z][A-Z'\u2019 -]*[A-Z](?=$| \(|:)/, (m) => m.toLowerCase());
+  if (/^[a-z]+(?:-[a-z]+)+$/.test(s)) s = s.replace(/-/g, ' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 if (require.main === module) main();
 
 module.exports = { run, render, normalise, scoreOf, CRITERIA, RUBRIC, CLEAR_MARGIN };

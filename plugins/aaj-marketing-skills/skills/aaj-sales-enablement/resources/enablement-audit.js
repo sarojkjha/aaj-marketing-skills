@@ -9,12 +9,12 @@
  * needs, checks whether reps use it, and ranks what to build next by the
  * revenue being lost for want of it. No outside benchmark is used.
  *
- * USAGE
+ * Usage
  *   node enablement-audit.js                    # demo
  *   node enablement-audit.js '<json-config>'    # your own
  *   node enablement-audit.js --help
  *
- * CONFIG (JSON)
+ * Config (JSON)
  *
  *   {
  *     "asOf": "2026-09-28",                 // date the audit is run (default: today)
@@ -29,12 +29,12 @@
  *     ]
  *   }
  *
- * ASSET TYPES (the "type" field) and the stage each serves
+ * Asset types (the "type" field) and the stage each serves
  *   discovery:  one-pager, discovery-guide, email-templates
  *   evaluation: battlecard, case-study, demo-script, objection-guide
  *   decision:   roi-business-case, security-legal-pack, mutual-action-plan
  *
- * LOSS REASONS (the "reason" field)
+ * Loss reasons (the "reason" field)
  *   price, competitor, no-decision, missing-feature, timing, security-legal, champion-left, other
  */
 
@@ -209,21 +209,21 @@ function run(cfg) {
 const money = (v) => v == null ? '-' : Math.round(v).toLocaleString('en-US');
 function render(r) {
   const L = [];
-  L.push(`COVERAGE: ${r.coveredNeeds} of ${r.totalNeeds} stage needs have an asset (as of ${r.asOf})`);
+  L.push(`Coverage: ${r.coveredNeeds} of ${r.totalNeeds} stage needs have an asset (as of ${r.asOf})`);
   r.coverage.forEach((c) => L.push(`  ${c.stage}: ${c.covered}/${c.needs} covered, ${c.healthy} healthy${c.missing.length ? '; missing ' + c.missing.join(', ') : ''}`));
   L.push('');
-  L.push('INVENTORY');
+  L.push('Inventory');
   r.assets.forEach((a) => {
     L.push(`  ${a.name} [${a.type}${a.stage ? ', ' + a.stage : ''}] owner ${a.owner || '-'}, updated ${a.ageMonths == null ? '?' : Math.round(a.ageMonths) + ' mo ago'}, used by ${a.adoption == null ? '?' : Math.round(a.adoption * 100) + '% of reps'}; ${a.status}`);
     a.findings.forEach((f) => L.push(`     ${f.level === 'fix' ? '!' : '-'} ${f.text}`));
   });
   L.push('');
   const p = r.priorities;
-  L.push(`PRIORITIES: ranked by revenue lost (${money(p.totalLostValue)} total${p.uncodedValue ? ', ' + money(p.uncodedValue) + ' uncoded' : ''})`);
-  p.ranked.forEach((x, i) => L.push(`  ${i + 1}. ${x.action.toUpperCase()} ${x.label} (${x.stage}): ${money(x.lostValue)} across ${x.lostCount} deals, reasons ${x.reasons.join(', ')}\n     ${x.text}`));
+  L.push(`Priorities: ranked by revenue lost (${money(p.totalLostValue)} total${p.uncodedValue ? ', ' + money(p.uncodedValue) + ' uncoded' : ''})`);
+  p.ranked.forEach((x, i) => L.push(`  ${i + 1}. ${sentenceCase(x.action)} ${x.label.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase())} (${x.stage}): ${money(x.lostValue)} across ${x.lostCount} deals, reasons ${x.reasons.join(', ')}\n     ${x.text}`));
   p.notes.forEach((n) => L.push(`  - ${n}`));
   L.push('');
-  L.push(`${r.verdict.level.toUpperCase()}: ${r.verdict.text}`);
+  L.push(`${sentenceCase(r.verdict.level)}: ${r.verdict.text}`);
   return L.join('\n');
 }
 
@@ -369,6 +369,16 @@ function strictLimits(cfg, rules, fail) {
   return cfg;
 }
 
+
+// A verdict or label in sentence case, as house style has it: "not-viable", "NOT VIABLE" and
+// "NOT VIABLE (pilot)" read "Not viable", "Not viable" and "Not viable (pilot)". Ordinary text keeps its acronyms.
+function sentenceCase(s) {
+  s = String(s);
+  if (/[A-Z]/.test(s) && s === s.toUpperCase()) s = s.toLowerCase();
+  else s = s.replace(/^[A-Z][A-Z'\u2019 -]*[A-Z](?=$| \(|:)/, (m) => m.toLowerCase());
+  if (/^[a-z]+(?:-[a-z]+)+$/.test(s)) s = s.replace(/-/g, ' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 if (require.main === module) main();
 
 module.exports = { run, auditInventory, prioritise, NEEDS, STAGES, REASON_TO_ASSETS, STALE_MONTHS, ADOPTION_MIN };

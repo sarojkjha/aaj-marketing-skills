@@ -12,12 +12,12 @@
  * compete for, the branded share of your traffic, and the rival-brand
  * searches you already appear in. It never estimates a volume you cannot see.
  *
- * USAGE
+ * Usage
  *   node search-demand.js                    # demo
  *   node search-demand.js '<json-config>'    # your own
  *   node search-demand.js --help
  *
- * CONFIG (JSON)
+ * Config (JSON)
  *
  *   {
  *     "brand": ["aaj", "aajconsult"],                 // words that mark a branded query
@@ -200,20 +200,20 @@ var pct = function (v) { return v == null ? '-' : Math.round(v * 100) + '%'; };
 function render(r) {
   var L = [];
   L.push('');
-  L.push('AAJ SEARCH DEMAND READER');
+  L.push('AAJ search demand reader');
   L.push('-'.repeat(66));
   L.push('  ' + r.totals.impressions + ' impressions, ' + r.totals.clicks + ' clicks' + (r.brandedShareOfClicks != null ? '; branded ' + pct(r.brandedShareOfClicks) + ' of clicks' : ''));
-  L.push('  ' + r.verdict.level.toUpperCase() + ': ' + r.verdict.text);
+  L.push('  ' + sentenceCase(r.verdict.level) + ': ' + r.verdict.text);
   L.push('');
-  L.push('BY INTENT');
+  L.push('By intent');
   r.intents.forEach(function (I) { L.push('  ' + I.intent.padEnd(14) + String(I.queries).padStart(4) + ' queries  ' + String(I.impressions).padStart(7) + ' impr (' + pct(I.imprShare) + ')  ' + String(I.clicks).padStart(6) + ' clicks (' + pct(I.clickShare) + ')'); });
   L.push('');
-  L.push('TOPICS (by most common word; impressions, clicks, average position, pages)');
+  L.push('Topics (by most common word; impressions, clicks, average position, pages)');
   r.topics.slice(0, 15).forEach(function (T) { L.push('  ' + T.topic.padEnd(18) + String(T.impressions).padStart(7) + '  ' + String(T.clicks).padStart(6) + '  pos ' + (T.position == null ? '-' : T.position.toFixed(1)).padStart(5) + '  ' + T.pageCount + ' page' + (T.pageCount === 1 ? '' : 's') + (T.isGap ? '  <- gap' : '') + '   e.g. "' + T.top[0].query + '"'); });
-  if (r.gaps.length) { L.push(''); L.push('GAPS YOU ALREADY APPEAR FOR (page two or worse)'); r.gaps.forEach(function (T) { L.push('  ' + T.topic + ': ' + T.impressions + ' impressions at position ' + T.position.toFixed(1) + '; queries: ' + T.top.map(function (q) { return '"' + q.query + '"'; }).join(', ')); }); }
-  if (r.cannibalisation.length) { L.push(''); L.push('SPLIT ACROSS YOUR OWN PAGES'); r.cannibalisation.forEach(function (c) { L.push('  "' + c.query + '" (' + c.impressions + '): ' + c.pages.map(function (p) { return p.page + ' ' + pct(p.share); }).join(' | ')); }); }
-  if (r.rivalBrandQueries.length) { L.push(''); L.push('RIVAL-BRAND SEARCHES YOU APPEAR IN: ' + r.rivalBrandQueries.map(function (q) { return '"' + q.query + '" (' + q.impressions + ')'; }).join(', ')); }
-  if (r.findings.length) { L.push(''); L.push('CHECK'); r.findings.forEach(function (f) { L.push('  - ' + f.text); }); }
+  if (r.gaps.length) { L.push(''); L.push('Gaps you already appear for (page two or worse)'); r.gaps.forEach(function (T) { L.push('  ' + T.topic + ': ' + T.impressions + ' impressions at position ' + T.position.toFixed(1) + '; queries: ' + T.top.map(function (q) { return '"' + q.query + '"'; }).join(', ')); }); }
+  if (r.cannibalisation.length) { L.push(''); L.push('Split across your own pages'); r.cannibalisation.forEach(function (c) { L.push('  "' + c.query + '" (' + c.impressions + '): ' + c.pages.map(function (p) { return p.page + ' ' + pct(p.share); }).join(' | ')); }); }
+  if (r.rivalBrandQueries.length) { L.push(''); L.push('Rival-brand searches you appear in: ' + r.rivalBrandQueries.map(function (q) { return '"' + q.query + '" (' + q.impressions + ')'; }).join(', ')); }
+  if (r.findings.length) { L.push(''); L.push('Check'); r.findings.forEach(function (f) { L.push('  - ' + f.text); }); }
   L.push('');
   L.push('  Only what Search Console showed you. Searches where you never appeared are not in this data and are not estimated.');
   return L.join('\n');
@@ -291,6 +291,16 @@ function strictLimits(cfg, rules, fail) {
   return cfg;
 }
 
+
+// A verdict or label in sentence case, as house style has it: "not-viable", "NOT VIABLE" and
+// "NOT VIABLE (pilot)" read "Not viable", "Not viable" and "Not viable (pilot)". Ordinary text keeps its acronyms.
+function sentenceCase(s) {
+  s = String(s);
+  if (/[A-Z]/.test(s) && s === s.toUpperCase()) s = s.toLowerCase();
+  else s = s.replace(/^[A-Z][A-Z'\u2019 -]*[A-Z](?=$| \(|:)/, (m) => m.toLowerCase());
+  if (/^[a-z]+(?:-[a-z]+)+$/.test(s)) s = s.replace(/-/g, ' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 if (require.main === module) main();
 
 module.exports = { run, analyse, intentOf, tokens, MIN_TOPIC_IMPR, GAP_POSITION, CANNIBAL_SHARE };

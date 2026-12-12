@@ -18,7 +18,7 @@ metadata:
   difficulty: Starter
   card: >-
     Checks whether an A/B result is significant, or sizes a test before you run it.
-  version: 1.2.4
+  version: 1.2.5
   sprint: unit-economics-retention
   topic: analytics-budget
   secondary_topics: [website-conversion]

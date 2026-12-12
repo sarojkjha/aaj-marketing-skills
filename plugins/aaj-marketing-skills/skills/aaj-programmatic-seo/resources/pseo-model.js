@@ -144,22 +144,22 @@ function report(o, r) {
   const [v, vnote] = verdict(r, rk);
   const L = [];
   L.push("");
-  L.push("AAJ PROGRAMMATIC SEO VIABILITY");
+  L.push("AAJ programmatic SEO viability");
   L.push("─".repeat(62));
-  L.push(`  ${v}: ${vnote}`);
+  L.push(`  ${sentenceCase(v)}: ${vnote}`);
   L.push("");
-  L.push("THE FUNNEL  (this is where most projections go wrong)");
+  L.push("The funnel  (this is where most projections go wrong)");
   L.push(`  Pages built                 ${fmtInt(r.pages)}`);
   L.push(`  Indexed          × ${(num(o.indexRate) * 100).toFixed(0)}%      ${fmtInt(r.indexed)}`);
   L.push(`  Reaching page 1  × ${(num(o.rankRate) * 100).toFixed(0)}%      ${fmtInt(r.ranking)}`);
   L.push(`  Effective yield             ${(r.yieldRate * 100).toFixed(1)}% of pages built`);
   L.push("");
-  L.push("PROJECTION  (monthly, at maturity)");
+  L.push("Projection  (monthly, at maturity)");
   L.push(`  Sessions                    ${fmtInt(r.sessions)}`);
   L.push(`  Conversions                 ${fmtInt(r.conversions)}`);
   L.push(`  Value                       ${fmtMoney(r.monthlyValue)}`);
   L.push("");
-  L.push("ECONOMICS");
+  L.push("Economics");
   L.push(`  Investment                  ${fmtMoney(r.investment)}   (${fmtMoney(num(o.fixedCost))} build + ${fmtInt(r.pages)} × ${fmtMoney(num(o.costPerPage))})`);
   L.push(`  Payback                     ${r.paybackMonths === Infinity ? "never" : Math.round(r.paybackMonths) + " months"}`);
   L.push(`  Year 1 net                  ${fmtMoney(r.year1)}`);
@@ -167,12 +167,12 @@ function report(o, r) {
   L.push(`  Cost per ranking page       ${r.costPerRankingPage === Infinity ? "n/a" : fmtMoney(r.costPerRankingPage)}`);
   L.push("");
   if (rk.length) {
-    L.push("RISKS");
+    L.push("Risks");
     rk.forEach(([lvl, msg]) => L.push(`  [${lvl}] ${msg}`));
     L.push("");
   }
   L.push("─".repeat(62));
-  L.push("ASSUMPTIONS: change these before trusting the output");
+  L.push("Assumptions: change these before trusting the output");
   L.push(`  Indexation ${(num(o.indexRate) * 100).toFixed(0)}%, page-1 rate ${(num(o.rankRate) * 100).toFixed(0)}%, average position ${o.position} (CTR ${(r.ctr * 100).toFixed(1)}%)`);
   L.push(`  AI-Overview click retention ${(num(o.aiDrag) * 100).toFixed(0)}%, conversion ${o.conv}%, value ${fmtMoney(num(o.value))}`);
   L.push("  Index and page-1 rates and AI drag are AAJ assumptions. CTR curve:");
@@ -309,5 +309,15 @@ function main() {
   console.log(report(o, r));
 }
 
+
+// A verdict or label in sentence case, as house style has it: "not-viable", "NOT VIABLE" and
+// "NOT VIABLE (pilot)" read "Not viable", "Not viable" and "Not viable (pilot)". Ordinary text keeps its acronyms.
+function sentenceCase(s) {
+  s = String(s);
+  if (/[A-Z]/.test(s) && s === s.toUpperCase()) s = s.toLowerCase();
+  else s = s.replace(/^[A-Z][A-Z'\u2019 -]*[A-Z](?=$| \(|:)/, (m) => m.toLowerCase());
+  if (/^[a-z]+(?:-[a-z]+)+$/.test(s)) s = s.replace(/-/g, ' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 if (require.main === module) main();
 module.exports = { model, risks, verdict, DEFAULTS };

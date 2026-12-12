@@ -80,14 +80,14 @@
  *   range can be wide; past 20 points wide it is not printed.
  *
  * Recommended lever (first match wins):
- *   weighted ≥ target, commit ≥ target  -> ON TRACK
- *   weighted ≥ target, commit < target  -> ON TRACK ON AVERAGE, NOT COMMITTED
- *   gap, early-stage share ≥ 50%        -> ADVANCE DEALS (new pipeline enters at
+ *   weighted ≥ target, commit ≥ target  -> On track
+ *   weighted ≥ target, commit < target  -> On track on average, not committed
+ *   gap, early-stage share ≥ 50%        -> Advance deals (new pipeline enters at
  *                                          the first stage, so it mostly lands
  *                                          next quarter; moving existing deals
  *                                          raises this quarter's forecast faster)
- *   gap, coverage below 1 / winRate     -> BUILD PIPELINE
- *   gap, coverage healthy               -> IMPROVE CONVERSION
+ *   gap, coverage below 1 / winRate     -> Build pipeline
+ *   gap, coverage healthy               -> Improve conversion
  *
  * Deterministic. No external dependencies.
  */
@@ -663,22 +663,22 @@ function compute(inp) {
   let lever, leverText;
   if (onTarget && covers(commit, target)) {
     lever = "on-track";
-    leverText = "ON TRACK. Commit and the weighted forecast both clear the target.";
+    leverText = "On track. Commit and the weighted forecast both clear the target.";
   } else if (onTarget) {
     lever = "not-committed";
-    leverText = "ON TRACK ON AVERAGE, NOT COMMITTED. The weighted forecast clears the target, but commit is " + moneyBeside(commit, target) +
+    leverText = "On track on average, not committed. The weighted forecast clears the target, but commit is " + moneyBeside(commit, target) +
       " (" + pct(commit / target, [100]) + " of target). Move late-stage deals to near-certain stages before relying on this quarter.";
   } else if (atLeast(earlyShare, EARLY_SHARE_ADVANCE)) {
     lever = "advance";
-    leverText = "ADVANCE DEALS. " + pct(earlyShare, SHARE_MARKS, RATIO_TOL) + " of open pipeline sits in early stages (below 25% probability). " +
+    leverText = "Advance deals. " + pct(earlyShare, SHARE_MARKS, RATIO_TOL) + " of open pipeline sits in early stages (below 25% probability). " +
       "Moving existing deals forward raises this quarter's forecast faster than new pipeline, which enters at the first stage." +
       (coverageHealthy ? "" : " Coverage is also thin, so build pipeline in parallel; most of it will close next quarter.");
   } else if (!coverageHealthy) {
     lever = "build";
-    leverText = "BUILD PIPELINE. Coverage is below what your win rate requires; add qualified pipeline. New pipeline closes on your full sales cycle, so most of it lands after this quarter.";
+    leverText = "Build pipeline. Coverage is below what your win rate requires; add qualified pipeline. New pipeline closes on your full sales cycle, so most of it lands after this quarter.";
   } else {
     lever = "improve";
-    leverText = "IMPROVE CONVERSION. Coverage is fine but the weighted forecast is short; push late-stage deals and lift win rate.";
+    leverText = "Improve conversion. Coverage is fine but the weighted forecast is short; push late-stage deals and lift win rate.";
   }
 
   // A flagged group: its count and totals, and its largest deals by name so nobody has to
@@ -860,7 +860,7 @@ function render(r, source) {
   } else {
     // Thin coverage never reads the same as the coverage needed: it gets the decimals that show the difference.
     const [have1, need1] = show.coverage(r);
-    out.push("Coverage:              " + have1 + "   (need ~" + need1 + " at a " + wr + " win rate)  ->  " + (r.coverageHealthy ? "HEALTHY" : "THIN") +
+    out.push("Coverage:              " + have1 + "   (need ~" + need1 + " at a " + wr + " win rate)  ->  " + (r.coverageHealthy ? "healthy" : "thin") +
       (r.closedWon > 0 ? "   (open pipeline ÷ what is left to close)" : ""));
   }
   if (!r.onTarget) {

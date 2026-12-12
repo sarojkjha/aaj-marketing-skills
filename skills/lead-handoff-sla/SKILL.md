@@ -20,7 +20,7 @@ metadata:
   card: >-
     Checks whether MQLs get worked on time, whether sales takes them, and whether
     the threshold is in the right place.
-  version: 1.0.4
+  version: 1.0.5
   sprint: gtm-pipeline
   topic: sales-pipeline
   secondary_topics: [analytics-budget]

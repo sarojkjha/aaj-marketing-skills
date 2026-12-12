@@ -10,12 +10,12 @@
  * measured numbers, or assumptions you mark as assumptions. The engine holds no
  * benchmarks.
  *
- * USAGE
+ * Usage
  *   node referral-economics.js                 # demo (fictional example inputs)
  *   node referral-economics.js '<json-config>' # your own
  *   node referral-economics.js --help
  *
- * CONFIG (JSON): rates are shares between 0 and 1, money in one currency
+ * Config (JSON): rates are shares between 0 and 1, money in one currency
  *
  *   {
  *     "period": "quarter",              // label only
@@ -279,38 +279,38 @@ function render(r, cur) {
   const n1 = (v) => (Math.round(v * 10) / 10).toLocaleString('en-US');
   const L = [];
   L.push('');
-  L.push(`AAJ REFERRAL ECONOMICS (one ${r.period})`);
+  L.push(`AAJ referral economics (one ${r.period})`);
   L.push('-'.repeat(66));
-  L.push(`  ${r.verdict.headline.toUpperCase()}: ${r.verdict.body}`);
+  L.push(`  ${sentenceCase(r.verdict.headline)}: ${r.verdict.body}`);
   L.push('');
-  L.push('FUNNEL');
+  L.push('Funnel');
   L.push(`  ${n1(r.funnel.customers)} customers -> ${n1(r.funnel.asked)} asked -> ${n1(r.funnel.referrers)} refer -> ${n1(r.funnel.referrals)} referrals -> ${n1(r.funnel.newCustomers)} new customers`);
   L.push('');
-  L.push('COST');
+  L.push('Cost');
   L.push(`  Referrer rewards ${m(r.cost.referrerRewards)} + friend rewards ${m(r.cost.friendRewards)} + fixed ${m(r.cost.fixedCost)} = ${m(r.cost.totalCost)}`);
   L.push('');
-  L.push('PER REFERRED CUSTOMER');
+  L.push('Per referred customer');
   L.push(`  Referral CAC        ${m(r.unit.referralCac)}   (rewards ${m(r.unit.rewardPerCustomer)}, fixed ${m(r.unit.fixedPerCustomer)})`);
   L.push(`  CAC it replaces     ${m(r.unit.otherCac)}`);
   L.push(`  LTV:CAC             ${r.unit.ltvToCac === null ? '-' : r.unit.ltvToCac.toFixed(1) + 'x'}`);
   L.push(`  Payback             ${r.unit.paybackMonths === null ? '- (give monthlyMargin)' : r.unit.paybackMonths.toFixed(1) + ' months'}`);
   L.push(`  Saved vs other CAC  ${m(r.unit.savings)} this ${r.period}`);
   L.push('');
-  L.push('BREAK-EVEN REWARD');
+  L.push('Break-even reward');
   L.push(`  Combined rewards per referred customer can rise to ${m(r.breakEven.rewardPerCustomer)} before referral costs as much as the channel it replaces.`);
   L.push(`  Holding the friend reward, the referrer reward can be at most ${m(r.breakEven.maxReferrerReward)} per ${r.breakEven.paidOn}.`);
   L.push('');
-  L.push('LOOP');
+  L.push('Loop');
   L.push(`  k = ${r.loop.k.toFixed(3)} new customers per existing customer per ${r.period}` + (r.loop.amplification ? `; if referred customers refer at the same rate, each customer you win turns into ${r.loop.amplification.toFixed(3)} customers in total, itself included.` : '.'));
   if (r.findings.length) {
     L.push('');
-    L.push('FINDINGS');
+    L.push('Findings');
     r.findings.filter((f) => f.level === 'fix').forEach((f) => L.push(`  !  ${f.text}`));
     r.findings.filter((f) => f.level === 'improve').forEach((f) => L.push(`  -  ${f.text}`));
     r.findings.filter((f) => f.level === 'info').forEach((f) => L.push(`  i  ${f.text}`));
   }
   L.push('');
-  L.push('RULES TO CHECK (pointers, not verdicts)');
+  L.push('Rules to check (pointers, not verdicts)');
   r.pointers.forEach((p) => L.push(`  * ${p.title}: ${p.text}\n      ${p.url}${p.url2 ? '\n      ' + p.url2 : ''}`));
   return L.join('\n');
 }
@@ -446,6 +446,16 @@ function strictLimits(cfg, rules, fail) {
   return cfg;
 }
 
+
+// A verdict or label in sentence case, as house style has it: "not-viable", "NOT VIABLE" and
+// "NOT VIABLE (pilot)" read "Not viable", "Not viable" and "Not viable (pilot)". Ordinary text keeps its acronyms.
+function sentenceCase(s) {
+  s = String(s);
+  if (/[A-Z]/.test(s) && s === s.toUpperCase()) s = s.toLowerCase();
+  else s = s.replace(/^[A-Z][A-Z'\u2019 -]*[A-Z](?=$| \(|:)/, (m) => m.toLowerCase());
+  if (/^[a-z]+(?:-[a-z]+)+$/.test(s)) s = s.replace(/-/g, ' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 if (require.main === module) main();
 
 module.exports = { model, POINTERS };

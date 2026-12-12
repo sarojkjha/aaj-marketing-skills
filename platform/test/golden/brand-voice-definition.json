@@ -12,16 +12,16 @@
       "stdout": [
         "(no config, so a demo: three invented on-brand samples and one off-brand press release for Fieldnote)",
         "",
-        "SAMPLES: Fieldnote",
+        "Samples: Fieldnote",
         "  Homepage [on-brand]: 148 words, grade 4.1, 11.4 words/sentence (longest 20), you 4.1 / we 0.7 / I 0.0 per 100, contractions 4.1, hedges 0.7, buzzwords 0.0, 0% exclamations",
         "  Onboarding email 1 [on-brand]: 128 words, grade 3.5, 10.7 words/sentence (longest 19), you 5.5 / we 0.8 / I 1.6 per 100, contractions 5.5, hedges 1.6, buzzwords 0.0, 0% exclamations",
         "  Pricing FAQ [on-brand]: 133 words, grade 2.6, 10.2 words/sentence (longest 25), you 7.5 / we 1.5 / I 0.0 per 100, contractions 4.5, hedges 0.8, buzzwords 0.0, 0% exclamations",
         "  Old press release [off-brand]: 116 words, grade 15.4, 19.3 words/sentence (longest 39), you 0.0 / we 1.7 / I 0.0 per 100, contractions 0.0, hedges 0.0, buzzwords 6.9, 0% exclamations",
         "",
-        "ON-BRAND MEDIANS (3 samples): grade 3.5, 10.7 words/sentence, person \"you\", contractions 4.5/100, hedges 0.8/100; spread 1.5 grades, 1.2 words",
-        "OFF-BRAND MEDIANS (1): grade 15.4, 19.3 words/sentence, you 0.0/100, contractions 0.0/100, hedges 0.0/100, buzzwords 6.9/100, passive 50%",
+        "On-brand medians (3 samples): grade 3.5, 10.7 words/sentence, person \"you\", contractions 4.5/100, hedges 0.8/100; spread 1.5 grades, 1.2 words",
+        "Off-brand medians (1): grade 15.4, 19.3 words/sentence, you 0.0/100, contractions 0.0/100, hedges 0.0/100, buzzwords 6.9/100, passive 50%",
         "",
-        "RULES (the measurable half of the guide)",
+        "Rules (the measurable half of the guide)",
         "  - Reading level: write at grade 5 or below (on-brand median 3.5; ceiling is the median plus 1, an engine rule).",
         "  - Sentences: average about 11 words; keep the longest under 21 (2x the average, an engine rule).",
         "  - Address the reader as \"you\" (5.5 per 100 words on-brand).",
@@ -30,10 +30,10 @@
         "  - Hedges (very, really, just, perhaps...): on-brand runs at 0.8 per 100 words; keep new copy at or below that.",
         "  - Words to avoid: synergy, leverage, robust, seamless, cutting-edge, best-in-class, world-class, revolutionary, game-changing, unleash, supercharge, streamline.",
         "",
-        "PROFILE for brand-voice-governance check mode: {\"avoid\":[\"synergy\",\"leverage\",\"robust\",\"seamless\",\"cutting-edge\",\"best-in-class\",\"world-class\",\"revolutionary\",\"game-changing\",\"unleash\",\"supercharge\",\"streamline\"],\"prefer\":[\"you\",\"contractions\"],\"maxGrade\":5}",
+        "Profile for brand-voice-governance check mode: {\"avoid\":[\"synergy\",\"leverage\",\"robust\",\"seamless\",\"cutting-edge\",\"best-in-class\",\"world-class\",\"revolutionary\",\"game-changing\",\"unleash\",\"supercharge\",\"streamline\"],\"prefer\":[\"you\",\"contractions\"],\"maxGrade\":5}",
         "",
         "  - Where off-brand writing differs most: grade, avgSentence, contractionsPer100, youPer100, buzzwordsPer100, adverbsPer100. Those are the rules worth writing down first.",
-        "PROFILE-READY: The on-brand samples agree. The profile is checkable; pass it to brand-voice-governance and write the do/don't list beside it."
+        "Profile ready: The on-brand samples agree. The profile is checkable; pass it to brand-voice-governance and write the do/don't list beside it."
       ],
       "stderr": []
     },
@@ -45,7 +45,7 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "SAMPLES",
+        "Samples",
         "  Homepage [on-brand, too short]: 97 words, grade 5.4, 16.2 words/sentence (longest 29), you 8.2 / we 2.1 / I 0.0 per 100, contractions 0.0, hedges 0.0, buzzwords 0.0, 0% exclamations",
         "  Onboarding email [on-brand, too short]: 95 words, grade 4.2, 11.9 words/sentence (longest 26), you 4.2 / we 2.1 / I 0.0 per 100, contractions 0.0, hedges 1.1, buzzwords 0.0, 0% exclamations",
         "  Blog intro [on-brand, too short]: 97 words, grade 6.3, 16.2 words/sentence (longest 35), you 1.0 / we 4.1 / I 0.0 per 100, contractions 0.0, hedges 0.0, buzzwords 0.0, 0% exclamations",
@@ -55,7 +55,7 @@
         "  - \"Onboarding email\" has 95 words; under 100 it is left out of the measurements.",
         "  - \"Blog intro\" has 97 words; under 100 it is left out of the measurements.",
         "  - \"Old press release\" has 51 words; under 100 it is left out of the measurements.",
-        "TOO-THIN: 0 usable on-brand samples. This engine needs 3 of 100+ words before it derives a profile; pick pieces the team agrees sound right."
+        "Too thin: 0 usable on-brand samples. This engine needs 3 of 100+ words before it derives a profile; pick pieces the team agrees sound right."
       ],
       "stderr": []
     },

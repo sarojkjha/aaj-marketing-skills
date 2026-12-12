@@ -203,7 +203,7 @@ for (const id of ["founder-led-content", "ai-marketing-governance", "partnership
   const ic = run("incrementality-and-mmm", { baseline: 2.5, mde: 15, daily: 4000, split: 50, value: 400 });
   ok(/Lift withheld/.test(ic.out) && !/Conversions withheld/.test(ic.out), "incrementality: holdout cost counts the withheld lift only");
   const cs = runInProcess(eng("aaj-copywriting"), ["Buy now today"]);
-  ok(/NOT SCORED/.test(cs.out) && !/\/100/.test(cs.out), "copywriting: a three-word input is not given a score");
+  ok(/not scored/i.test(cs.out) && !/\/100/.test(cs.out), "copywriting: a three-word input is not given a score");
   const sd = run("structured-data-for-ai-search", { pageType: "product", jsonld: { "@context": "https://schema.org", "@type": "Product", name: "X", offers: { "@type": "Offer", price: "10", priceCurrency: "USD" } } });
   ok(!/READY TO PUBLISH/i.test(sd.out), "structured-data: no page text is not 'Ready to publish'");
 }
@@ -211,7 +211,7 @@ for (const id of ["founder-led-content", "ai-marketing-governance", "partnership
 {
   const e = ENGINES.find((x) => x.id === "ab-test-significance" || x.slug === "ab-test-significance");
   const worse = runInProcess(e, [JSON.stringify({ control: { visitors: 4000, conversions: 250 }, variant: { visitors: 4050, conversions: 200 }, tail: "one" })]);
-  ok(/NOT significant/.test(worse.out), "one-tailed: a worse variant is not significant");
+  ok(/Not significant/.test(worse.out), "one-tailed: a worse variant is not significant");
   const ninety = runInProcess(e, [JSON.stringify({ control: { visitors: 4000, conversions: 200 }, variant: { visitors: 4050, conversions: 250 }, confidence: 90 })]);
   ok(/90% interval/.test(ninety.out) && !/95% interval/.test(ninety.out), "the interval label follows the confidence level");
 }

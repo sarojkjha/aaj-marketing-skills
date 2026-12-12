@@ -19,7 +19,7 @@ metadata:
   card: >-
     Reads each upgrade prompt's funnel with honest intervals and names the prompt
     and stage to fix first.
-  version: 1.0.3
+  version: 1.0.4
   sprint: unit-economics-retention
   topic: pricing-monetization
   secondary_topics: [website-conversion, retention-expansion, gtm-growth-planning]

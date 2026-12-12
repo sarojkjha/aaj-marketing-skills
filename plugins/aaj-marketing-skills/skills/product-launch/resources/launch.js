@@ -16,12 +16,12 @@
  * Checklist uses the same gate. If one changes, change all three: a tool that
  * disagrees with its own method is worse than no tool.
  *
- * USAGE
+ * Usage
  *   node launch.js                    # demo
  *   node launch.js '<json-config>'    # your own
  *   node launch.js --help
  *
- * CONFIG (JSON)
+ * Config (JSON)
  *
  *   {
  *     "launch": {
@@ -292,9 +292,9 @@ function run(cfg) {
 function render(r) {
   const L = [];
   L.push('');
-  L.push('AAJ PRODUCT LAUNCH');
+  L.push('AAJ product launch');
   L.push('-'.repeat(66));
-  L.push(`  ${r.tier.name.toUpperCase()}`);
+  L.push(`  ${sentenceCase(r.tier.name)}`);
   r.tier.reasons.forEach((x) => L.push(`  ${x}`));
   L.push(`  What it gets: ${r.tier.gets}`);
   if (r.tier.mismatch) { L.push(''); L.push(`  !  ${r.tier.mismatch}`); }
@@ -302,12 +302,12 @@ function render(r) {
   if (r.readiness) {
     const x = r.readiness;
     L.push('');
-    L.push('READINESS');
-    L.push(`  ${x.pct}%  (${x.total} of ${x.max})  ${x.verdict.toUpperCase()}: ${x.why}`);
+    L.push('Readiness');
+    L.push(`  ${x.pct}%  (${x.total} of ${x.max})  ${sentenceCase(x.verdict)}: ${x.why}`);
     x.byDim.forEach((d) => L.push(`    ${d.dim.padEnd(12)} ${d.got}/${d.max}`));
     if (x.gaps.length) {
       L.push('');
-      L.push('  CLOSE THESE FIRST');
+      L.push('  Close these first');
       x.gaps.forEach((g) => {
         L.push(`  [${g.score === 0 ? ' ' : '~'}] ${g.dim}: ${g.text}`);
         L.push(`      ${g.why}`);
@@ -317,19 +317,19 @@ function render(r) {
 
   if (r.plan) {
     L.push('');
-    L.push(`WORK-BACK PLAN  (${r.days} days to launch)`);
+    L.push(`Work-back plan  (${r.days} days to launch)`);
     r.plan.forEach((p) => {
       const off = p.offset === 0 ? 'T-0' : p.offset < 0 ? 'T' + p.offset : 'T+' + p.offset;
       L.push(`  ${off.padEnd(5)} ${p.due}  ${p.priority.padEnd(6)} ${p.task}${p.done ? '  [done]' : p.overdue ? '  [due date passed, not marked done]' : ''}`);
     });
     L.push('');
-    L.push('GO / NO-GO ON THE DAY');
+    L.push('Go / no-go on the day');
     r.gates.forEach((g) => L.push(`  [ ] ${g.gate}: ${g.check}`));
   }
 
   if (r.findings.length) {
     L.push('');
-    L.push('FINDINGS');
+    L.push('Findings');
     r.findings.forEach((f) => L.push(`  -  ${f}`));
   }
   return L.join('\n');
@@ -430,6 +430,16 @@ function strictShapes(cfg, rules, fail) {
   return cfg;
 }
 
+
+// A verdict or label in sentence case, as house style has it: "not-viable", "NOT VIABLE" and
+// "NOT VIABLE (pilot)" read "Not viable", "Not viable" and "Not viable (pilot)". Ordinary text keeps its acronyms.
+function sentenceCase(s) {
+  s = String(s);
+  if (/[A-Z]/.test(s) && s === s.toUpperCase()) s = s.toLowerCase();
+  else s = s.replace(/^[A-Z][A-Z'\u2019 -]*[A-Z](?=$| \(|:)/, (m) => m.toLowerCase());
+  if (/^[a-z]+(?:-[a-z]+)+$/.test(s)) s = s.replace(/-/g, ' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 if (require.main === module) main();
 
 module.exports = { run, tier, readiness, plan, ITEMS, TASKS, GATES, DIMS, READY, CLOSE };

@@ -13,12 +13,12 @@
  * your own headline is distinct. It reports what the pages say; it does not
  * decide what you should say.
  *
- * USAGE
+ * Usage
  *   node messaging-matrix.js                    # demo
  *   node messaging-matrix.js '<json-config>'    # your own
  *   node messaging-matrix.js --help
  *
- * CONFIG (JSON)
+ * Config (JSON)
  *
  *   {
  *     "us": { "name": "Fieldnote", "headline": "...", "subhead": "...", "body": "...",   // optional
@@ -185,31 +185,31 @@ function run(cfg) { return analyse(cfg); }
 function render(r) {
   var L = [];
   L.push('');
-  L.push('AAJ COMPETITOR MESSAGING MATRIX');
+  L.push('AAJ competitor messaging matrix');
   L.push('-'.repeat(66));
-  L.push('  ' + r.verdict.level.toUpperCase() + ': ' + r.verdict.text);
+  L.push('  ' + sentenceCase(r.verdict.level) + ': ' + r.verdict.text);
   L.push('');
-  L.push('CLAIM MATRIX (' + r.rivals.length + ' rivals' + (r.us ? ' + you' : '') + ')');
+  L.push('Claim matrix (' + r.rivals.length + ' rivals' + (r.us ? ' + you' : '') + ')');
   r.claimMatrix.forEach(function (c) {
     L.push('  ' + c.label.padEnd(28) + String(c.rivals.length) + '/' + r.rivals.length + (c.rivals.length ? '  ' + c.rivals.join(', ') : '') + (r.us ? (c.us ? '  | you: yes' : '  | you: no') : ''));
   });
   L.push('  Crowded: ' + (r.crowdedClaims.join(', ') || 'none') + '.  Open: ' + (r.openClaims.join(', ') || 'none') + '.');
   L.push('');
-  L.push('PAGES');
+  L.push('Pages');
   r.rivals.forEach(function (x) {
     L.push('  ' + x.name + (x.checked ? ' (checked ' + x.checked + ')' : '') + ': "' + x.headline + '"');
     L.push('      category: ' + (x.category || '-') + ' | audience: ' + (x.audience || 'none named') + ' | CTA: ' + (x.ctaTypes.join(', ') || '-') + ' | distinctive words: ' + (x.distinctiveWords.join(', ') || 'none'));
   });
-  if (r.categoryWords.length) { L.push(''); L.push('CATEGORY WORDS (used by ' + Math.max(2, Math.ceil(r.rivals.length * r.rules.CATEGORY_SHARE)) + '+ rivals): ' + r.categoryWords.map(function (w) { return w.word + ' (' + w.usedBy.length + ')'; }).join(', ')); }
+  if (r.categoryWords.length) { L.push(''); L.push('Category words (used by ' + Math.max(2, Math.ceil(r.rivals.length * r.rules.CATEGORY_SHARE)) + '+ rivals): ' + r.categoryWords.map(function (w) { return w.word + ' (' + w.usedBy.length + ')'; }).join(', ')); }
   if (r.us) {
     L.push('');
-    L.push('YOU (' + r.us.name + '): "' + r.us.headline + '"');
+    L.push('You (' + r.us.name + '): "' + r.us.headline + '"');
     L.push('  distinct words: ' + (r.us.distinctWords.join(', ') || 'none') + ' | shared with rivals: ' + (r.us.sharedWords.join(', ') || 'none') + ' (' + Math.round(r.us.distinctShare * 100) + '% distinct)');
     L.push('  claims: ' + (r.us.claims.join(', ') || 'none') + (r.us.crowdedClaims.length ? ' | crowded: ' + r.us.crowdedClaims.join(', ') : '') + ' | category: ' + (r.us.category || '-') + ' | audience: ' + (r.us.audience || 'none named') + ' | CTA: ' + (r.us.ctaTypes.join(', ') || '-'));
     if (r.us.sameAudience.length) L.push('  same named audience as: ' + r.us.sameAudience.join(', '));
     if (r.us.sameCategory.length) L.push('  same category label as: ' + r.us.sameCategory.join(', '));
   }
-  if (r.findings.length) { L.push(''); L.push('CHECK'); r.findings.forEach(function (f) { L.push('  ' + (f.level === 'fix' ? '!' : '-') + ' ' + f.text); }); }
+  if (r.findings.length) { L.push(''); L.push('Check'); r.findings.forEach(function (f) { L.push('  ' + (f.level === 'fix' ? '!' : '-') + ' ' + f.text); }); }
   L.push('');
   L.push('  Reads what the pages say, by word lists you can inspect. It does not judge whether a claim is true or wise; claims-and-proof-check does the first, you do the second.');
   return L.join('\n');
@@ -310,6 +310,16 @@ function strictShapes(cfg, rules, fail) {
   return cfg;
 }
 
+
+// A verdict or label in sentence case, as house style has it: "not-viable", "NOT VIABLE" and
+// "NOT VIABLE (pilot)" read "Not viable", "Not viable" and "Not viable (pilot)". Ordinary text keeps its acronyms.
+function sentenceCase(s) {
+  s = String(s);
+  if (/[A-Z]/.test(s) && s === s.toUpperCase()) s = s.toLowerCase();
+  else s = s.replace(/^[A-Z][A-Z'\u2019 -]*[A-Z](?=$| \(|:)/, (m) => m.toLowerCase());
+  if (/^[a-z]+(?:-[a-z]+)+$/.test(s)) s = s.replace(/-/g, ' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 if (require.main === module) main();
 
 module.exports = { run, analyse, readPage, CLAIMS, CATEGORY_SHARE, DISTINCT_SHARE, STALE_DAYS };

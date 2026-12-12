@@ -11,12 +11,12 @@
  * share to budget); then landing pages. Every threshold below is an engine
  * rule and is labelled as such.
  *
- * USAGE
+ * Usage
  *   node search-audit.js                    # demo
  *   node search-audit.js '<json-config>'    # your own
  *   node search-audit.js --help
  *
- * CONFIG (JSON): all figures for the same period, usually the last 30 days
+ * Config (JSON): all figures for the same period, usually the last 30 days
  *
  *   {
  *     "targetCpa": 250,                          // your target cost per conversion (from unit economics)
@@ -234,8 +234,8 @@ const convs = (v) => (Math.round(v * 100) / 100).toLocaleString('en-US', { maxim
 const pct = (v, d) => v == null ? '-' : (v * 100).toFixed(d == null ? 0 : d) + '%';
 function render(r) {
   const L = [];
-  L.push(`PAID SEARCH AUDIT${r.targetCpa ? ', target CPA ' + money(r.targetCpa) : ', no target CPA given'}. Nothing here is a benchmark.`);
-  if (r.setup) L.push(`  Setup: ${r.setup.items.length - r.setup.missing.length} of ${r.setup.items.length} in place${r.setup.trackingVerified ? '' : ' - CONVERSION TRACKING NOT VERIFIED'}`);
+  L.push(`Paid search audit${r.targetCpa ? ', target CPA ' + money(r.targetCpa) : ', no target CPA given'}. Nothing here is a benchmark.`);
+  if (r.setup) L.push(`  Setup: ${r.setup.items.length - r.setup.missing.length} of ${r.setup.items.length} in place${r.setup.trackingVerified ? '' : ', but conversion tracking is not verified'}`);
   if (r.campaigns) {
     const c = r.campaigns;
     L.push(`  Account: ${money(c.spend)} spend, ${convs(c.conversions)} conversions, CPA ${money(c.cpa)}; brand ${pct(c.brand.spendShare)} of spend at CPA ${money(c.brand.cpa)}, non-brand CPA ${money(c.nonBrand.cpa)}; ${pct(c.zeroConversionShare)} of spend in campaigns with no conversions`);
@@ -245,10 +245,10 @@ function render(r) {
   if (r.searchTerms) L.push(`  Search terms: ${r.searchTerms.terms} rows, ${money(r.searchTerms.spend)} spend; waste ${money(r.searchTerms.waste)} (${pct(r.searchTerms.wasteShare)}): ${r.searchTerms.irrelevant.length} irrelevant, ${r.searchTerms.negate.length} zero-conversion; ${r.searchTerms.addAsKeywords.length} winners not yet keywords`);
   if (r.landingPages) L.push(`  Landing pages: ${r.landingPages.pages.length}, median conversion rate ${pct(r.landingPages.medianCvr, 1)}`);
   L.push('');
-  L.push('FIXES: blocking first, then by spend affected');
+  L.push('Fixes: blocking first, then by spend affected');
   r.fixes.forEach((f, i) => L.push(`  ${i + 1}. ${f.level === 'fix' ? '!' : '-'} [${f.area}${f.spendAffected ? ', ' + money(f.spendAffected) : ''}] ${f.text}`));
   L.push('');
-  L.push(`${r.verdict.level.toUpperCase()}: ${r.verdict.text}`);
+  L.push(`${sentenceCase(r.verdict.level)}: ${r.verdict.text}`);
   return L.join('\n');
 }
 
@@ -405,6 +405,16 @@ function strictLimits(cfg, rules, fail) {
   return cfg;
 }
 
+
+// A verdict or label in sentence case, as house style has it: "not-viable", "NOT VIABLE" and
+// "NOT VIABLE (pilot)" read "Not viable", "Not viable" and "Not viable (pilot)". Ordinary text keeps its acronyms.
+function sentenceCase(s) {
+  s = String(s);
+  if (/[A-Z]/.test(s) && s === s.toUpperCase()) s = s.toLowerCase();
+  else s = s.replace(/^[A-Z][A-Z'\u2019 -]*[A-Z](?=$| \(|:)/, (m) => m.toLowerCase());
+  if (/^[a-z]+(?:-[a-z]+)+$/.test(s)) s = s.replace(/-/g, ' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 if (require.main === module) main();
 
 module.exports = { run, checkSetup, readCampaigns, readSearchTerms, readLandingPages, SETUP, MIN_CLICKS_TO_JUDGE, MIN_CONV_FOR_AUTO_BID, STARVED_LOST_BUDGET, WASTE_SHARE_FLAG, BRAND_SPEND_FLAG, LOW_PAGE_FACTOR, WINNER_MIN_CONV };

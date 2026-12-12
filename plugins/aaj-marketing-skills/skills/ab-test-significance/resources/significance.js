@@ -8,12 +8,12 @@
  * an average per visitor (revenue per visitor, order value). A sample-ratio check
  * on the visitor split.
  *
- * USAGE
+ * Usage
  *   node significance.js                 # demo
  *   node significance.js '<json>'        # custom
  *   node significance.js --help
  *
- * CONFIG (JSON)
+ * Config (JSON)
  *   Evaluate a result:
  *     { "control":   {"visitors":4000,"conversions":200},
  *       "variant":   {"visitors":4050,"conversions":250},
@@ -37,7 +37,7 @@
  *     "plannedSplit": [50, 50]   the traffic split you set, in percent (default
  *                                equal). Checked against the visitors you got.
  *
- * METHOD AND SOURCES
+ * Method and sources
  *   Averages: Welch's t-test with Welch-Satterthwaite degrees of freedom, as in
  *     NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.3 "Two-Sample t-Test
  *     for Equal Means": https://itl.nist.gov/div898/handbook/eda/section3/eda353.htm
@@ -369,7 +369,7 @@ function srmLines(c, counts){
   const plan = split.map((v) => +(+v).toFixed(2)).join('/');
   const head = `Sample ratio   ${counts.map((n) => n.toLocaleString('en-US')).join(' / ')} visitors, planned ${plan}: chi-square ${s.chiSquare.toFixed(2)}, ${pText(s.pValue)}`;
   const line = s.mismatch
-    ? `⚠ SAMPLE RATIO MISMATCH: ${pText(s.pValue)} is below ${SRM_P}, Microsoft ExP's threshold. The split is not what was planned; find out why (redirects, bots, tracking) before trusting this result.`
+    ? `⚠ Sample ratio mismatch: ${pText(s.pValue)} is below ${SRM_P}, Microsoft ExP's threshold. The split is not what was planned; find out why (redirects, bots, tracking) before trusting this result.`
     : `No sample ratio mismatch (Microsoft ExP flags p below ${SRM_P}).`;
   return { s, lines: [head, line] };
 }
@@ -401,8 +401,8 @@ function render(c){
     srm.lines.forEach((l) => out.push(l));
     out.push('');
     out.push(r.significant
-      ? `✓ SIGNIFICANT at ${r.conf}%: ${r.winner} wins. ${r.tail === 'one' ? `${r.conf}% one-sided interval on the difference: at least ${num(r.ciLow)}.` : `${r.conf}% interval on the difference: ${num(r.ciLow)} to ${num(r.ciHigh)}.`}`
-      : `✗ NOT significant at ${r.conf}% (p ${fmtP(r.pValue)} ≥ ${(100 - r.conf) / 100}). Keep running or treat as no detected difference.`);
+      ? `✓ Significant at ${r.conf}%: ${r.winner} wins. ${r.tail === 'one' ? `${r.conf}% one-sided interval on the difference: at least ${num(r.ciLow)}.` : `${r.conf}% interval on the difference: ${num(r.ciLow)} to ${num(r.ciHigh)}.`}`
+      : `✗ Not significant at ${r.conf}% (p ${fmtP(r.pValue)} ≥ ${(100 - r.conf) / 100}). Keep running or treat as no detected difference.`);
     out.push('\n--- JSON ---');
     out.push(JSON.stringify({ metric: 'mean', controlMean: +r.A.mean.toFixed(4), variantMean: +r.B.mean.toFixed(4), difference: +r.diff.toFixed(4),
       relativeLift: r.relLift === null ? null : +r.relLift.toFixed(4), t: +r.t.toFixed(3), df: +r.df.toFixed(2), pValue: +r.pValue.toFixed(4),
@@ -426,8 +426,8 @@ function render(c){
   srm.lines.forEach((l) => out.push(l));
   out.push('');
   out.push(r.significant
-    ? `✓ SIGNIFICANT at ${r.conf}%: ${r.winner} wins. ${r.tail === 'one' ? `${r.conf}% one-sided interval on the difference: at least ${pct(r.ciLow)}.` : `${r.conf}% interval on the difference: ${pct(r.ciLow)} to ${pct(r.ciHigh)}.`}`
-    : `✗ NOT significant at ${r.conf}% (p ${r.pValue.toFixed(3)} ≥ ${(100-r.conf)/100}). Keep running or treat as no detected difference.`);
+    ? `✓ Significant at ${r.conf}%: ${r.winner} wins. ${r.tail === 'one' ? `${r.conf}% one-sided interval on the difference: at least ${pct(r.ciLow)}.` : `${r.conf}% interval on the difference: ${pct(r.ciLow)} to ${pct(r.ciHigh)}.`}`
+    : `✗ Not significant at ${r.conf}% (p ${r.pValue.toFixed(3)} ≥ ${(100-r.conf)/100}). Keep running or treat as no detected difference.`);
   out.push('\n--- JSON ---');
   out.push(JSON.stringify({ controlRate: +r.pA.toFixed(4), variantRate: +r.pB.toFixed(4), relativeLift: +r.relLift.toFixed(4),
     z: +r.z.toFixed(3), pValue: +r.pValue.toFixed(4), significant: r.significant, confidence: r.conf, winner: r.winner,

@@ -118,10 +118,10 @@ function score(o) {
 }
 
 function verdict(n) {
-  if (n >= 85) return "LEAN: little standing between the visitor and an account";
+  if (n >= 85) return "Lean: little standing between the visitor and an account";
   if (n >= 70) return "OK: a few items worth removing";
-  if (n >= 50) return "HEAVY: friction is materially costing signups";
-  return "BLOCKING: the flow is the reason conversion is low";
+  if (n >= 50) return "Heavy: friction is materially costing signups";
+  return "Blocking: the flow is the reason conversion is low";
 }
 
 const bar = n => "█".repeat(Math.round(n / 10)) + "░".repeat(10 - Math.round(n / 10));
@@ -130,12 +130,12 @@ const money = n => "$" + Math.round(n).toLocaleString("en-US");
 function report(o, r) {
   const L = [];
   L.push("");
-  L.push("AAJ SIGNUP FRICTION SCORE");
+  L.push("AAJ signup friction score");
   L.push("─".repeat(62));
   L.push(`  Friction score     ${bar(r.total)}  ${Math.round(r.total)}/100`);
   L.push(`  ${verdict(r.total)}`);
   L.push("");
-  L.push("WHERE THE SCORE WENT");
+  L.push("Where the score went");
   L.push(`  Required fields    ${r.required}${r.optional ? ` (+${r.optional} optional)` : ""}  −${r.fieldPenalty.toFixed(0)}`);
   L.push(`  Steps              ${o.steps}  −${r.stepPenalty.toFixed(0)}`);
   L.push(`  Friction items     ${r.flagged.length}  −${r.flagPenalty.toFixed(0)}`);
@@ -143,7 +143,7 @@ function report(o, r) {
 
   if (r.flagged.length) {
     L.push("─".repeat(62));
-    L.push("FIX IN THIS ORDER");
+    L.push("Fix in this order");
     L.push("");
     r.opportunities.forEach((x, i) => {
       L.push(`  ${i + 1}. ${x.label}`);
@@ -162,7 +162,7 @@ function report(o, r) {
     L.push("");
   }
   L.push("─".repeat(62));
-  L.push("CURRENT STATE");
+  L.push("Current state");
   L.push(`  Visitors            ${Math.round(num(o.visitors)).toLocaleString("en-US")}/mo`);
   L.push(`  Converting          ${r.converting.toFixed(0)} (${o.convRate}%)`);
   L.push(`  Not converting      ${r.notConverting.toFixed(0)}`);

@@ -10,12 +10,12 @@
  * or noise. Every comparison is against your own prompts; the engine holds no
  * benchmarks.
  *
- * USAGE
+ * Usage
  *   node upgrade-funnel.js                 # demo (fictional example inputs)
  *   node upgrade-funnel.js '<json-config>' # your own
  *   node upgrade-funnel.js --help
  *
- * CONFIG (JSON): counts are unique users in one period
+ * Config (JSON): counts are unique users in one period
  *
  *   {
  *     "period": "last 30 days",       // label only
@@ -31,7 +31,7 @@
  *     ]
  *   }
  *
- * METHOD
+ * Method
  *   - Prompt conversion = upgrades / views, with a Wilson score interval.
  *   - Stages: delivery (views / hitLimit), click (clicks / views), checkout (upgrades / clicks).
  *   - Fix first: for each prompt and stage, the upgrades gained if that stage
@@ -250,9 +250,9 @@ function render(r) {
   const L = [];
   const pad = (s, n) => (String(s) + ' '.repeat(n)).slice(0, n);
   L.push('');
-  L.push(`AAJ UPGRADE PROMPT FUNNEL (${r.period}, ${r.confidence}% intervals)`);
+  L.push(`AAJ upgrade prompt funnel (${r.period}, ${r.confidence}% intervals)`);
   L.push('-'.repeat(78));
-  L.push(`  ${r.verdict.headline.toUpperCase()}: ${r.verdict.body}`);
+  L.push(`  ${sentenceCase(r.verdict.headline)}: ${r.verdict.body}`);
   if (r.totals.freeToPaid !== null) L.push(`  ${r.totals.upgrades} upgrades through prompts from ${r.activeFree} active free users (${pc(r.totals.freeToPaid)}).`);
   L.push('');
   L.push('  ' + pad('Prompt', 26) + pad('Hit', 7) + pad('Seen', 7) + pad('Click', 7) + pad('Paid', 6) + 'Seen -> paid (interval)');
@@ -262,23 +262,23 @@ function render(r) {
       (c ? `${pc(c.rate)} (${pc(c.low)} to ${pc(c.high)})` : '-'));
   });
   L.push('');
-  L.push('STAGES');
+  L.push('Stages');
   r.prompts.forEach((p) => {
     L.push(`  ${p.name}: ` + ['delivery', 'click', 'checkout'].map((k) => `${k} ${p.stages[k] ? pc(p.stages[k].rate) : '-'}`).join('  |  ') + `  |  ${pc(p.share)} of upgrades`);
   });
   if (r.gains.length) {
     L.push('');
-    L.push('WHERE THE UPGRADES ARE (vs your best prompt\'s lower bound at each stage)');
+    L.push('Where the upgrades are (vs your best prompt\'s lower bound at each stage)');
     r.gains.slice(0, 5).forEach((g) => L.push(`  +${g.gain.toFixed(1)}  ${g.prompt}, ${g.label}: ${pc(g.rate)} vs ${pc(g.target)} (${g.bestPrompt})`));
   }
   if (r.pairs.length) {
     L.push('');
-    L.push('PROMPT VS PROMPT (seen -> paid, Holm-corrected)');
+    L.push('Prompt vs prompt (seen -> paid, Holm-corrected)');
     r.pairs.forEach((x) => L.push(`  ${x.a} ${pc(x.rateA)} vs ${x.b} ${pc(x.rateB)}: p = ${x.p.toFixed(4)}, adjusted ${x.pHolm.toFixed(4)} -> ${x.different ? 'different' : 'not distinguishable'}`));
   }
   if (r.findings.length) {
     L.push('');
-    L.push('FINDINGS');
+    L.push('Findings');
     r.findings.filter((f) => f.level === 'fix').forEach((f) => L.push(`  !  ${f.text}`));
     r.findings.filter((f) => f.level === 'info').forEach((f) => L.push(`  i  ${f.text}`));
   }
@@ -415,6 +415,16 @@ function strictLimits(cfg, rules, fail) {
   return cfg;
 }
 
+
+// A verdict or label in sentence case, as house style has it: "not-viable", "NOT VIABLE" and
+// "NOT VIABLE (pilot)" read "Not viable", "Not viable" and "Not viable (pilot)". Ordinary text keeps its acronyms.
+function sentenceCase(s) {
+  s = String(s);
+  if (/[A-Z]/.test(s) && s === s.toUpperCase()) s = s.toLowerCase();
+  else s = s.replace(/^[A-Z][A-Z'\u2019 -]*[A-Z](?=$| \(|:)/, (m) => m.toLowerCase());
+  if (/^[a-z]+(?:-[a-z]+)+$/.test(s)) s = s.replace(/-/g, ' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 if (require.main === module) main();
 
 module.exports = { analyse, wilson, twoProp, normCdf, normInv };

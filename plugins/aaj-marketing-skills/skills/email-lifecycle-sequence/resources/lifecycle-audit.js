@@ -131,12 +131,12 @@ function report(o, r) {
   const [fLevel, fNote] = fatigueVerdict(r.day14, r.day30);
   const L = [];
   L.push("");
-  L.push("AAJ LIFECYCLE COVERAGE AUDIT");
+  L.push("AAJ lifecycle coverage audit");
   L.push("─".repeat(64));
   L.push(`  Coverage    ${r.covered.length}/${r.stages.length} sequences  (${f1(r.coveragePct)}%)`);
-  L.push(`  Send load   ${fLevel}: ${fNote}`);
+  L.push(`  Send load   ${sentenceCase(fLevel)}: ${fNote}`);
   L.push("");
-  L.push("SEQUENCES");
+  L.push("Sequences");
   r.stages.forEach(s => {
     const mark = s.present ? "✓" : "—";
     L.push(`  ${mark} ${s.name.padEnd(26)} ${s.present ? `${s.emails} emails, day ${s.from}-${s.to}` : "not built"}`);
@@ -145,7 +145,7 @@ function report(o, r) {
 
   if (r.missing.length) {
     L.push("─".repeat(64));
-    L.push("MISSING, in build order");
+    L.push("Missing, in build order");
     L.push("");
     priority(r.missing).forEach((s, i) => {
       L.push(`  ${i + 1}. ${s.name}`);
@@ -157,7 +157,7 @@ function report(o, r) {
   }
 
   L.push("─".repeat(64));
-  L.push("BREAKEVEN  (per sequence)");
+  L.push("Breakeven  (per sequence)");
   L.push(`  Build cost                  ${money(r.buildCost)}   (${o.buildHours}h × ${money(num(o.rate))})`);
   L.push(`  Conversions needed / month  ${f1(r.convNeeded)}   to pay back in ${o.payback} months at ${money(num(o.value))} each`);
   L.push(`  As a share of ${String(o.signups).padEnd(5)} signups  ${f1(r.asShareOfSignups)}%`);
@@ -305,5 +305,15 @@ function main() {
   console.log(report(o, r));
 }
 
+
+// A verdict or label in sentence case, as house style has it: "not-viable", "NOT VIABLE" and
+// "NOT VIABLE (pilot)" read "Not viable", "Not viable" and "Not viable (pilot)". Ordinary text keeps its acronyms.
+function sentenceCase(s) {
+  s = String(s);
+  if (/[A-Z]/.test(s) && s === s.toUpperCase()) s = s.toLowerCase();
+  else s = s.replace(/^[A-Z][A-Z'\u2019 -]*[A-Z](?=$| \(|:)/, (m) => m.toLowerCase());
+  if (/^[a-z]+(?:-[a-z]+)+$/.test(s)) s = s.replace(/-/g, ' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 if (require.main === module) main();
 module.exports = { analyse, STAGES, fatigueVerdict, priority };

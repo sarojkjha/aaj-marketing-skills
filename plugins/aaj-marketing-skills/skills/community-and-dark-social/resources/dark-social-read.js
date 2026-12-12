@@ -9,12 +9,12 @@
  * whole by trend rather than by attribution. The engine works only on the
  * user's own map and numbers; no outside benchmark is used.
  *
- * USAGE
+ * Usage
  *   node dark-social-read.js                    # demo
  *   node dark-social-read.js '<json-config>'    # your own
  *   node dark-social-read.js --help
  *
- * CONFIG (JSON): "map", "community", "measure": any or all
+ * Config (JSON): "map", "community", "measure": any or all
  *
  *   {
  *     "map": [                                   // where your buyers already talk
@@ -245,7 +245,7 @@ function render(r) {
   const L = [];
   if (r.map) {
     const m = r.map;
-    L.push('MAP: where your buyers already talk, ranked by evidence');
+    L.push('Map: where your buyers already talk, ranked by evidence');
     m.places.forEach((p) => {
       L.push(`  ${p.name}${p.kind ? ' (' + p.kind + ')' : ''}: named by ${p.namedByBuyers} buyers, ${p.selfReportedMentions} lead mentions; ${p.present ? (p.answering ? 'present, answering' : 'present, silent') : 'not present'} [${p.status}]`);
       p.findings.forEach((f) => L.push(`     ${f.level === 'fix' ? '!' : '-'} ${f.text}`));
@@ -255,18 +255,18 @@ function render(r) {
   }
   if (r.community) {
     const c = r.community;
-    L.push(`OWN COMMUNITY, ${c.verdict.level.toUpperCase()}: ${c.verdict.text}`);
+    L.push(`Own community, ${String(c.verdict.level).replace(/-/g, ' ').toLowerCase()}: ${c.verdict.text}`);
     c.missing.forEach((x) => L.push(`  ! ${x.text}`));
     c.notes.forEach((x) => L.push(`  - ${x}`));
     L.push('');
   }
   if (r.measure) {
     const x = r.measure;
-    L.push('MEASURE: by asking, not tracking');
+    L.push('Measure: by asking, not tracking');
     x.periods.forEach((p) => L.push(`  ${p.label}: dark share ${pct(p.darkShare)} (${p.dark} of ${p.answered} coded answers, ${p.unknown} uncoded), branded search ${num(p.brandedSearch)}, deep-page share of direct ${pct(p.deepDirectShare)}, pipeline ${num(p.pipeline)}`));
     L.push(`  Trend of ${x.latest} vs prior: dark share ${arrow(x.trends.darkShare)}; branded search ${arrow(x.trends.brandedSearch)}; deep direct ${arrow(x.trends.deepDirectShare)}; pipeline ${arrow(x.trends.pipeline)}`);
     x.findings.forEach((f) => L.push(`  ${f.level === 'fix' ? '!' : '-'} ${f.text}`));
-    L.push(`  ${x.verdict.level.toUpperCase()}: ${x.verdict.text}`);
+    L.push(`  ${sentenceCase(x.verdict.level)}: ${x.verdict.text}`);
   }
   return L.join('\n');
 }
@@ -410,6 +410,16 @@ function strictLimits(cfg, rules, fail) {
   return cfg;
 }
 
+
+// A verdict or label in sentence case, as house style has it: "not-viable", "NOT VIABLE" and
+// "NOT VIABLE (pilot)" read "Not viable", "Not viable" and "Not viable (pilot)". Ordinary text keeps its acronyms.
+function sentenceCase(s) {
+  s = String(s);
+  if (/[A-Z]/.test(s) && s === s.toUpperCase()) s = s.toLowerCase();
+  else s = s.replace(/^[A-Z][A-Z'\u2019 -]*[A-Z](?=$| \(|:)/, (m) => m.toLowerCase());
+  if (/^[a-z]+(?:-[a-z]+)+$/.test(s)) s = s.replace(/-/g, ' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 if (require.main === module) main();
 
 module.exports = { run, readMap, checkCommunity, readMeasure, DARK_SOURCES, MIN_NAMES_FOR_PRESENCE, MIN_HOST_HOURS, MIN_MEMBERS_ASKING, MIN_DARK_ANSWERS, TREND_BAND, UNKNOWN_SHARE_MAX };

@@ -188,7 +188,7 @@ if (require.main === module && (process.argv.includes("--demo") || process.argv.
     P(`materials not ready: ${r.missingMaterials.length ? r.missingMaterials.join("; ") : "none"}`);
   };
 
-  P("=== A. THE ANNOUNCEMENT (what most founders send) ===");
+  P("=== A. The announcement (what most founders send) ===");
   show(scoreStory({
     headline: "Example Co. raises $4M to reinvent employee onboarding",
     type: "timing",
@@ -200,7 +200,7 @@ if (require.main === module && (process.argv.includes("--demo") || process.argv.
     materials: { pressPage: true, headshots: false, logoPack: true, methodDoc: false },
   }));
 
-  P("\n=== B. THE SAME QUARTER, REWORKED AS A STORY ===");
+  P("\n=== B. The same quarter, reworked as a story ===");
   show(scoreStory({
     headline: "Mid-market HR teams are rebuilding onboarding around the first 30 days",
     type: "data",
@@ -218,7 +218,7 @@ if (require.main === module && (process.argv.includes("--demo") || process.argv.
     companyName: "Example Co.", recipientName: "Priya", recentPieceReferenced: true,
     hasAttachment: false, offer: "data + two customers on record", sentToCount: 1,
   });
-  P("\n=== PITCH CHECK (Step 5) ===");
+  P("\n=== Pitch check (Step 5) ===");
   P(`${pitch.words} words: ${pitch.ready ? "ready to send" : "not ready"}`);
   pitch.issues.forEach(i => P("  - " + i));
   P(pitch.followUpRule);

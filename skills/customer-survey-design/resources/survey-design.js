@@ -309,7 +309,7 @@ function bar(v, max, width) {
 
 function renderSample(r) {
   const L = [];
-  L.push('AAJ SURVEY SAMPLE SIZE');
+  L.push('AAJ survey sample size');
   L.push('\u2500'.repeat(56));
   L.push(`Target read        \u00b1${(r.e * 100).toFixed(1)}pp at ${r.conf}% confidence (z=${r.z})`);
   L.push(`Assumed proportion ${(r.p * 100).toFixed(0)}%${r.p === 0.5 ? ' (worst case, safest)' : ''}`);
@@ -320,11 +320,11 @@ function renderSample(r) {
   }
   L.push('');
   if (r.feasible === false) {
-    L.push(`\u25bc NOT FEASIBLE: you need ${r.invites} invites but only have ${r.N} people.`);
+    L.push(`\u25bc Not feasible: you need ${r.invites} invites but only have ${r.N} people.`);
     L.push('  Loosen the margin, lift the response rate (incentive, reminders),');
     L.push('  or accept a census of everyone you can reach and report the achieved \u00b1.');
   } else if (r.feasible === true) {
-    L.push(`\u25b2 FEASIBLE: ${r.invites} invites fits inside your ${r.N}-person audience.`);
+    L.push(`\u25b2 Feasible: ${r.invites} invites fits inside your ${r.N}-person audience.`);
   } else {
     L.push('\u25b8 Add "responseRate" (and "population" if finite) to turn completes into a send plan.');
   }
@@ -333,7 +333,7 @@ function renderSample(r) {
 
 function renderSegments(r) {
   const L = [];
-  L.push('AAJ SEGMENT READABILITY');
+  L.push('AAJ segment readability');
   L.push('\u2500'.repeat(64));
   L.push(`Total completes ${r.n}, ${r.conf}% confidence, worst-case p=50%`);
   if (Math.abs(r.shareSum - 1) > 0.02) L.push(`\u26a0 segment shares sum to ${(r.shareSum * 100).toFixed(0)}%: check the mix`);
@@ -345,7 +345,7 @@ function renderSegments(r) {
       String(s.nSeg).padStart(5) +
       (Number.isFinite(s.moe) ? `  \u00b1${s.moe.toFixed(1)}pp  ` : '  none    ').padEnd(11) +
       bar(Math.min(s.moe, 15), 15, 12) + '  ' +
-      `${s.flag} (${s.note})`
+      `${sentenceCase(s.flag)} (${s.note})`
     );
   }
   L.push('');
@@ -365,7 +365,7 @@ function renderSegments(r) {
 function renderReadout(r) {
   const L = [], p1 = (v) => (v * 100).toFixed(1) + '%', n1 = (v) => (Math.round(v * 10) / 10).toFixed(1);
   const many = (n, w) => `${n.toLocaleString('en-US')} ${w}${n === 1 ? '' : 's'}`;
-  L.push('AAJ SURVEY RESULTS READOUT');
+  L.push('AAJ survey results readout');
   L.push('─'.repeat(72));
   L.push(`${many(r.respondents, 'response')}, ${r.conf}% confidence (z=${r.z}); ranges are Wilson score intervals` + (r.blankRows ? `; ${many(r.blankRows, 'blank row')} left out` : ''));
   const shareLine = (o) => '  ' + bar(o.share, 1, 14) + ' ' + p1(o.share).padStart(6) + `  ${String(o.count).padStart(5)}  ` + `${p1(o.low)} to ${p1(o.high)}`.padEnd(16) + ` ${o.label}${o.listed ? '' : '  (not one of your options)'}`;
@@ -405,7 +405,7 @@ function renderReadout(r) {
 
 const HELP = `AAJ Customer Survey Design: sampling engine
 
-MODES
+Modes
   sample '<json>'     completes + invites needed for a target margin of error
   segments '<json>'   per-segment margin of error for your planned cuts
   readout '<json>'    what the answers say: shares with ranges, rating averages, NPS
@@ -413,7 +413,7 @@ MODES
                       without it the mode is told from the fields
   --demo              run both worked examples (no arguments needed)
 
-SCHEMA
+Schema
   sample:   { "marginOfError": 5, "confidence": 95, "expectedProportion": 50,
               "population": 2000, "responseRate": 20 }
             population and responseRate optional; percents accept 20 or 0.2 (1 or less is a fraction: write 1% as 0.01).
@@ -430,10 +430,10 @@ Confidence must be 90, 95 or 99. Margin thresholds: \u00b15pp clean, \u00b15\u20
 directional, wider is noise: working labels, not laws.`;
 
 function demo() {
-  console.log('\u25b8 DEMO 1: sample mode (Brightlane onboarding NPS-driver survey)');
+  console.log('\u25b8 Demo 1: sample mode (Brightlane onboarding NPS-driver survey)');
   console.log(renderSample(sampleSize({ marginOfError: 5, confidence: 95, expectedProportion: 50, population: 2000, responseRate: 20 })));
   console.log('');
-  console.log('\u25b8 DEMO 2: segments mode (can we read Enterprise separately?)');
+  console.log('\u25b8 Demo 2: segments mode (can we read Enterprise separately?)');
   console.log(renderSegments(segments({
     completes: 323, confidence: 95,
     segments: [
@@ -443,7 +443,7 @@ function demo() {
     ]
   })));
   console.log('');
-  console.log('\u25b8 DEMO 3: readout mode (Example Co., a fictional company; invented answers)');
+  console.log('\u25b8 Demo 3: readout mode (Example Co., a fictional company; invented answers)');
   console.log(renderReadout(readout(DEMO_READOUT)));
 }
 
@@ -592,6 +592,16 @@ function strictLimits(cfg, rules, fail) {
   return cfg;
 }
 
+
+// A verdict or label in sentence case, as house style has it: "not-viable", "NOT VIABLE" and
+// "NOT VIABLE (pilot)" read "Not viable", "Not viable" and "Not viable (pilot)". Ordinary text keeps its acronyms.
+function sentenceCase(s) {
+  s = String(s);
+  if (/[A-Z]/.test(s) && s === s.toUpperCase()) s = s.toLowerCase();
+  else s = s.replace(/^[A-Z][A-Z'\u2019 -]*[A-Z](?=$| \(|:)/, (m) => m.toLowerCase());
+  if (/^[a-z]+(?:-[a-z]+)+$/.test(s)) s = s.replace(/-/g, ' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 if (require.main === module) main();
 
 module.exports = { sampleSize, segments, segmentMoE, readLabel, pct, readout, wilson, splitMulti, READ_RULES, READ_TYPES, renderSample, renderSegments, renderReadout };

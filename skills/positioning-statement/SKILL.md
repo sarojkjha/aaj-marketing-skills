@@ -18,7 +18,7 @@ metadata:
   card: >-
     Produces a positioning statement pressure-tested against the competitive
     alternative.
-  version: 1.2.3
+  version: 1.2.4
   sprint: positioning-message
   topic: strategy-positioning
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]

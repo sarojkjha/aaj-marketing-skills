@@ -14,12 +14,12 @@
  * It flags. It never rules. This flags claims that need support. It is not
  * legal advice: check the legal consequences with counsel before publishing.
  *
- * USAGE
+ * Usage
  *   node claims-check.js --demo                 # worked example (fictional copy)
  *   node claims-check.js '<json-config>'        # your own copy
  *   node claims-check.js --help
  *
- * CONFIG (JSON)
+ * Config (JSON)
  *
  *   {
  *     "text": "Your marketing copy. Paste a page, an ad, an email.",
@@ -30,7 +30,7 @@
  *     ]
  *   }
  *
- * OUTPUT
+ * Output
  *   sentences[]  { n, text, verdict: "needs-proof" | "needs-consent" | "review-wording" | "ok", flags: [ids] }
  *   flags[]      { id, n, type, label, action, text, phrases, spans, sentence, why, keep, sources[], onFile, evidence }
  *   summary      { sentences, needsProof, needsConsent, reviewWording, ok, flags, open, onFile, byType }
@@ -459,7 +459,7 @@ function render(r) {
   const L = [];
   const s = r.summary;
   L.push('');
-  L.push(`AAJ CLAIMS & PROOF CHECK (audience: ${r.audience})`);
+  L.push(`AAJ claims & proof check (audience: ${r.audience})`);
   L.push('-'.repeat(66));
   L.push(`  ${s.sentences} sentences: ${s.needsProof} need proof, ${s.needsConsent} need consent, ${s.reviewWording} to review wording, ${s.ok} with nothing flagged.`);
   L.push(`  ${s.flags} flags, ${s.open} open, ${s.onFile} with evidence noted as on file.`);
@@ -467,7 +467,7 @@ function render(r) {
   L.push('  ' + r.disclaimer);
   r.sentences.forEach((x) => {
     L.push('');
-    L.push(`[${x.n}] ${x.label.toUpperCase()}  "${x.text}"`);
+    L.push(`[${x.n}] ${sentenceCase(x.label)}  "${x.text}"`);
     r.flags.filter((f) => f.n === x.n).forEach((f) => {
       L.push(`    ${f.onFile ? 'on file' : f.action.padEnd(7)}  ${f.label}: "${f.text}"   (${f.id})`);
       if (f.onFile) { L.push(`             evidence: ${f.evidence}`); return; }
@@ -478,7 +478,7 @@ function render(r) {
   });
   if (r.unmatchedEvidence.length) {
     L.push('');
-    L.push('EVIDENCE NOTES THAT MATCHED NO FLAG');
+    L.push('Evidence notes that matched no flag');
     r.unmatchedEvidence.forEach((e) => L.push('  - ' + e));
   }
   L.push('');
@@ -530,6 +530,16 @@ function main() {
   }
 }
 
+
+// A verdict or label in sentence case, as house style has it: "not-viable", "NOT VIABLE" and
+// "NOT VIABLE (pilot)" read "Not viable", "Not viable" and "Not viable (pilot)". Ordinary text keeps its acronyms.
+function sentenceCase(s) {
+  s = String(s);
+  if (/[A-Z]/.test(s) && s === s.toUpperCase()) s = s.toLowerCase();
+  else s = s.replace(/^[A-Z][A-Z'\u2019 -]*[A-Z](?=$| \(|:)/, (m) => m.toLowerCase());
+  if (/^[a-z]+(?:-[a-z]+)+$/.test(s)) s = s.replace(/-/g, ' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 if (require.main === module) main();
 
 module.exports = { check, splitSentences, TYPES, SOURCES, AUDIENCES, DISCLAIMER, VERDICTS };
