@@ -19,7 +19,7 @@ metadata:
   card: >-
     Builds responses to the objections that lose deals, and checks the battlecard
     before reps use it.
-  version: 1.1.2
+  version: 1.1.3
   sprint: gtm-pipeline
   topic: sales-pipeline
   secondary_topics: [strategy-positioning]

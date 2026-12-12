@@ -259,15 +259,15 @@ function scan(text) {
 
 function verdict(counts) {
   if (counts.dark > 0) {
-    return `FAIL: ${counts.dark} dark pattern${counts.dark > 1 ? "s" : ""} found. Remove before shipping.`;
+    return `Fail: ${counts.dark} dark pattern${counts.dark > 1 ? "s" : ""} found. Remove before shipping.`;
   }
   if (counts.verify > 0) {
-    return `CONDITIONAL: ${counts.verify} claim${counts.verify > 1 ? "s" : ""} that must be factually true. Verify each.`;
+    return `Conditional: ${counts.verify} claim${counts.verify > 1 ? "s" : ""} that must be factually true. Verify each.`;
   }
   if (counts.pressure > 0) {
-    return `PASS with notes: ${counts.pressure} item${counts.pressure > 1 ? "s" : ""} worth a second look.`;
+    return `Pass with notes: ${counts.pressure} item${counts.pressure > 1 ? "s" : ""} worth a second look.`;
   }
-  return "PASS: no manipulative patterns detected.";
+  return "Pass: no manipulative patterns detected.";
 }
 
 function report(flags) {
@@ -276,7 +276,7 @@ function report(flags) {
 
   const L = [];
   L.push("");
-  L.push("AAJ MANIPULATION CHECK");
+  L.push("AAJ manipulation check");
   L.push("─".repeat(60));
   L.push(`  ${verdict(counts)}`);
   L.push("");
@@ -289,7 +289,7 @@ function report(flags) {
     const group = flags.filter(f => f.tier === tier);
     if (!group.length) continue;
     L.push("─".repeat(60));
-    L.push(`${TIER_META[tier].title}: ${TIER_META[tier].note}`);
+    L.push(`${sentenceCase(TIER_META[tier].title)}: ${TIER_META[tier].note}`);
     L.push("");
     const byId = {};
     group.forEach(f => { (byId[f.id] = byId[f.id] || []).push(f); });
@@ -306,7 +306,7 @@ function report(flags) {
 
   if (counts.verify > 0) {
     L.push("─".repeat(60));
-    L.push("BEFORE SHIPPING, CONFIRM EACH IS TRUE");
+    L.push("Before shipping, confirm each is true");
     const uniq = [...new Set(flags.filter(f => f.tier === "verify").map(f => f.matched))];
     uniq.forEach(m => L.push(`  [ ] "${m}"`));
     L.push("");
@@ -337,9 +337,9 @@ Usage
   node resources/pattern-check.js --help             This message
 
 Tiers
-  DARK PATTERN   No honest version exists. Remove.
-  VERIFY         Legitimate only if the underlying fact is literally true.
-  REVIEW         Not inherently dishonest; check it earns its place.
+  Dark pattern   No honest version exists. Remove.
+  Verify         Legitimate only if the underlying fact is literally true.
+  Review         Not inherently dishonest; check it earns its place.
 
 This tool cannot know whether "only 3 seats left" is true: that is exactly
 why it flags it. It surfaces every claim whose ethics depend on a fact you
@@ -400,5 +400,15 @@ function main() {
   console.log(report(flags));
 }
 
+
+// A verdict or label in sentence case, as house style has it: "not-viable", "NOT VIABLE" and
+// "NOT VIABLE (pilot)" read "Not viable", "Not viable" and "Not viable (pilot)". Ordinary text keeps its acronyms.
+function sentenceCase(s) {
+  s = String(s);
+  if (/[A-Z]/.test(s) && s === s.toUpperCase()) s = s.toLowerCase();
+  else s = s.replace(/^[A-Z][A-Z'\u2019 -]*[A-Z](?=$| \(|:)/, (m) => m.toLowerCase());
+  if (/^[a-z]+(?:-[a-z]+)+$/.test(s)) s = s.replace(/-/g, ' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 if (require.main === module) main();
 module.exports = { scan, verdict, PATTERNS };

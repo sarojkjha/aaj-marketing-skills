@@ -235,7 +235,7 @@ if (require.main === module && (process.argv.includes("--demo") || process.argv.
 
   const GOAL = "We want qualified pipeline from mid-market HR teams within one quarter";
 
-  P("=== A. THE FAMOUS ONE EVERYONE WANTS TO PARTNER WITH ===");
+  P("=== A. The famous one everyone wants to partner with ===");
   show(scorePartner({
     name: "A very well-known HR brand", goal: GOAL,
     overlap: 1, complementary: 2, reach: 3, ease: 1,
@@ -243,14 +243,14 @@ if (require.main === module && (process.argv.includes("--demo") || process.argv.
     unknowns: ["how much of their list is actually mid-market"],
   }));
 
-  P("\n=== B. THE SMALL ONE WITH A PERFECT OVERLAP ===");
+  P("\n=== B. The small one with a perfect overlap ===");
   show(scorePartner({
     name: "A mid-market onboarding consultancy", goal: GOAL,
     overlap: 3, complementary: 3, reach: 2, ease: 3,
     namedContact: "Dana, head of marketing", wellKnown: false, unknowns: [],
   }));
 
-  P("\n=== TERMS CHECK (Step 4) ===");
+  P("\n=== Terms check (Step 4) ===");
   const bad = checkTerms({
     goalEachSide: true, whoDoesWhat: true, promotionPlan: true,
     leadSharing: true, consentStatedOnForm: false, whoFollowsUp: null,
@@ -269,7 +269,7 @@ if (require.main === module && (process.argv.includes("--demo") || process.argv.
   P(`\nrevised draft: ${good.ready ? "ready" : "not ready"}`);
   good.issues.forEach(i => P("  - " + i));
 
-  P("\n=== REVIEW (Step 8) ===");
+  P("\n=== Review (Step 8) ===");
   [
     { name: "Big-list partner", goal: GOAL, signups: 400, qualifiedLeads: 6, pipelineValue: 0,
       ourHours: 40, theirHours: 6, fullSalesCycleElapsed: true },

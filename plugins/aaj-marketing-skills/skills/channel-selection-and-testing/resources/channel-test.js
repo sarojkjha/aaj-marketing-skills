@@ -11,12 +11,12 @@
  * too slowly to judge a test on), and gives a stop rule worked out in advance.
  * Give it several candidate channels and it ranks them by what each costs to judge.
  *
- * USAGE
+ * Usage
  *   node channel-test.js                    # demo (Example Co., invented numbers)
  *   node channel-test.js '<json-config>'    # your own
  *   node channel-test.js --help
  *
- * CONFIG (JSON): money in one currency; rates as fractions (0.03 = 3%)
+ * Config (JSON): money in one currency; rates as fractions (0.03 = 3%)
  *
  *   {
  *     "targetCpa": 3000,            // the most you will pay to win one customer (> 0)
@@ -42,7 +42,7 @@
  *   A "lead" is the first conversion you can count within days: a demo
  *   request, a trial start, a qualified sign-up. Pick one that tracks customers.
  *
- * OUTPUT
+ * Output
  *   Per channel: expected cost per lead and per customer on your own numbers,
  *   the leads the read needs, the spend and weeks to get them, what a
  *   customer-level read would take, a stop table, a verdict and options.
@@ -395,7 +395,7 @@ function render(r) {
   const pct = (v, d = 1) => (v * 100).toFixed(d).replace(/\.0+$/, '') + '%';
   const L = [];
   const st = r.settings;
-  L.push('CHANNEL TEST BUDGET');
+  L.push('Channel test budget');
   L.push('═'.repeat(58));
   L.push(`Target ${money(st.targetCpa)} a customer, ${money(st.weeklyBudget)} a week` +
     (st.testBudget != null ? `, test budget ${money(st.testBudget)}` : '') + `, up to ${st.maxWeeks} weeks${(st.defaulted || []).indexOf('maxWeeks') >= 0 ? " (AAJ's default)" : ''}`);
@@ -408,10 +408,10 @@ function render(r) {
   L.push(`Read: cost per lead within ±${Math.round(st.precision * 100)}% at ${Math.round(st.confidence * 100)}% confidence → ${r.leadsNeeded} leads per channel${(() => { const d = (st.defaulted || []).filter((k) => k === 'precision' || k === 'confidence'); return d.length ? ` (${d.map((k) => k === 'precision' ? `±${Math.round(st.precision * 100)}%` : `${Math.round(st.confidence * 100)}%`).join(' and ')} ${d.length > 1 ? 'are' : 'is'} AAJ's default${d.length > 1 ? 's' : ''})` : ''; })()}`);
   L.push('');
   if (r.recommendation) {
-    L.push('RECOMMENDATION');
+    L.push('Recommendation');
     L.push('  ' + r.recommendation.text);
     L.push('');
-    L.push('WHICH TO TEST FIRST');
+    L.push('Which to test first');
     r.ranking.forEach((name, i) => {
       const c = r.channels.find((x) => x.name === name);
       L.push(`  ${i + 1}. ${name.padEnd(22)} ${c.headline.padEnd(32)} ${money(c.leadRead.spend)}, ${c.leadRead.weeks} wk`);
@@ -419,7 +419,7 @@ function render(r) {
     L.push('');
   }
   r.channels.forEach((c) => {
-    L.push(`${c.name.toUpperCase()}: ${c.headline.toUpperCase()}`);
+    L.push(`${sentenceCase(c.name)}: ${sentenceCase(c.headline)}`);
     L.push('─'.repeat(58));
     L.push('  ' + c.body);
     L.push('');
@@ -432,18 +432,18 @@ function render(r) {
     L.push(`  Customer read       ${c.customerRead.customers} customers, ${money(c.customerRead.spend)}, ${c.customerRead.weeks} weeks${c.customerRead.feasible ? '' : ((st.defaulted || []).indexOf('maxWeeks') >= 0 && st.testBudget == null ? `, beyond the ${st.maxWeeks}-week default limit` : ', beyond your limits')}`);
     L.push(`  Zero customers      ${pct(c.zeroCustomerChance, 0)} chance of none by the end of the lead read at your own rates (${pct(c.zeroCustomerChanceOnTarget, 0)} if exactly on target), with every sale closed`);
     L.push('');
-    L.push('  STOP RULE: check once a week; stop if you reach this spend with this many leads or fewer:');
+    L.push('  Stop rule: check once a week; stop if you reach this spend with this many leads or fewer:');
     c.stopRule.forEach((s) => L.push(`    ${s.leads === 0 ? 'no leads' : String(s.leads).padStart(3) + (s.leads === 1 ? ' lead ' : ' leads')}  by ${money(s.spend)}`));
     L.push(`    (a channel on its ${money(c.targetCpl)} target cost per lead hits a line by mistake less than ${Math.round((1 - st.confidence) * 100)}% of the time over all ${c.checks} weekly checks)`);
     if (c.options.length) {
       L.push('');
-      L.push('  OPTIONS');
+      L.push('  Options');
       c.options.forEach((o) => L.push('   - ' + o.text));
     }
     if (c.progress) {
       const p = c.progress;
       L.push('');
-      L.push(`  PROGRESS (${p.headline.toUpperCase()})`);
+      L.push(`  Progress (${sentenceCase(p.headline)})`);
       L.push(`    ${money(p.spent)} spent, ${p.leads} lead${p.leads === 1 ? '' : 's'}` + (p.customers != null ? `, ${p.customers} customer${p.customers === 1 ? '' : 's'}` : '') +
         `; on target you would expect about ${p.expectedLeadsOnTarget.toFixed(1)} leads by now.`);
       if (p.cpl != null) L.push(`    Cost per lead ${money(p.cpl)} (range ${money(p.cplRange.low)} to ${money(p.cplRange.high)}); implies about ${money(p.impliedCac)} a customer at ${pct(c.leadToCustomer)} lead-to-customer.`);
@@ -528,6 +528,16 @@ function strictLimits(cfg, rules, fail) {
   return cfg;
 }
 
+
+// A verdict or label in sentence case, as house style has it: "not-viable", "NOT VIABLE" and
+// "NOT VIABLE (pilot)" read "Not viable", "Not viable" and "Not viable (pilot)". Ordinary text keeps its acronyms.
+function sentenceCase(s) {
+  s = String(s);
+  if (/[A-Z]/.test(s) && s === s.toUpperCase()) s = s.toLowerCase();
+  else s = s.replace(/^[A-Z][A-Z'\u2019 -]*[A-Z](?=$| \(|:)/, (m) => m.toLowerCase());
+  if (/^[a-z]+(?:-[a-z]+)+$/.test(s)) s = s.replace(/-/g, ' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 if (require.main === module) main();
 
 module.exports = { run, render, normalise, poissonCdf, poissonUpper, poissonLower, normInv,

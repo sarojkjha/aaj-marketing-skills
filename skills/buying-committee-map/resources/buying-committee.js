@@ -11,12 +11,12 @@
  * cannot reach, beliefs with no proof, blockers with no plan. It ranks the
  * next conversations and the assets to build, and it does not score the deal.
  *
- * USAGE
+ * Usage
  *   node buying-committee.js                    # demo
  *   node buying-committee.js '<json-config>'    # your own
  *   node buying-committee.js --help
  *
- * CONFIG (JSON)
+ * Config (JSON)
  *
  *   {
  *     "deal": "Northside Dental, 12 clinics",       // or a segment: "mid-market clinic groups"
@@ -133,19 +133,19 @@ function run(cfg) { return map(cfg); }
 function render(r) {
   var L = [];
   L.push('');
-  L.push('AAJ BUYING COMMITTEE MAP' + (r.deal ? ': ' + r.deal : ''));
+  L.push('AAJ buying committee map' + (r.deal ? ': ' + r.deal : ''));
   L.push('-'.repeat(66));
-  L.push('  ' + r.verdict.level.toUpperCase() + ': ' + r.verdict.text);
+  L.push('  ' + sentenceCase(r.verdict.level) + ': ' + r.verdict.text);
   L.push('  Coverage ' + r.covered + ' of ' + r.total + ' roles identified, reachable and answered (' + Math.round(r.coverage * 100) + '%)' + (r.missingCore ? '; ' + r.missingCore + ' core role' + (r.missingCore > 1 ? 's' : '') + ' (champion, economic buyer, end user) not on the map counted as uncovered' : ''));
   L.push('');
-  L.push('THE MAP');
+  L.push('The map');
   r.roles.forEach(function (x) {
     L.push('  ' + x.role.padEnd(15) + (x.name || x.title || 'UNKNOWN').padEnd(22) + ' access ' + x.access.padEnd(12) + ' stance ' + x.stance.padEnd(8) + (x.mustBelieve ? ' must believe: ' + x.mustBelieve : ' must believe: ?'));
-    L.push('  ' + ''.padEnd(15) + (x.asset ? 'asset: ' + x.asset : 'asset: NONE') + (x.plan ? ' | plan: ' + x.plan : ''));
+    L.push('  ' + ''.padEnd(15) + (x.asset ? 'asset: ' + x.asset : 'asset: none') + (x.plan ? ' | plan: ' + x.plan : ''));
   });
-  if (r.nextConversations.length) { L.push(''); L.push('NEXT CONVERSATIONS'); r.nextConversations.forEach(function (n, i) { L.push('  ' + (i + 1) + '. ' + n.who + ': ' + n.action); }); }
-  if (r.assetsToBuild.length) { L.push(''); L.push('ASSETS TO BUILD'); r.assetsToBuild.forEach(function (b) { L.push('  ' + b.forRole + ' must believe "' + b.belief + '" -> ' + b.suggest); }); }
-  if (r.findings.length) { L.push(''); L.push('FINDINGS'); r.findings.forEach(function (f) { L.push('  ' + (f.level === 'fix' ? '!' : '-') + ' ' + f.text); }); }
+  if (r.nextConversations.length) { L.push(''); L.push('Next conversations'); r.nextConversations.forEach(function (n, i) { L.push('  ' + (i + 1) + '. ' + n.who + ': ' + n.action); }); }
+  if (r.assetsToBuild.length) { L.push(''); L.push('Assets to build'); r.assetsToBuild.forEach(function (b) { L.push('  ' + b.forRole + ' must believe "' + b.belief + '" -> ' + b.suggest); }); }
+  if (r.findings.length) { L.push(''); L.push('Findings'); r.findings.forEach(function (f) { L.push('  ' + (f.level === 'fix' ? '!' : '-') + ' ' + f.text); }); }
   L.push('');
   L.push('  A map of who must say yes and what each needs to believe. It does not score the deal or predict the close; pipeline-and-forecast does that from stages.');
   return L.join('\n');
@@ -246,6 +246,16 @@ function strictShapes(cfg, rules, fail) {
   return cfg;
 }
 
+
+// A verdict or label in sentence case, as house style has it: "not-viable", "NOT VIABLE" and
+// "NOT VIABLE (pilot)" read "Not viable", "Not viable" and "Not viable (pilot)". Ordinary text keeps its acronyms.
+function sentenceCase(s) {
+  s = String(s);
+  if (/[A-Z]/.test(s) && s === s.toUpperCase()) s = s.toLowerCase();
+  else s = s.replace(/^[A-Z][A-Z'\u2019 -]*[A-Z](?=$| \(|:)/, (m) => m.toLowerCase());
+  if (/^[a-z]+(?:-[a-z]+)+$/.test(s)) s = s.replace(/-/g, ' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 if (require.main === module) main();
 
 module.exports = { run, map, suggestAsset, ROLES, CORE };

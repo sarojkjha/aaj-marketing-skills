@@ -9,12 +9,12 @@
  *   scoreProof(study)        does this case study convince a sceptic?
  *   checkPermission(consent) may you actually publish it, and in what form?
  *
- * USAGE
+ * Usage
  *   node proof-check.js                    # demo (both checks)
  *   node proof-check.js '<json-config>'    # your own
  *   node proof-check.js --help
  *
- * CONFIG (JSON), one or both keys:
+ * Config (JSON), one or both keys:
  *
  *   { "study": {
  *       "customer":     "Customer A (logistics)" | null,
@@ -204,9 +204,9 @@ const bar = (pct) => '#'.repeat(Math.round(pct / 10)) + '.'.repeat(10 - Math.rou
 function renderProof(study, r) {
   const L = [];
   L.push('');
-  L.push('AAJ CASE STUDY & PROOF');
+  L.push('AAJ case study & proof');
   L.push('-'.repeat(66));
-  L.push(`  Credibility  ${bar(r.total)}  ${r.total}/100   ${r.band}`);
+  L.push(`  Credibility  ${bar(r.total)}  ${r.total}/100   ${sentenceCase(r.band)}`);
   if (r.testimonialOnly) {
     L.push('');
     L.push('  This is a testimonial, not a case study. There is no baseline, so');
@@ -220,11 +220,11 @@ function renderProof(study, r) {
     L.push(`               ${c.relativePct > 0 ? '+' : ''}${c.relativePct}% over ${study.periodMonths || '?'} months`);
   }
   L.push('');
-  L.push('WHAT IS THERE');
+  L.push('What is there');
   r.results.filter((x) => x.pass).forEach((x) => L.push(`  [x] ${x.name}`));
   if (r.gaps.length) {
     L.push('');
-    L.push('WHAT IS MISSING');
+    L.push('What is missing');
     r.gaps.forEach((g) => {
       L.push(`  [ ] ${g.name}  (+${g.pts})`);
       L.push(`      ${g.why}`);
@@ -236,22 +236,22 @@ function renderProof(study, r) {
 function renderPermission(p) {
   const L = [];
   L.push('');
-  L.push('PERMISSION');
+  L.push('Permission');
   L.push('-'.repeat(66));
-  L.push(`  ${p.ok ? 'CLEARED' : 'NOT CLEARED'}; may publish: ${p.permitted.length ? p.permitted.join(', ') : 'nothing'}`);
+  L.push(`  ${p.ok ? 'Cleared' : 'Not cleared'}; may publish: ${p.permitted.length ? p.permitted.join(', ') : 'nothing'}`);
   if (p.blockers.length) {
     L.push('');
-    L.push('  BLOCKERS');
+    L.push('  Blockers');
     p.blockers.forEach((b) => L.push(`  !  ${b.text}`));
   }
   if (p.warnings.length) {
     L.push('');
-    L.push('  WARNINGS');
+    L.push('  Warnings');
     p.warnings.forEach((w) => L.push(`  -  ${w}`));
   }
   if (p.fallback) {
     L.push('');
-    L.push('  FALLBACK');
+    L.push('  Fallback');
     L.push('     ' + p.fallback);
   }
   return L.join('\n');
@@ -320,7 +320,7 @@ function main() {
     const r = scoreProof(cfg.study);
     const p = checkPermission(cfg.consent);
     console.log('');
-    console.log('VERDICT');
+    console.log('Verdict');
     console.log('-'.repeat(66));
     if (!p.ok && r.total >= 55) {
       console.log('  The proof is good enough to publish and the permission is not.');
@@ -429,6 +429,16 @@ function strictLimits(cfg, rules, fail) {
   return cfg;
 }
 
+
+// A verdict or label in sentence case, as house style has it: "not-viable", "NOT VIABLE" and
+// "NOT VIABLE (pilot)" read "Not viable", "Not viable" and "Not viable (pilot)". Ordinary text keeps its acronyms.
+function sentenceCase(s) {
+  s = String(s);
+  if (/[A-Z]/.test(s) && s === s.toUpperCase()) s = s.toLowerCase();
+  else s = s.replace(/^[A-Z][A-Z'\u2019 -]*[A-Z](?=$| \(|:)/, (m) => m.toLowerCase());
+  if (/^[a-z]+(?:-[a-z]+)+$/.test(s)) s = s.replace(/-/g, ' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 if (require.main === module) main();
 
 module.exports = { scoreProof, checkPermission, FACTORS, SCOPES };

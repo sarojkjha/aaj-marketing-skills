@@ -10,12 +10,12 @@
  * sessions and key events, and whether its key-event rate really differs from
  * the rest of the site or the data is too thin to tell.
  *
- * USAGE
+ * Usage
  *   node ai-referral-share.js                    # demo (Example Co., invented numbers)
  *   node ai-referral-share.js '<json-config>'    # your own
  *   node ai-referral-share.js --help
  *
- * CONFIG (JSON): give rows, or the export pasted as csv, not both.
+ * Config (JSON): give rows, or the export pasted as csv, not both.
  *   {
  *     "rows": [                                   // one row per session source / medium
  *       { "source": "chatgpt.com", "medium": "referral", "sessions": 310, "keyEvents": 19,
@@ -28,7 +28,7 @@
  *     "currency": "$"                             // optional
  *   }
  *
- * HOW A ROW IS COUNTED AS AN ASSISTANT
+ * How a row is counted as an assistant
  *   Its source equals one of the assistant's web addresses, or ends with "." and
  *   one of them, after lowercasing and dropping "www." and any protocol. Each
  *   address is the one the assistant's maker publishes (sources in ASSISTANTS).
@@ -351,7 +351,7 @@ function render(r) {
   const ratio = (v) => `${v.ratio == null ? 'n/a (the rest of the site has none)' : v.ratio.toFixed(2) + 'x'} (${Math.round(v.confidence * 1000) / 10}% interval ${v.low.toFixed(2)} to ${fx(v.high)})`;
   const money = (v) => (v < 0 ? '-' : '') + r.currency + Math.abs(v).toFixed(2);
   const WORD = { higher: 'higher', lower: 'lower', similar: 'about the same (within 10%)', unclear: 'not enough data to tell' };
-  L.push('AI REFERRAL SHARE');
+  L.push('AI referral share');
   L.push('═'.repeat(58));
   L.push(r.headline);
   L.push('');
@@ -375,11 +375,11 @@ function render(r) {
   line(r.combined);
   r.assistants.forEach((a) => { L.push(''); line(a); });
   if (r.toCheck.length) {
-    L.push(''); L.push('WORTH A SECOND LOOK (AAJ\'s heuristic: part of the address names an AI product)');
+    L.push(''); L.push('Worth a second look (AAJ\'s heuristic: part of the address names an AI product)');
     r.toCheck.forEach((x) => L.push(`  ${x.source}${x.medium ? ' / ' + x.medium : ''}: ${x.sessions.toLocaleString('en-US')} sessions`));
   }
-  L.push(''); L.push('NOTES'); r.notes.forEach((n) => L.push('  - ' + n));
-  L.push(''); L.push('HOW ASSISTANTS ARE RECOGNISED');
+  L.push(''); L.push('Notes'); r.notes.forEach((n) => L.push('  - ' + n));
+  L.push(''); L.push('How assistants are recognised');
   r.assistantList.forEach((a) => L.push(`  ${a.name}: ${a.match.join(', ')} (${a.url})` + (a.aajAdded.length ? `; ${a.aajAdded.join(', ')} added by AAJ, on the maker's own domain` : '')));
   return L.join('\n');
 }

@@ -211,35 +211,35 @@ function validateDeals(input) {
 
 function printReport(r) {
   const P = (...a) => console.log(...a);
-  P("=== SUMMARY ===");
+  P("=== Summary ===");
   P(`deals ${r.summary.totalDeals} | won ${r.summary.won} | lost ${r.summary.lost}`);
   P(`win rate (count)   ${r.summary.winRateCount}%`);
   P(`win rate (revenue) ${r.summary.winRateRevenue}%`);
   P(`won ${money(r.summary.wonRevenue)} | lost ${money(r.summary.lostRevenue)} | total ${money(r.summary.totalRevenue)}`);
 
-  P("\n=== BY SEGMENT (count WR / revenue WR) ===");
+  P("\n=== By segment (count WR / revenue WR) ===");
   r.bySegment.forEach(s => P(`${s.segment.padEnd(12)} ${s.won}-${s.lost}  ${String(s.winRateCount + "%").padStart(5)} / ${String(s.winRateRevenue + "%").padStart(5)}   (rev at stake ${money(s.totalRevenue)})`));
 
-  P("\n=== LOSS REASONS (Pareto by lost revenue) ===");
+  P("\n=== Loss reasons (Pareto by lost revenue) ===");
   r.lossReasons.forEach(x => P(`${x.reason.padEnd(20)} ${money(x.lostRevenue).padStart(9)}  ${String(x.pctOfLostRevenue + "%").padStart(6)}  cum ${x.cumulativePct}%  (n=${x.count})`));
   P(`top by revenue: ${r.topReasonByRevenue} | top by count: ${r.topReasonByCount}`);
 
   if (r.winReasons.length) {
-    P("\n=== WIN REASONS (by won revenue) ===");
+    P("\n=== Win reasons (by won revenue) ===");
     r.winReasons.forEach(x => P(`${x.label.padEnd(20)} ${money(x.revenue).padStart(9)}  (n=${x.count})`));
   }
   if (r.lostAtStage.length) {
-    P("\n=== WHERE LOST DEALS DIED (by lost revenue) ===");
+    P("\n=== Where lost deals died (by lost revenue) ===");
     r.lostAtStage.forEach(x => P(`${x.label.padEnd(20)} ${money(x.revenue).padStart(9)}  (n=${x.count})`));
   }
 
-  P("\n=== COMPETITIVE HEAD-TO-HEAD ===");
+  P("\n=== Competitive head-to-head ===");
   r.competitors.forEach(c => P(`${c.competitor.padEnd(14)} ${c.won}-${c.lost}  ${c.winRate}% win   (lost ${money(c.lostRevenue)})`));
 
-  P("\n=== BIGGEST FIXABLE LEAK ===");
+  P("\n=== Biggest fixable leak ===");
   P(r.biggestLeak ? `${r.biggestLeak.segment} × "${r.biggestLeak.reason}": ${money(r.biggestLeak.lostRevenue)}` : "None: no lost deal has a usable reason.");
 
-  P("\n=== INSIGHTS ===");
+  P("\n=== Insights ===");
   r.insights.forEach(i => P("• " + i));
 }
 

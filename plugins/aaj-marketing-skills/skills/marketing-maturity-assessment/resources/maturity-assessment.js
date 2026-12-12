@@ -13,12 +13,12 @@
  * are AAJ's thresholds, not percentiles: nothing here is a benchmark
  * against other companies.
  *
- * USAGE
+ * Usage
  *   node maturity-assessment.js                    # demo
  *   node maturity-assessment.js '<json-config>'    # your own
  *   node maturity-assessment.js --help
  *
- * CONFIG (JSON)
+ * Config (JSON)
  *
  *   {
  *     "stage": "seed",                       // pre-seed | seed | series-a | series-b (optional; tailors the focus)
@@ -183,22 +183,22 @@ function run(cfg) { return assess(cfg); }
 /* ─────────────────────────── render ─────────────────────────── */
 function render(r) {
   const L = [];
-  L.push(`MATURITY ${r.overall}/100, ${r.band.toUpperCase()}${r.stageLabel ? ' (' + r.stageLabel + ')' : ''}`);
+  L.push(`Maturity ${r.overall}/100, ${sentenceCase(r.band)}${r.stageLabel ? ' (' + r.stageLabel + ')' : ''}`);
   L.push(`  ${r.bandRead}`);
   if (r.stageNote) L.push(`  ${r.stageNote}`);
   L.push('');
-  L.push('DIMENSIONS');
+  L.push('Dimensions');
   r.dimensions.forEach((d) => {
     const dl = r.delta ? r.delta.dimensions.find((x) => x.id === d.id) : null;
     L.push(`  ${d.name.padEnd(26)} ${String(d.score).padStart(3)}  ${d.band.padEnd(12)} answers ${d.answers.map((a) => SCALE[a]).join(' / ')}${dl && dl.change ? '  (' + (dl.change > 0 ? '+' : '') + dl.change + ' since last run)' : ''}${r.stageFocus.indexOf(d.id) > -1 ? '  [stage focus]' : ''}`);
   });
   L.push('');
-  L.push('WEAK LINKS: fix in this order');
+  L.push('Weak links: fix in this order');
   r.weakLinks.forEach((w, i) => {
     L.push(`  ${i + 1}. ${w.name} (${w.score})${w.inStageFocus ? ', in your stage focus' : ''}: ${w.read}`);
     L.push(`     Move: ${w.move} Skills: ${w.skills.join(', ')}. Evidence to check: ${w.evidence}.`);
   });
-  if (r.delta) L.push(`\nCHANGE since previous run: overall ${r.delta.overall > 0 ? '+' : ''}${r.delta.overall}`);
+  if (r.delta) L.push(`\nChange since previous run: overall ${r.delta.overall > 0 ? '+' : ''}${r.delta.overall}`);
   if (r.findings.length) { L.push(''); r.findings.forEach((f) => L.push(`  ${f.level === 'fix' ? '!' : '-'} ${f.text}`)); }
   L.push('');
   L.push('Not a benchmark: the bands are AAJ\'s thresholds, and the score is only as honest as the answers.');
@@ -218,7 +218,7 @@ function main() {
   const arg = process.argv[2] === '--demo' ? undefined : process.argv[2];
   if (arg === '--help' || arg === '-h') {
     console.log(require('fs').readFileSync(__filename, 'utf8').split('*/')[0].replace(/^#!.*\n/, '').replace(/^\/\*/, ''));
-    console.log('DIMENSIONS AND STATEMENTS (answer 0 Not yet, 1 Partly, 2 Mostly, 3 Fully)\n');
+    console.log('Dimensions and statements (answer 0 Not yet, 1 Partly, 2 Mostly, 3 Fully)\n');
     DIMS.forEach((d) => { console.log(d.id + ': ' + d.name); d.qs.forEach((q, i) => console.log('  ' + (i + 1) + '. ' + q)); console.log(''); });
     process.exit(0);
   }
@@ -238,6 +238,16 @@ function main() {
   }
 }
 
+
+// A verdict or label in sentence case, as house style has it: "not-viable", "NOT VIABLE" and
+// "NOT VIABLE (pilot)" read "Not viable", "Not viable" and "Not viable (pilot)". Ordinary text keeps its acronyms.
+function sentenceCase(s) {
+  s = String(s);
+  if (/[A-Z]/.test(s) && s === s.toUpperCase()) s = s.toLowerCase();
+  else s = s.replace(/^[A-Z][A-Z'\u2019 -]*[A-Z](?=$| \(|:)/, (m) => m.toLowerCase());
+  if (/^[a-z]+(?:-[a-z]+)+$/.test(s)) s = s.replace(/-/g, ' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 if (require.main === module) main();
 
 module.exports = { run, assess, scoreAll, scoreDim, bandOf, DIMS, BANDS, STAGES, SCALE, WEAK_THIRD_BELOW, EVIDENCE_GATE };

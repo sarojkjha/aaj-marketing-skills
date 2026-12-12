@@ -9,12 +9,12 @@
  * run-of-show before invitations go out, and read the result on meetings
  * and pipeline against cost, never on registrations.
  *
- * USAGE
+ * Usage
  *   node event-program.js                    # demo
  *   node event-program.js '<json-config>'    # your own
  *   node event-program.js --help
  *
- * CONFIG (JSON): "plan", "runOfShow", "readout": any or all
+ * Config (JSON): "plan", "runOfShow", "readout": any or all
  *
  *   {
  *     "plan": {
@@ -255,27 +255,27 @@ function render(r) {
   const L = [];
   if (r.plan) {
     const p = r.plan;
-    L.push('PLAN: backwards from ' + money(p.pipelineTarget) + ' of pipeline');
+    L.push('Plan: backwards from ' + money(p.pipelineTarget) + ' of pipeline');
     L.push(`  Opportunities ${p.opportunitiesNeeded} -> meetings ${p.meetingsNeeded == null ? '?' : p.meetingsNeeded} -> live attendees ${p.attendeesNeeded == null ? '?' : p.attendeesNeeded} -> registrations ${p.registrationsNeeded == null ? '?' : p.registrationsNeeded}`);
     if (p.cost) L.push(`  Cost ${money(p.cost)} (people time ${money(p.costBreakdown.people)}): ${money(p.costPerRegistration)} per registration, ${money(p.costPerAttendee)} per attendee, ${money(p.costPerMeeting)} per meeting; ${p.pipelinePerDollar == null ? '-' : p.pipelinePerDollar.toFixed(1)} of pipeline per 1 spent`);
     if (p.weakestStep) L.push(`  Weakest step: ${p.weakestStep}, the rate most worth lifting.`);
     p.findings.forEach((f) => L.push(`  ${f.level === 'fix' ? '!' : '-'} ${f.text}`));
-    L.push(`  ${p.verdict.level.toUpperCase()}: ${p.verdict.text}`);
+    L.push(`  ${sentenceCase(p.verdict.level)}: ${p.verdict.text}`);
     L.push('');
   }
   if (r.runOfShow) {
     const s = r.runOfShow;
-    L.push(s.ready ? 'RUN OF SHOW: all eight items done' : `RUN OF SHOW: ${s.missing.length} of ${s.items.length} items missing`);
+    L.push(s.ready ? 'Run of show: all eight items done' : `Run of show: ${s.missing.length} of ${s.items.length} items missing`);
     s.items.filter((t) => !t.done).forEach((t) => L.push(`  ! ${t.label}: ${t.why}`));
     L.push('');
   }
   if (r.readout) {
     const x = r.readout;
-    L.push('READOUT: on meetings and pipeline, not registrations');
+    L.push('Readout: on meetings and pipeline, not registrations');
     L.push(`  ${money(x.registrations)} registered, ${money(x.attendees)} attended live (${pct(x.showRate)}), ${x.onDemandViews == null ? 'no on-demand figure' : money(x.onDemandViews) + ' on demand'}; ${x.meetingsBooked} meetings, ${x.opportunities == null ? '-' : x.opportunities} opportunities, ${money(x.pipelineCreated)} pipeline`);
     L.push(`  Cost ${money(x.cost)}: ${money(x.costPerAttendee)} per attendee, ${money(x.costPerReached)} per person reached, ${money(x.costPerMeeting)} per meeting, ${money(x.costPerOpportunity)} per opportunity; ${x.pipelinePerDollar.toFixed(1)} of pipeline per 1 spent${x.expectedRevenue == null ? '' : '; expected revenue ' + money(x.expectedRevenue)}`);
     x.findings.forEach((f) => L.push(`  ${f.level === 'fix' ? '!' : '-'} ${f.text}`));
-    L.push(`  ${x.verdict.level.toUpperCase()}: ${x.verdict.text}`);
+    L.push(`  ${sentenceCase(x.verdict.level)}: ${x.verdict.text}`);
   }
   return L.join('\n');
 }
@@ -347,6 +347,16 @@ function strictLimits(cfg, rules, fail) {
   return cfg;
 }
 
+
+// A verdict or label in sentence case, as house style has it: "not-viable", "NOT VIABLE" and
+// "NOT VIABLE (pilot)" read "Not viable", "Not viable" and "Not viable (pilot)". Ordinary text keeps its acronyms.
+function sentenceCase(s) {
+  s = String(s);
+  if (/[A-Z]/.test(s) && s === s.toUpperCase()) s = s.toLowerCase();
+  else s = s.replace(/^[A-Z][A-Z'\u2019 -]*[A-Z](?=$| \(|:)/, (m) => m.toLowerCase());
+  if (/^[a-z]+(?:-[a-z]+)+$/.test(s)) s = s.replace(/-/g, ' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 if (require.main === module) main();
 
 module.exports = { run, plan, checkRunOfShow, readout, totalCost, RUN_OF_SHOW, TARGET_RETURN_DEFAULT, MIN_MEETINGS, FOLLOW_UP_HOURS_MAX, FEASIBLE_RATIO, STRETCH_RATIO };

@@ -11,14 +11,14 @@
  * benchmarks. This is the same engine, byte for byte, as the AAJ Marketing
  * Decision Guides page (aajconsult.com/tools/marketing-decision-guides).
  *
- * USAGE
+ * Usage
  *   node decision-guides.js                                   # demo
  *   node decision-guides.js '{"guide":"channel","answers":{...}}'
  *   node decision-guides.js '{"guide":"hire"}'                # lists the questions
  *   node decision-guides.js '<json-config>' --json
  *   node decision-guides.js --help
  *
- * CONFIG (JSON)
+ * Config (JSON)
  *
  *   { "guide": "channel" | "hire" | "stack", "answers": { "<question id>": "<value>" } }
  *

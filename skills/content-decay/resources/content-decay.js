@@ -12,12 +12,12 @@
  * candidates by the clicks they lost. It uses your own site's numbers for
  * every comparison and no external click-through curve.
  *
- * USAGE
+ * Usage
  *   node content-decay.js                    # demo
  *   node content-decay.js '<json-config>'    # your own
  *   node content-decay.js --help
  *
- * CONFIG (JSON)
+ * Config (JSON)
  *
  *   {
  *     "periodDays": 90,                      // optional: length of each compared period
@@ -170,24 +170,24 @@ var pc = function (v) { return v == null ? '-' : (v * 100).toFixed(1) + '%'; };
 function render(r) {
   var L = [];
   L.push('');
-  L.push('AAJ CONTENT DECAY FINDER' + (r.periodDays ? ' (' + r.periodDays + '-day periods)' : ''));
+  L.push('AAJ content decay finder' + (r.periodDays ? ' (' + r.periodDays + '-day periods)' : ''));
   L.push('-'.repeat(66));
   L.push('  ' + r.pages.length + ' pages. Clicks ' + r.totals.clicksPrev + ' -> ' + r.totals.clicks + ' (' + pct(r.totals.clickChange) + ')' + (r.totals.topTenPercentShare != null ? '; top ' + r.totals.topN + ' page' + (r.totals.topN > 1 ? 's' : '') + ' carry ' + Math.round(r.totals.topTenPercentShare * 100) + '% of clicks' : ''));
   L.push('  ' + Object.keys(r.counts).map(function (k) { return k + ' ' + r.counts[k]; }).join(', '));
-  L.push('  ' + r.verdict.level.toUpperCase() + ': ' + r.verdict.text);
+  L.push('  ' + sentenceCase(r.verdict.level) + ': ' + r.verdict.text);
   if (r.refresh.length) {
-    L.push(''); L.push('REFRESH, IN ORDER OF CLICKS LOST');
+    L.push(''); L.push('Refresh, in order of clicks lost');
     r.refresh.forEach(function (p) { L.push('  ' + String(p.clicksLost).padStart(6) + '  ' + p.page + '  [' + p.status + '] clicks ' + p.clicksPrev + ' -> ' + p.clicks + (p.positionChange != null ? ', position ' + p.positionPrev.toFixed(1) + ' -> ' + p.position.toFixed(1) : '')); L.push('          ' + p.why); });
   }
   if (r.ctrTests.length) {
-    L.push(''); L.push('TITLE AND SNIPPET TESTS (page one, below your site median CTR for the band)');
+    L.push(''); L.push('Title and snippet tests (page one, below your site median CTR for the band)');
     r.ctrTests.forEach(function (p) { L.push('  ' + p.page + ': CTR ' + pc(p.ctrOpportunity.ctr) + ' vs site median ' + pc(p.ctrOpportunity.siteMedian) + ' at positions ' + p.ctrOpportunity.band + '; about ' + p.ctrOpportunity.extraClicksAtMedian + ' more clicks a period at the median'); });
   }
   var rising = r.pages.filter(function (p) { return p.status === 'rising'; }).sort(function (a, b) { return (b.clicks - b.clicksPrev) - (a.clicks - a.clicksPrev); }).slice(0, 5);
-  if (rising.length) { L.push(''); L.push('RISING: ' + rising.map(function (p) { return p.page + ' (' + pct(p.clickChange) + ')'; }).join(', ')); }
+  if (rising.length) { L.push(''); L.push('Rising: ' + rising.map(function (p) { return p.page + ' (' + pct(p.clickChange) + ')'; }).join(', ')); }
   var demand = r.pages.filter(function (p) { return p.status === 'demand-drop'; });
-  if (demand.length) { L.push(''); L.push('DEMAND DROPS (not the page\'s fault; check seasonality): ' + demand.map(function (p) { return p.page; }).join(', ')); }
-  if (r.findings.length) { L.push(''); L.push('CHECK'); r.findings.forEach(function (f) { L.push('  - ' + f.text); }); }
+  if (demand.length) { L.push(''); L.push('Demand drops (not the page\'s fault; check seasonality): ' + demand.map(function (p) { return p.page; }).join(', ')); }
+  if (r.findings.length) { L.push(''); L.push('Check'); r.findings.forEach(function (f) { L.push('  - ' + f.text); }); }
   L.push('');
   L.push('  Your own Search Console numbers, compared with themselves. No external click-through curve, no benchmark.');
   return L.join('\n');
@@ -327,6 +327,16 @@ function strictLimits(cfg, rules, fail) {
   return cfg;
 }
 
+
+// A verdict or label in sentence case, as house style has it: "not-viable", "NOT VIABLE" and
+// "NOT VIABLE (pilot)" read "Not viable", "Not viable" and "Not viable (pilot)". Ordinary text keeps its acronyms.
+function sentenceCase(s) {
+  s = String(s);
+  if (/[A-Z]/.test(s) && s === s.toUpperCase()) s = s.toLowerCase();
+  else s = s.replace(/^[A-Z][A-Z'\u2019 -]*[A-Z](?=$| \(|:)/, (m) => m.toLowerCase());
+  if (/^[a-z]+(?:-[a-z]+)+$/.test(s)) s = s.replace(/-/g, ' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 if (require.main === module) main();
 
 module.exports = { run, analyse, median, band, MIN_PREV_CLICKS, CHANGE, RANK_LOSS, MIN_IMPR_CTR };

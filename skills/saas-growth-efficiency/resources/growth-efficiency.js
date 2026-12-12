@@ -15,7 +15,7 @@
  * magic number, the five-band burn multiple table), the engine uses the
  * original's text.
  *
- * USAGE
+ * Usage
  *   node growth-efficiency.js                    # demo: one quarter (Example Co., invented numbers)
  *   node growth-efficiency.js --example-quarters # demo: eight quarters (Example Co., invented numbers)
  *   node growth-efficiency.js '<json-config>'    # your own quarter, or your quarters (see below)
@@ -23,7 +23,7 @@
  *   node growth-efficiency.js --help
  *   One input a run: a demo, a file or one JSON argument.
  *
- * ONE QUARTER (JSON). Money in one currency; rates as fractions (0.75 = 75%).
+ * One quarter (JSON). Money in one currency; rates as fractions (0.75 = 75%).
  * Give what you have: each metric is computed when its inputs are present.
  *
  *   {
@@ -57,7 +57,7 @@
  *     "operatingExpensesLtm": 2310000           //   (sales and marketing, research and development, general and administrative)
  *   A margin worked out this way is an operating margin, so marginBasis is "operating".
  *
- * SEVERAL QUARTERS (JSON), oldest first. Each quarter's magic number and CAC
+ * Several quarters (JSON), oldest first. Each quarter's magic number and CAC
  * payback use the quarter before's revenue and sales and marketing spend.
  *
  *   { "quarters": [ { "quarter": "2026-Q1", "revenue": 1050000, "sm": 700000, "netBurn": 850000, ... }, ... ],
@@ -71,7 +71,7 @@
  *   headings, MRR or ARR columns are converted to quarterly revenue, and a percentage column is
  *   read as percentages when any value has a % sign or is above 1.5.
  *
- * FORMULAS
+ * Formulas
  *   Magic number   (revenue - revenuePrior) x 4 / smPrior
  *   Burn multiple  netBurn / netNewArr
  *   Quick ratio    (newArr + expansionArr) / (churnedArr + contractionArr)
@@ -87,7 +87,7 @@
  *                  Both are for the quarter, and are arithmetic only: published reference
  *                  points for retention are annual, so one quarter is not read against them.
  *
- * PRINTED FIGURES
+ * Printed figures
  *   Each figure is printed on the side of the line its reading names: a magic number of
  *   1.004 reads "above 1x" and prints as 1.004x, never 1.00x. The growth and margin beside
  *   the Rule of 40 are printed so that they add up to it, each on its own side of 40, and
@@ -96,7 +96,7 @@
  *   least 0.01; a figure past 1,000x (1,200 months for payback, 1,000% for retention) prints
  *   as "over 1,000x".
  *
- * SOURCES (each metric is read against its source's own words)
+ * Sources (each metric is read against its source's own words)
  *   Magic number   Rory O'Driscoll, Scale Venture Partners, "Magic Number Math", Apr 20, 2010
  *   Burn multiple  David Sacks, "The Burn Multiple", Apr 23, 2020
  *   Quick ratio    Mamoon Hamid (Social Capital), SaaStr Annual talk, transcript published by SaaStr, Aug 16, 2017

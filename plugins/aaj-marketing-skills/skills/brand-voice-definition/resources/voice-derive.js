@@ -12,12 +12,12 @@
  * brand-voice-governance engine can check new content against.
  * The thresholds are AAJ's own rules and are labelled as such.
  *
- * USAGE
+ * Usage
  *   node voice-derive.js                    # demo
  *   node voice-derive.js '<json-config>'    # your own
  *   node voice-derive.js --help
  *
- * CONFIG (JSON)
+ * Config (JSON)
  *
  *   {
  *     "brand": "Fieldnote",
@@ -183,27 +183,27 @@ function run(cfg) { return derive(cfg); }
 const f1 = (v) => v == null ? '-' : v.toFixed(1);
 function render(r) {
   const L = [];
-  L.push('SAMPLES' + (r.brand ? ': ' + r.brand : ''));
+  L.push('Samples' + (r.brand ? ': ' + r.brand : ''));
   r.samples.forEach((s) => {
     const m = s.metrics;
     L.push(`  ${s.label} [${s.onBrand ? 'on-brand' : 'off-brand'}${s.thin ? ', too short' : ''}]: ${m.words} words, grade ${f1(m.grade)}, ${f1(m.avgSentence)} words/sentence (longest ${m.longestSentence}), you ${f1(m.youPer100)} / we ${f1(m.wePer100)} / I ${f1(m.iPer100)} per 100, contractions ${f1(m.contractionsPer100)}, hedges ${f1(m.hedgesPer100)}, buzzwords ${f1(m.buzzwordsPer100)}, ${Math.round(m.exclamationShare * 100)}% exclamations`);
   });
   L.push('');
   if (r.profile) {
-    L.push(`ON-BRAND MEDIANS (${r.onBrandCount} samples): grade ${f1(r.medians.grade)}, ${f1(r.medians.avgSentence)} words/sentence, person "${r.person}", contractions ${f1(r.medians.contractionsPer100)}/100, hedges ${f1(r.medians.hedgesPer100)}/100; spread ${f1(r.spread.grade)} grades, ${f1(r.spread.avgSentence)} words`);
+    L.push(`On-brand medians (${r.onBrandCount} samples): grade ${f1(r.medians.grade)}, ${f1(r.medians.avgSentence)} words/sentence, person "${r.person}", contractions ${f1(r.medians.contractionsPer100)}/100, hedges ${f1(r.medians.hedgesPer100)}/100; spread ${f1(r.spread.grade)} grades, ${f1(r.spread.avgSentence)} words`);
     if (r.contrast) {
       const o = r.offBrandMedians;
-      L.push(`OFF-BRAND MEDIANS (${r.offBrandCount}): grade ${f1(o.grade)}, ${f1(o.avgSentence)} words/sentence, you ${f1(o.youPer100)}/100, contractions ${f1(o.contractionsPer100)}/100, hedges ${f1(o.hedgesPer100)}/100, buzzwords ${f1(o.buzzwordsPer100)}/100, passive ${Math.round(o.passiveShare * 100)}%`);
+      L.push(`Off-brand medians (${r.offBrandCount}): grade ${f1(o.grade)}, ${f1(o.avgSentence)} words/sentence, you ${f1(o.youPer100)}/100, contractions ${f1(o.contractionsPer100)}/100, hedges ${f1(o.hedgesPer100)}/100, buzzwords ${f1(o.buzzwordsPer100)}/100, passive ${Math.round(o.passiveShare * 100)}%`);
     }
     L.push('');
-    L.push('RULES (the measurable half of the guide)');
+    L.push('Rules (the measurable half of the guide)');
     r.rules.forEach((x) => L.push(`  - ${x}`));
     L.push('');
-    L.push('PROFILE for brand-voice-governance check mode: ' + JSON.stringify(r.profile));
+    L.push('Profile for brand-voice-governance check mode: ' + JSON.stringify(r.profile));
     L.push('');
   }
   r.findings.forEach((f) => L.push(`  ${f.level === 'fix' ? '!' : '-'} ${f.text}`));
-  L.push(`${r.verdict.level.toUpperCase()}: ${r.verdict.text}`);
+  L.push(`${sentenceCase(r.verdict.level)}: ${r.verdict.text}`);
   return L.join('\n');
 }
 
@@ -301,6 +301,16 @@ function strictShapes(cfg, rules, fail) {
   return cfg;
 }
 
+
+// A verdict or label in sentence case, as house style has it: "not-viable", "NOT VIABLE" and
+// "NOT VIABLE (pilot)" read "Not viable", "Not viable" and "Not viable (pilot)". Ordinary text keeps its acronyms.
+function sentenceCase(s) {
+  s = String(s);
+  if (/[A-Z]/.test(s) && s === s.toUpperCase()) s = s.toLowerCase();
+  else s = s.replace(/^[A-Z][A-Z'\u2019 -]*[A-Z](?=$| \(|:)/, (m) => m.toLowerCase());
+  if (/^[a-z]+(?:-[a-z]+)+$/.test(s)) s = s.replace(/-/g, ' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 if (require.main === module) main();
 
 module.exports = { run, derive, measure, gradeLevel, median, HOUSE_BUZZWORDS, HEDGES, MIN_SAMPLES, MIN_WORDS, GRADE_SPREAD_MAX, SENTENCE_SPREAD_MAX, GRADE_HEADROOM, LONGEST_FACTOR };

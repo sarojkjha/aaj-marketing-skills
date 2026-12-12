@@ -791,7 +791,7 @@ function spreadsheet(cfg) {
   k = rows.length + 1;
   add(["Per seat", opt(c.perSeat && c.perSeat.price), opt(c.perSeat && c.perSeat.seats), "", "", "", F('IF(OR(B' + k + '="",C' + k + '=""),"",B' + k + "*C" + k + ")")].concat(outCols(k)));
   k = rows.length + 1;
-  add(["Usage", "", "", opt(c.usage && c.usage.unitPrice), opt(c.usage && c.usage.units), opt(c.usage && c.usage.platformFee), F('IF(AND(D' + k + '="",F' + k + '=""),"",F' + k + "+0)")].concat(outCols(k, true)));
+  add(["Usage", "", "", opt(c.usage && c.usage.unitPrice), opt(c.usage && c.usage.units), opt(c.usage && c.usage.platformFee), F('IF(And(D' + k + '="",F' + k + '=""),"",F' + k + "+0)")].concat(outCols(k, true)));
   k = rows.length + 1;
   add(["Tiered", "", "", "", "", "", F("IF(SUM(C" + tStart + ":C" + tEnd + ')=0,"",SUMPRODUCT(B' + tStart + ":B" + tEnd + ",C" + tStart + ":C" + tEnd + ")/SUM(C" + tStart + ":C" + tEnd + "))")].concat(outCols(k)));
   add();

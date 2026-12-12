@@ -484,7 +484,7 @@ function score(text) {
     overall,
     tooShort,
     verdict: tooShort
-      ? `NOT SCORED: ${read.words} words is too short to score reliably (need ~25+)`
+      ? `Not scored: ${read.words} words is too short to score reliably (need ~25+)`
       : verdictFor(overall),
     dimensions: {
       clarity: Math.round(clarity),
@@ -506,10 +506,10 @@ function score(text) {
 function clamp(n) { return Math.max(0, Math.min(100, n)); }
 
 function verdictFor(n) {
-  if (n >= 80) return "SHIP: clear, concrete, and defensible";
-  if (n >= 65) return "CLOSE: tighten the flagged items and ship";
-  if (n >= 45) return "REWORK: specific problems to fix below";
-  return "REWRITE: the copy is mostly abstraction or unbacked claims";
+  if (n >= 80) return "Ship: clear, concrete, and defensible";
+  if (n >= 65) return "Close: tighten the flagged items and ship";
+  if (n >= 45) return "Rework: specific problems to fix below";
+  return "Rewrite: the copy is mostly abstraction or unbacked claims";
 }
 
 // ── fixes ───────────────────────────────────────────────────────────────────
@@ -541,10 +541,10 @@ function bar(n) {
 function report(text, r) {
   const L = [];
   L.push("");
-  L.push("AAJ COPY SCORE");
+  L.push("AAJ copy score");
   L.push("─".repeat(58));
   if (r.tooShort) {
-    L.push(`  Overall            NOT SCORED`);
+    L.push(`  Overall            not scored`);
     L.push(`  ${r.verdict}`);
     L.push("  Under 25 words the ratios are too noisy for a score. Counts and flags below still apply.");
     L.push("");
@@ -572,7 +572,7 @@ function report(text, r) {
   ];
   const any = groups.some(([, g]) => g.length);
   if (any) {
-    L.push("FLAGGED");
+    L.push("Flagged");
     for (const [label, g] of groups) {
       if (!g.length) continue;
       L.push(`  ${label}: ${g.map(h => `${h.term}${h.count > 1 ? ` ×${h.count}` : ""}`).join(", ")}`);
@@ -580,7 +580,7 @@ function report(text, r) {
     L.push("");
   }
 
-  L.push("FIX FIRST");
+  L.push("Fix first");
   fixes(r).forEach((f, i) => L.push(`  ${i + 1}. ${f}`));
   L.push("");
   L.push("─".repeat(58));

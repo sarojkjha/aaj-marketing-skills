@@ -10,12 +10,12 @@
  * last-updated date. Buyers and AI answers both check the claims about the
  * other product first; this checks them before they do.
  *
- * USAGE
+ * Usage
  *   node comparison-check.js                 # demo
  *   node comparison-check.js '<json-config>' # your own
  *   node comparison-check.js --help
  *
- * CONFIG (JSON)
+ * Config (JSON)
  *
  *   {
  *     "us": "Ledgerline",
@@ -202,14 +202,14 @@ function check(cfg) {
 function render(r) {
   const L = [];
   L.push('');
-  L.push(`AAJ COMPARISON PAGE CHECK: ${r.us} ${r.pageType === 'vs' ? 'vs ' + r.rivals.join(', ') : 'alternatives (' + r.rivals.join(', ') + ')'}`);
+  L.push(`AAJ comparison page check: ${r.us} ${r.pageType === 'vs' ? 'vs ' + r.rivals.join(', ') : 'alternatives (' + r.rivals.join(', ') + ')'}`);
   L.push('-'.repeat(66));
-  L.push(`  ${r.verdict.headline.toUpperCase()}: ${r.verdict.body}`);
+  L.push(`  ${sentenceCase(r.verdict.headline)}: ${r.verdict.body}`);
   L.push('');
-  L.push('WHO WINS WHAT');
+  L.push('Who wins what');
   r.tally.forEach((t) => L.push(`  vs ${t.rival}: ${r.us} ${t.us}, ${t.rival} ${t.them}, tie ${t.tie}, depends ${t.depends} (of ${t.rows} criteria)`));
   L.push('');
-  L.push('TABLE');
+  L.push('Table');
   r.rows.forEach((x) => L.push(`  - ${x.criterion}: ${x.us || '-'} | ${x.rival}: ${x.them || '-'}  [${x.source || 'no source'}, ${x.checked || 'undated'}] -> ${x.winner || '?'}`));
   if (r.freshness.reviewBy) {
     L.push('');
@@ -217,7 +217,7 @@ function render(r) {
   }
   if (r.findings.length) {
     L.push('');
-    L.push('BEFORE PUBLISHING');
+    L.push('Before publishing');
     r.findings.filter((f) => f.level === 'fix').forEach((f) => L.push(`  !  ${f.text}`));
     r.findings.filter((f) => f.level === 'improve').forEach((f) => L.push(`  -  ${f.text}`));
   }
@@ -265,6 +265,16 @@ function main() {
   }
 }
 
+
+// A verdict or label in sentence case, as house style has it: "not-viable", "NOT VIABLE" and
+// "NOT VIABLE (pilot)" read "Not viable", "Not viable" and "Not viable (pilot)". Ordinary text keeps its acronyms.
+function sentenceCase(s) {
+  s = String(s);
+  if (/[A-Z]/.test(s) && s === s.toUpperCase()) s = s.toLowerCase();
+  else s = s.replace(/^[A-Z][A-Z'\u2019 -]*[A-Z](?=$| \(|:)/, (m) => m.toLowerCase());
+  if (/^[a-z]+(?:-[a-z]+)+$/.test(s)) s = s.replace(/-/g, ' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 if (require.main === module) main();
 
 module.exports = { check, STALE_DAYS };

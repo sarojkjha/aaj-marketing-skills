@@ -10,12 +10,12 @@
  * the qualified leads it produces rather than the downloads it counts.
  * The scoring rules are AAJ's own; no outside benchmark is used.
  *
- * USAGE
+ * Usage
  *   node lead-magnet-fit.js                    # demo
  *   node lead-magnet-fit.js '<json-config>'    # your own
  *   node lead-magnet-fit.js --help
  *
- * CONFIG (JSON): "ideas", "results": either or both
+ * Config (JSON): "ideas", "results": either or both
  *
  *   {
  *     "ideas": [
@@ -195,7 +195,7 @@ const num = (v) => v == null ? '-' : Math.round(v).toLocaleString('en-US');
 function render(r) {
   const L = [];
   if (r.ideas) {
-    L.push('IDEAS: scored on AAJ\'s rules, ranked by score per ten build hours');
+    L.push('Ideas: scored on AAJ\'s rules, ranked by score per ten build hours');
     r.ideas.ideas.forEach((x) => {
       L.push(`  ${x.name} (${x.kind}${x.gated ? ', gated' : ''}): ${x.score}/${x.maxScore}${x.buildHours ? ', ' + x.buildHours + ' h to build, ' + x.scorePerTenHours.toFixed(1) + ' per 10 h' : ''} [${x.status}]${x.scoreParts.length ? '; ' + x.scoreParts.join(', ') : ''}`);
       x.findings.forEach((f) => L.push(`     ${f.level === 'fix' ? '!' : '-'} ${f.text}`));
@@ -205,11 +205,11 @@ function render(r) {
   }
   if (r.results) {
     const x = r.results;
-    L.push('RESULTS: on qualified leads, not downloads' + (x.targetCostPerQualified ? ' (target ' + num(x.targetCostPerQualified) + ' per qualified lead)' : ''));
+    L.push('Results: on qualified leads, not downloads' + (x.targetCostPerQualified ? ' (target ' + num(x.targetCostPerQualified) + ' per qualified lead)' : ''));
     x.magnets.forEach((m) => {
       L.push(`  ${m.name}: ${num(m.visitors)} visitors -> ${num(m.starts)} starts (${pct(m.startRate)}) -> ${num(m.completions)} completions (${pct(m.completionRate)}) -> ${m.emails} emails (${pct(m.captureRate)} of visitors) -> ${m.qualified == null ? '?' : m.qualified} qualified (${pct(m.qualifiedShare)})${m.meetings != null ? ' -> ' + m.meetings + ' meetings' : ''}${m.costPerQualified != null ? '; ' + num(m.costPerQualified) + ' per qualified lead' : ''}`);
       m.findings.forEach((f) => L.push(`     ${f.level === 'fix' ? '!' : '-'} ${f.text}`));
-      L.push(`     ${m.verdict.level.toUpperCase()}: ${m.verdict.text}`);
+      L.push(`     ${sentenceCase(m.verdict.level)}: ${m.verdict.text}`);
     });
   }
   return L.join('\n');
@@ -354,6 +354,16 @@ function strictLimits(cfg, rules, fail) {
   return cfg;
 }
 
+
+// A verdict or label in sentence case, as house style has it: "not-viable", "NOT VIABLE" and
+// "NOT VIABLE (pilot)" read "Not viable", "Not viable" and "Not viable (pilot)". Ordinary text keeps its acronyms.
+function sentenceCase(s) {
+  s = String(s);
+  if (/[A-Z]/.test(s) && s === s.toUpperCase()) s = s.toLowerCase();
+  else s = s.replace(/^[A-Z][A-Z'\u2019 -]*[A-Z](?=$| \(|:)/, (m) => m.toLowerCase());
+  if (/^[a-z]+(?:-[a-z]+)+$/.test(s)) s = s.replace(/-/g, ' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 if (require.main === module) main();
 
 module.exports = { run, scoreIdeas, readResults, IDEA_KINDS, GATEABLE, QUICK_MINUTES, SLOW_MINUTES, BIG_BUILD_HOURS, MIN_EMAILS, QUALIFIED_KEEP, QUALIFIED_RETIRE, COMPLETION_MIN, START_MIN, MAX_SCORE };

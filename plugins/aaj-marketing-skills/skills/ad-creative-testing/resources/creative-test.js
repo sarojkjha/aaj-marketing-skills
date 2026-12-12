@@ -8,12 +8,12 @@
  * delivery on a metric that is not the one that pays. The engine sizes the test
  * so it can answer the question, then refuses to name a winner it cannot back.
  *
- * USAGE
+ * Usage
  *   node creative-test.js                    # demo (plan + read)
  *   node creative-test.js '<json-config>'    # your own
  *   node creative-test.js --help
  *
- * CONFIG (JSON): include "plan", "read", or both
+ * Config (JSON): include "plan", "read", or both
  *
  *   {
  *     "metric": "cpi" | "ctr" | "cvr",
@@ -244,7 +244,7 @@ function render(r) {
   const L = [];
   if (r.plan) {
     const p = r.plan;
-    L.push('PLAN: ' + METRICS[p.metric].label);
+    L.push('Plan: ' + METRICS[p.metric].label);
     L.push(`  ${p.variants} variants (${p.comparisons} comparison${p.comparisons > 1 ? 's' : ''} with the control), alpha per comparison ${p.alphaPerComparison.toFixed(4)}`);
     L.push(`  Needs ${p.perVariant.toLocaleString('en-US')} ${METRICS[p.metric].unit} per variant, ${p.total.toLocaleString('en-US')} in all: about ${p.days} days.`);
     L.push(p.feasible ? `  Fits inside ${p.maxDays} days${p.maxDaysGiven ? '' : " (AAJ's default limit)"}. Run it to the planned size before reading it.` : (p.maxDaysGiven ? `  Longer than the ${p.maxDays} days you allowed. Options:` : `  Longer than ${p.maxDays} days (AAJ's default limit; give maxDays for yours). Options:`));
@@ -253,8 +253,8 @@ function render(r) {
   }
   if (r.read) {
     const x = r.read;
-    L.push('READ: ' + x.metricLabel);
-    L.push(`  ${x.verdict.headline.toUpperCase()}: ${x.verdict.body}`);
+    L.push('Read: ' + x.metricLabel);
+    L.push(`  ${sentenceCase(x.verdict.headline)}: ${x.verdict.body}`);
     L.push('');
     x.variants.forEach((v, i) => {
       const ci = v.interval ? `${pct(v.interval.low, 2)} to ${pct(v.interval.high, 2)}` : '-';
@@ -264,7 +264,7 @@ function render(r) {
     });
     if (x.findings.length) {
       L.push('');
-      L.push('FINDINGS');
+      L.push('Findings');
       x.findings.forEach((f) => L.push(`  ${f.level === 'fix' ? '!' : f.level === 'improve' ? '-' : 'i'}  ${f.text}`));
     }
   }
@@ -403,6 +403,16 @@ function strictLimits(cfg, rules, fail) {
   return cfg;
 }
 
+
+// A verdict or label in sentence case, as house style has it: "not-viable", "NOT VIABLE" and
+// "NOT VIABLE (pilot)" read "Not viable", "Not viable" and "Not viable (pilot)". Ordinary text keeps its acronyms.
+function sentenceCase(s) {
+  s = String(s);
+  if (/[A-Z]/.test(s) && s === s.toUpperCase()) s = s.toLowerCase();
+  else s = s.replace(/^[A-Z][A-Z'\u2019 -]*[A-Z](?=$| \(|:)/, (m) => m.toLowerCase());
+  if (/^[a-z]+(?:-[a-z]+)+$/.test(s)) s = s.replace(/-/g, ' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 if (require.main === module) main();
 
 module.exports = { fmtP, run, plan, read, sampleSize, normCdf, normInv, wilson, MAX_DAYS_DEFAULT, UNEVEN_DELIVERY, MIN_EVENTS };

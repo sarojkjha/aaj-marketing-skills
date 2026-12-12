@@ -219,18 +219,18 @@ function die(msg) {
 
 function renderScore(r) {
   const out = [];
-  out.push('MARKETING LOOP: SCORE');
+  out.push('Marketing loop: score');
   out.push('═'.repeat(58));
   out.push('');
   if (r.loopType) out.push(`Loop type   ${r.loopType.label}: ${r.loopType.note}`);
   out.push('');
-  out.push(`LOOP FACTOR k = ${r.k.toFixed(3)}`);
-  out.push(`VERDICT       ${r.verdict.tag}`);
+  out.push(`Loop factor k = ${r.k.toFixed(3)}`);
+  out.push(`Verdict       ${sentenceCase(r.verdict.tag)}`);
   out.push('');
   out.push(`  ${r.verdict.line}`);
   out.push('');
 
-  out.push('THE LOOP');
+  out.push('The loop');
   out.push(`  ${pad('stage', 24)}${padL('rate', 8)}`);
   for (const s of r.stages) {
     const mark = s === r.throttle ? '  ← throttle' : '';
@@ -241,7 +241,7 @@ function renderScore(r) {
   out.push(`  ${pad('= loop factor k', 24)}${padL(r.k.toFixed(3), 8)}`);
   out.push('');
 
-  out.push('WHAT k BUYS YOU');
+  out.push('What k buys you');
   if (isFinite(r.amplification)) {
     out.push(`  Amplification    ${r.amplification.toFixed(2)}×   every seeded user ultimately yields ${r.amplification.toFixed(2)} users`);
     if (r.effectiveCac != null) {
@@ -253,13 +253,13 @@ function renderScore(r) {
   }
   out.push('');
 
-  out.push('WHERE TO PUSH');
+  out.push('Where to push');
   out.push(`  The throttle is "${r.throttle.name || '(unnamed)'}" at ${pct(r.throttle.rate)}. Because k is the product`);
   out.push('  of every stage rate, the lowest rate caps the whole loop: a 10-point gain');
   out.push('  there lifts k more than a 10-point gain anywhere else. Fix the throttle first.');
   out.push('');
 
-  out.push('WHAT THIS MEANS');
+  out.push('What this means');
   if (r.k >= 1) {
     out.push('  A true viral loop. The scarce resource is no longer acquisition: it\'s');
     out.push('  capacity and saturation. Model the ceiling and protect the loop mechanic;');
@@ -283,7 +283,7 @@ function renderScore(r) {
 function renderProject(r, cfg = {}) {
   const out = [];
   const unset = (k) => cfg[k] === undefined || cfg[k] === null;
-  out.push('MARKETING LOOP: PROJECTION');
+  out.push('Marketing loop: projection');
   out.push('═'.repeat(58));
   out.push('');
   out.push(`Loop factor k        ${r.k.toFixed(3)}`);
@@ -293,7 +293,7 @@ function renderProject(r, cfg = {}) {
   out.push('');
 
   const maxTotal = r.final;
-  out.push('CUMULATIVE USERS');
+  out.push('Cumulative users');
   // Columns as wide as the longest figure, so large totals never run into each other.
   const wNew = Math.max(10, ...r.rows.map((row) => fmt(row.newUsers).length + 2));
   const wTot = Math.max(12, ...r.rows.map((row) => fmt(row.total).length + 2));
@@ -313,7 +313,7 @@ function renderProject(r, cfg = {}) {
   }
   out.push('');
 
-  out.push('WHERE THE GROWTH CAME FROM');
+  out.push('Where the growth came from');
   out.push(`  Paid + seed alone    ${fmt(r.paidOnly)}`);
   out.push(`  Added by the loop    ${fmt(r.fromLoop)}`);
   if (r.multiplier != null) {
@@ -321,7 +321,7 @@ function renderProject(r, cfg = {}) {
   }
   out.push('');
 
-  out.push('WHAT THIS MEANS');
+  out.push('What this means');
   if (r.k >= 1) {
     out.push('  With k ≥ 1 this curve is exponential and the projection runs away: the');
     out.push('  real limit is saturation, which this model doesn\'t impose. Trust the shape,');
@@ -354,7 +354,7 @@ never asks: does one turn of the loop produce more than one turn's worth of
 input? That ratio is the loop factor k. k >= 1 compounds on its own; k < 1
 decays to a ceiling but still amplifies paid acquisition.
 
-SCORE: compute k for one loop
+Score: compute k for one loop
   {
     "loopType": "viral",              // viral | content | paid | network (optional, labels only)
     "stages": [                       // the conversion steps of ONE loop turn
@@ -367,7 +367,7 @@ SCORE: compute k for one loop
   }
   k = (product of stage rates) × branches.  Above: 0.4×0.5×0.3×4 = 0.24.
 
-PROJECT: project users over time
+Project: project users over time
   {
     "k": 0.5,                         // loop factor (from score, or given)
     "seed": 1000,                     // starting users
@@ -402,10 +402,10 @@ function main() {
   }
 
   if (argv.includes('--demo')) {
-    console.log('▸ DEMO 1: score mode (compute the loop factor)\n');
+    console.log('▸ Demo 1: score mode (compute the loop factor)\n');
     const s = score(DEMO_SCORE).__score;
     console.log(renderScore(s));
-    console.log('\n\n▸ DEMO 2: project mode (compound it over 12 periods)\n');
+    console.log('\n\n▸ Demo 2: project mode (compound it over 12 periods)\n');
     console.log(renderProject(project(DEMO_PROJECT), DEMO_PROJECT));
     console.log('\n(Demo data. Replace with your real loop stages and paid feed.)');
     return;
@@ -547,6 +547,16 @@ function strictLimits(cfg, rules, fail) {
   return cfg;
 }
 
+
+// A verdict or label in sentence case, as house style has it: "not-viable", "NOT VIABLE" and
+// "NOT VIABLE (pilot)" read "Not viable", "Not viable" and "Not viable (pilot)". Ordinary text keeps its acronyms.
+function sentenceCase(s) {
+  s = String(s);
+  if (/[A-Z]/.test(s) && s === s.toUpperCase()) s = s.toLowerCase();
+  else s = s.replace(/^[A-Z][A-Z'\u2019 -]*[A-Z](?=$| \(|:)/, (m) => m.toLowerCase());
+  if (/^[a-z]+(?:-[a-z]+)+$/.test(s)) s = s.replace(/-/g, ' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 if (require.main === module) main();
 
 module.exports = {

@@ -21,7 +21,7 @@ metadata:
   difficulty: Starter
   card: >-
     Designs surveys that produce usable answers, with sample sizing and segments.
-  version: 1.2.5
+  version: 1.2.6
   sprint: positioning-message
   topic: audience-research
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]

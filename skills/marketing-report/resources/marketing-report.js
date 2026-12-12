@@ -8,12 +8,12 @@
  * (new revenue : spend and pipeline : spend), target attainment, and (when a
  * prior period is supplied) the period-over-period deltas and a few flags.
  *
- * USAGE
+ * Usage
  *   node marketing-report.js                  # demo
  *   node marketing-report.js '<json-config>'  # custom
  *   node marketing-report.js --help
  *
- * CONFIG (JSON): supply what you have; metrics compute only where inputs allow.
+ * Config (JSON): supply what you have; metrics compute only where inputs allow.
  *   { "period":"Q2 2026",
  *     "spend":120000,           // marketing / S&M spend in the period
  *     "sessions":90000,         // funnel volumes (any subset, in this order):

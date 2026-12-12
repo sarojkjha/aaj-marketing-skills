@@ -12,12 +12,12 @@
  * programme has saturated, and says whether to keep interviewing. The
  * thresholds are AAJ's rules and are labelled as such.
  *
- * USAGE
+ * Usage
  *   node interview-synthesis.js                    # demo
  *   node interview-synthesis.js '<json-config>'    # your own
  *   node interview-synthesis.js --help
  *
- * CONFIG (JSON)
+ * Config (JSON)
  *
  *   {
  *     "interviews": [                       // in the order they were done
@@ -158,16 +158,16 @@ function run(cfg) { return synthesise(cfg); }
 const pct = (v) => v == null ? '-' : Math.round(v * 100) + '%';
 function render(r) {
   const L = [];
-  L.push(`THEMES across ${r.interviews} interviews${r.question ? ': ' + r.question : ''} (segments: ${Object.keys(r.segments).map((s) => s + ' ' + r.segments[s]).join(', ')})`);
+  L.push(`Themes across ${r.interviews} interviews${r.question ? ': ' + r.question : ''} (segments: ${Object.keys(r.segments).map((s) => s + ' ' + r.segments[s]).join(', ')})`);
   r.themes.forEach((t) => {
-    L.push(`  ${t.status.toUpperCase().padEnd(8)} ${t.theme}: ${t.interviews} of ${r.interviews} (${pct(t.share)}), severity ${t.meanSeverity == null ? '-' : t.meanSeverity.toFixed(1)}, priority ${t.priority.toFixed(2)}${t.wouldPay ? ', ' + t.wouldPay + ' would pay' : ''}${t.segmentSpecific ? ', mostly ' + t.segmentSpecific : ''}`);
+    L.push(`  ${sentenceCase(t.status).padEnd(8)} ${t.theme}: ${t.interviews} of ${r.interviews} (${pct(t.share)}), severity ${t.meanSeverity == null ? '-' : t.meanSeverity.toFixed(1)}, priority ${t.priority.toFixed(2)}${t.wouldPay ? ', ' + t.wouldPay + ' would pay' : ''}${t.segmentSpecific ? ', mostly ' + t.segmentSpecific : ''}`);
     if (t.quotes.length) L.push(`           "${t.quotes[0].text}" (${t.quotes[0].id})`);
     if (t.workarounds.length) L.push(`           workarounds: ${t.workarounds.join('; ')}`);
   });
   L.push('');
-  L.push(`SATURATION: ${r.saturation.perInterview.map((x) => x.id + ' +' + x.newThemes).join(', ')}; ${r.saturation.newThemesInWindow} new in the last ${r.saturation.window}${r.saturation.saturated ? ', saturated' : ''}`);
+  L.push(`Saturation: ${r.saturation.perInterview.map((x) => x.id + ' +' + x.newThemes).join(', ')}; ${r.saturation.newThemesInWindow} new in the last ${r.saturation.window}${r.saturation.saturated ? ', saturated' : ''}`);
   r.findings.forEach((f) => L.push(`  ${f.level === 'fix' ? '!' : '-'} ${f.text}`));
-  L.push(`${r.verdict.level.toUpperCase()}: ${r.verdict.text}`);
+  L.push(`${sentenceCase(r.verdict.level)}: ${r.verdict.text}`);
   return L.join('\n');
 }
 
@@ -274,6 +274,16 @@ function strictShapes(cfg, rules, fail) {
   return cfg;
 }
 
+
+// A verdict or label in sentence case, as house style has it: "not-viable", "NOT VIABLE" and
+// "NOT VIABLE (pilot)" read "Not viable", "Not viable" and "Not viable (pilot)". Ordinary text keeps its acronyms.
+function sentenceCase(s) {
+  s = String(s);
+  if (/[A-Z]/.test(s) && s === s.toUpperCase()) s = s.toLowerCase();
+  else s = s.replace(/^[A-Z][A-Z'\u2019 -]*[A-Z](?=$| \(|:)/, (m) => m.toLowerCase());
+  if (/^[a-z]+(?:-[a-z]+)+$/.test(s)) s = s.replace(/-/g, ' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 if (require.main === module) main();
 
 module.exports = { run, synthesise, MIN_INTERVIEWS, PATTERN_SHARE, PATTERN_MIN, SATURATION_WINDOW, SEGMENT_CONCENTRATION };

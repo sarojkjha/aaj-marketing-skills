@@ -12,7 +12,7 @@
       "stdout": [
         "(no config, so a demo: five invented places, a community that is not ready, and three months of measurement)",
         "",
-        "MAP: where your buyers already talk, ranked by evidence",
+        "Map: where your buyers already talk, ranked by evidence",
         "  RevOps Co-op (Slack) (community): named by 6 buyers, 4 lead mentions; present, answering [covered]",
         "  Seed Marketing Leaders (WhatsApp) (community): named by 3 buyers, 3 lead mentions; not present [fix]",
         "     ! 3 buyers named this place and nobody from your team is in it. Join as a person, read for two weeks, then answer.",
@@ -25,15 +25,15 @@
         "     - No buyer named this place and no lead mentioned it. Keep it only if it costs nothing; the map should be built from where buyers say they are.",
         "  Coverage: present and answering in 2 of 4 places named by 2+ buyers (50%).",
         "",
-        "OWN COMMUNITY, NOT-YET: Fill the gaps below before opening. Meanwhile show up, as a person, in the rooms your buyers already use.",
+        "Own community, not yet: Fill the gaps below before opening. Meanwhile show up, as a person, in the rooms your buyers already use.",
         "  ! Write down what you will do when it goes quiet in month three.",
         "",
-        "MEASURE: by asking, not tracking",
+        "Measure: by asking, not tracking",
         "  Jun: dark share 29% (10 of 34 coded answers, 4 uncoded), branded search 1,150, deep-page share of direct 24%, pipeline 58,000",
         "  Jul: dark share 38% (14 of 37 coded answers, 4 uncoded), branded search 1,320, deep-page share of direct 29%, pipeline 61,000",
         "  Aug: dark share 50% (20 of 40 coded answers, 4 uncoded), branded search 1,610, deep-page share of direct 35%, pipeline 59,000",
         "  Trend of Aug vs prior: dark share up +49%; branded search up +30%; deep direct up +32%; pipeline flat",
-        "  WRONG-PEOPLE: People are talking about you where you cannot see, and pipeline is not following. Either your sales cycle is longer than the periods you are reading, or the wrong people are talking. Check the cycle first; if it is not that, go back to the map: whose rooms are these?"
+        "  Wrong people: People are talking about you where you cannot see, and pipeline is not following. Either your sales cycle is longer than the periods you are reading, or the wrong people are talking. Check the cycle first; if it is not that, go back to the map: whose rooms are these?"
       ],
       "stderr": []
     },
@@ -45,19 +45,19 @@
       ],
       "exitCode": 0,
       "stdout": [
-        "MAP: where your buyers already talk, ranked by evidence",
+        "Map: where your buyers already talk, ranked by evidence",
         "  RevOps Co-op (Slack) (community): named by 6 buyers, 4 lead mentions; present, answering [covered]",
         "  Demand Gen Weekly (newsletter): named by 3 buyers, 1 lead mentions; not present [fix]",
         "     ! 3 buyers named this place and nobody from your team is in it. Join as a person, read for two weeks, then answer.",
         "  Coverage: present and answering in 1 of 2 places named by 2+ buyers (50%).",
         "",
-        "OWN COMMUNITY, GO: Conversation, host, quiet plan and demand are all there. Open it small, around the role or problem, with the host visible from day one.",
+        "Own community, go: Conversation, host, quiet plan and demand are all there. Open it small, around the role or problem, with the host visible from day one.",
         "",
-        "MEASURE: by asking, not tracking",
+        "Measure: by asking, not tracking",
         "  Jun: dark share 28% (10 of 36 coded answers, 4 uncoded), branded search 1,200, deep-page share of direct 27%, pipeline 60,000",
         "  Jul: dark share 40% (17 of 42 coded answers, 4 uncoded), branded search 1,450, deep-page share of direct 31%, pipeline 72,000",
         "  Trend of Jul vs prior: dark share up +46%; branded search up +21%; deep direct up +15%; pipeline up +20%",
-        "  WORKING: Dark signals and pipeline are rising together. Keep the rhythm; retarget the pieces that travel and brief sales on the conversations to expect."
+        "  Working: Dark signals and pipeline are rising together. Keep the rhythm; retarget the pieces that travel and brief sales on the conversations to expect."
       ],
       "stderr": []
     },

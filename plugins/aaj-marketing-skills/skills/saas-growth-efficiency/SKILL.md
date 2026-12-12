@@ -23,7 +23,7 @@ metadata:
   card: >-
     Magic number, burn multiple, quick ratio, Rule of 40 and CAC payback, each
     read against its source's own words, over one quarter or a trend.
-  version: 1.3.1
+  version: 1.3.2
   topic: analytics-budget
   secondary_topics: [gtm-growth-planning, pricing-monetization]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]

@@ -11,12 +11,12 @@
  * calendar months, finds the month the lines cross, prices the exit, and
  * checks which shape of help fits the work you actually have.
  *
- * USAGE
+ * Usage
  *   node leadership-model.js                    # demo
  *   node leadership-model.js '<json-config>'    # your own
  *   node leadership-model.js --help
  *
- * CONFIG (JSON): "compare", "fit": either or both
+ * Config (JSON): "compare", "fit": either or both
  *
  *   {
  *     "compare": {
@@ -246,7 +246,7 @@ function render(r, cfg = {}) {
     const c = r.compare, cc = cfg.compare || {};
     const horizon = given(cc, 'horizonMonths') ? `over ${c.horizonMonths} months` : `over ${c.horizonMonths} months (AAJ default; not stated)`;
     const time = given(cc, 'ownHourly') ? `your time at ${money(c.ownHourly)} an hour` : 'your time not costed (hourly cost not stated)';
-    L.push(`COMPARE: ${horizon}, ${time}. Nothing here is a benchmark.`);
+    L.push(`Compare: ${horizon}, ${time}. Nothing here is a benchmark.`);
     if (!given(cc, 'toolsMonthly')) L.push('  Tools not stated, counted as 0.');
     c.options.forEach((o) => {
       const lines = Object.keys(o.lines).filter((k) => o.lines[k]).map((k) => `${k} ${money(o.lines[k])}`).join(', ');
@@ -262,7 +262,7 @@ function render(r, cfg = {}) {
   }
   if (r.fit) {
     const f = r.fit;
-    L.push(`FIT, ${f.verdict.level.toUpperCase()}: ${f.verdict.text}`);
+    L.push(`Fit, ${String(f.verdict.level).replace(/-/g, ' ').toLowerCase()}: ${f.verdict.text}`);
     f.notes.forEach((n) => L.push(`  - ${n}`));
     if (!given(cfg.fit, 'executionInHouse')) L.push('  - Whether anyone in-house does the execution was not stated; counted as no.');
   }
@@ -396,6 +396,16 @@ function strictLimits(cfg, rules, fail) {
   return cfg;
 }
 
+
+// A verdict or label in sentence case, as house style has it: "not-viable", "NOT VIABLE" and
+// "NOT VIABLE (pilot)" read "Not viable", "Not viable" and "Not viable (pilot)". Ordinary text keeps its acronyms.
+function sentenceCase(s) {
+  s = String(s);
+  if (/[A-Z]/.test(s) && s === s.toUpperCase()) s = s.toLowerCase();
+  else s = s.replace(/^[A-Z][A-Z'\u2019 -]*[A-Z](?=$| \(|:)/, (m) => m.toLowerCase());
+  if (/^[a-z]+(?:-[a-z]+)+$/.test(s)) s = s.replace(/-/g, ' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 if (require.main === module) main();
 
 module.exports = { run, compare, fit, productiveMonths, cumulative, crossover, RAMP_OUTPUT, EXIT_MONTH, LEADERSHIP_FULL_TIME, EXECUTION_HEAVY, WEEKS_PER_MONTH };

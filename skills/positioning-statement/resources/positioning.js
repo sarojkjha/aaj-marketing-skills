@@ -13,13 +13,13 @@
  * benefit phrased as a feature, and a differentiator identical to the
  * alternative. The output matches the page's copied and downloaded text.
  *
- * USAGE
+ * Usage
  *   node positioning.js                       # demo
  *   node positioning.js '<json-config>'       # your own
  *   node positioning.js '<json-config>' --json
  *   node positioning.js --help
  *
- * CONFIG (JSON): every field is optional; an empty slot shows as [placeholder]
+ * Config (JSON): every field is optional; an empty slot shows as [placeholder]
  *
  *   {
  *     "product":  "product or company name",
@@ -33,7 +33,7 @@
  *     "aud":      "customer" | "investor" | "internal"     // pitch audience, default customer
  *   }
  *
- * RULES (the same ones the page applies)
+ * Rules (the same ones the page applies)
  *   - Buzzwords are flagged in the category, benefit, differentiator, problem
  *     and customer: innovative, best-in-class, world-class, cutting-edge,
  *     revolutionary, disruptive, next-generation, state-of-the-art, seamless,

@@ -8,14 +8,14 @@
  * The free browser tool (aajconsult.com/tools/cohort-retention-curve-builder)
  * runs this same code.
  *
- * USAGE
+ * Usage
  *   node cohort-curve.js                    # demo (Example Co., invented numbers)
  *   node cohort-curve.js '<json-config>'    # your own
  *   node cohort-curve.js --input=config.json
  *   node cohort-curve.js --help
  *   One input a run: the demo, a file or one JSON argument.
  *
- * CONFIG (JSON): the data as ONE of: cohorts, table, customers, events or log.
+ * Config (JSON): the data as ONE of: cohorts, table, customers, events or log.
  *
  *   {
  *     "label": "Example Co., customers by signup month",  // optional
@@ -64,7 +64,7 @@
  * staircase (each cohort one period shorter than the one before), and is split up to its
  * newest cohort's period. Percentages without sizes are not split.
  *
- * STRICT INPUTS
+ * Strict inputs
  *   Unknown fields, non-numbers, negative values, a later period larger than
  *   the cohort (for customers), a blank followed by more numbers, unreadable
  *   dates, an end before a start, a log row with no customer, a negative
@@ -72,12 +72,12 @@
  *   The browser tool reads pasted text leniently and lists what it skipped;
  *   this engine refuses it instead.
  *
- * LIMITS
+ * Limits
  *   Up to 600 cohorts of up to 600 later periods each. Counts and amounts up to
  *   1,000,000,000,000. Dates in the years 1900 to 2199. A label is one line of up to
  *   120 characters. Data past a limit stops with an error that says which.
  *
- * METHOD
+ * Method
  *   Average curve, chained over the cohorts that reached both periods:
  *     S(0) = 1;  S(k) = S(k-1) x sum v_c(k) / sum v_c(k-1)
  *   For customer counts this is the product-limit estimator for grouped data
@@ -89,7 +89,7 @@
  *   e-Handbook of Statistical Methods, 7.3.3), p-value from Abramowitz and
  *   Stegun 26.2.17.
  *
- * TOOL RULES (AAJ's choices, not benchmarks)
+ * Tool rules (AAJ's choices, not benchmarks)
  *   MIN_COHORTS = 3     a period is reliable when at least 3 cohorts reached it
  *   FLAT_PTS = 2        levels off from period F when every later reliable period
  *                       moves less than 2 points of the starting cohort, up or down

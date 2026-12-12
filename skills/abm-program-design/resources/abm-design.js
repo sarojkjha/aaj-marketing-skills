@@ -13,12 +13,12 @@
  * second. The list gets sized to the pipeline target, the team gets sized by
  * whoever was available, and nobody multiplies the two together.
  *
- * USAGE
+ * Usage
  *   node abm-design.js                   # demo
  *   node abm-design.js '<json-config>'   # your own numbers
  *   node abm-design.js --help
  *
- * CONFIG (JSON)
+ * Config (JSON)
  *   {
  *     "targetPipeline": 3000000,        // over the whole program
  *     "acv": 45000,
@@ -184,13 +184,13 @@ const padL = (s, n) => ' '.repeat(Math.max(0, n - String(s).length)) + String(s)
 function render(r) {
   const L = [];
   L.push('');
-  L.push('AAJ ABM PROGRAM DESIGN');
+  L.push('AAJ ABM program design');
   L.push('='.repeat(72));
   L.push('');
-  L.push(`  ${r.verdict}`);
+  L.push(`  ${sentenceCase(r.verdict)}`);
   L.push(`  ${r.note}`);
   L.push('');
-  L.push('CAPACITY');
+  L.push('Capacity');
   L.push('-'.repeat(72));
   L.push(`  Hours needed / month     ${one(r.hoursNeeded)}`);
   L.push(`  Hours available / month  ${one(r.availableHoursPerMonth)}`);
@@ -203,7 +203,7 @@ function render(r) {
     r.runnable.forEach((t) => L.push(`    ${pad(t.name, 22)} ${padL(t.accounts, 5)} accounts`));
   }
   L.push('');
-  L.push('COVERAGE');
+  L.push('Coverage');
   L.push('-'.repeat(72));
   L.push(`  Expected pipeline        ${money(r.pipeline)}`);
   L.push(`  Target                   ${money(r.target)}`);
@@ -227,19 +227,19 @@ function render(r) {
     r.needed.forEach((t) => L.push(`    ${pad(t.name, 22)} ${padL(t.accounts, 5)} accounts`));
   }
   L.push('');
-  L.push('BY TIER');
+  L.push('By tier');
   L.push('-'.repeat(72));
   L.push('  ' + pad('Tier', 22) + padL('Accts', 6) + padL('Hrs/mo', 9) + padL('Engaged', 9) + padL('Opps', 7) + padL('Pipeline', 13));
   r.tiers.forEach((t) => {
     L.push('  ' + pad(t.name, 22) + padL(t.accounts, 6) + padL(one(t.hoursPerMonth), 9) +
            padL(one(t.engaged), 9) + padL(one(t.opps), 7) + padL(money(t.pipeline), 13));
   });
-  L.push('  ' + pad('TOTAL', 22) + padL(r.totalAccounts, 6) + padL(one(r.hoursNeeded), 9) +
+  L.push('  ' + pad('Total', 22) + padL(r.totalAccounts, 6) + padL(one(r.hoursNeeded), 9) +
          padL('', 9) + padL(one(r.tiers.reduce((s, t) => s + t.opps, 0)), 7) + padL(money(r.pipeline), 13));
 
   // The cost of a tier, per opportunity, is the comparison people skip.
   L.push('');
-  L.push('HOURS PER OPPORTUNITY');
+  L.push('Hours per opportunity');
   L.push('-'.repeat(72));
   L.push('  Where the effort actually converts. A tier that costs many hours per');
   L.push('  opportunity is not necessarily wrong: it may be the only route into');
@@ -393,6 +393,16 @@ function strictLimits(cfg, rules, fail) {
   return cfg;
 }
 
+
+// A verdict or label in sentence case, as house style has it: "not-viable", "NOT VIABLE" and
+// "NOT VIABLE (pilot)" read "Not viable", "Not viable" and "Not viable (pilot)". Ordinary text keeps its acronyms.
+function sentenceCase(s) {
+  s = String(s);
+  if (/[A-Z]/.test(s) && s === s.toUpperCase()) s = s.toLowerCase();
+  else s = s.replace(/^[A-Z][A-Z'\u2019 -]*[A-Z](?=$| \(|:)/, (m) => m.toLowerCase());
+  if (/^[a-z]+(?:-[a-z]+)+$/.test(s)) s = s.replace(/-/g, ' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 if (require.main === module) main();
 
 module.exports = { design, validate, WEEKS_PER_MONTH };

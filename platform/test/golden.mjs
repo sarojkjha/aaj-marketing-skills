@@ -34,8 +34,10 @@
  * middot or a spaced hyphen used as a dash, in a recorded output or in its --help
  * text. Use a colon, a comma, parentheses or two sentences. A lone dash that
  * stands for "no value" in an aligned column is not punctuation and passes, and
- * so is a minus sign in a formula in the help ("target - expected"). Text the
- * engine repeats from its own input is not checked: the reader's words are theirs.
+ * so is a minus sign in a formula in the help ("target - expected"). Nor does
+ * a recorded output start a line with an all-caps label ("FINDINGS", "NOT VIABLE:",
+ * "AAJ PRODUCT LAUNCH"): labels are in sentence case, and acronyms stay as they are.
+ * Text the engine repeats from its own input is not checked: the reader's words are theirs.
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, writeFileSync, mkdirSync } from "node:fs";
@@ -59,12 +61,22 @@ const SPACED_EN = /\S \u2013 \S/;
 const MIDDOT = /\u00b7/;
 const SPACED_HYPHEN = /(?<=[\p{L}\p{N})\]'"%.!?:])( -)(?= [\p{L}\p{N}($"'])/gu;
 const FORMULA = /=|\/ | x |\+ /;   // a help line that shows arithmetic
+// A line that opens with an all-caps word of four or more letters, alone, before a colon or before another
+// all-caps word. The words here are acronyms and names that are written in capitals.
+const CAPS_LABEL = /^[\s\W\d]*?(?:AAJ )?([A-Z][A-Z'\u2019-]{3,})(?=$|:| [A-Z][A-Z'\u2019-]{1,}\b)/u;
+const CAPS_OK = new Set(["AAJ", "NIST", "AFINN", "CAPTCHA", "JSON", "HTML", "GDPR", "CCPA", "COPPA", "HIPAA", "FERPA", "SAAS", "ARPA", "ARPU",
+  "EBITDA", "MQLS", "SQLS", "TOFU", "MOFU", "BOFU", "ROAS", "SERP", "TELECOMMUTE", "NAICS", "CSAT", "IROAS", "WCAG", "DMARC", "DKIM",
+  "OKRS", "KPIS", "ROSCA", "EDPB", "LLMS", "SKUS", "URLS", "APIS"]);
 // The first line that breaks house style, ignoring marks the engine repeats from its input.
 function styleBreak(lines, input, help) {
   for (const l of lines) {
     if (SPACED_DASH.test(l) && !/ \u2014 /.test(input)) return ["a spaced em dash", l];
     if (SPACED_EN.test(l) && !/ \u2013 /.test(input)) return ["a spaced en dash", l];
     if (MIDDOT.test(l) && !MIDDOT.test(input)) return ["a middot", l];
+    if (!help && !/^\s*[\[{"]/.test(l)) {
+      const c = l.match(CAPS_LABEL);
+      if (c && !CAPS_OK.has(c[1]) && !input.includes(c[1])) return ["an all-caps label", l, "sentence case, acronyms as they are"];
+    }
     if (help && FORMULA.test(l)) continue;
     for (const m of l.matchAll(SPACED_HYPHEN)) {
       // The words either side, without punctuation or JSON escapes, so an echo inside a JSON string still matches.
@@ -180,7 +192,7 @@ for (const engine of selected) {
     }
     {
       const broke = styleBreak([...got.stdout, ...got.stderr], c.args.map(String).join("\n"), false);
-      if (broke) bad.push(`prints ${broke[0]} (house style: a colon, a comma, parentheses or two sentences)\n      ${show(broke[1])}`);
+      if (broke) bad.push(`prints ${broke[0]} (house style: ${broke[2] || "a colon, a comma, parentheses or two sentences"})\n      ${show(broke[1])}`);
     }
     if (bad.length) msgs.push(`  case "${c.name}":\n    ${bad.join("\n    ")}`);
     else passedCases++;
@@ -195,7 +207,7 @@ for (const engine of selected) {
   {
     const help = run(engine, ["--help"]);
     const broke = styleBreak([...help.stdout, ...help.stderr], "", true);
-    if (broke) msgs.push(`  --help prints ${broke[0]} (house style: a colon, a comma, parentheses or two sentences)\n      ${show(broke[1])}`);
+    if (broke) msgs.push(`  --help prints ${broke[0]} (house style: ${broke[2] || "a colon, a comma, parentheses or two sentences"})\n      ${show(broke[1])}`);
   }
   if (msgs.length) {
     failed++;

@@ -318,7 +318,7 @@ function check(cfg) {
   return {
     __check: {
       brand: prof.brand,
-      profileUsed: prof.usedHouseDefaults ? 'HOUSE DEFAULTS (no brand avoid-list found)' : 'brand profile',
+      profileUsed: prof.usedHouseDefaults ? 'House defaults (no brand avoid-list found)' : 'brand profile',
       maxGrade: prof.maxGrade,
       totalBlocks, pass, warn, revise,
       conformance,
@@ -346,7 +346,7 @@ function die(msg) {
 
 function renderProfile(p) {
   const out = [];
-  out.push('VOICE PROFILE' + (p.brand ? `: ${p.brand}` : ''));
+  out.push('Voice profile' + (p.brand ? `: ${p.brand}` : ''));
   out.push('═'.repeat(56));
   out.push('');
   out.push(`Words to avoid   ${p.avoid.length ? p.avoid.join(', ') : '(none found: check will use house defaults)'}`);
@@ -368,10 +368,10 @@ function renderProfile(p) {
 
 function renderCheck(r) {
   const out = [];
-  out.push(`BRAND VOICE GOVERNANCE: ${r.brand}`);
+  out.push(`Brand voice governance: ${r.brand}`);
   out.push('═'.repeat(56));
   out.push('');
-  out.push(`VERDICT   ${r.verdict}`);
+  out.push(`Verdict   ${sentenceCase(r.verdict)}`);
   out.push('');
   out.push(`  Conformance   ${padL((r.conformance * 100).toFixed(0) + '%', 5)}  ${bar(r.conformance)}   ${r.pass}/${r.totalBlocks} blocks clean`);
   out.push(`  Profile       ${r.profileUsed}`);
@@ -386,16 +386,16 @@ function renderCheck(r) {
   }
 
   if (Object.keys(r.bannedByTerm).length) {
-    out.push('BANNED TERMS FOUND');
+    out.push('Banned terms found');
     for (const [term, n] of Object.entries(r.bannedByTerm).sort((a, b) => b[1] - a[1])) {
       out.push(`  ${pad('"' + term + '"', 22)}${n}×`);
     }
     out.push('');
   }
 
-  out.push('BY BLOCK');
+  out.push('By block');
   for (const b of r.blocks) {
-    const tag = b.verdict === 'REVISE' ? '✗ REVISE' : b.verdict === 'WARN' ? '! NOTES ' : '✓ PASS  ';
+    const tag = b.verdict === 'REVISE' ? '✗ Revise' : b.verdict === 'WARN' ? '! Notes ' : '✓ Pass  ';
     out.push(`  ${tag}  #${pad(b.idx, 3)} ${b.excerpt}`);
     for (const f of b.findings) {
       const mark = f.severity === 'block' ? '        ✗' : f.severity === 'info' ? '        ~' : '        -';
@@ -404,14 +404,14 @@ function renderCheck(r) {
   }
   out.push('');
 
-  out.push('AUDIT TRAIL');
+  out.push('Audit trail');
   out.push(`  ${r.allFindings.length} finding(s) across ${r.totalBlocks} block(s). Each is quoted above with its`);
   out.push('  block number, so an editor or a compliance log can trace every flag to its');
   out.push('  source. Blocking findings (✗) violate a stated brand rule; notes (-) are');
   out.push('  advisory and do not fail the check; quoted mentions (~) are not counted.');
   out.push('');
 
-  out.push('WHAT THIS MEANS');
+  out.push('What this means');
   if (r.revise > 0) {
     out.push('  Content violates the brand\'s own stated voice rules. These are not style');
     out.push('  opinions: they are the do/don\'t list the brand wrote for itself. Fix the');
@@ -449,7 +449,7 @@ not a general copy-quality scorer: for clarity and claim-defensibility use
 aaj-copywriting/copy-scorer.js. The two are complementary: one asks "is this good
 copy", this one asks "does this sound like THIS brand".
 
-CHECK: score content against a voice profile
+Check: score content against a voice profile
   {
     "brand": "Example Co.",
     "content": "the text to check, in markdown or plain paragraphs",
@@ -464,7 +464,7 @@ CHECK: score content against a voice profile
     "useHouseDefaults": true         // if no avoid-list, use AAJ defaults (default true)
   }
 
-PROFILE: extract a checkable profile from a brand-context brief
+Profile: extract a checkable profile from a brand-context brief
   {
     "brand": "Example Co.",
     "brief": "...markdown containing a 'Voice & tone' section...",
@@ -505,10 +505,10 @@ function main() {
   }
 
   if (argv.includes('--demo')) {
-    console.log('▸ DEMO 1: profile mode (extract rules from a brief)\n');
+    console.log('▸ Demo 1: profile mode (extract rules from a brief)\n');
     const p = profile({ brief: DEMO_BRIEF, brand: 'Example Co.' }).__profile;
     console.log(renderProfile(p));
-    console.log('\n\n▸ DEMO 2: check mode (content against those rules)\n');
+    console.log('\n\n▸ Demo 2: check mode (content against those rules)\n');
     const r = check({ brand: 'Example Co.', content: DEMO_CONTENT, profile: p }).__check;
     console.log(renderCheck(r));
     console.log('\n(Demo data. Replace with a real brief and real content.)');
@@ -609,6 +609,16 @@ function strictShapes(cfg, rules, fail) {
   return cfg;
 }
 
+
+// A verdict or label in sentence case, as house style has it: "not-viable", "NOT VIABLE" and
+// "NOT VIABLE (pilot)" read "Not viable", "Not viable" and "Not viable (pilot)". Ordinary text keeps its acronyms.
+function sentenceCase(s) {
+  s = String(s);
+  if (/[A-Z]/.test(s) && s === s.toUpperCase()) s = s.toLowerCase();
+  else s = s.replace(/^[A-Z][A-Z'\u2019 -]*[A-Z](?=$| \(|:)/, (m) => m.toLowerCase());
+  if (/^[a-z]+(?:-[a-z]+)+$/.test(s)) s = s.replace(/-/g, ' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 if (require.main === module) main();
 
 module.exports = {

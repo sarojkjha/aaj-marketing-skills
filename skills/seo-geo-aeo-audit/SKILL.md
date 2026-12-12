@@ -17,7 +17,7 @@ metadata:
   difficulty: Intermediate
   card: >-
     Scores a page 0-100 across SEO, GEO and AEO, with fixes in priority order.
-  version: 1.0.2
+  version: 1.0.3
   sprint: ai-visibility
   topic: ai-search
   secondary_topics: [content-seo]

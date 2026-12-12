@@ -9,14 +9,14 @@
  * dates and structure, and (when you supply the page's visible text) whether
  * the markup says anything the page does not show. Every finding names its source.
  *
- * USAGE
+ * Usage
  *   node schema-check.js                 # demo (also: --demo)
  *   node schema-check.js '<json-config>' # your own
  *   node schema-check.js --help
  *   One input only. An empty argument, a file name or an unknown flag stops with a
  *   message: the engine never answers a mistyped command with the demo.
  *
- * CONFIG (JSON)
+ * Config (JSON)
  *
  *   {
  *     "pageType": "software",      // software | product | organization | faq | howto | article | breadcrumb
@@ -31,7 +31,7 @@
  *                                    // the page may be read a time zone ahead; the day after gets a note.
  *   }
  *
- * GENERATE: the fix step: build JSON-LD, meta tags and an llms.txt from your own facts,
+ * Generate: the fix step: build JSON-LD, meta tags and an llms.txt from your own facts,
  * then check what was built (against your page text, if you give it):
  *
  *   { "generate": {
@@ -83,13 +83,13 @@
  *   give. FAQ and HowTo are not generated: Google no longer shows those rich results. An online-only
  *   event gets valid markup and a note: Google shows only events with a physical location.
  *
- * LEVELS
+ * Levels
  *   fix          the markup is broken, or says something the page does not show
  *   eligibility  valid markup, but missing a property Google requires for that rich result
  *   improve      a recommended property is missing
  *   info         context (e.g. a rich result Google no longer shows)
  *
- * HOW IT READS A PAGE (1.4.0)
+ * How it reads a page (1.4.0)
  *   Types: a subtype counts as its parent, from schema.org release 30.1. A Bakery is a LocalBusiness and an
  *   OnlineStore is an Organization; Google asks for the most specific subtype of each.
  *   "@id": nodes that share an "@id" are joined, and {"@id": "..."} alone is read as the node it names (JSON-LD 1.1,
@@ -1638,20 +1638,20 @@ function generate(cfg) {
 /* ─────────────────────────── rendering ─────────────────────────── */
 
 function renderGenerate(r) {
-  const L = ['', `AAJ STRUCTURED DATA, META TAGS AND LLMS.TXT (${r.pageType} page)`, '-'.repeat(66), `  ${r.verdict.headline.toUpperCase()}: ${r.verdict.body}`];
+  const L = ['', `AAJ structured data, meta tags and llms.txt (${r.pageType} page)`, '-'.repeat(66), `  ${sentenceCase(r.verdict.headline)}: ${r.verdict.body}`];
   L.push('', 'JSON-LD (paste into the page <head>)', r.jsonldHtml || '  (none for this page type)');
-  L.push('', 'META TAGS (paste into the page <head>)', r.metaHtml);
-  if (r.llmsTxt !== null) L.push('', 'LLMS.TXT (save as /llms.txt)', r.llmsTxt.trimEnd());
+  L.push('', 'Meta tags (paste into the page <head>)', r.metaHtml);
+  if (r.llmsTxt !== null) L.push('', 'llms.txt (save as /llms.txt)', r.llmsTxt.trimEnd());
   const sec = (lvl, title, mark) => {
     const rows = r.findings.filter((f) => f.level === lvl);
     if (!rows.length) return;
     L.push('', title);
     rows.forEach((f) => L.push(`  ${mark}  [${f.path}] ${f.text}\n       source: ${f.source || "AAJ's view"}`));
   };
-  sec('fix', 'FIX', '!');
-  sec('eligibility', 'RICH-RESULT ELIGIBILITY (Google requirements)', '*');
-  sec('improve', 'IMPROVE', '-');
-  sec('info', 'CONTEXT', 'i');
+  sec('fix', 'Fix', '!');
+  sec('eligibility', 'Rich-result eligibility (Google requirements)', '*');
+  sec('improve', 'Improve', '-');
+  sec('info', 'Context', 'i');
   return L.join('\n');
 }
 
@@ -1659,9 +1659,9 @@ function render(r) {
   if (r.mode === 'generate') return renderGenerate(r);
   const L = [];
   L.push('');
-  L.push(`AAJ STRUCTURED DATA CHECK${r.pageType ? ' (' + KINDS[r.pageType].page.replace(/^an? /, '') + ')' : ''}`);
+  L.push(`AAJ structured data check${r.pageType ? ' (' + KINDS[r.pageType].page.replace(/^an? /, '') + ')' : ''}`);
   L.push('-'.repeat(66));
-  L.push(`  ${r.verdict.headline.toUpperCase()}: ${r.verdict.body}`);
+  L.push(`  ${sentenceCase(r.verdict.headline)}: ${r.verdict.body}`);
   const some = (rows, sep) => rows.slice(0, 12).join(sep) + (rows.length > 12 ? sep + 'and ' + (rows.length - 12) + ' more' : '');
   L.push(`  Nodes found: ${some(r.found.map((f) => f.types.join('/')), ', ') || 'none'}`);
   L.push(`  Checked: ${some(r.checked.map((c) => c.type + ' at ' + c.path), '; ') || 'nothing'}   Visible text: ${r.visibleTextChecked ? 'compared' : 'not supplied'}`);
@@ -1672,10 +1672,10 @@ function render(r) {
     L.push(title);
     rows.forEach((f) => L.push(`  ${mark}  [${f.path}] ${f.text}\n       source: ${f.source}`));
   };
-  sec('fix', 'FIX', '!');
-  sec('eligibility', 'RICH-RESULT ELIGIBILITY (Google requirements)', '*');
-  sec('improve', 'IMPROVE (recommended)', '-');
-  sec('info', 'CONTEXT', 'i');
+  sec('fix', 'Fix', '!');
+  sec('eligibility', 'Rich-result eligibility (Google requirements)', '*');
+  sec('improve', 'Improve (recommended)', '-');
+  sec('info', 'Context', 'i');
   return L.join('\n');
 }
 
@@ -1739,6 +1739,16 @@ function main() {
   }
 }
 
+
+// A verdict or label in sentence case, as house style has it: "not-viable", "NOT VIABLE" and
+// "NOT VIABLE (pilot)" read "Not viable", "Not viable" and "Not viable (pilot)". Ordinary text keeps its acronyms.
+function sentenceCase(s) {
+  s = String(s);
+  if (/[A-Z]/.test(s) && s === s.toUpperCase()) s = s.toLowerCase();
+  else s = s.replace(/^[A-Z][A-Z'\u2019 -]*[A-Z](?=$| \(|:)/, (m) => m.toLowerCase());
+  if (/^[a-z]+(?:-[a-z]+)+$/.test(s)) s = s.replace(/-/g, ' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 if (require.main === module) main();
 
 module.exports = { check, generate, htmlToText, extractLd, decodeEntities, jsonFault, norm, priceVisible, clip, KINDS, LOCAL_TYPES, SRC, GSRC };

@@ -8,12 +8,12 @@
  * 0–100 total, a grade, and the failing items. The AGENT performs the audit
  * (read the page, evaluate each check) and feeds results here.
  *
- * USAGE
+ * Usage
  *   node score.js                 # demo
  *   node score.js '<results-json>'
  *   node score.js --help
  *
- * RESULTS JSON
+ * Results JSON
  *   { "checks": { "clear_value_prop":"pass", "primary_cta_visible":"partial", ... } }
  *   Values: "pass" (1.0) | "partial" (0.5) | "fail" (0). Omitted = fail.
  *   See resources/conversion-rubric.md for what each check means.

@@ -7,12 +7,12 @@
  * roughly equal everywhere (marginal-CAC equalization under diminishing
  * returns). Same verified math as the AAJ Paid Media Budget Allocator tool.
  *
- * USAGE
+ * Usage
  *   node allocation-engine.js                 # demo: B2B SaaS, $30k budget
  *   node allocation-engine.js '<json-config>' # custom (schema below)
  *   node allocation-engine.js --help
  *
- * CONFIG (JSON)
+ * Config (JSON)
  *   {
  *     "model": "saas",                 // saas | ecom | local | market (picks default channels + placeholder numbers)
  *     "mode": "budget",                // budget | cac | goal
@@ -613,7 +613,7 @@ function run(cfg) {
     out.push(pad(r.channel, 14) + padl(money(r.spend), 10) + padl(pc + '%', 6) + padl(money(r.daily), 9) + padl(one(r.customers), 11) + padl(r.cac != null ? money(r.cac) : '—', 9) + padl(money(r.marginalCAC), 10) + padl(money(r.baseCAC), 9) + (showRoas ? padl(r.roas != null ? two(r.roas) + 'x' : '—', 7) : ''));
   });
   out.push(rule);
-  out.push(pad('BLENDED', 14) + padl(money(totSpend), 10) + padl('100%', 6) + padl(money(totalPace.daily), 9) + padl(one(totCust), 11) + padl(money(blendedCAC), 9) + (showRoas ? ' '.repeat(19) + padl(two(roas) + 'x', 7) : ''));
+  out.push(pad('Blended', 14) + padl(money(totSpend), 10) + padl('100%', 6) + padl(money(totalPace.daily), 9) + padl(one(totCust), 11) + padl(money(blendedCAC), 9) + (showRoas ? ' '.repeat(19) + padl(two(roas) + 'x', 7) : ''));
   out.push('');
   const derived = chs.filter(c => c.fromResults);
   if (derived.length) {

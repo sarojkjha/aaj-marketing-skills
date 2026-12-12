@@ -8,12 +8,12 @@
  * 0–100 total, a letter grade, and the failing checks. The AGENT performs the
  * audit (fetch/read the page, evaluate each check) and feeds the results here.
  *
- * USAGE
+ * Usage
  *   node score.js                 # demo (a typical un-prerendered SPA)
  *   node score.js '<results-json>'
  *   node score.js --help
  *
- * RESULTS JSON
+ * Results JSON
  *   { "checks": { "ssr_prerender": "fail", "title_tag": "pass",
  *                 "answer_first_passage": "partial", ... } }
  *   Values: "pass" (1.0) | "partial" (0.5) | "fail" (0). Omitted checks = fail.

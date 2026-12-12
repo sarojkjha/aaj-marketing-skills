@@ -19,7 +19,7 @@ metadata:
   card: >-
     Scores whether an AI agent buying for a customer can find, evaluate and transact
     with you.
-  version: 1.0.2
+  version: 1.0.3
   sprint: ai-visibility
   topic: ai-search
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]

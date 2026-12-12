@@ -20,7 +20,7 @@ metadata:
   card: >-
     Says how much to spend, and for how long, before judging a channel - and
     when to stop early.
-  version: 1.0.2
+  version: 1.0.3
   topic: paid-media
   secondary_topics: [gtm-growth-planning, analytics-budget]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]

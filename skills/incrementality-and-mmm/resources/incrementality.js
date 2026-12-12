@@ -144,20 +144,20 @@ const int = n => Math.round(n).toLocaleString("en-US");
 function reportDesign(o, r) {
   const L = [];
   L.push("");
-  L.push("AAJ INCREMENTALITY TEST DESIGN");
+  L.push("AAJ incrementality test design");
   L.push("─".repeat(64));
   L.push(`  Baseline rate           ${pct(r.p1)}`);
   L.push(`  Detecting a lift of     ${o.mde}% relative  (${pct(r.p1)} → ${pct(r.p2)})`);
-  for (const k of (o._assumed || [])) L.push(`  NOTE: ${k} was not given; the default of ${DEFAULTS[k]} is assumed. Pass --${k} to use your own.`);
+  for (const k of (o._assumed || [])) L.push(`  Note: ${k} was not given; the default of ${DEFAULTS[k]} is assumed. Pass --${k} to use your own.`);
   L.push(`  Confidence / power      ${(1 - num(o.alpha)) * 100}% / ${num(o.power) * 100}%`);
   L.push("");
-  L.push("REQUIRED");
+  L.push("Required");
   L.push(`  Sample per group        ${int(r.nPerGroup)}`);
   L.push(`  Total sample            ${int(r.totalN)}`);
   L.push(`  Daily traffic           ${int(num(o.daily))}  (${o.split}% control / ${100 - num(o.split)}% treatment)`);
   L.push(`  Test duration           ${r.days === Infinity ? "never: no traffic in one group" : fmtDays(r.days) + " days"}`);
   L.push("");
-  L.push("COST OF THE HOLDOUT");
+  L.push("Cost of the holdout");
   L.push(`  Lift withheld           ~${int(r.withheld)} conversions (the extra ones the treatment would add)`);
   L.push(r.holdoutCost == null ? "  Value forgone           not shown: no value per conversion was given (pass --value)" : `  Value forgone          ~${money(r.holdoutCost)}`);
   L.push("");
@@ -189,32 +189,32 @@ function reportReadout(o, r) {
   const sig = r.pValue < num(o.alpha);
   const L = [];
   L.push("");
-  L.push("AAJ INCREMENTALITY READOUT");
+  L.push("AAJ incrementality readout");
   L.push("─".repeat(64));
   if (r.underpowered) {
-    L.push("  INCONCLUSIVE: the test was never large enough to detect this effect.");
+    L.push("  Inconclusive: the test was never large enough to detect this effect.");
   } else if (sig && r.incremental > 0) {
-    L.push("  INCREMENTAL: the lift is real at the chosen confidence level.");
+    L.push("  Incremental: the lift is real at the chosen confidence level.");
   } else if (sig && r.incremental < 0) {
-    L.push("  NEGATIVE: the treatment performed worse, significantly.");
+    L.push("  Negative: the treatment performed worse, significantly.");
   } else {
-    L.push("  NOT SIGNIFICANT: no detectable difference. The spend may be replacing");
+    L.push("  Not significant: no detectable difference. The spend may be replacing");
     L.push("  conversions you would have got anyway.");
   }
   L.push("");
-  L.push("RATES");
+  L.push("Rates");
   L.push(`  Control                 ${pct(r.p1)}   (${int(num(o.controlConv))} / ${int(num(o.controlN))})`);
   L.push(`  Treatment               ${pct(r.p2)}   (${int(num(o.treatConv))} / ${int(num(o.treatN))})`);
   // With no control conversions a relative lift has no base: say so instead of printing Infinity.
   const rel = (v) => (Number.isFinite(v) ? `${(v * 100).toFixed(1)}%` : null);
   L.push(`  Relative lift           ${rel(r.lift) || "not defined: the control group had no conversions"}`);
   L.push("");
-  L.push("SIGNIFICANCE");
+  L.push("Significance");
   L.push(`  p-value                 ${r.pValue < 0.0001 ? "<0.0001" : r.pValue.toFixed(4)}   ${sig ? "significant" : "not significant"}`);
   L.push(`  ${(1 - num(o.alpha)) * 100}% CI on difference  ${pct(r.ciLow)} to ${pct(r.ciHigh)}`);
   L.push(`  Smallest lift this test could detect: ${rel(r.detectableRel) || "not defined at a control rate of 0"}`);
   L.push("");
-  L.push("INCREMENTALITY");
+  L.push("Incrementality");
   L.push(`  Expected at control rate ${int(r.counterfactual)} conversions`);
   L.push(`  Actually observed        ${int(num(o.treatConv))}`);
   L.push(`  Incremental              ${int(r.incremental)}`);

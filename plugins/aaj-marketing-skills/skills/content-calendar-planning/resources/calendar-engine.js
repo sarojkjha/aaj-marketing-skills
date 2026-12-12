@@ -212,7 +212,7 @@ function renderPlan(r, c) {
   L.push('');
   L.push('AAJ Content Calendar: plan');
   L.push('-'.repeat(66));
-  L.push('CAPACITY');
+  L.push('Capacity');
   L.push(`  Available      ${padL(money(r.availableMonthly), 6)} h/mo  (${c.people} x ${c.hoursPerWeek} h/wk)`);
   L.push(`  Required       ${padL(money(r.requiredMonthly), 6)} h/mo  across ${r.schedule.length} pieces`);
   L.push(`  Utilisation    ${padL(Math.round(r.utilisation), 5)}%  ${bar(r.utilisation, 10)}`);
@@ -221,11 +221,11 @@ function renderPlan(r, c) {
     L.push(`  OK: the plan fits, with ${money(r.availableMonthly - r.requiredMonthly)} h/mo spare.`);
   } else {
     const over = r.requiredMonthly - r.availableMonthly;
-    L.push(`  INFEASIBLE: needs ${(r.utilisation / 100).toFixed(1)}x your hours (${money(over)} h/mo over).`);
+    L.push(`  Infeasible: needs ${(r.utilisation / 100).toFixed(1)}x your hours (${money(over)} h/mo over).`);
     L.push('  A calendar abandoned in week 3 costs more than a smaller one kept.');
   }
   L.push('');
-  L.push('CLUSTERS');
+  L.push('Clusters');
   L.push('  ' + pad('cluster', 22) + padL('h/mo', 6) + '  ' + pad('authority', 11) + 'note');
   r.clusters.forEach(cl => {
     L.push('  ' + pad(cl.name, 22) + padL(money(cl.hours), 6) + '  ' + pad(cl.authority, 11) + cl.note);
@@ -238,7 +238,7 @@ function renderPlan(r, c) {
   }
   if (!r.feasible && r.cuts.length) {
     L.push('');
-    L.push('WHAT TO CUT (most expensive first)');
+    L.push('What to cut (most expensive first)');
     r.cuts.forEach((x, i) => {
       const why = x.authority === 'strong' ? '' : ` (${x.authority})`;
       L.push(`  ${i + 1}. drop "${x.cluster}"${why}  -${money(x.saves)} h/mo  -> ${Math.round(x.utilisationAfter)}%`);
@@ -247,7 +247,7 @@ function renderPlan(r, c) {
   }
   if (r.impact) {
     L.push('');
-    L.push('TIME TO IMPACT');
+    L.push('Time to impact');
     L.push(`  Goal ${r.impact.goalDate}, ${r.impact.rampMonths}-month ramp -> publish by ${r.impact.cutoff}`);
     L.push(`  ${r.impact.inTime} of ${r.schedule.length} pieces land in time; ${r.impact.tooLate} cannot contribute.`);
     if (r.impact.tooLate > 0) {
@@ -255,13 +255,13 @@ function renderPlan(r, c) {
     }
   }
   L.push('');
-  L.push('FUNNEL BALANCE');
+  L.push('Funnel balance');
   L.push(`  TOFU ${r.stages.TOFU}  |  MOFU ${r.stages.MOFU}  |  BOFU ${r.stages.BOFU}` +
          (r.unstaged ? `  |  unstaged ${r.unstaged}` : ''));
   if (r.stages.BOFU === 0) L.push('  No BOFU content: traffic with nothing to convert into.');
   if (r.unstaged) L.push('  Unstaged pieces have no job. That is what gets cut first.');
   L.push('');
-  L.push(`SCHEDULE (first 8 of ${r.schedule.length}, one piece every ~${
+  L.push(`Schedule (first 8 of ${r.schedule.length}, one piece every ~${
     Math.max(1, Math.round(30.44 / Math.max(1, r.availableMonthly / (r.requiredMonthly / r.schedule.length))))} days)`);
   r.schedule.slice(0, 8).forEach(s => {
     L.push(`  ${s.date}  ${pad(s.cluster, 16)}${pad(s.format, 10)}${pad(s.stage, 6)}${s.title.slice(0, 28)}`);
@@ -338,7 +338,7 @@ function renderAudit(r) {
   L.push(`  Longest gap    ${r.longest} days` +
          (r.longest > r.median * 3 && r.median > 0 ? '   <- reads as abandonment' : ''));
   L.push('');
-  L.push('CLUSTER STRUCTURE');
+  L.push('Cluster structure');
   L.push('  ' + pad('cluster', 24) + padL('pieces', 7) + '  pillar');
   Object.entries(r.byCluster).forEach(([k, v]) => {
     L.push('  ' + pad(k, 24) + padL(v.count, 7) + '  ' + (v.hasPillar ? 'yes' : 'NO'));
@@ -349,11 +349,11 @@ function renderAudit(r) {
     L.push('  and compete with each other for the same query.');
   }
   L.push('');
-  L.push('FUNNEL BALANCE');
+  L.push('Funnel balance');
   L.push(`  TOFU ${r.stages.TOFU}  |  MOFU ${r.stages.MOFU}  |  BOFU ${r.stages.BOFU}` +
          (r.unstaged ? `  |  unstaged ${r.unstaged}` : ''));
   L.push('');
-  L.push('VERDICT');
+  L.push('Verdict');
   const issues = [];
   if (r.median === 0) issues.push('no measurable cadence');
   if (r.longest > r.median * 3 && r.median > 0) issues.push('a gap 3x the median');

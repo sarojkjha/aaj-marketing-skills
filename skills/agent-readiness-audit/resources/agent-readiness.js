@@ -131,12 +131,12 @@ function report(flags, r) {
   const [v, note] = verdict(r.total, r.blocked);
   const L = [];
   L.push("");
-  L.push("AAJ AGENT READINESS");
+  L.push("AAJ agent readiness");
   L.push("─".repeat(66));
   L.push(`  Score  ${bar(r.total)}  ${r.total}/100`);
-  L.push(`  ${v}: ${note}`);
+  L.push(`  ${sentenceCase(v)}: ${note}`);
   L.push("");
-  L.push("BY DIMENSION");
+  L.push("By dimension");
   r.dims.forEach(d => {
     L.push(`  ${d.name.padEnd(28)} ${String(d.earned).padStart(2)}/${String(d.possible).padEnd(3)} ${bar(d.pct)}`);
   });
@@ -144,7 +144,7 @@ function report(flags, r) {
 
   if (r.gaps.length) {
     L.push("─".repeat(66));
-    L.push("GAPS: highest cost first");
+    L.push("Gaps: highest cost first");
     L.push("");
     r.gaps.slice(0, 8).forEach((g, i) => {
       L.push(`  ${i + 1}. ${g.label}  (−${g.pts})`);
@@ -160,7 +160,7 @@ function report(flags, r) {
   }
 
   L.push("─".repeat(66));
-  L.push("WHAT AN AGENT CAN DO TODAY");
+  L.push("What an agent can do today");
   L.push(`  Read your content      ${flags.ssr ? "yes" : "NO: this is the blocker"}`);
   L.push(`  Compare you on price   ${flags.pricingPublic ? "yes" : "no: you're excluded from price comparisons"}`);
   L.push(`  Take an action         ${flags.selfServe ? "yes" : "no: every path needs a human"}`);
@@ -291,5 +291,15 @@ function main() {
   console.log(report(flags, r));
 }
 
+
+// A verdict or label in sentence case, as house style has it: "not-viable", "NOT VIABLE" and
+// "NOT VIABLE (pilot)" read "Not viable", "Not viable" and "Not viable (pilot)". Ordinary text keeps its acronyms.
+function sentenceCase(s) {
+  s = String(s);
+  if (/[A-Z]/.test(s) && s === s.toUpperCase()) s = s.toLowerCase();
+  else s = s.replace(/^[A-Z][A-Z'\u2019 -]*[A-Z](?=$| \(|:)/, (m) => m.toLowerCase());
+  if (/^[a-z]+(?:-[a-z]+)+$/.test(s)) s = s.replace(/-/g, ' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 if (require.main === module) main();
 module.exports = { score, verdict, CHECKS, DIMENSIONS };

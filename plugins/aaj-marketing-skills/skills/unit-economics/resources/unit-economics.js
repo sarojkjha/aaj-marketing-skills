@@ -12,12 +12,12 @@
  * There is no sourced payback guideline here for ecommerce or services, so the
  * engine compares those to your own paybackTargetMonths, if you give one.
  *
- * USAGE
+ * Usage
  *   node unit-economics.js                  # demo (subscription)
  *   node unit-economics.js '<json-config>'  # custom
  *   node unit-economics.js --help
  *
- * CONFIG (JSON), provide the fields for your model:
+ * Config (JSON), provide the fields for your model:
  *   Subscription:
  *     { "model":"subscription", "arpaMonthly":500, "grossMargin":80,
  *       "churnMonthly":3, "cac":3000 }
@@ -39,7 +39,7 @@
  *     "targetLtvCac": 4             the LTV:CAC you want to hold (default 3,
  *                                   David Skok's reference point; at least 1)
  *
- * CAC CEILING: the most you can pay to win a customer and still hold:
+ * CAC ceiling: the most you can pay to win a customer and still hold:
  *   your LTV:CAC target:   LTV / target
  *   your payback bar:      monthly gross profit x the bar's months
  *                          (only when a payback bar applies)

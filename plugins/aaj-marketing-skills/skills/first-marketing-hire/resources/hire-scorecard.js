@@ -11,12 +11,12 @@
  * returns hire, no-hire or more-evidence per candidate. Nothing here is a
  * benchmark: the weights, bars and ratings are yours.
  *
- * USAGE
+ * Usage
  *   node hire-scorecard.js --demo               # worked example (fictional)
  *   node hire-scorecard.js '<json-config>'      # your own
  *   node hire-scorecard.js --help
  *
- * CONFIG (JSON)
+ * Config (JSON)
  *
  *   {
  *     "role": {
@@ -43,7 +43,7 @@
  *     ]
  *   }
  *
- * RATING SCALE (1-4, no middle): 1 strong no, 2 no, 3 yes, 4 strong yes.
+ * Rating scale (1-4, no middle): 1 strong no, 2 no, 3 yes, 4 strong yes.
  * Weights are any positive numbers; they are normalised. A must-have's bar
  * defaults to 3. A rating with an empty evidence note is flagged and left out
  * of the score.
@@ -302,7 +302,7 @@ function rulesOut() {
 function render(r) {
   const L = [];
   const ro = r.role;
-  L.push(`ROLE: ${ro.title}${ro.stage ? ' (' + ro.stage + ')' : ''}${ro.channelFocus ? '; channel focus: ' + ro.channelFocus : ''}`);
+  L.push(`Role: ${ro.title}${ro.stage ? ' (' + ro.stage + ')' : ''}${ro.channelFocus ? '; channel focus: ' + ro.channelFocus : ''}`);
   ro.outcomes.forEach((o) => L.push(`  ${o.month != null ? 'By month ' + o.month : 'Outcome'}: ${o.outcome}`));
   L.push('  Competencies (weight, bar):');
   ro.competencies.forEach((c) => L.push(`    ${c.mustHave ? '[must] ' : '       '}${c.name}: ${c.weightPct}%${c.mustHave ? ', bar ' + c.bar : ''}`));
@@ -311,10 +311,10 @@ function render(r) {
   ro.warnings.forEach((w) => L.push(`  ! ${w}`));
   L.push('');
   r.candidates.forEach((c) => {
-    L.push(`${c.rank}. ${c.name}: ${c.verdict.call.toUpperCase()}, weighted ${c.weightedScore == null ? 'n/a' : c.weightedScore.toFixed(2)} (with unevidenced ratings: ${c.weightedScoreIncludingUnevidenced == null ? 'n/a' : c.weightedScoreIncludingUnevidenced.toFixed(2)}); evidence covers ${c.coveragePct}% of the weight`);
+    L.push(`${c.rank}. ${c.name}: ${sentenceCase(c.verdict.call)}, weighted ${c.weightedScore == null ? 'n/a' : c.weightedScore.toFixed(2)} (with unevidenced ratings: ${c.weightedScoreIncludingUnevidenced == null ? 'n/a' : c.weightedScoreIncludingUnevidenced.toFixed(2)}); evidence covers ${c.coveragePct}% of the weight`);
     c.competencies.forEach((k) => {
       const who = k.interviewers.map((x) => `${x.interviewer} ${x.mean}${x.evidencedMean == null ? '*' : ''}`).join(', ');
-      L.push(`     ${k.mustHave ? '[must] ' : ''}${k.name}: ${k.score == null ? 'no evidenced rating' : k.score}${k.belowBar ? ' BELOW BAR ' + k.bar : ''}${k.disagreement ? ' SPLIT ' + k.spread : ''}${who ? '  (' + who + ')' : ''}`);
+      L.push(`     ${k.mustHave ? '[must] ' : ''}${k.name}: ${k.score == null ? 'no evidenced rating' : k.score}${k.belowBar ? ' Below bar ' + k.bar : ''}${k.disagreement ? ' Split ' + k.spread : ''}${who ? '  (' + who + ')' : ''}`);
     });
     c.verdict.reasons.forEach((x) => L.push(`   - ${x}`));
     if (c.flags.unknownCompetency.length) L.push(`   ! Ratings for unknown competencies ignored: ${c.flags.unknownCompetency.map((u) => u.competency || '(blank)').join(', ')}`);
@@ -405,7 +405,7 @@ function main() {
     strictShapes(cfg, shapeRules());
   } else {
     cfg = DEMO;
-    console.log('(no config, so a demo: three FICTIONAL candidates for a FICTIONAL seed-stage first marketer role at Example Co.; every weight and rating is an example input, not a benchmark)\n');
+    console.log('(no config, so a demo: three fictional candidates for a fictional seed-stage first marketer role at Example Co.; every weight and rating is an example input, not a benchmark)\n');
   }
   try { console.log(render(run(cfg))); }
   catch (e) {
@@ -484,6 +484,16 @@ function strictShapes(cfg, rules, fail) {
   return cfg;
 }
 
+
+// A verdict or label in sentence case, as house style has it: "not-viable", "NOT VIABLE" and
+// "NOT VIABLE (pilot)" read "Not viable", "Not viable" and "Not viable (pilot)". Ordinary text keeps its acronyms.
+function sentenceCase(s) {
+  s = String(s);
+  if (/[A-Z]/.test(s) && s === s.toUpperCase()) s = s.toLowerCase();
+  else s = s.replace(/^[A-Z][A-Z'\u2019 -]*[A-Z](?=$| \(|:)/, (m) => m.toLowerCase());
+  if (/^[a-z]+(?:-[a-z]+)+$/.test(s)) s = s.replace(/-/g, ' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 if (require.main === module) main();
 
 module.exports = { run, normaliseRole, scoreCandidate, DEMO, SCALE_MIN, SCALE_MAX, MUST_HAVE_BAR, HIRE_AT, DISAGREEMENT_SPREAD, MIN_COVERAGE_PCT, THIN_EVIDENCE_WORDS, MAX_MUST_HAVES, CLOSE_CALL };

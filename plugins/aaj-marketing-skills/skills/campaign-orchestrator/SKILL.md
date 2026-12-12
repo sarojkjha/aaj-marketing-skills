@@ -18,7 +18,7 @@ metadata:
   difficulty: Starter
   card: >-
     Diagnoses which play applies, then sequences the other skills in order.
-  version: 1.1.2
+  version: 1.1.3
   sprint: gtm-pipeline
   topic: gtm-growth-planning
   secondary_topics: [strategy-positioning]

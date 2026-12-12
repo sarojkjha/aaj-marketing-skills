@@ -11,12 +11,12 @@
  * The 21 checks and their weights are AAJ's own; the test maths is the
  * standard two-sided z-test on revenue per visitor.
  *
- * USAGE
+ * Usage
  *   node pricing-teardown.js                    # demo
  *   node pricing-teardown.js '<json-config>'    # your own
  *   node pricing-teardown.js --help
  *
- * CONFIG (JSON): "teardown", "testPlan", "testRead": any or all
+ * Config (JSON): "teardown", "testPlan", "testRead": any or all
  *
  *   {
  *     "teardown": {
@@ -255,7 +255,7 @@ function render(r) {
   const L = [];
   if (r.teardown) {
     const t = r.teardown;
-    L.push('TEARDOWN: share of weighted points on the checks answered');
+    L.push('Teardown: share of weighted points on the checks answered');
     t.ranking.forEach((x) => L.push(`  ${x.page}${x.page === t.yours ? ' (you)' : ''}: ${pct(x.share)} (${x.answered} of ${CHECKS.length} checks answered)`));
     const mine = t.pages[t.yours];
     L.push('  Your areas: ' + mine.areas.map((a) => `${a.area} ${pct(a.share)}`).join(', '));
@@ -266,17 +266,17 @@ function render(r) {
   }
   if (r.testPlan) {
     const p = r.testPlan;
-    L.push('PRICE-TEST PLAN');
+    L.push('Price-test plan');
     L.push(`  Price change ${pct(p.priceChange, 1)}; break-even conversion ${pct(p.breakEvenConversion, 2)} (${pct(p.breakEvenConversionChange, 1)} on conversion); revenue per visitor ${p.revenuePerVisitorNow.toFixed(3)} now vs ${p.revenuePerVisitorGuess.toFixed(3)} on your guess (${pct(p.expectedChange, 1)})`);
     if (p.perArm) L.push(`  Needs ${num(p.perArm)} visitors per arm = about ${p.weeksNeeded} ${p.weeksNeeded === 1 ? 'week' : 'weeks'} at your traffic (alpha ${p.alpha}, power ${p.power}). In ${p.weeksAvailable} weeks you could detect a change of about ${pct(p.minDetectableChange)}.`);
-    L.push(`  ${p.verdict.level.toUpperCase()}: ${p.verdict.text}`);
+    L.push(`  ${sentenceCase(p.verdict.level)}: ${p.verdict.text}`);
     L.push('');
   }
   if (r.testRead) {
     const x = r.testRead;
-    L.push(`TEST READ-OUT (${x.design})`);
+    L.push(`Test read-out (${x.design})`);
     L.push(`  A: conversion ${pct(x.conversionA, 2)}, revenue/visitor ${x.revenuePerVisitorA.toFixed(3)}; B: conversion ${pct(x.conversionB, 2)}, revenue/visitor ${x.revenuePerVisitorB.toFixed(3)}; change ${pct(x.change, 1)}; p ${x.pValue == null ? '-' : x.pValue.toFixed(3)}${x.progress != null ? '; ' + pct(x.progress) + ' of planned size' : ''}`);
-    L.push(`  ${x.verdict.level.toUpperCase()}: ${x.verdict.text}`);
+    L.push(`  ${sentenceCase(x.verdict.level)}: ${x.verdict.text}`);
     L.push(`  Retention: ${x.retention.note}`);
   }
   return L.join('\n');
@@ -356,6 +356,16 @@ function strictLimits(cfg, rules, fail) {
   return cfg;
 }
 
+
+// A verdict or label in sentence case, as house style has it: "not-viable", "NOT VIABLE" and
+// "NOT VIABLE (pilot)" read "Not viable", "Not viable" and "Not viable (pilot)". Ordinary text keeps its acronyms.
+function sentenceCase(s) {
+  s = String(s);
+  if (/[A-Z]/.test(s) && s === s.toUpperCase()) s = s.toLowerCase();
+  else s = s.replace(/^[A-Z][A-Z'\u2019 -]*[A-Z](?=$| \(|:)/, (m) => m.toLowerCase());
+  if (/^[a-z]+(?:-[a-z]+)+$/.test(s)) s = s.replace(/-/g, ' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 if (require.main === module) main();
 
 module.exports = { run, teardown, scorePage, testPlan, testRead, normCdf, normInv, CHECKS, AREAS, POINTS, WEEKS_RULE };

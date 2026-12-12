@@ -16,13 +16,13 @@
  * criteria plus a behavior score from buying signals; total at or above the
  * MQL threshold makes an MQL.
  *
- * USAGE
+ * Usage
  *   node handoff-sla.js --demo              # worked example (fictional)
  *   node handoff-sla.js '<json-config>'     # your own
  *   node handoff-sla.js '<json-config>' --json
  *   node handoff-sla.js --help
  *
- * CONFIG (JSON)
+ * Config (JSON)
  *
  *   {
  *     "model": {
@@ -62,7 +62,7 @@
  * "signals" are scored at full points (no decay); if you decay behavior points
  * as the AAJ sheet does, pass the decayed "behavior" number instead.
  *
- * CLOCK. Response and decision times are measured in calendar hours. A lead
+ * Clock. Response and decision times are measured in calendar hours. A lead
  * that becomes an MQL on Friday evening and is called on Monday morning shows
  * as about 60 hours. If your SLA is written in business hours, set
  * "businessHours": true and the engine reports how many late leads became MQLs
@@ -509,13 +509,13 @@ function render(r, cfg = {}) {
   const sla = (cfg && cfg.sla) || {};
   const targetSet = sla.complianceTarget !== undefined && sla.complianceTarget !== null && sla.complianceTarget !== '';
   L.push('');
-  L.push('AAJ LEAD HANDOFF & SLA CHECK');
+  L.push('AAJ lead handoff & SLA check');
   L.push('-'.repeat(66));
-  L.push(`  ${r.verdict.headline.toUpperCase()}: ${r.verdict.body}`);
+  L.push(`  ${sentenceCase(r.verdict.headline)}: ${r.verdict.body}`);
   L.push(`  ${r.counts.leads} leads, ${r.counts.mqls} MQLs, ${r.counts.due} due for a first touch (as of ${r.asOf || '-'})`);
   if (!targetSet) L.push(`  The ${pct(R.complianceTarget)} compliance goal is the AAJ sheet's starting value, not one you set (sla.complianceTarget).`);
   L.push('');
-  L.push(`RESPONSE TIME (target ${fmtH(R.targetHours)}, calendar hours)`);
+  L.push(`Response time (target ${fmtH(R.targetHours)}, calendar hours)`);
   L.push('  ' + rateLine(R.compliance, `Touched within target (goal ${pct(R.complianceTarget)})`));
   L.push(`  Median time to first touch: ${fmtH(R.medianHours)} across ${plural(R.touched, 'touched MQL')}`);
   if (R.slowest) L.push(`  Slowest touched: ${R.slowest.id} at ${fmtH(R.slowest.hours)} (1 lead)`);
@@ -523,7 +523,7 @@ function render(r, cfg = {}) {
   if (R.notYetDue) L.push(`  Not yet due: ${R.notYetDue}`);
   if (R.businessHours && R.offHoursLate !== null) L.push(`  Late or untouched leads that became MQLs outside ${r.rules.workHours}: ${R.offHoursLate}`);
   L.push('');
-  L.push('ACCEPTANCE AND CONVERSION');
+  L.push('Acceptance and conversion');
   L.push('  ' + rateLine(A.rate, 'Sales accepted'));
   L.push(`  accepted ${A.accepted} | converted ${A.converted} | rejected ${A.rejected} | open ${A.open}`);
   if (A.windowHours !== null) {
@@ -533,23 +533,23 @@ function render(r, cfg = {}) {
   if (A.reasons.length) L.push('  Rejection reasons: ' + A.reasons.map((x) => `${x.reason} (${x.count})`).join(', '));
   L.push('  ' + rateLine(r.conversion, 'Accepted MQLs that converted'));
   L.push('');
-  L.push(`THRESHOLD CHECK (MQL at ${String(Math.round(r.threshold.threshold * 100) / 100)}; conversion of leads with a sales decision)`);
+  L.push(`Threshold check (MQL at ${String(Math.round(r.threshold.threshold * 100) / 100)}; conversion of leads with a sales decision)`);
   r.bands.forEach((b) => L.push(`  ${b.label.padEnd(18)} ${plural(b.leads, 'lead').padStart(9)}  ${b.decided ? `${pct(b.conversion.rate).padStart(4)} converted (${b.converted} of ${b.decided}; ${pct(b.conversion.low)}-${pct(b.conversion.high)})${b.conversion.directional ? ' directional' : ''}` : 'no decisions'}`));
   L.push('  ' + r.threshold.text);
   if (r.volume) {
     const V = r.volume;
     L.push('');
-    L.push(`VOLUME (${V.start} to ${V.end}, ${fmt1(V.weeks)} weeks)`);
+    L.push(`Volume (${V.start} to ${V.end}, ${fmt1(V.weeks)} weeks)`);
     if (V.tooShort) L.push(`  ${plural(V.mqls, 'MQL')} in less than a week of data: too short to check the weekly promise.`);
     else L.push(`  ${V.mqls} MQLs = ${fmt1(V.perWeek)} a week${V.promised !== null ? ` against ${fmt1(V.promised)} promised: ${V.met ? 'met on average' : 'missed'}${V.fullWeeks ? `; ${V.fullWeeksBelow} of ${V.fullWeeks} full weeks fell short` : ''}` : ' (no promise given)'}`);
     L.push('  ' + V.buckets.map((b) => `${b.start}: ${b.count}${b.partial ? '*' : ''}`).join('  ') + (V.buckets.some((b) => b.partial) ? '   (* part week)' : ''));
   }
   L.push('');
-  L.push('THREE FIXES');
+  L.push('Three fixes');
   r.fixes.forEach((f, i) => { L.push(`  ${i + 1}. ${f.title}`); L.push(`     ${f.text}`); });
   if (r.issues.length) {
     L.push('');
-    L.push('DATA NOTES');
+    L.push('Data notes');
     r.issues.forEach((x) => L.push(`  ${x.level === 'fix' ? '!' : '-'}  ${x.text}`));
   }
   L.push('');
@@ -764,6 +764,16 @@ function strictLimits(cfg, rules, fail) {
   return cfg;
 }
 
+
+// A verdict or label in sentence case, as house style has it: "not-viable", "NOT VIABLE" and
+// "NOT VIABLE (pilot)" read "Not viable", "Not viable" and "Not viable (pilot)". Ordinary text keeps its acronyms.
+function sentenceCase(s) {
+  s = String(s);
+  if (/[A-Z]/.test(s) && s === s.toUpperCase()) s = s.toLowerCase();
+  else s = s.replace(/^[A-Z][A-Z'\u2019 -]*[A-Z](?=$| \(|:)/, (m) => m.toLowerCase());
+  if (/^[a-z]+(?:-[a-z]+)+$/.test(s)) s = s.replace(/-/g, ' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 if (require.main === module) main();
 
 module.exports = { analyze, wilson, parseTime, MIN_N, DEFAULT_COMPLIANCE_TARGET, DEFAULT_BAND_WIDTH, DEMO };

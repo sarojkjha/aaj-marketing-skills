@@ -12,7 +12,7 @@
  * Every date and number comes from the founder. The engine holds no
  * benchmarks: no "typical" pilot length, procurement time or conversion rate.
  *
- * USAGE
+ * Usage
  *   node pilot-plan.js                        # demo
  *   node pilot-plan.js '<json-config>'        # your own
  *   node pilot-plan.js '<json-config>' --md   # the plan as a Markdown template
@@ -20,7 +20,7 @@
  *   node pilot-plan.js --demo --md
  *   node pilot-plan.js --help
  *
- * CONFIG (JSON)
+ * Config (JSON)
  *
  *   {
  *     "buyerType": "school" | "clinic" | "business",   // school or district / clinic or health system / business or design partner
@@ -415,7 +415,7 @@ function toCSV(r) {
   r.criteria.forEach((c) => rows.push(['criterion', c.metric, '', c.baseline, c.target, c.howMeasured, c.dataOwner, yn(c.agreedInWriting),
     ['measurable', 'baselined', 'owned', 'agreed'].filter((k) => !c.check[k]).map((k) => 'not ' + k).join('; ')]));
   Object.keys(r.deal.terms).forEach((k) => rows.push(['conversion term', TERM_LABEL[k], '', '', '', '', '', yn(r.deal.terms[k]), '']));
-  r.findings.forEach((f) => rows.push(['finding', f.id, '', '', '', '', '', '', (f.level === 'fix' ? 'FIX: ' : 'IMPROVE: ') + f.text]));
+  r.findings.forEach((f) => rows.push(['finding', f.id, '', '', '', '', '', '', (f.level === 'fix' ? 'Fix: ' : 'Improve: ') + f.text]));
   rows.push(['verdict', r.verdict.headline, '', '', '', '', '', '', r.verdict.body]);
   return rows.map((row) => row.map(q).join(',')).join('\n') + '\n';
 }
@@ -426,35 +426,35 @@ function toCSV(r) {
 function render(r) {
   const L = [];
   L.push('');
-  L.push(`AAJ PILOT-TO-CONTRACT PLAN${r.buyerName ? ': ' + r.buyerName : ''} (${r.buyerLabel})`);
+  L.push(`AAJ pilot-to-contract plan${r.buyerName ? ': ' + r.buyerName : ''} (${r.buyerLabel})`);
   L.push('-'.repeat(70));
-  L.push(`  ${r.verdict.headline.toUpperCase()}: ${r.verdict.body}`);
+  L.push(`  ${sentenceCase(r.verdict.headline)}: ${r.verdict.body}`);
   L.push('');
-  L.push('TIMELINE');
+  L.push('Timeline');
   if (r.assumedWeeks.length) L.push(`  Assumed (AAJ defaults, not your dates): ${r.assumedWeeks.join('; ')}. Give your own to change them.`);
   r.timeline.milestones.forEach((m) => L.push(`  ${m.date}  ${m.label.padEnd(48)}`));
   if (r.timeline.latestStart) L.push(`  Latest kickoff that lands the decision by ${r.timeline.bindingDeadline}: ${r.timeline.latestStart}` +
     (r.timeline.slackDays !== null ? `  (slack: ${r.timeline.slackDays} days)` : ''));
   L.push('');
-  L.push('CRITERIA                                   measurable baselined owned agreed');
+  L.push('Criteria                                   measurable baselined owned agreed');
   if (!r.criteria.length) L.push('  (none)');
   r.criteria.forEach((c) => {
     const k = c.check, m = (b) => (b ? '  yes     ' : '  NO      ');
     L.push(`  ${c.metric.slice(0, 40).padEnd(40)}${m(k.measurable)}${m(k.baselined)}${m(k.owned)}${m(k.agreed)}`);
   });
   L.push('');
-  L.push(`EVIDENCE NEEDED: ${r.evidence.label}`);
+  L.push(`Evidence needed: ${r.evidence.label}`);
   if (r.topFixes.length) {
     L.push('');
-    L.push('THE THREE FIXES THAT MATTER MOST');
+    L.push('The three fixes that matter most');
     r.topFixes.forEach((f, i) => L.push(`  ${i + 1}. ${f.text}`));
   }
   if (r.findings.length) {
     L.push('');
-    L.push('ALL FINDINGS');
+    L.push('All findings');
     r.findings.forEach((f) => L.push(`  ${f.level === 'fix' ? '!' : '-'}  [${f.area}] ${f.text}`));
   }
-  r.notes.forEach((n) => { L.push(''); L.push('NOTE  ' + n); });
+  r.notes.forEach((n) => { L.push(''); L.push('Note  ' + n); });
   return L.join('\n');
 }
 
@@ -510,6 +510,16 @@ function main() {
   }
 }
 
+
+// A verdict or label in sentence case, as house style has it: "not-viable", "NOT VIABLE" and
+// "NOT VIABLE (pilot)" read "Not viable", "Not viable" and "Not viable (pilot)". Ordinary text keeps its acronyms.
+function sentenceCase(s) {
+  s = String(s);
+  if (/[A-Z]/.test(s) && s === s.toUpperCase()) s = s.toLowerCase();
+  else s = s.replace(/^[A-Z][A-Z'\u2019 -]*[A-Z](?=$| \(|:)/, (m) => m.toLowerCase());
+  if (/^[a-z]+(?:-[a-z]+)+$/.test(s)) s = s.replace(/-/g, ' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 if (require.main === module) main();
 
 module.exports = { plan, toMarkdown, toCSV, checkCriterion, MAX_CRITERIA, DEFAULT_READOUT_WEEKS, DEFAULT_DECISION_WEEKS, DEMO };

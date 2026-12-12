@@ -17,7 +17,7 @@ metadata:
   difficulty: Intermediate
   card: >-
     Models whether a template-page build pays back before anything gets written.
-  version: 1.0.4
+  version: 1.0.5
   sprint: ai-visibility
   topic: content-seo
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
