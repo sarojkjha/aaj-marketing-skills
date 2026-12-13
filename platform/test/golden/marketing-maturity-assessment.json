@@ -71,6 +71,200 @@
         "Not a benchmark: the bands are AAJ's thresholds, and the score is only as honest as the answers."
       ],
       "stderr": []
+    },
+    {
+      "name": "every statement fully true, with the evidence checked",
+      "source": "coverage (Dec 13, 2026)",
+      "args": [
+        "{\"stage\": \"series-b\", \"answers\": {\"positioning\": [3, 3, 3], \"audience\": [3, 3, 3], \"conversion\": [3, 3, 3], \"pipeline\": [3, 3, 3], \"retention\": [3, 3, 3], \"measurement\": [3, 3, 3]}, \"evidence\": {\"positioning\": true, \"audience\": true, \"conversion\": true, \"pipeline\": true, \"retention\": true, \"measurement\": true}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Maturity 100/100, Compounding (Series B)",
+        "  A mature system where the math compounds. The work now is finding the next leverage point, not fixing fundamentals.",
+        "  At Series B, retention and measurement are what protect and prove the growth you have built.",
+        "",
+        "Dimensions",
+        "  Positioning & Messaging    100  Compounding  answers Fully / Fully / Fully",
+        "  Audience & Demand          100  Compounding  answers Fully / Fully / Fully",
+        "  Website & Conversion       100  Compounding  answers Fully / Fully / Fully",
+        "  Sales & Pipeline           100  Compounding  answers Fully / Fully / Fully",
+        "  Retention & Expansion      100  Compounding  answers Fully / Fully / Fully  [stage focus]",
+        "  Measurement & Economics    100  Compounding  answers Fully / Fully / Fully  [stage focus]",
+        "",
+        "Weak links: fix in this order",
+        "  1. Retention & Expansion (100), in your stage focus: Growth leaks out the back. Without retention and expansion, every new customer costs more than it should.",
+        "     Move: This is where the math compounds: map onboarding and the top churn drivers. Skills: onboarding-activation, lifecycle-and-retention, email-lifecycle-sequence. Evidence to check: NRR and GRR for the last twelve months and a coded list of churn reasons.",
+        "  2. Measurement & Economics (100), in your stage focus: Decisions are running on opinion, not evidence: hard to defend and easy to waste.",
+        "     Move: Instrument before you scale. Skills: unit-economics, marketing-report, incrementality-and-mmm. Evidence to check: CAC, LTV and payback figures from the last quarter, and the date of the last metrics review.",
+        "",
+        "Not a benchmark: the bands are AAJ's thresholds, and the score is only as honest as the answers."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "nothing in place yet at pre-seed",
+      "source": "coverage (Dec 13, 2026)",
+      "args": [
+        "{\"stage\": \"pre-seed\", \"answers\": {\"positioning\": [0, 0, 0], \"audience\": [0, 0, 0], \"conversion\": [0, 0, 0], \"pipeline\": [0, 0, 0], \"retention\": [0, 0, 0], \"measurement\": [0, 0, 0]}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Maturity 0/100, Scattered (Pre-seed)",
+        "  Capable tactics that are not yet a system. The fastest gains come from connecting them, not adding more.",
+        "  At pre-seed, a sharp story and one repeatable channel matter far more than scale.",
+        "",
+        "Dimensions",
+        "  Positioning & Messaging      0  Scattered    answers Not yet / Not yet / Not yet  [stage focus]",
+        "  Audience & Demand            0  Scattered    answers Not yet / Not yet / Not yet  [stage focus]",
+        "  Website & Conversion         0  Scattered    answers Not yet / Not yet / Not yet",
+        "  Sales & Pipeline             0  Scattered    answers Not yet / Not yet / Not yet",
+        "  Retention & Expansion        0  Scattered    answers Not yet / Not yet / Not yet",
+        "  Measurement & Economics      0  Scattered    answers Not yet / Not yet / Not yet",
+        "",
+        "Weak links: fix in this order",
+        "  1. Positioning & Messaging (0), in your stage focus: The core story is not locked, and everything downstream gets harder and pricier without it.",
+        "     Move: Lock the story before you spend on demand. Skills: positioning-statement, messaging-framework, brand-product-context. Evidence to check: a written positioning statement the team actually uses.",
+        "  2. Audience & Demand (0), in your stage focus: Spend is spread thin. Without a sharp ICP and proven channels, budget quietly leaks.",
+        "     Move: Concentrate spend on what pays back. Skills: target-account-list, paid-media-budget-allocation, aaj-marketing-loops. Evidence to check: a written ICP, and CAC by channel for the last quarter.",
+        "  3. Website & Conversion (0): Traffic is landing on a site that does not convert; you are paying to fill a leaky funnel.",
+        "     Move: Fix the leaks before buying more traffic. Skills: website-conversion-audit, landing-page-brief, ab-test-significance. Evidence to check: a conversion rate per key page and at least one test run in the last quarter.",
+        "",
+        "Not a benchmark: the bands are AAJ's thresholds, and the score is only as honest as the answers."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "top self-scores with no evidence: it asks for the evidence",
+      "source": "coverage (Dec 13, 2026)",
+      "args": [
+        "{\"stage\": \"series-a\", \"answers\": {\"positioning\": [3, 3, 3], \"audience\": [3, 3, 3], \"conversion\": [3, 3, 3], \"pipeline\": [3, 3, 3], \"retention\": [3, 3, 3], \"measurement\": [3, 3, 3]}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Maturity 100/100, Compounding (Series A)",
+        "  A mature system where the math compounds. The work now is finding the next leverage point, not fixing fundamentals.",
+        "  At Series A, the job is making growth efficient and the numbers defensible.",
+        "",
+        "Dimensions",
+        "  Positioning & Messaging    100  Compounding  answers Fully / Fully / Fully",
+        "  Audience & Demand          100  Compounding  answers Fully / Fully / Fully",
+        "  Website & Conversion       100  Compounding  answers Fully / Fully / Fully  [stage focus]",
+        "  Sales & Pipeline           100  Compounding  answers Fully / Fully / Fully  [stage focus]",
+        "  Retention & Expansion      100  Compounding  answers Fully / Fully / Fully",
+        "  Measurement & Economics    100  Compounding  answers Fully / Fully / Fully  [stage focus]",
+        "",
+        "Weak links: fix in this order",
+        "  1. Website & Conversion (100), in your stage focus: Traffic is landing on a site that does not convert; you are paying to fill a leaky funnel.",
+        "     Move: Fix the leaks before buying more traffic. Skills: website-conversion-audit, landing-page-brief, ab-test-significance. Evidence to check: a conversion rate per key page and at least one test run in the last quarter.",
+        "  2. Sales & Pipeline (100), in your stage focus: Without a visible, qualified pipeline, the forecast is a guess and the message flies blind.",
+        "     Move: Make the number defensible. Skills: sales-process-design, pipeline-and-forecast, win-loss-analysis. Evidence to check: a written stage definition and last quarter's forecast against actual.",
+        "",
+        "  - Positioning & Messaging scores 100 on self-report with no evidence marked. Before trusting it, check for a written positioning statement the team actually uses.",
+        "  - Audience & Demand scores 100 on self-report with no evidence marked. Before trusting it, check for a written ICP, and CAC by channel for the last quarter.",
+        "  - Website & Conversion scores 100 on self-report with no evidence marked. Before trusting it, check for a conversion rate per key page and at least one test run in the last quarter.",
+        "  - Sales & Pipeline scores 100 on self-report with no evidence marked. Before trusting it, check for a written stage definition and last quarter's forecast against actual.",
+        "  - Retention & Expansion scores 100 on self-report with no evidence marked. Before trusting it, check for NRR and GRR for the last twelve months and a coded list of churn reasons.",
+        "  - Measurement & Economics scores 100 on self-report with no evidence marked. Before trusting it, check for CAC, LTV and payback figures from the last quarter, and the date of the last metrics review.",
+        "",
+        "Not a benchmark: the bands are AAJ's thresholds, and the score is only as honest as the answers."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "a previous run: the change in each dimension",
+      "source": "coverage (Dec 13, 2026)",
+      "args": [
+        "{\"stage\": \"seed\", \"answers\": {\"positioning\": [3, 2, 2], \"audience\": [2, 1, 1], \"conversion\": [2, 2, 0], \"pipeline\": [1, 1, 0], \"retention\": [1, 0, 0], \"measurement\": [1, 0, 1]}, \"evidence\": {\"positioning\": true, \"audience\": false, \"measurement\": false}, \"previous\": {\"answers\": {\"positioning\": [2, 1, 1], \"audience\": [1, 0, 0], \"conversion\": [1, 1, 0], \"pipeline\": [0, 0, 0], \"retention\": [0, 0, 0], \"measurement\": [0, 0, 0]}}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Maturity 37/100, Scattered (Seed)",
+        "  Capable tactics that are not yet a system. The fastest gains come from connecting them, not adding more.",
+        "  At seed, a repeatable demand engine and a site that converts are where focus pays back fastest.",
+        "",
+        "Dimensions",
+        "  Positioning & Messaging     78  Established  answers Fully / Mostly / Mostly  (+34 since last run)",
+        "  Audience & Demand           44  Emerging     answers Mostly / Partly / Partly  (+33 since last run)  [stage focus]",
+        "  Website & Conversion        44  Emerging     answers Mostly / Mostly / Not yet  (+22 since last run)  [stage focus]",
+        "  Sales & Pipeline            22  Scattered    answers Partly / Partly / Not yet  (+22 since last run)",
+        "  Retention & Expansion       11  Scattered    answers Partly / Not yet / Not yet  (+11 since last run)",
+        "  Measurement & Economics     22  Scattered    answers Partly / Not yet / Partly  (+22 since last run)",
+        "",
+        "Weak links: fix in this order",
+        "  1. Retention & Expansion (11): Growth leaks out the back. Without retention and expansion, every new customer costs more than it should.",
+        "     Move: This is where the math compounds: map onboarding and the top churn drivers. Skills: onboarding-activation, lifecycle-and-retention, email-lifecycle-sequence. Evidence to check: NRR and GRR for the last twelve months and a coded list of churn reasons.",
+        "  2. Sales & Pipeline (22): Without a visible, qualified pipeline, the forecast is a guess and the message flies blind.",
+        "     Move: Make the number defensible. Skills: sales-process-design, pipeline-and-forecast, win-loss-analysis. Evidence to check: a written stage definition and last quarter's forecast against actual.",
+        "  3. Measurement & Economics (22): Decisions are running on opinion, not evidence: hard to defend and easy to waste.",
+        "     Move: Instrument before you scale. Skills: unit-economics, marketing-report, incrementality-and-mmm. Evidence to check: CAC, LTV and payback figures from the last quarter, and the date of the last metrics review.",
+        "",
+        "Change since previous run: overall +24",
+        "",
+        "Not a benchmark: the bands are AAJ's thresholds, and the score is only as honest as the answers."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "the worked case as JSON",
+      "source": "coverage (Dec 13, 2026)",
+      "args": [
+        "{\"stage\": \"seed\", \"answers\": {\"positioning\": [3, 2, 2], \"audience\": [2, 1, 1], \"conversion\": [2, 2, 0], \"pipeline\": [1, 1, 0], \"retention\": [1, 0, 0], \"measurement\": [1, 0, 1]}, \"evidence\": {\"positioning\": true, \"audience\": false, \"measurement\": false}}",
+        "--json"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Maturity 37/100, Scattered (Seed)",
+        "  Capable tactics that are not yet a system. The fastest gains come from connecting them, not adding more.",
+        "  At seed, a repeatable demand engine and a site that converts are where focus pays back fastest.",
+        "",
+        "Dimensions",
+        "  Positioning & Messaging     78  Established  answers Fully / Mostly / Mostly",
+        "  Audience & Demand           44  Emerging     answers Mostly / Partly / Partly  [stage focus]",
+        "  Website & Conversion        44  Emerging     answers Mostly / Mostly / Not yet  [stage focus]",
+        "  Sales & Pipeline            22  Scattered    answers Partly / Partly / Not yet",
+        "  Retention & Expansion       11  Scattered    answers Partly / Not yet / Not yet",
+        "  Measurement & Economics     22  Scattered    answers Partly / Not yet / Partly",
+        "",
+        "Weak links: fix in this order",
+        "  1. Retention & Expansion (11): Growth leaks out the back. Without retention and expansion, every new customer costs more than it should.",
+        "     Move: This is where the math compounds: map onboarding and the top churn drivers. Skills: onboarding-activation, lifecycle-and-retention, email-lifecycle-sequence. Evidence to check: NRR and GRR for the last twelve months and a coded list of churn reasons.",
+        "  2. Sales & Pipeline (22): Without a visible, qualified pipeline, the forecast is a guess and the message flies blind.",
+        "     Move: Make the number defensible. Skills: sales-process-design, pipeline-and-forecast, win-loss-analysis. Evidence to check: a written stage definition and last quarter's forecast against actual.",
+        "  3. Measurement & Economics (22): Decisions are running on opinion, not evidence: hard to defend and easy to waste.",
+        "     Move: Instrument before you scale. Skills: unit-economics, marketing-report, incrementality-and-mmm. Evidence to check: CAC, LTV and payback figures from the last quarter, and the date of the last metrics review.",
+        "",
+        "Not a benchmark: the bands are AAJ's thresholds, and the score is only as honest as the answers."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "an answer above 3 is refused",
+      "source": "coverage (Dec 13, 2026)",
+      "args": [
+        "{\"stage\": \"seed\", \"answers\": {\"positioning\": [4, 2, 2], \"audience\": [2, 1, 1], \"conversion\": [2, 2, 0], \"pipeline\": [1, 1, 0], \"retention\": [1, 0, 0], \"measurement\": [1, 0, 1]}, \"evidence\": {\"positioning\": true, \"audience\": false, \"measurement\": false}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"answers.positioning[0]\" must be a whole number from 0 (Not yet) to 3 (Fully).",
+        "",
+        "Run --help for the schema and the 18 statements, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "a dimension left out is refused",
+      "source": "coverage (Dec 13, 2026)",
+      "args": [
+        "{\"stage\": \"seed\", \"answers\": {\"positioning\": [3, 2, 2], \"audience\": [2, 1, 1], \"conversion\": [2, 2, 0], \"pipeline\": [1, 1, 0], \"retention\": [1, 0, 0]}, \"evidence\": {\"positioning\": true, \"audience\": false, \"measurement\": false}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"answers.measurement\" needs three values, 0 to 3, in question order.",
+        "",
+        "Run --help for the schema and the 18 statements, or --demo for a worked example."
+      ]
     }
   ]
 }

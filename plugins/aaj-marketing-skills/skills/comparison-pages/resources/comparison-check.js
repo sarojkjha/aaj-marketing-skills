@@ -72,7 +72,8 @@ const WINNERS = ['us', 'them', 'tie', 'depends'];
 // From the battlecard engine (objection-handling/resources/battlecard.js): words that
 // turn a comparison into an attack, and absolutes a buyer can disprove with one
 // counterexample. Comparison-page additions are on the second line of each.
-const DISPARAGE = /\b(terrible|awful|garbage|trash|junk|scam|liars?|lying|incompetent|clueless|useless|pathetic|joke|crap|sucks?|ripoff|rip-off|dinosaur|bloated|clunky)\b/i;
+// "worst" and the words after it added Dec 13, 2026 (AAJ engine audit); "worst case" stays allowed.
+const DISPARAGE = /\b(terrible|awful|garbage|trash|junk|scam|liars?|lying|incompetent|clueless|useless|pathetic|joke|crap|sucks?|ripoff|rip-off|dinosaur|bloated|clunky|worst(?![- ]case)|horrible|rubbish|dreadful|hopeless|laughable|shoddy)\b/i;
 const ABSOLUTE = /\b(always|never|only we|nobody else|no one else|best in class|the best|#1|number one|unmatched|unbeatable|guaranteed|in every way|hands down|no contest|the only (?:tool|platform|solution|product|option|choice))\b/i;
 const METHOD = /\b(methodology|how we compared|how we tested|how we evaluated|how we chose|how this comparison was made|what we compared|our method)\b/i;
 const DISCLOSE = /\b(we make|we build|we built|we sell|our product|our company|written by the|published by|disclosure|full disclosure|we are the team behind)\b/i;

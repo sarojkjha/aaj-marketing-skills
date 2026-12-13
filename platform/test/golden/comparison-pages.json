@@ -72,6 +72,245 @@
         "  Orientation, not legal advice: comparative claims about a named competitor can carry legal risk. See 16 CFR 14.15 and check the page with counsel."
       ],
       "stderr": []
+    },
+    {
+      "name": "a fact about the rival with no source and no date",
+      "source": "coverage (Dec 13, 2026)",
+      "args": [
+        "{\"us\": \"Ledgerline\", \"them\": \"Tallybook\", \"pageType\": \"vs\", \"today\": \"2026-10-10\", \"lastUpdated\": \"2026-10-01\", \"rows\": [{\"criterion\": \"Multi-entity consolidation\", \"us\": \"Included on all plans\", \"them\": \"Add-on on the Pro plan\", \"usSource\": \"our pricing page\", \"winner\": \"us\"}, {\"criterion\": \"Payroll built in\", \"us\": \"Via integration\", \"them\": \"Built in\", \"source\": \"tallybook.com/features\", \"checked\": \"2026-09-20\", \"winner\": \"them\"}], \"copy\": \"Ledgerline and Tallybook both handle small-business accounting. Tallybook includes payroll; Ledgerline consolidates several entities on every plan.\", \"methodology\": \"We compared the public pricing and feature pages of both products on September 20, 2026.\"}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "",
+        "AAJ comparison page check: Ledgerline vs Tallybook",
+        "------------------------------------------------------------------",
+        "  Fix before publishing: 2 issues would cost the page its credibility with a buyer who checks.",
+        "",
+        "Who wins what",
+        "  vs Tallybook: Ledgerline 1, Tallybook 1, tie 0, depends 0 (of 2 criteria)",
+        "",
+        "Table",
+        "  - Multi-entity consolidation: Included on all plans | Tallybook: Add-on on the Pro plan  [no source, undated] -> us",
+        "  - Payroll built in: Via integration | Tallybook: Built in  [tallybook.com/features, 2026-09-20] -> them",
+        "",
+        "  Oldest rival fact checked 2026-09-20; re-check the table by 2026-12-19.",
+        "",
+        "Before publishing",
+        "  !  \"Multi-entity consolidation\" (Tallybook) has no source. A claim about another company's product is the one a buyer, or an AI answer, checks first.",
+        "  !  \"Multi-entity consolidation\" (Tallybook) has no date it was last checked (YYYY-MM-DD). Readers need to know how old a claim about a rival is.",
+        "  -  \"Payroll built in\" (Tallybook): our own claim has no source. Say where a reader can verify it (pricing page, docs, changelog).",
+        "  -  The copy never says when Tallybook is the better choice. One honest paragraph on who should pick Tallybook is what makes the rest believable.",
+        "  -  The page does not say that Ledgerline published it. Say so near the top; a reader who finds out later discounts everything.",
+        "",
+        "  Orientation, not legal advice: comparative claims about a named competitor can carry legal risk. See 16 CFR 14.15 and check the page with counsel."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "a fact checked too long ago is stale",
+      "source": "coverage (Dec 13, 2026)",
+      "args": [
+        "{\"us\": \"Ledgerline\", \"them\": \"Tallybook\", \"pageType\": \"vs\", \"today\": \"2026-10-10\", \"lastUpdated\": \"2026-10-01\", \"rows\": [{\"criterion\": \"Multi-entity consolidation\", \"us\": \"Included on all plans\", \"them\": \"Add-on on the Pro plan\", \"source\": \"tallybook.com/pricing\", \"checked\": \"2025-01-15\", \"usSource\": \"our pricing page\", \"winner\": \"us\"}, {\"criterion\": \"Payroll built in\", \"us\": \"Via integration\", \"them\": \"Built in\", \"source\": \"tallybook.com/features\", \"checked\": \"2026-09-20\", \"winner\": \"them\"}], \"copy\": \"Ledgerline and Tallybook both handle small-business accounting. Tallybook includes payroll; Ledgerline consolidates several entities on every plan.\", \"methodology\": \"We compared the public pricing and feature pages of both products on September 20, 2026.\"}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "",
+        "AAJ comparison page check: Ledgerline vs Tallybook",
+        "------------------------------------------------------------------",
+        "  Fix before publishing: 1 issue would cost the page its credibility with a buyer who checks.",
+        "",
+        "Who wins what",
+        "  vs Tallybook: Ledgerline 1, Tallybook 1, tie 0, depends 0 (of 2 criteria)",
+        "",
+        "Table",
+        "  - Multi-entity consolidation: Included on all plans | Tallybook: Add-on on the Pro plan  [tallybook.com/pricing, 2025-01-15] -> us",
+        "  - Payroll built in: Via integration | Tallybook: Built in  [tallybook.com/features, 2026-09-20] -> them",
+        "",
+        "  Oldest rival fact checked 2025-01-15; re-check was due 2025-04-15 (overdue).",
+        "",
+        "Before publishing",
+        "  !  \"Multi-entity consolidation\" (Tallybook) was last checked 633 days ago. Re-check it; this engine flags anything older than 90 days.",
+        "  -  \"Payroll built in\" (Tallybook): our own claim has no source. Say where a reader can verify it (pricing page, docs, changelog).",
+        "  -  The copy never says when Tallybook is the better choice. One honest paragraph on who should pick Tallybook is what makes the rest believable.",
+        "  -  The page does not say that Ledgerline published it. Say so near the top; a reader who finds out later discounts everything.",
+        "",
+        "  Orientation, not legal advice: comparative claims about a named competitor can carry legal risk. See 16 CFR 14.15 and check the page with counsel."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "a page where we win every row is not fair",
+      "source": "coverage (Dec 13, 2026)",
+      "args": [
+        "{\"us\": \"Ledgerline\", \"them\": \"Tallybook\", \"pageType\": \"vs\", \"today\": \"2026-10-10\", \"lastUpdated\": \"2026-10-01\", \"rows\": [{\"criterion\": \"Multi-entity consolidation\", \"us\": \"Included on all plans\", \"them\": \"Add-on on the Pro plan\", \"source\": \"tallybook.com/pricing\", \"checked\": \"2026-09-20\", \"usSource\": \"our pricing page\", \"winner\": \"us\"}, {\"criterion\": \"Payroll built in\", \"us\": \"Via integration\", \"them\": \"Built in\", \"source\": \"tallybook.com/features\", \"checked\": \"2026-09-20\", \"winner\": \"us\"}], \"copy\": \"Ledgerline and Tallybook both handle small-business accounting. Tallybook includes payroll; Ledgerline consolidates several entities on every plan.\", \"methodology\": \"We compared the public pricing and feature pages of both products on September 20, 2026.\"}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "",
+        "AAJ comparison page check: Ledgerline vs Tallybook",
+        "------------------------------------------------------------------",
+        "  Fix before publishing: 1 issue would cost the page its credibility with a buyer who checks.",
+        "",
+        "Who wins what",
+        "  vs Tallybook: Ledgerline 2, Tallybook 0, tie 0, depends 0 (of 2 criteria)",
+        "",
+        "Table",
+        "  - Multi-entity consolidation: Included on all plans | Tallybook: Add-on on the Pro plan  [tallybook.com/pricing, 2026-09-20] -> us",
+        "  - Payroll built in: Via integration | Tallybook: Built in  [tallybook.com/features, 2026-09-20] -> us",
+        "",
+        "  Oldest rival fact checked 2026-09-20; re-check the table by 2026-12-19.",
+        "",
+        "Before publishing",
+        "  !  Ledgerline wins every criterion against Tallybook. A table with no criterion where the rival wins reads as an ad, and buyers who know the rival stop trusting it. Add the criteria where Tallybook is the better choice.",
+        "  -  \"Payroll built in\" (Tallybook): our own claim has no source. Say where a reader can verify it (pricing page, docs, changelog).",
+        "  -  The copy never says when Tallybook is the better choice. One honest paragraph on who should pick Tallybook is what makes the rest believable.",
+        "  -  The page does not say that Ledgerline published it. Say so near the top; a reader who finds out later discounts everything.",
+        "",
+        "  Orientation, not legal advice: comparative claims about a named competitor can carry legal risk. See 16 CFR 14.15 and check the page with counsel."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "disparaging and absolute wording about the rival",
+      "source": "coverage (Dec 13, 2026)",
+      "args": [
+        "{\"us\": \"Ledgerline\", \"them\": \"Tallybook\", \"pageType\": \"vs\", \"today\": \"2026-10-10\", \"lastUpdated\": \"2026-10-01\", \"rows\": [{\"criterion\": \"Multi-entity consolidation\", \"us\": \"Included on all plans\", \"them\": \"Add-on on the Pro plan\", \"source\": \"tallybook.com/pricing\", \"checked\": \"2026-09-20\", \"usSource\": \"our pricing page\", \"winner\": \"us\"}, {\"criterion\": \"Payroll built in\", \"us\": \"Via integration\", \"them\": \"Built in\", \"source\": \"tallybook.com/features\", \"checked\": \"2026-09-20\", \"winner\": \"them\"}], \"copy\": \"Ledgerline and Tallybook both handle small-business accounting. Tallybook includes payroll; Ledgerline consolidates several entities on every plan. Tallybook is the worst tool on the market and always loses your data.\", \"methodology\": \"We compared the public pricing and feature pages of both products on September 20, 2026.\"}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "",
+        "AAJ comparison page check: Ledgerline vs Tallybook",
+        "------------------------------------------------------------------",
+        "  Fix before publishing: 1 issue would cost the page its credibility with a buyer who checks.",
+        "",
+        "Who wins what",
+        "  vs Tallybook: Ledgerline 1, Tallybook 1, tie 0, depends 0 (of 2 criteria)",
+        "",
+        "Table",
+        "  - Multi-entity consolidation: Included on all plans | Tallybook: Add-on on the Pro plan  [tallybook.com/pricing, 2026-09-20] -> us",
+        "  - Payroll built in: Via integration | Tallybook: Built in  [tallybook.com/features, 2026-09-20] -> them",
+        "",
+        "  Oldest rival fact checked 2026-09-20; re-check the table by 2026-12-19.",
+        "",
+        "Before publishing",
+        "  !  Disparaging language in copy (\"worst\"). Describe what the rival does, with a source; let the reader judge.",
+        "  -  \"Payroll built in\" (Tallybook): our own claim has no source. Say where a reader can verify it (pricing page, docs, changelog).",
+        "  -  The copy never says when Tallybook is the better choice. One honest paragraph on who should pick Tallybook is what makes the rest believable.",
+        "  -  Absolute claims in copy (\"always\"). One counterexample disproves an absolute; say what you do and how you know.",
+        "  -  The page does not say that Ledgerline published it. Say so near the top; a reader who finds out later discounts everything.",
+        "",
+        "  Orientation, not legal advice: comparative claims about a named competitor can carry legal risk. See 16 CFR 14.15 and check the page with counsel."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "the same rows as an alternatives page",
+      "source": "coverage (Dec 13, 2026)",
+      "args": [
+        "{\"us\": \"Ledgerline\", \"them\": \"Tallybook\", \"pageType\": \"alternatives\", \"today\": \"2026-10-10\", \"lastUpdated\": \"2026-10-01\", \"rows\": [{\"criterion\": \"Multi-entity consolidation\", \"us\": \"Included on all plans\", \"them\": \"Add-on on the Pro plan\", \"source\": \"tallybook.com/pricing\", \"checked\": \"2026-09-20\", \"usSource\": \"our pricing page\", \"winner\": \"us\"}, {\"criterion\": \"Payroll built in\", \"us\": \"Via integration\", \"them\": \"Built in\", \"source\": \"tallybook.com/features\", \"checked\": \"2026-09-20\", \"winner\": \"them\"}], \"copy\": \"Ledgerline and Tallybook both handle small-business accounting. Tallybook includes payroll; Ledgerline consolidates several entities on every plan.\", \"methodology\": \"We compared the public pricing and feature pages of both products on September 20, 2026.\"}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "",
+        "AAJ comparison page check: Ledgerline alternatives (Tallybook)",
+        "------------------------------------------------------------------",
+        "  Ready to publish: Rival facts are sourced and current, each rival wins somewhere, and the method is stated.",
+        "",
+        "Who wins what",
+        "  vs Tallybook: Ledgerline 1, Tallybook 1, tie 0, depends 0 (of 2 criteria)",
+        "",
+        "Table",
+        "  - Multi-entity consolidation: Included on all plans | Tallybook: Add-on on the Pro plan  [tallybook.com/pricing, 2026-09-20] -> us",
+        "  - Payroll built in: Via integration | Tallybook: Built in  [tallybook.com/features, 2026-09-20] -> them",
+        "",
+        "  Oldest rival fact checked 2026-09-20; re-check the table by 2026-12-19.",
+        "",
+        "Before publishing",
+        "  -  \"Payroll built in\" (Tallybook): our own claim has no source. Say where a reader can verify it (pricing page, docs, changelog).",
+        "  -  An alternatives page lists 1 rival. Readers searching \"alternatives to\" expect more than one option; cover the ones they are actually weighing.",
+        "  -  The copy never says when Tallybook is the better choice. One honest paragraph on who should pick Tallybook is what makes the rest believable.",
+        "  -  The page does not say that Ledgerline published it. Say so near the top; a reader who finds out later discounts everything.",
+        "",
+        "  Orientation, not legal advice: comparative claims about a named competitor can carry legal risk. See 16 CFR 14.15 and check the page with counsel."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "the worked case as JSON",
+      "source": "coverage (Dec 13, 2026)",
+      "args": [
+        "{\"us\": \"Ledgerline\", \"them\": \"Tallybook\", \"pageType\": \"vs\", \"today\": \"2026-10-10\", \"lastUpdated\": \"2026-10-01\", \"rows\": [{\"criterion\": \"Multi-entity consolidation\", \"us\": \"Included on all plans\", \"them\": \"Add-on on the Pro plan\", \"source\": \"tallybook.com/pricing\", \"checked\": \"2026-09-20\", \"usSource\": \"our pricing page\", \"winner\": \"us\"}, {\"criterion\": \"Payroll built in\", \"us\": \"Via integration\", \"them\": \"Built in\", \"source\": \"tallybook.com/features\", \"checked\": \"2026-09-20\", \"winner\": \"them\"}], \"copy\": \"Ledgerline and Tallybook both handle small-business accounting. Tallybook includes payroll; Ledgerline consolidates several entities on every plan.\", \"methodology\": \"We compared the public pricing and feature pages of both products on September 20, 2026.\"}",
+        "--json"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "",
+        "AAJ comparison page check: Ledgerline vs Tallybook",
+        "------------------------------------------------------------------",
+        "  Ready to publish: Rival facts are sourced and current, each rival wins somewhere, and the method is stated.",
+        "",
+        "Who wins what",
+        "  vs Tallybook: Ledgerline 1, Tallybook 1, tie 0, depends 0 (of 2 criteria)",
+        "",
+        "Table",
+        "  - Multi-entity consolidation: Included on all plans | Tallybook: Add-on on the Pro plan  [tallybook.com/pricing, 2026-09-20] -> us",
+        "  - Payroll built in: Via integration | Tallybook: Built in  [tallybook.com/features, 2026-09-20] -> them",
+        "",
+        "  Oldest rival fact checked 2026-09-20; re-check the table by 2026-12-19.",
+        "",
+        "Before publishing",
+        "  -  \"Payroll built in\" (Tallybook): our own claim has no source. Say where a reader can verify it (pricing page, docs, changelog).",
+        "  -  The copy never says when Tallybook is the better choice. One honest paragraph on who should pick Tallybook is what makes the rest believable.",
+        "  -  The page does not say that Ledgerline published it. Say so near the top; a reader who finds out later discounts everything.",
+        "",
+        "  Orientation, not legal advice: comparative claims about a named competitor can carry legal risk. See 16 CFR 14.15 and check the page with counsel."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "an unknown page type is refused",
+      "source": "coverage (Dec 13, 2026)",
+      "args": [
+        "{\"us\": \"Ledgerline\", \"them\": \"Tallybook\", \"pageType\": \"review\", \"today\": \"2026-10-10\", \"lastUpdated\": \"2026-10-01\", \"rows\": [{\"criterion\": \"Multi-entity consolidation\", \"us\": \"Included on all plans\", \"them\": \"Add-on on the Pro plan\", \"source\": \"tallybook.com/pricing\", \"checked\": \"2026-09-20\", \"usSource\": \"our pricing page\", \"winner\": \"us\"}, {\"criterion\": \"Payroll built in\", \"us\": \"Via integration\", \"them\": \"Built in\", \"source\": \"tallybook.com/features\", \"checked\": \"2026-09-20\", \"winner\": \"them\"}], \"copy\": \"Ledgerline and Tallybook both handle small-business accounting. Tallybook includes payroll; Ledgerline consolidates several entities on every plan.\", \"methodology\": \"We compared the public pricing and feature pages of both products on September 20, 2026.\"}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"pageType\" must be \"vs\" or \"alternatives\".",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "\"worst case\" is not read as disparaging",
+      "source": "coverage (Dec 13, 2026)",
+      "args": [
+        "{\"us\": \"Ledgerline\", \"them\": \"Tallybook\", \"pageType\": \"vs\", \"today\": \"2026-10-10\", \"lastUpdated\": \"2026-10-01\", \"rows\": [{\"criterion\": \"Multi-entity consolidation\", \"us\": \"Included on all plans\", \"them\": \"Add-on on the Pro plan\", \"source\": \"tallybook.com/pricing\", \"checked\": \"2026-09-20\", \"usSource\": \"our pricing page\", \"winner\": \"us\"}, {\"criterion\": \"Payroll built in\", \"us\": \"Via integration\", \"them\": \"Built in\", \"source\": \"tallybook.com/features\", \"checked\": \"2026-09-20\", \"winner\": \"them\"}], \"copy\": \"Ledgerline and Tallybook both handle small-business accounting. Tallybook includes payroll; Ledgerline consolidates several entities on every plan. In the worst case, moving your books across takes a week.\", \"methodology\": \"We compared the public pricing and feature pages of both products on September 20, 2026.\"}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "",
+        "AAJ comparison page check: Ledgerline vs Tallybook",
+        "------------------------------------------------------------------",
+        "  Ready to publish: Rival facts are sourced and current, each rival wins somewhere, and the method is stated.",
+        "",
+        "Who wins what",
+        "  vs Tallybook: Ledgerline 1, Tallybook 1, tie 0, depends 0 (of 2 criteria)",
+        "",
+        "Table",
+        "  - Multi-entity consolidation: Included on all plans | Tallybook: Add-on on the Pro plan  [tallybook.com/pricing, 2026-09-20] -> us",
+        "  - Payroll built in: Via integration | Tallybook: Built in  [tallybook.com/features, 2026-09-20] -> them",
+        "",
+        "  Oldest rival fact checked 2026-09-20; re-check the table by 2026-12-19.",
+        "",
+        "Before publishing",
+        "  -  \"Payroll built in\" (Tallybook): our own claim has no source. Say where a reader can verify it (pricing page, docs, changelog).",
+        "  -  The copy never says when Tallybook is the better choice. One honest paragraph on who should pick Tallybook is what makes the rest believable.",
+        "  -  The page does not say that Ledgerline published it. Say so near the top; a reader who finds out later discounts everything.",
+        "",
+        "  Orientation, not legal advice: comparative claims about a named competitor can carry legal risk. See 16 CFR 14.15 and check the page with counsel."
+      ],
+      "stderr": []
     }
   ]
 }
