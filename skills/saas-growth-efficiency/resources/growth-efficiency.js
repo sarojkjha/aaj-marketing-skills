@@ -260,6 +260,8 @@ function normalise(cfg) {
     currency: cfg.currency == null ? '$' : cfg.currency
   };
   if (typeof s.currency !== 'string' || !clean(s.currency, 4)) throw inputError('"currency" must be text, like "$" or "EUR" (got ' + got(cfg.currency) + ').');
+  // A currency label with a digit in it would run into every figure: "12" makes 300 read as 12300 (AAJ engine audit, Dec 13, 2026).
+  if (/\d/.test(s.currency)) throw inputError('"currency" is a label such as "$" or "EUR", with no digits (got ' + got(cfg.currency) + ').');
   s.currency = clean(s.currency, 4).slice(0, 4);
   AMOUNTS.forEach(function (k) {
     if (s[k] !== null && s[k] !== 0 && Math.abs(s[k]) < MIN_AMOUNT) throw inputError('"' + k + '" is under ' + MIN_AMOUNT + ', the smallest amount this engine reads (got ' + got(s[k]) + ').', 'Check the units: amounts are in whole currency, not millions.');

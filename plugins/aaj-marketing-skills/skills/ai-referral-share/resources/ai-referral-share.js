@@ -207,6 +207,8 @@ function normalise(cfg) {
   Object.keys(cfg).forEach(function (k) { if (FIELDS.indexOf(k) < 0) throw inputError('Unknown field "' + k + '".', 'Allowed: ' + FIELDS.join(', ') + '.'); });
   if (cfg.rows != null && cfg.csv != null) throw inputError('Give rows or csv, not both.');
   if (cfg.currency != null && typeof cfg.currency !== 'string') throw inputError('"currency" must be text, such as "$".');
+  // A currency label with a digit in it would run into every figure: "12" makes 300 read as 12300 (AAJ engine audit, Dec 13, 2026).
+  if (typeof cfg.currency === 'string' && /\d/.test(cfg.currency)) throw inputError('"currency" is a label such as "$" or "EUR", with no digits (got ' + JSON.stringify(cfg.currency) + ').');
   var notes = [], raw;
   if (cfg.csv != null) { if (typeof cfg.csv !== 'string') throw inputError('"csv" must be the export as text.'); raw = readCsv(cfg.csv, notes); }
   else if (Array.isArray(cfg.rows)) raw = cfg.rows;

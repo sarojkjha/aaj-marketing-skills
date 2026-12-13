@@ -708,6 +708,20 @@
         "",
         "Run --help for the schema, or --demo for a worked example."
       ]
+    },
+    {
+      "name": "a currency label with digits is refused: it would run into every figure",
+      "source": "currency labels (Dec 13, 2026)",
+      "args": [
+        "{\"targetCpa\": 3000, \"weeklyBudget\": 2500, \"leadToCustomer\": 0.1, \"channels\": [{\"name\": \"Google Search\", \"cpc\": 6, \"clickToLead\": 0.035}], \"currency\": \"12\"}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"currency\" is a label such as \"$\" or \"EUR\", with no digits (got \"12\").",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
     }
   ]
 }

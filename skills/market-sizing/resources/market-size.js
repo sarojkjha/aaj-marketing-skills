@@ -75,6 +75,8 @@ const TRIANGULATION_TOLERANCE = 3;
 
 function validate(cfg) {
   if (!cfg || typeof cfg !== 'object') die('Config must be a JSON object.');
+  // A currency label with a digit in it would run into every figure: "12" makes 300 read as 12300 (AAJ engine audit, Dec 13, 2026).
+  if (typeof cfg.currency === 'string' && /\d/.test(cfg.currency)) die('"currency" is a label such as "USD" or "EUR", with no digits (got ' + JSON.stringify(cfg.currency) + ').');
   if (!Array.isArray(cfg.segments) || cfg.segments.length === 0) {
     die('Give at least one segment in "segments".',
       'A market size with no segments is a top-down number. Bring the count of accounts you could actually sell to.');
