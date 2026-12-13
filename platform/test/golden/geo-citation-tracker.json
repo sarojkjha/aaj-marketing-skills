@@ -780,7 +780,7 @@
         "",
         "────────────────────────────────────────────────────────────",
         "Prompts per engine, per run    136",
-        "Total queries per run          6800   (136 × 50 engines)",
+        "Total queries per run          6,800   (136 × 50 engines)",
         "────────────────────────────────────────────────────────────",
         "",
         "What you could detect at other prompt-set sizes:",
@@ -858,6 +858,21 @@
         "error: brand must be text (got {})",
         "",
         "Run with --help for usage, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "a run of over 1,000,000,000,000 prompts is refused",
+      "source": "number limits (Dec 12, 2026)",
+      "args": [
+        "trend",
+        "{\"brand\": \"Example Co.\", \"runs\": [{\"date\": \"2026-09-01\", \"prompts\": 1000000000000000.0, \"mentioned\": 15, \"cited\": 4, \"rivalMentions\": 40, \"label\": \"after the comparison pages\"}, {\"date\": \"2026-08-01\", \"prompts\": 48, \"mentioned\": 9, \"cited\": 2, \"rivalMentions\": 45}, {\"date\": \"2026-10-01\", \"prompts\": 48, \"mentioned\": 18, \"cited\": 6, \"rivalMentions\": 38}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"runs[1].prompts\" is larger than this engine takes: at most 1,000,000,000,000 (got 1000000000000000).",
+        "",
+        "Run --help for the input shape."
       ]
     }
   ]

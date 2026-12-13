@@ -172,10 +172,12 @@ function tidy(v) {
   return a < 1e15 ? +v.toFixed(15 - String(Math.floor(a)).length) : v;
 }
 function isNum(v) { return typeof v === 'number' && isFinite(v); }
+// A limit as it is printed in a message: 10,000,000,000,000, not 10000000000000.
+function bound(v) { return v.toLocaleString('en-US', { maximumFractionDigits: 6 }); }
 function num(cfg, k, lo, hi, label) {
   var v = cfg[k];
   if (v == null) return null;
-  if (!isNum(v) || v < lo || v > hi) throw inputError('"' + k + '" must be a number from ' + lo + ' to ' + hi + ' (got ' + got(v) + ').', label);
+  if (!isNum(v) || v < lo || v > hi) throw inputError('"' + k + '" must be a number from ' + bound(lo) + ' to ' + bound(hi) + ' (got ' + got(v) + ').', label);
   return v;
 }
 // Text someone typed, for a label or a message: one line, cut at n characters.

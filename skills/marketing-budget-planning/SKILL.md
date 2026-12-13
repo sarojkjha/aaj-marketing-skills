@@ -20,7 +20,7 @@ metadata:
   card: >-
     Sizes a marketing budget by stage, shows where each figure comes from, and
     splits it by function.
-  version: 1.2.3
+  version: 1.2.4
   sprint: unit-economics-retention
   topic: analytics-budget
   secondary_topics: [paid-media]

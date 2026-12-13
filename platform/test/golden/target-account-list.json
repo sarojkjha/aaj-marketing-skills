@@ -359,6 +359,20 @@
       "stderr": [
         "Signal \"d\" is both weighted and a disqualifier; pick one."
       ]
+    },
+    {
+      "name": "a weight over 1,000,000,000,000 is refused, not printed in e-notation",
+      "source": "number limits (Dec 12, 2026)",
+      "args": [
+        "{\"weights\": {\"industryMatch\": 1000000000000000.0, \"sizeBand\": 25, \"usesComplementaryTool\": 20, \"recentFunding\": 15, \"hiringSignal\": 10}, \"accounts\": [{\"name\": \"Acme Freight\", \"signals\": {\"industryMatch\": true, \"sizeBand\": true, \"usesComplementaryTool\": true, \"recentFunding\": false, \"hiringSignal\": true}}, {\"name\": \"Globex Logistics\", \"signals\": {\"industryMatch\": true, \"sizeBand\": false, \"usesComplementaryTool\": false, \"recentFunding\": true, \"hiringSignal\": false}}, {\"name\": \"Initech Retail\", \"signals\": {\"industryMatch\": false, \"sizeBand\": true, \"usesComplementaryTool\": false, \"recentFunding\": false, \"hiringSignal\": false}}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"weights.industryMatch\" is larger than this engine takes: at most 1,000,000,000,000 (got 1000000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

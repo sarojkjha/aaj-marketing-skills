@@ -386,6 +386,20 @@
         "",
         "Run --help for the schema, or --demo for a worked example."
       ]
+    },
+    {
+      "name": "\"cac\" over 1,000,000,000,000 is refused, not printed in e-notation",
+      "source": "number limits (Dec 12, 2026)",
+      "args": [
+        "{\"model\": \"ecommerce\", \"aov\": 80, \"grossMargin\": 60, \"ordersPerYear\": 3, \"retentionYears\": 2, \"cac\": 1000000000000000.0}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"cac\" is larger than this engine takes: at most 1,000,000,000,000 (got 1000000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

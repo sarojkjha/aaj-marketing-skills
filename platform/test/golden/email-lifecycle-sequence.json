@@ -245,6 +245,32 @@
         "\"signups\" must be a number above 0 (got 0).",
         "Run --help for the options."
       ]
+    },
+    {
+      "name": "\"signups\" over 1,000,000,000,000 is refused, not printed in e-notation",
+      "source": "number limits (Dec 12, 2026)",
+      "args": [
+        "{\"have\": [\"welcome\", \"onboarding\"], \"signups\": 1000000000000000.0, \"value\": 400}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "\"signups\" is larger than this engine takes: at most 1,000,000,000,000 (got 1000000000000000).",
+        "Run --help for the options."
+      ]
+    },
+    {
+      "name": "\"signups\" as a fraction is refused: it is a count",
+      "source": "number limits (Dec 12, 2026)",
+      "args": [
+        "{\"have\": [\"welcome\", \"onboarding\"], \"signups\": 2.5, \"value\": 400}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "\"signups\" must be a whole number (got 2.5).",
+        "Run --help for the options."
+      ]
     }
   ]
 }

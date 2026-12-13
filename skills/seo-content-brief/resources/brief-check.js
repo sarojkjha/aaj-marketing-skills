@@ -123,6 +123,7 @@ var ANSWER_MIN = 40, ANSWER_MAX = 60;  // the answer-block window the page and t
 var HOLD_SHARE_PCT = 20;  // a page with this share of the query's impressions, or more, holds the query
 var PAGE_ONE = 10;        // an average position of 10 or better is page one
 var MAX_PAGES = 1000;     // Search Console exports at most 1,000 rows
+var MAX_NUMBER = 1e12;    // the largest count or position the engine takes
 var LIST_ROWS = 10;       // rows of the Search Console table written into the brief
 var PAGE_TEXT_MAX = 100000;  // characters of page text read; a long article is about 60,000
 var OPENING_WORDS = 100;     // the query should appear in the first 100 words
@@ -264,6 +265,8 @@ function normalise(input) {
         if (v == null && !need) return 0;
         if (v == null) throw inputError(at + "." + k + " is missing.", "Each row needs the page and its impressions.");
         if (typeof v !== "number" || !isFinite(v) || v < 0 || Math.floor(v) !== v) throw inputError(at + "." + k + " must be a whole number, 0 or more.", "Got " + JSON.stringify(v) + ". Check the columns: clicks and impressions are counts.");
+        // Number limits (AAJ engine audit, Dec 12, 2026): past this the arithmetic is not readable.
+        if (v > MAX_NUMBER) throw inputError(at + "." + k + " is larger than this engine takes: at most " + fmtInt(MAX_NUMBER) + ".", "Got " + JSON.stringify(v) + ".");
         return v;
       };
       var impressions = whole("impressions", true), clicks = whole("clicks", false);
@@ -271,6 +274,7 @@ function normalise(input) {
       var position = null;
       if (r.position != null) {
         if (typeof r.position !== "number" || !isFinite(r.position) || r.position < 1) throw inputError(at + ".position must be a number, 1 or more.", "Got " + JSON.stringify(r.position) + ".");
+        if (r.position > MAX_NUMBER) throw inputError(at + ".position is larger than this engine takes: at most " + fmtInt(MAX_NUMBER) + ".", "Got " + JSON.stringify(r.position) + ".");
         position = r.position;
       }
       if (r.ctr != null && (typeof r.ctr !== "number" || !isFinite(r.ctr))) throw inputError(at + ".ctr must be a number. It is not used: the engine works from clicks and impressions.");

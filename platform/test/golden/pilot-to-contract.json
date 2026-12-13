@@ -161,6 +161,34 @@
         "",
         "Run --help for the schema, or --demo for a worked example."
       ]
+    },
+    {
+      "name": "\"seats\" over 1,000,000,000,000 is refused, not printed in e-notation",
+      "source": "number limits (Dec 12, 2026)",
+      "args": [
+        "{\"buyerType\": \"school\", \"buyerName\": \"Example district (fictional)\", \"today\": \"2026-10-10\", \"pilotStart\": \"2027-01-18\", \"pilotWeeks\": 8, \"budgetDecisionDate\": \"2027-03-15\", \"fiscalYearStart\": \"2027-07-01\", \"procurementWeeks\": 8, \"readoutWeeks\": 1, \"decisionWeeks\": 2, \"criteria\": [{\"metric\": \"Weekly active classrooms\", \"baseline\": \"0 (new product)\", \"target\": \"5 of 6 classrooms active 4+ weeks\", \"howMeasured\": \"Product usage log, weekly export\", \"dataOwner\": \"District literacy coordinator\", \"agreedInWriting\": true, \"weeksToSignal\": 4}], \"evidenceNeeded\": \"usage\", \"championNamed\": true, \"economicBuyerInvolved\": false, \"conversionTerms\": {\"priceAfterPilot\": true, \"startDate\": false, \"ifCriteriaMet\": false}, \"pilotPrice\": \"free\", \"seats\": 1000000000000000.0, \"seatUnit\": \"classrooms\", \"rolloutSeats\": 40}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"seats\" is larger than this engine takes: at most 1,000,000,000,000 (got 1000000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "\"seats\" as a fraction is refused: it is a count",
+      "source": "number limits (Dec 12, 2026)",
+      "args": [
+        "{\"buyerType\": \"school\", \"buyerName\": \"Example district (fictional)\", \"today\": \"2026-10-10\", \"pilotStart\": \"2027-01-18\", \"pilotWeeks\": 8, \"budgetDecisionDate\": \"2027-03-15\", \"fiscalYearStart\": \"2027-07-01\", \"procurementWeeks\": 8, \"readoutWeeks\": 1, \"decisionWeeks\": 2, \"criteria\": [{\"metric\": \"Weekly active classrooms\", \"baseline\": \"0 (new product)\", \"target\": \"5 of 6 classrooms active 4+ weeks\", \"howMeasured\": \"Product usage log, weekly export\", \"dataOwner\": \"District literacy coordinator\", \"agreedInWriting\": true, \"weeksToSignal\": 4}], \"evidenceNeeded\": \"usage\", \"championNamed\": true, \"economicBuyerInvolved\": false, \"conversionTerms\": {\"priceAfterPilot\": true, \"startDate\": false, \"ifCriteriaMet\": false}, \"pilotPrice\": \"free\", \"seats\": 2.5, \"seatUnit\": \"classrooms\", \"rolloutSeats\": 40}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"seats\" must be a whole number (got 2.5).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

@@ -284,6 +284,9 @@ function main() {
   // Strict numbers (AAJ engine audit, Nov 22, 2026): a negative page count, volume or value printed negative sessions.
   ["pages", "volume", "indexRate", "rankRate", "aiDrag", "conv", "value", "costPerPage", "fixedCost"].forEach(k => { if (!bad.includes(k) && num(o[k]) < 0) bad.push(k + " (cannot be negative)"); });
   if (!bad.includes("position") && num(o.position) < 1) bad.push("position (1 or more)");
+  // Number limits (AAJ engine audit, Dec 12, 2026): past 1,000,000,000,000 the arithmetic is not readable, and a page count is whole.
+  ["pages", "volume", "position", "conv", "value", "costPerPage", "fixedCost"].forEach(k => { if (!bad.some(b => b.split(" ")[0] === k) && num(o[k]) > 1e12) bad.push(k + " (at most 1,000,000,000,000)"); });
+  if (!bad.some(b => b.split(" ")[0] === "pages") && !Number.isInteger(num(o.pages))) bad.push("pages (a whole number)");
   if (bad.length) { console.error(`Invalid values for: ${bad.join(", ")}\nRun --help for usage.`); process.exit(1); }
   if (num(o.indexRate) > 1 || num(o.rankRate) > 1 || num(o.aiDrag) > 1) {
     console.error("index-rate, rank-rate and ai-drag are fractions between 0 and 1 (e.g. 0.6, not 60).");

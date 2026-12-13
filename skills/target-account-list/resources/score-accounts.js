@@ -161,6 +161,7 @@ function main() {
     const fs = require("fs");
     let data;
     try { data = JSON.parse(fs.readFileSync(args.input, "utf8")); } catch (e) { console.error("Could not read " + args.input + ": " + e.message); process.exit(1); }
+    strictLimits(data, limitRules());
     const problems = validate(data, data && data.weights ? data.weights : weights);
     if (problems.length) { console.error(problems.join("\n")); process.exit(1); }
     if (data.weights) weights = data.weights;
@@ -173,6 +174,7 @@ function main() {
   if (inline) {
     let data;
     try { data = JSON.parse(inline); } catch (e) { console.error("Invalid JSON: " + e.message); process.exit(1); }
+    strictLimits(data, limitRules());
     const problems = validate(data, data && data.weights ? data.weights : weights);
     if (problems.length) { console.error(problems.join("\n")); process.exit(1); }
     if (data.weights) weights = data.weights;
@@ -222,3 +224,38 @@ function main() {
 }
 
 main();
+
+// Number limits (AAJ engine audit, Dec 12, 2026). No number in the input may be larger than
+// 1,000,000,000,000, or smaller than minus that: past it the arithmetic is not readable. A count
+// named in limitRules().whole must be a whole number, and a field in limitRules().caps has its own
+// limit. Anything else is refused by name. "list[]" is each item of a list; "*" is each key.
+function limitRules() {
+  return {};
+}
+function strictLimits(cfg, rules, fail) {
+  var MAX = 1e12, whole = {}, caps = {}, skip = {};
+  (rules.whole || []).forEach(function (p) { whole[p] = true; });
+  (rules.caps || []).forEach(function (c) { caps[c[0]] = c; });
+  (rules.skip || []).forEach(function (p) { skip[p] = true; });
+  function named(set, rule) { return set[rule] || set[rule.replace(/[^.\[\]]+$/, '*')]; }
+  function refuse(msg) {
+    msg = 'error: ' + msg + '\n\nRun --help for the input shape.';
+    if (fail) fail(msg);
+    console.error(msg);
+    process.exit(1);
+  }
+  (function walk(v, rule, at) {
+    if (typeof v === 'number') {
+      if (named(skip, rule)) return;
+      if (v > MAX) refuse('"' + at + '" is larger than this engine takes: at most 1,000,000,000,000 (got ' + JSON.stringify(v) + ').');
+      if (v < -MAX) refuse('"' + at + '" is below what this engine takes: at least -1,000,000,000,000 (got ' + JSON.stringify(v) + ').');
+      var c = named(caps, rule);
+      if (c && v > c[1]) refuse('"' + at + '" must be ' + c[2] + ' (got ' + JSON.stringify(v) + ').');
+      if (named(whole, rule) && v !== Math.floor(v)) refuse('"' + at + '" must be a whole number (got ' + JSON.stringify(v) + ').');
+      return;
+    }
+    if (Array.isArray(v)) { v.forEach(function (x, j) { walk(x, rule + '[]', at + '[' + (j + 1) + ']'); }); return; }
+    if (v && typeof v === 'object') Object.keys(v).forEach(function (k) { walk(v[k], rule ? rule + '.' + k : k, at ? at + '.' + k : k); });
+  })(cfg, '', '');
+  return cfg;
+}
