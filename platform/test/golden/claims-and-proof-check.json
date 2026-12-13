@@ -135,6 +135,228 @@
         "This flags claims that need support. It is not legal advice: check the legal consequences with counsel before publishing."
       ],
       "stderr": []
+    },
+    {
+      "name": "plain copy with no claim that needs support",
+      "source": "coverage (Dec 13, 2026)",
+      "args": [
+        "{\"text\": \"Ledgerline is accounting software for small teams. It connects to your bank and sends your invoices.\"}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "",
+        "AAJ claims & proof check (audience: general)",
+        "------------------------------------------------------------------",
+        "  2 sentences: 0 need proof, 0 need consent, 0 to review wording, 2 with nothing flagged.",
+        "  0 flags, 0 open, 0 with evidence noted as on file.",
+        "",
+        "  This flags claims that need support. It is not legal advice: check the legal consequences with counsel before publishing.",
+        "",
+        "[1] Ok: nothing flagged  \"Ledgerline is accounting software for small teams.\"",
+        "",
+        "[2] Ok: nothing flagged  \"It connects to your bank and sends your invoices.\"",
+        "",
+        "This flags claims that need support. It is not legal advice: check the legal consequences with counsel before publishing."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "a health claim for a medtech audience",
+      "source": "coverage (Dec 13, 2026)",
+      "args": [
+        "{\"text\": \"Clinically proven to lower stress in seven days. Recommended by doctors.\", \"audience\": \"medtech\"}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "",
+        "AAJ claims & proof check (audience: medtech)",
+        "------------------------------------------------------------------",
+        "  2 sentences: 1 need proof, 1 need consent, 0 to review wording, 0 with nothing flagged.",
+        "  2 flags, 2 open, 0 with evidence noted as on file.",
+        "",
+        "  This flags claims that need support. It is not legal advice: check the legal consequences with counsel before publishing.",
+        "",
+        "[1] Needs proof  \"Clinically proven to lower stress in seven days.\"",
+        "    proof    Health or clinical claim: \"Clinically proven; lower stress\"   (s1-health)",
+        "             why:  A claim that a product treats, prevents or improves a health condition is held to the health-claims standard: competent and reliable scientific evidence, often human clinical testing of the product itself.",
+        "             keep: The study or studies behind the exact claim (design, population, endpoint, dates), who ran them, and the regulatory status if you mention one (for example the FDA clearance letter).",
+        "             see:  FTC Health Products Compliance Guidance, https://www.ftc.gov/business-guidance/resources/health-products-compliance-guidance",
+        "             see:  FTC Policy Statement Regarding Advertising Substantiation, https://www.ftc.gov/legal-library/browse/ftc-policy-statement-regarding-advertising-substantiation",
+        "",
+        "[2] Needs consent  \"Recommended by doctors.\"",
+        "    consent  Testimonial, endorsement or influencer: \"Recommended by\"   (s2-endorsement)",
+        "             why:  A testimonial, a named customer, a logo or a creator post speaks for someone else. It must reflect their honest experience, you need their permission to use it, and any payment or other connection must be disclosed.",
+        "             keep: Written permission from the person or company (what may be used, where, until when), the original words, any payment, free product or relationship to disclose, and evidence that the result they describe is what buyers can generally expect, or a clear statement of what is typical. If the person is a patient and you are a HIPAA covered entity or business associate, their written HIPAA authorization to use their information in marketing.",
+        "             see:  FTC's Endorsement Guides: What People Are Asking, https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking",
+        "             see:  HHS, HIPAA Privacy Rule: Marketing, https://www.hhs.gov/hipaa/for-professionals/privacy/guidance/marketing/index.html",
+        "",
+        "This flags claims that need support. It is not legal advice: check the legal consequences with counsel before publishing."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "an AI claim and a free offer",
+      "source": "coverage (Dec 13, 2026)",
+      "args": [
+        "{\"text\": \"Our AI writes every report for you. Free forever, no card needed.\", \"audience\": \"ai\"}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "",
+        "AAJ claims & proof check (audience: ai)",
+        "------------------------------------------------------------------",
+        "  2 sentences: 0 need proof, 0 need consent, 1 to review wording, 1 with nothing flagged.",
+        "  1 flags, 1 open, 0 with evidence noted as on file.",
+        "",
+        "  This flags claims that need support. It is not legal advice: check the legal consequences with counsel before publishing.",
+        "",
+        "[1] Ok: nothing flagged  \"Our AI writes every report for you.\"",
+        "",
+        "[2] Review wording  \"Free forever, no card needed.\"",
+        "    wording  \"Free\", \"risk-free\" or limited-time offer: \"Free\"   (s2-offer)",
+        "             why:  An offer is judged by what the buyer has to do to get it. Conditions, renewal terms and real deadlines belong next to the offer, not in the small print.",
+        "             keep: The full terms as published (what is free, for how long, what happens at the end, any card or purchase required), and for a deadline or \"only N left\", the record that it is real.",
+        "             see:  FTC, Guide Concerning Use of the Word \"Free\" and Similar Representations, https://www.ftc.gov/legal-library/browse/rules/guide-concerning-use-word-free-similar-representations",
+        "             see:  FTC, Advertising FAQ's: A Guide for Small Business, https://www.ftc.gov/business-guidance/resources/advertising-faqs-guide-small-business",
+        "",
+        "This flags claims that need support. It is not legal advice: check the legal consequences with counsel before publishing."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "the same copy with no evidence on file: every flag stays open",
+      "source": "coverage (Dec 13, 2026)",
+      "args": [
+        "{\"text\": \"Ledgerline closes your books 40% faster. Trusted by 500+ finance teams. SOC 2 Type II certified. The only accounting platform built for multi-entity startups. Try it free for 30 days.\", \"audience\": \"b2b-saas\"}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "",
+        "AAJ claims & proof check (audience: b2b-saas)",
+        "------------------------------------------------------------------",
+        "  5 sentences: 2 need proof, 1 need consent, 2 to review wording, 0 with nothing flagged.",
+        "  5 flags, 5 open, 0 with evidence noted as on file.",
+        "",
+        "  This flags claims that need support. It is not legal advice: check the legal consequences with counsel before publishing.",
+        "",
+        "[1] Needs proof  \"Ledgerline closes your books 40% faster.\"",
+        "    proof    Specific number, percentage or multiplier: \"40%\"   (s1-number)",
+        "             why:  A specific figure reads as measured fact. It needs the measurement behind it, and the copy should say what it is a figure of.",
+        "             keep: The calculation and its inputs: the data source, the sample, the period, the baseline, and the date the figure was last checked.",
+        "             see:  FTC Policy Statement Regarding Advertising Substantiation, https://www.ftc.gov/legal-library/browse/ftc-policy-statement-regarding-advertising-substantiation",
+        "             see:  FTC, Advertising FAQ's: A Guide for Small Business, https://www.ftc.gov/business-guidance/resources/advertising-faqs-guide-small-business",
+        "",
+        "[2] Needs consent  \"Trusted by 500+ finance teams.\"",
+        "    consent  Testimonial, endorsement or influencer: \"Trusted by\"   (s2-endorsement)",
+        "             why:  A testimonial, a named customer, a logo or a creator post speaks for someone else. It must reflect their honest experience, you need their permission to use it, and any payment or other connection must be disclosed.",
+        "             keep: Written permission from the person or company (what may be used, where, until when), the original words, any payment, free product or relationship to disclose, and evidence that the result they describe is what buyers can generally expect, or a clear statement of what is typical.",
+        "             see:  FTC's Endorsement Guides: What People Are Asking, https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking",
+        "",
+        "[3] Needs proof  \"SOC 2 Type II certified.\"",
+        "    proof    Compliance badge or certification: \"SOC 2 Type II; certified\"   (s3-compliance)",
+        "             why:  A named standard or \"compliant\" / \"certified\" tells the buyer an obligation has been met or an audit passed. Some of these have no official certification at all, so the wording must match what you can show.",
+        "             keep: The report, certificate or attestation, its scope (which product, which entities), its date and who issued it. For HIPAA, the safeguards and the signed business associate agreements; for FERPA and COPPA, the school agreements and data practices the claim rests on. The current report or certificate, its period and scope.",
+        "             see:  FTC Policy Statement Regarding Advertising Substantiation, https://www.ftc.gov/legal-library/browse/ftc-policy-statement-regarding-advertising-substantiation",
+        "             see:  FTC, Start with Security: A Guide for Business, https://www.ftc.gov/business-guidance/resources/start-security-guide-business",
+        "",
+        "[4] Review wording  \"The only accounting platform built for multi-entity startups.\"",
+        "    wording  Absolute or guarantee: \"The only accounting platform\"   (s4-absolute)",
+        "             why:  \"Only\", \"guaranteed\", \"100%\", \"never\" or \"zero\" can be disproved by a single counterexample. If it is not literally true every time, the wording overclaims.",
+        "             keep: Either evidence that it holds every time (and the written terms, for a guarantee), or a narrower wording that says what you do and how you know.",
+        "             see:  FTC, Advertising FAQ's: A Guide for Small Business, https://www.ftc.gov/business-guidance/resources/advertising-faqs-guide-small-business",
+        "             see:  FTC Policy Statement Regarding Advertising Substantiation, https://www.ftc.gov/legal-library/browse/ftc-policy-statement-regarding-advertising-substantiation",
+        "",
+        "[5] Review wording  \"Try it free for 30 days.\"",
+        "    wording  \"Free\", \"risk-free\" or limited-time offer: \"free\"   (s5-offer)",
+        "             why:  An offer is judged by what the buyer has to do to get it. Conditions, renewal terms and real deadlines belong next to the offer, not in the small print.",
+        "             keep: The full terms as published (what is free, for how long, what happens at the end, any card or purchase required), and for a deadline or \"only N left\", the record that it is real.",
+        "             see:  FTC, Guide Concerning Use of the Word \"Free\" and Similar Representations, https://www.ftc.gov/legal-library/browse/rules/guide-concerning-use-word-free-similar-representations",
+        "             see:  FTC, Advertising FAQ's: A Guide for Small Business, https://www.ftc.gov/business-guidance/resources/advertising-faqs-guide-small-business",
+        "",
+        "This flags claims that need support. It is not legal advice: check the legal consequences with counsel before publishing."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "the worked case as JSON",
+      "source": "coverage (Dec 13, 2026)",
+      "args": [
+        "{\"text\": \"Ledgerline closes your books 40% faster. Trusted by 500+ finance teams. SOC 2 Type II certified. The only accounting platform built for multi-entity startups. Try it free for 30 days.\", \"audience\": \"b2b-saas\", \"evidenceOnFile\": [\"40% faster: internal benchmark, March 2026, 212 accounts\"]}",
+        "--json"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "",
+        "AAJ claims & proof check (audience: b2b-saas)",
+        "------------------------------------------------------------------",
+        "  5 sentences: 1 need proof, 1 need consent, 2 to review wording, 1 with nothing flagged.",
+        "  5 flags, 4 open, 1 with evidence noted as on file.",
+        "",
+        "  This flags claims that need support. It is not legal advice: check the legal consequences with counsel before publishing.",
+        "",
+        "[1] Ok: evidence noted  \"Ledgerline closes your books 40% faster.\"",
+        "    on file  Specific number, percentage or multiplier: \"40%\"   (s1-number)",
+        "             evidence: 40% faster: internal benchmark, March 2026, 212 accounts",
+        "",
+        "[2] Needs consent  \"Trusted by 500+ finance teams.\"",
+        "    consent  Testimonial, endorsement or influencer: \"Trusted by\"   (s2-endorsement)",
+        "             why:  A testimonial, a named customer, a logo or a creator post speaks for someone else. It must reflect their honest experience, you need their permission to use it, and any payment or other connection must be disclosed.",
+        "             keep: Written permission from the person or company (what may be used, where, until when), the original words, any payment, free product or relationship to disclose, and evidence that the result they describe is what buyers can generally expect, or a clear statement of what is typical.",
+        "             see:  FTC's Endorsement Guides: What People Are Asking, https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking",
+        "",
+        "[3] Needs proof  \"SOC 2 Type II certified.\"",
+        "    proof    Compliance badge or certification: \"SOC 2 Type II; certified\"   (s3-compliance)",
+        "             why:  A named standard or \"compliant\" / \"certified\" tells the buyer an obligation has been met or an audit passed. Some of these have no official certification at all, so the wording must match what you can show.",
+        "             keep: The report, certificate or attestation, its scope (which product, which entities), its date and who issued it. For HIPAA, the safeguards and the signed business associate agreements; for FERPA and COPPA, the school agreements and data practices the claim rests on. The current report or certificate, its period and scope.",
+        "             see:  FTC Policy Statement Regarding Advertising Substantiation, https://www.ftc.gov/legal-library/browse/ftc-policy-statement-regarding-advertising-substantiation",
+        "             see:  FTC, Start with Security: A Guide for Business, https://www.ftc.gov/business-guidance/resources/start-security-guide-business",
+        "",
+        "[4] Review wording  \"The only accounting platform built for multi-entity startups.\"",
+        "    wording  Absolute or guarantee: \"The only accounting platform\"   (s4-absolute)",
+        "             why:  \"Only\", \"guaranteed\", \"100%\", \"never\" or \"zero\" can be disproved by a single counterexample. If it is not literally true every time, the wording overclaims.",
+        "             keep: Either evidence that it holds every time (and the written terms, for a guarantee), or a narrower wording that says what you do and how you know.",
+        "             see:  FTC, Advertising FAQ's: A Guide for Small Business, https://www.ftc.gov/business-guidance/resources/advertising-faqs-guide-small-business",
+        "             see:  FTC Policy Statement Regarding Advertising Substantiation, https://www.ftc.gov/legal-library/browse/ftc-policy-statement-regarding-advertising-substantiation",
+        "",
+        "[5] Review wording  \"Try it free for 30 days.\"",
+        "    wording  \"Free\", \"risk-free\" or limited-time offer: \"free\"   (s5-offer)",
+        "             why:  An offer is judged by what the buyer has to do to get it. Conditions, renewal terms and real deadlines belong next to the offer, not in the small print.",
+        "             keep: The full terms as published (what is free, for how long, what happens at the end, any card or purchase required), and for a deadline or \"only N left\", the record that it is real.",
+        "             see:  FTC, Guide Concerning Use of the Word \"Free\" and Similar Representations, https://www.ftc.gov/legal-library/browse/rules/guide-concerning-use-word-free-similar-representations",
+        "             see:  FTC, Advertising FAQ's: A Guide for Small Business, https://www.ftc.gov/business-guidance/resources/advertising-faqs-guide-small-business",
+        "",
+        "This flags claims that need support. It is not legal advice: check the legal consequences with counsel before publishing."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "empty text is refused",
+      "source": "coverage (Dec 13, 2026)",
+      "args": [
+        "{\"text\": \"\"}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: Give \"text\": the marketing copy to check.",
+        "       Paste a page, an ad or an email as one string.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "an unknown audience is refused",
+      "source": "coverage (Dec 13, 2026)",
+      "args": [
+        "{\"text\": \"Ledgerline closes your books 40% faster. Trusted by 500+ finance teams. SOC 2 Type II certified. The only accounting platform built for multi-entity startups. Try it free for 30 days.\", \"audience\": \"retail\", \"evidenceOnFile\": [\"40% faster: internal benchmark, March 2026, 212 accounts\"]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"audience\" must be one of: general, b2b-saas, ai, edtech, medtech.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
     }
   ]
 }

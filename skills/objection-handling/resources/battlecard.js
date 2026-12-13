@@ -62,7 +62,8 @@ const MIN_ANSWER_CHARS = 25;  // shorter than this, a response is a slogan, not 
 const TYPES = ['blocker', 'misunderstanding', 'smokescreen'];
 
 // Words that turn a battlecard into an attack. A buyer who likes the rival stops listening.
-const DISPARAGE = /\b(terrible|awful|garbage|trash|junk|scam|liars?|lying|incompetent|clueless|useless|pathetic|joke|crap|sucks?)\b/i;
+// "worst" and the words after it added Dec 13, 2026 (AAJ engine audit); "worst case" stays allowed.
+const DISPARAGE = /\b(terrible|awful|garbage|trash|junk|scam|liars?|lying|incompetent|clueless|useless|pathetic|joke|crap|sucks?|worst(?![- ]case)|horrible|rubbish|dreadful|hopeless|laughable|shoddy)\b/i;
 // Absolutes a buyer can disprove with one counterexample.
 const ABSOLUTE = /\b(always|never|only we|nobody else|no one else|best in class|the best|#1|number one|unmatched|unbeatable|guaranteed)\b/i;
 
