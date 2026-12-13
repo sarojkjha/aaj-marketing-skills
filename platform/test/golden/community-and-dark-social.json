@@ -200,6 +200,32 @@
         "",
         "Run --help for the input shape."
       ]
+    },
+    {
+      "name": "a share that cannot be worked out prints n/a, not -",
+      "source": "display (Dec 13, 2026)",
+      "args": [
+        "{\"map\":[{\"name\":\"RevOps Co-op (Slack)\",\"kind\":\"community\",\"namedByBuyers\":0,\"selfReportedMentions\":0,\"present\":true,\"answering\":true,\"pitched\":false,\"crossPosted\":false},{\"name\":\"Demand Gen Weekly\",\"kind\":\"newsletter\",\"namedByBuyers\":0,\"selfReportedMentions\":0,\"present\":false,\"answering\":false,\"pitched\":false,\"crossPosted\":false}],\"community\":{\"recurringConversation\":\"Weekly: what broke in your funnel this week\",\"host\":\"Saroj\",\"hostHoursPerWeek\":0,\"quietPlan\":\"Month-three plan: bring in two guest practitioners\",\"membersAsking\":0,\"roleOrProblem\":\"heads of marketing at seed-stage SaaS\"},\"measure\":{\"periods\":[{\"label\":\"Jun\",\"leads\":0,\"selfReported\":{\"person\":0,\"community\":0,\"podcast\":0,\"newsletter\":0,\"brandName\":0,\"search\":0,\"paid\":0,\"other\":0,\"unknown\":0},\"brandedSearchImpressions\":0,\"directSessions\":0,\"directDeepPageSessions\":0,\"pipeline\":0},{\"label\":\"Jul\",\"leads\":0,\"selfReported\":{\"person\":0,\"community\":0,\"podcast\":0,\"newsletter\":0,\"brandName\":0,\"search\":0,\"paid\":0,\"other\":0,\"unknown\":0},\"brandedSearchImpressions\":0,\"directSessions\":0,\"directDeepPageSessions\":0,\"pipeline\":0}]}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Map: where your buyers already talk, ranked by evidence",
+        "  Demand Gen Weekly (newsletter): named by 0 buyers, 0 lead mentions; not present [watch]",
+        "  RevOps Co-op (Slack) (community): named by 0 buyers, 0 lead mentions; present, answering [watch]",
+        "     - No buyer named this place and no lead mentioned it. Keep it only if it costs nothing; the map should be built from where buyers say they are.",
+        "  Coverage: present and answering in 0 of 0 places named by 2+ buyers.",
+        "",
+        "Own community, no: Not without a host. A dead community costs more than no community.",
+        "  ! Saroj has 0 hour(s) a week committed. This engine treats 2 hours a week as the floor for a host.",
+        "",
+        "Measure: by asking, not tracking",
+        "  Jun: dark share n/a (0 of 0 coded answers, 0 uncoded), branded search 0, deep-page share of direct n/a, pipeline 0",
+        "  Jul: dark share n/a (0 of 0 coded answers, 0 uncoded), branded search 0, deep-page share of direct n/a, pipeline 0",
+        "  Trend of Jul vs prior: dark share n/a; branded search flat; deep direct n/a; pipeline flat",
+        "  - 0 dark-source answers in the latest period. Below 10 the share moves on chance; read the trend over more periods before acting.",
+        "  Flat: No movement against the prior periods. One change next month, written down, then read again."
+      ],
+      "stderr": []
     }
   ]
 }

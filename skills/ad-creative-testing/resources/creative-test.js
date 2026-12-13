@@ -122,7 +122,9 @@ function plan(cfg, metric, alpha, power) {
     out.detectableLiftInMaxDays = sampleSize(p.baselineRate, hi, alpha, power, comps) <= cap ? hi : null;
     if (variants > 2) {
       var n2 = sampleSize(p.baselineRate, p.minDetectableLift, alpha, power, 1);
-      out.options.push({ id: 'fewer-variants', text: 'Test one challenger against the control instead of ' + comps + ': ' + Math.ceil(n2 / daily) + ' days.' });
+      // Days print with separators; past 1,000,000,000,000 the option is not offered as a plan (AAJ engine audit, Dec 13, 2026).
+      var d2 = Math.ceil(n2 / daily);
+      if (d2 <= 1e12) out.options.push({ id: 'fewer-variants', text: 'Test one challenger against the control instead of ' + comps + ': ' + d2.toLocaleString('en-US') + ' days.' });
     }
     if (out.detectableLiftInMaxDays) out.options.push({ id: 'bigger-swing', text: 'In ' + maxDays + ' days this traffic can only detect a lift of about ' + Math.round(out.detectableLiftInMaxDays * 100) + '%. Test a bigger idea, not a smaller tweak.' });
     if (metric === 'cpi') out.options.push({ id: 'upper-funnel', text: 'Judge on click-through rate first, then confirm the winner on cost per result in a second, smaller test. Clicks arrive faster than conversions, but a click winner is not always a cost winner.' });
@@ -246,7 +248,9 @@ function render(r) {
     const p = r.plan;
     L.push('Plan: ' + METRICS[p.metric].label);
     L.push(`  ${p.variants} variants (${p.comparisons} comparison${p.comparisons > 1 ? 's' : ''} with the control), alpha per comparison ${p.alphaPerComparison.toFixed(4)}`);
-    L.push(`  Needs ${p.perVariant.toLocaleString('en-US')} ${METRICS[p.metric].unit} per variant, ${p.total.toLocaleString('en-US')} in all: about ${p.days} days.`);
+    // Past 1,000,000,000,000 a run size is not a plan: the lift is too small to test (AAJ engine audit, Dec 13, 2026).
+    if (p.perVariant > 1e12) L.push(`  Needs more than 1,000,000,000,000 ${METRICS[p.metric].unit} per variant: a lift this small cannot be detected in a test.`);
+    else L.push(`  Needs ${p.perVariant.toLocaleString('en-US')} ${METRICS[p.metric].unit} per variant, ${p.total.toLocaleString('en-US')} in all: about ${p.days.toLocaleString('en-US')} days.`);
     L.push(p.feasible ? `  Fits inside ${p.maxDays} days${p.maxDaysGiven ? '' : " (AAJ's default limit)"}. Run it to the planned size before reading it.` : (p.maxDaysGiven ? `  Longer than the ${p.maxDays} days you allowed. Options:` : `  Longer than ${p.maxDays} days (AAJ's default limit; give maxDays for yours). Options:`));
     p.options.forEach((o) => L.push('   - ' + o.text));
     L.push('');

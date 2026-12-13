@@ -180,8 +180,8 @@ function render(c){
   out.push(`LTV : CAC               ${r.ltvCac != null ? ratio(r.ltvCac)+':1' : '—'}`);
   out.push(`CAC payback             ${r.paybackMonths != null ? months(r.paybackMonths, (paybackBar(c, c.model || 'subscription') || {}).months)+' mo' : '—'}`);
   const ce = cacCeiling(r, c, c.model || 'subscription');
-  out.push(`Most CAC at ${(one(ce.atRatio.ratio)+':1').padEnd(12)}${money(ce.atRatio.cac)}   (LTV / ${one(ce.atRatio.ratio)}, ${ce.atRatio.source})`);
-  if (ce.withinPayback) out.push(`Most CAC, ${(ce.withinPayback.months+'-mo payback').padEnd(14)}${money(ce.withinPayback.cac)}   (monthly gross profit x ${ce.withinPayback.months}, ${ce.withinPayback.source})`);
+  out.push(`Most CAC at ${(one(ce.atRatio.ratio)+':1 ').padEnd(12)}${money(ce.atRatio.cac)}   (LTV / ${one(ce.atRatio.ratio)}, ${ce.atRatio.source})`);
+  if (ce.withinPayback) out.push(`Most CAC, ${(ce.withinPayback.months+'-mo payback ').padEnd(14)}${money(ce.withinPayback.cac)}   (monthly gross profit x ${ce.withinPayback.months}, ${ce.withinPayback.source})`);
   out.push('');
   verdict(r, c, c.model || 'subscription').forEach(l => out.push(l));
   out.push('');

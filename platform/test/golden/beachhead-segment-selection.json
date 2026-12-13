@@ -611,6 +611,39 @@
         "",
         "Run --help for the input shape."
       ]
+    },
+    {
+      "name": "a gap that rounds to zero prints +0.0, not -0.0",
+      "source": "display (Dec 13, 2026)",
+      "args": [
+        "{\"weights\": {\"pain\": 1e-12, \"proof\": 0}, \"segments\": [{\"name\": \"A\", \"scores\": {\"pain\": 5, \"reach\": 2, \"budget\": 3, \"competition\": 3, \"proof\": 2}}, {\"name\": \"B\", \"scores\": {\"pain\": 3, \"reach\": 4, \"budget\": 3, \"competition\": 3, \"proof\": 5}}]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Beachhead segment scorer",
+        "══════════════════════════════════════════════════════════",
+        "Weights: Pain 1e-12, Reach 1, Budget 1, Competition 1, Proof 0; a 1 on any criterion rules a segment out (AAJ default)",
+        "",
+        "Leaning to B, not settled",
+        "  B scores highest, but with its unevidenced scores one point lower, A wins; only 0 of its 5 scores rest on evidence. Get evidence on reach for B first: the pick leans on it most, and it has no evidence yet.",
+        "",
+        "Ranking                           Score  Pa Re Bu Co Pr  Evidence",
+        "   1. B                               58   3  4  3  3  5  0/5",
+        "   2. A                               42   5  2  3  3  2  0/5",
+        "",
+        "Why A came second (points of the 16.7-point gap)",
+        "  Reach        4 vs 2   +16.7",
+        "  Pain         3 vs 5   +0.0",
+        "  Budget       3 vs 3   +0.0",
+        "  Competition  3 vs 3   +0.0",
+        "  Proof        5 vs 2   +0.0",
+        "",
+        "How solid the pick is",
+        "  Weights   holds in 8 of 8 changes (each non-zero weight doubled, then halved)",
+        "  Evidence  unevidenced: pain, reach, budget, competition, proof; with those one point lower, A wins",
+        "  Next test evidence on reach for B, before committing"
+      ],
+      "stderr": []
     }
   ]
 }

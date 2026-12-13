@@ -591,6 +591,50 @@
         "",
         "Run --help for the input shape."
       ]
+    },
+    {
+      "name": "an amount that rounds to zero has no minus sign",
+      "source": "display (Dec 13, 2026)",
+      "args": [
+        "{\"today\": \"2026-10-10\", \"plan\": {\"basis\": \"seat\", \"price\": 25, \"usersPerAccount\": 1e-12, \"activeShare\": 0.75, \"includedTasks\": 1500, \"overagePrice\": 0.02}, \"models\": [{\"name\": \"Large model\", \"inputPerM\": 4, \"outputPerM\": 16, \"share\": 0.4, \"checked\": \"2026-09-15\"}, {\"name\": \"Small model\", \"inputPerM\": 0.3, \"outputPerM\": 1.2, \"share\": 0.6, \"checked\": \"2026-09-15\"}], \"tasks\": [{\"name\": \"Meeting summary\", \"perActiveUser\": 60, \"inputTokens\": 18000, \"outputTokens\": 1200}, {\"name\": \"Transcription\", \"perActiveUser\": 60, \"costPerTask\": 0.03, \"checked\": \"2026-09-15\"}], \"freeTier\": {\"users\": 4000, \"activeShare\": 0.35, \"usageShare\": 0.3, \"capTasks\": 40, \"paidAccounts\": 120}, \"otherCosts\": {\"hostingPerAccount\": 6, \"supportPct\": 0.04, \"paymentPct\": 0.03}, \"targetMargin\": 0.7, \"spikeMultiplier\": 2.5}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "",
+        "AAJ AI inference cost & usage pricing",
+        "------------------------------------------------------------------",
+        "  Underwater: Each paid account loses $20.82 a month at normal usage, after inference, other variable costs and the free tier it carries.",
+        "",
+        "Inference cost",
+        "  Meeting summary                       $0.0406 a task  x 60 = $2.44 per active user",
+        "  Transcription                         $0.0300 a task  x 60 = $1.80 per active user",
+        "  Per active user: $4.24 a month (120 tasks; $0.0353 average a task)",
+        "",
+        "One paid account, per month          normal (1x)    spike (2.5x)",
+        "  Plan revenue                           $0.00000       $0.00000",
+        "  Overage revenue (0 / 0 tasks)             $0.00          $0.00",
+        "  Inference                              $0.00000       $0.00000",
+        "  Other variable costs                     -$6.00         -$6.00",
+        "  Margin before free tier            -$6.00 -23999999999919.7%   -$6.00 -23999999999938.8%",
+        "  Free tier carried                       -$14.82        -$14.82",
+        "  All-in margin                      -$20.82 -83290559999919.7%   -$20.82 -83290559999938.8%",
+        "",
+        "Break-evens",
+        "  Break-even price: $22,389,935,483,874.39 per seat",
+        "  Price for your 70% target: $90,533,217,391,318.16 per seat",
+        "  Account turns unprofitable: already, at any usage",
+        "  Free tier: $1,778.72 a month, $14.82 per paid account",
+        "",
+        "Biggest levers (all-in margin per account, per month)",
+        "  1. Route more tasks to the cheaper model: move 20 points of task share from \"Large model\" to \"Small model\" -> +$3.54 (-69118079999916.7% margin). Only if the cheaper model does those tasks well enough. Test quality first.",
+        "  2. Tighten the free tier: -20% usage per free user -> +$2.96 (-71432447999919.7% margin). May slow free-to-paid conversion.",
+        "  3. Trim tokens per task: -20% input and output tokens per task (shorter prompts and outputs) -> +$1.70 (-76472447999918.2% margin). Check output quality holds.",
+        "",
+        "Checks",
+        "  !  The overage price ($0.0200 a task) is below what an average task costs you after fees ($0.0379). Every task over the included amount loses money.",
+        "  !  At 2.5x usage an account loses $20.82 a month. Heavy users cost more than they pay."
+      ],
+      "stderr": []
     }
   ]
 }

@@ -160,6 +160,92 @@
         "",
         "Run --help for the input shape."
       ]
+    },
+    {
+      "name": "money prints whole units or both cents",
+      "source": "display (Dec 13, 2026)",
+      "args": [
+        "{\"period\": \"quarter\", \"currency\": \"$\", \"customers\": 999999999999, \"shareAsked\": 0.3, \"askedToReferrer\": 0.25, \"referralsPerReferrer\": 2, \"referralToCustomer\": 0.1, \"rewardReferrer\": 150, \"rewardFriend\": 150, \"referrerPaidOn\": \"customer\", \"fixedCost\": 3000, \"ltv\": 4800, \"otherCac\": 1200, \"monthlyMargin\": 200, \"monthlySpend\": 400, \"assumed\": [\"askedToReferrer\", \"referralToCustomer\"]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "",
+        "AAJ referral economics (one quarter)",
+        "------------------------------------------------------------------",
+        "  The economics work: Referral costs less per customer than the channel it replaces, at these inputs.",
+        "",
+        "Funnel",
+        "  999,999,999,999 customers -> 299,999,999,999.7 asked -> 74,999,999,999.9 refer -> 149,999,999,999.9 referrals -> 15,000,000,000 new customers",
+        "",
+        "Cost",
+        "  Referrer rewards $2,249,999,999,997.75 + friend rewards $2,249,999,999,997.75 + fixed $3,000 = $4,500,000,002,995.50",
+        "",
+        "Per referred customer",
+        "  Referral CAC        $300   (rewards $300, fixed $0)",
+        "  CAC it replaces     $1,200",
+        "  LTV:CAC             16.0x",
+        "  Payback             1.5 months",
+        "  Saved vs other CAC  $13,499,999,996,986.50 this quarter",
+        "",
+        "Break-even reward",
+        "  Combined rewards per referred customer can rise to $1,200 before referral costs as much as the channel it replaces.",
+        "  Holding the friend reward, the referrer reward can be at most $1,050 per customer.",
+        "",
+        "Loop",
+        "  k = 0.015 new customers per existing customer per quarter; if referred customers refer at the same rate, each customer you win turns into 1.015 customers in total, itself included.",
+        "",
+        "Findings",
+        "  i  LTV is the same for referred and other customers. Research on a German bank found referred customers worth at least 16% more (Schmitt, Skiera and Van den Bulte, 2011), but that is a bank, not your product: measure your own referred cohort before you count on it.",
+        "  i  These inputs are assumptions, not data: askedToReferrer, referralToCustomer. Treat every output as a scenario and replace them with measured rates after the first period.",
+        "",
+        "Rules to check (pointers, not verdicts)",
+        "  * Orientation, not legal advice: These pointers name the rules AAJ's referral post covers. Check what they mean for your program with counsel before launch.",
+        "      https://aajconsult.com/blog/referral-programs-for-startups"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "no break-even sentence when there is no break-even figure",
+      "source": "display (Dec 13, 2026)",
+      "args": [
+        "{\"period\": \"quarter\", \"currency\": \"$\", \"customers\": 400, \"shareAsked\": 0, \"askedToReferrer\": 0.25, \"referralsPerReferrer\": 2, \"referralToCustomer\": 0.1, \"rewardReferrer\": 150, \"rewardFriend\": 150, \"referrerPaidOn\": \"customer\", \"fixedCost\": 3000, \"ltv\": 4800, \"otherCac\": 1200, \"monthlyMargin\": 200, \"monthlySpend\": 400, \"assumed\": [\"askedToReferrer\", \"referralToCustomer\"]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "",
+        "AAJ referral economics (one quarter)",
+        "------------------------------------------------------------------",
+        "  Fix the economics first: 1 issue would make referral more expensive than the alternative.",
+        "",
+        "Funnel",
+        "  400 customers -> 0 asked -> 0 refer -> 0 referrals -> 0 new customers",
+        "",
+        "Cost",
+        "  Referrer rewards $0 + friend rewards $0 + fixed $3,000 = $3,000",
+        "",
+        "Per referred customer",
+        "  Referral CAC        n/a   (rewards n/a, fixed n/a)",
+        "  CAC it replaces     $1,200",
+        "  LTV:CAC             n/a",
+        "  Payback             n/a (give monthlyMargin)",
+        "  Saved vs other CAC  n/a this quarter",
+        "",
+        "Break-even reward",
+        "  Holding the friend reward, the referrer reward can be at most n/a per customer.",
+        "",
+        "Loop",
+        "  k = 0.000 new customers per existing customer per quarter; if referred customers refer at the same rate, each customer you win turns into 1.000 customers in total, itself included.",
+        "",
+        "Findings",
+        "  !  With these rates the program produces no referred customers, so it has no CAC. Check that every rate is above zero.",
+        "  i  LTV is the same for referred and other customers. Research on a German bank found referred customers worth at least 16% more (Schmitt, Skiera and Van den Bulte, 2011), but that is a bank, not your product: measure your own referred cohort before you count on it.",
+        "  i  These inputs are assumptions, not data: askedToReferrer, referralToCustomer. Treat every output as a scenario and replace them with measured rates after the first period.",
+        "",
+        "Rules to check (pointers, not verdicts)",
+        "  * Orientation, not legal advice: These pointers name the rules AAJ's referral post covers. Check what they mean for your program with counsel before launch.",
+        "      https://aajconsult.com/blog/referral-programs-for-startups"
+      ],
+      "stderr": []
     }
   ]
 }

@@ -16,7 +16,7 @@
         "Target read        ±5.0pp at 95% confidence (z=1.96)",
         "Assumed proportion 50% (worst case, safest)",
         "",
-        "Completes needed   323   (infinite-population n=385, corrected for N=2000)",
+        "Completes needed   323   (infinite-population n=385, corrected for N=2,000)",
         "Invites needed     1615   (at 20% response rate)",
         "",
         "▲ Feasible: 1615 invites fits inside your 2000-person audience.",
@@ -269,7 +269,7 @@
         "Target read        ±5.0pp at 95% confidence (z=1.96)",
         "Assumed proportion 50% (worst case, safest)",
         "",
-        "Completes needed   323   (infinite-population n=385, corrected for N=2000)",
+        "Completes needed   323   (infinite-population n=385, corrected for N=2,000)",
         "Invites needed     1615   (at 20% response rate)",
         "",
         "▲ Feasible: 1615 invites fits inside your 2000-person audience."
@@ -517,6 +517,28 @@
       "stderr": [
         "completes is missing: it must be a number, 1 or more"
       ]
+    },
+    {
+      "name": "a tiny margin of error prints a ceiling, not e-notation",
+      "source": "display (Dec 13, 2026)",
+      "args": [
+        "{\"marginOfError\": 1e-12, \"confidence\": 95, \"population\": 2000, \"responseRate\": 20}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ survey sample size",
+        "────────────────────────────────────────────────────────",
+        "Target read        ±0.0pp at 95% confidence (z=1.96)",
+        "Assumed proportion 50% (worst case, safest)",
+        "",
+        "Completes needed   2,001   (infinite-population n over 1,000,000,000,000, corrected for N=2,000)",
+        "Invites needed     10005   (at 20% response rate)",
+        "",
+        "▼ Not feasible: you need 10005 invites but only have 2000 people.",
+        "  Loosen the margin, lift the response rate (incentive, reminders),",
+        "  or accept a census of everyone you can reach and report the achieved ±."
+      ],
+      "stderr": []
     }
   ]
 }

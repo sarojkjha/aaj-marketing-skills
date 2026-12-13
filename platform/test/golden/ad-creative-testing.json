@@ -171,6 +171,34 @@
         "",
         "Run --help for the input shape."
       ]
+    },
+    {
+      "name": "a lift too small to test says so, not a 31-digit impression count",
+      "source": "display (Dec 13, 2026)",
+      "args": [
+        "{\"metric\": \"cpi\", \"plan\": {\"baselineRate\": 0.002, \"minDetectableLift\": 1e-12, \"variants\": 3, \"dailyUnitsPerVariant\": 20000, \"maxDays\": 28}, \"read\": {\"variants\": [{\"name\": \"Control - product shot\", \"change\": \"\", \"impressions\": 60000, \"clicks\": 540, \"conversions\": 118, \"spend\": 1800}, {\"name\": \"Customer quote\", \"change\": \"headline is a customer quote\", \"impressions\": 61000, \"clicks\": 610, \"conversions\": 152, \"spend\": 1830}, {\"name\": \"Before/after\", \"change\": \"before/after visual\", \"impressions\": 59000, \"clicks\": 500, \"conversions\": 121, \"spend\": 1770}], \"plannedUnitsPerVariant\": 60000}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Plan: conversions per impression",
+        "  3 variants (2 comparisons with the control), alpha per comparison 0.0250",
+        "  Needs more than 1,000,000,000,000 impressions per variant: a lift this small cannot be detected in a test.",
+        "  Longer than the 28 days you allowed. Options:",
+        "   - In 28 days this traffic can only detect a lift of about 13%. Test a bigger idea, not a smaller tweak.",
+        "   - Judge on click-through rate first, then confirm the winner on cost per result in a second, smaller test. Clicks arrive faster than conversions, but a click winner is not always a cost winner.",
+        "",
+        "Read: conversions per impression",
+        "  Not a clean read: Fix the issues flagged below before naming a winner.",
+        "",
+        "  Control - product shot: 0.197% (0.16% to 0.24%) on 60,000; control, 15.25 per conversion",
+        "  Customer quote: 0.249% (0.21% to 0.29%) on 61,000; lift +27%, p = 0.0529, 12.04 per conversion",
+        "  Before/after: 0.205% (0.17% to 0.24%) on 59,000; lift +4%, p = 0.7457, 14.63 per conversion",
+        "",
+        "Findings",
+        "  !  The smallest arm has 59000 of the 60000 impressions the plan called for. Reading a test before it reaches its planned size inflates false winners; finish it, or treat this as a hint.",
+        "  i  2 challengers were compared with the control, so each one had to clear p < 0.0250 (Bonferroni) rather than 0.05, to keep the chance of a false winner at 0.05 overall."
+      ],
+      "stderr": []
     }
   ]
 }
