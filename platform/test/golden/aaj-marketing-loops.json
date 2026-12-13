@@ -670,6 +670,36 @@
         "",
         "Run --help for the input shape."
       ]
+    },
+    {
+      "name": "a stage rate given as an object is refused, not printed as [object Object]",
+      "source": "strict shapes (Dec 13, 2026)",
+      "args": [
+        "score",
+        "{\"loopType\": \"viral\", \"stages\": [{\"name\": \"user invites\", \"rate\": {}}, {\"name\": \"invite opened\", \"rate\": 0.5}, {\"name\": \"signs up\", \"rate\": 0.3}], \"branches\": 4, \"paidCac\": 80}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"stages[1].rate\" must be a number (got an object).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "a stage with no rate is refused by its name, not as \"got undefined\"",
+      "source": "strict shapes (Dec 13, 2026)",
+      "args": [
+        "score",
+        "{\"loopType\": \"viral\", \"stages\": [{\"name\": \"user invites\"}, {\"name\": \"invite opened\", \"rate\": 0.5}, {\"name\": \"signs up\", \"rate\": 0.3}], \"branches\": 4, \"paidCac\": 80}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: stage \"user invites\" needs a rate between 0 and 1: it has none",
+        "",
+        "Run --help for usage, or --demo for a worked example."
+      ]
     }
   ]
 }

@@ -271,7 +271,8 @@ function shapeRules() {
     ['results.magnets', 'list'],
     ['ideas[].name', 'text'],
     ['results.magnets[]', 'object'],
-    ['results.magnets[].name', 'text']
+    ['results.magnets[].name', 'text'],
+    ['ideas[].kind', 'text']
   ];
 }
 function strictShapes(cfg, rules, fail) {

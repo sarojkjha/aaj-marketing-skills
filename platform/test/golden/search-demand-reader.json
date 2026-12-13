@@ -157,6 +157,20 @@
         "",
         "Run --help for the input shape."
       ]
+    },
+    {
+      "name": "a query given as an object is refused, not printed as [object Object]",
+      "source": "strict shapes (Dec 13, 2026)",
+      "args": [
+        "{\"brand\": [\"aaj\", \"aajconsult\"], \"rivals\": [\"hubspot\"], \"queries\": [{\"query\": {}, \"clicks\": 30, \"impressions\": 2000, \"position\": 4.2, \"page\": \"/tools/marketing-budget-calculator\"}, {\"query\": \"marketing budget template\", \"clicks\": 4, \"impressions\": 1500, \"position\": 14.5, \"page\": \"/templates/budget\"}, {\"query\": \"how to calculate cac\", \"clicks\": 12, \"impressions\": 900, \"position\": 8.1, \"page\": \"/blog/cac\"}, {\"query\": \"aaj consult\", \"clicks\": 80, \"impressions\": 120, \"position\": 1, \"page\": \"/\"}, {\"query\": \"hubspot alternative for startups\", \"clicks\": 2, \"impressions\": 600, \"position\": 18, \"page\": \"/blog/crm\"}, {\"query\": \"cac payback\", \"clicks\": 6, \"impressions\": 700, \"position\": 11.2, \"page\": \"/blog/cac\"}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"queries[1].query\" must be text (got an object).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

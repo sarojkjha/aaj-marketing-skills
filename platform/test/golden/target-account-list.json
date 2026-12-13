@@ -373,6 +373,20 @@
         "",
         "Run --help for the input shape."
       ]
+    },
+    {
+      "name": "a disqualifier given as an object is refused, not printed as [object Object]",
+      "source": "strict shapes (Dec 13, 2026)",
+      "args": [
+        "{\"weights\": {\"industry\": 30, \"size\": 25, \"fitScore\": 20, \"competitorCustomer\": -15}, \"disqualifiers\": [{}], \"accounts\": [{\"name\": \"Alpha\", \"domain\": \"alpha.example\", \"signals\": {\"industry\": true, \"size\": true, \"fitScore\": 8, \"competitorCustomer\": false, \"outsideRegion\": false}}, {\"name\": \"Beta\", \"signals\": {\"industry\": true, \"size\": false, \"fitScore\": 3, \"competitorCustomer\": true}}, {\"name\": \"Gamma\", \"signals\": {\"industry\": true, \"size\": true, \"fitScore\": 10, \"outsideRegion\": true}}, {\"name\": \"Delta\", \"signals\": {\"competitorCustomer\": true}}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"disqualifiers[1]\" must be text (got an object).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

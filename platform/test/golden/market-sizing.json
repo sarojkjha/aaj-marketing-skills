@@ -175,6 +175,20 @@
         "",
         "Run --help for the input shape."
       ]
+    },
+    {
+      "name": "a segment name given as an object is refused, not printed as [object Object]",
+      "source": "strict shapes (Dec 13, 2026)",
+      "args": [
+        "{\"segments\": [{\"name\": {}, \"accounts\": 4200, \"accountsSource\": \"industry register, 2026 export\", \"fitShare\": 0.4, \"fitSource\": \"sample of 50 checked by hand\", \"reachableShare\": 0.7, \"reachSource\": \"share with a named ops lead on LinkedIn\", \"acv\": 9000}], \"acvBasis\": \"current-pricing\", \"capacity\": {\"type\": \"sales\", \"reps\": 2, \"dealsPerRepPerYear\": 20}, \"topDown\": {\"value\": 1200000000, \"source\": \"analyst report, 2025\", \"scope\": \"all freight software\"}, \"currency\": \"USD\"}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"segments[1].name\" must be text (got an object).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

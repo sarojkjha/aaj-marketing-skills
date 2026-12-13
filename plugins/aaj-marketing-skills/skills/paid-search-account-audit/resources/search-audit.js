@@ -322,7 +322,8 @@ function shapeRules() {
     ['campaigns[].bidStrategy', 'text'],
     ['campaigns[].name', 'text'],
     ['landingPages[].url', 'text'],
-    ['searchTerms[].term', 'text']
+    ['searchTerms[].term', 'text'],
+    ['campaigns[].type', 'text']
   ];
 }
 function strictShapes(cfg, rules, fail) {

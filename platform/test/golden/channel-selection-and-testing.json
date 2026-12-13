@@ -680,6 +680,34 @@
         "",
         "Run --help for the input shape."
       ]
+    },
+    {
+      "name": "a channel name given as an object is refused, not printed as [object Object]",
+      "source": "strict shapes (Dec 13, 2026)",
+      "args": [
+        "{\"targetCpa\": 3000, \"weeklyBudget\": 2500, \"leadToCustomer\": 0.1, \"channels\": [{\"name\": {}, \"cpc\": 6, \"clickToLead\": 0.035}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"channels[1].name\" must be text (got an object).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "a missing \"targetCpa\" is named as missing, not as \"got undefined\"",
+      "source": "strict shapes (Dec 13, 2026)",
+      "args": [
+        "{\"weeklyBudget\": 2500, \"leadToCustomer\": 0.1, \"channels\": [{\"name\": \"Google Search\", \"cpc\": 6, \"clickToLead\": 0.035}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"targetCpa\" must be a number above 0: it is missing.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
     }
   ]
 }

@@ -226,7 +226,9 @@ function shapeRules() {
     ['interviews[].notes', 'list'],
     ['interviews[].notes[]', 'object'],
     ['interviews[].notes[].quote', 'text'],
-    ['interviews[].notes[].workaround', 'text']
+    ['interviews[].notes[].workaround', 'text'],
+    ['interviews[].segment', 'text'],
+    ['interviews[].notes[].theme', 'text']
   ];
 }
 function strictShapes(cfg, rules, fail) {

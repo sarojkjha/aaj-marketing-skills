@@ -155,7 +155,7 @@ function strictNumbers(cfg, rules, fail) {
       if (i < parts.length - 1) { walk(o[key], i + 1, where + key + '.'); return; }
       var v = o[key];
       if (v == null || v === '') return;
-      if (typeof v !== 'number' || !isFinite(v) || v < r[1] || v > r[2]) fail('"' + where + key + '" must be ' + r[3] + ' (got ' + JSON.stringify(v) + ').');
+      if (typeof v !== 'number' || !isFinite(v) || v < r[1] || v > r[2]) fail('"' + where + key + '" must be ' + r[3] + (v === undefined ? ': it is missing.' : ' (got ' + JSON.stringify(v) + ').'));
     })(cfg, 0, '');
   });
 }
@@ -170,11 +170,12 @@ function score(cfg) {
   if (!Array.isArray(stages) || !stages.length) throw inputError('score needs "stages": an array of {name, rate} steps in the loop');
   if (typeof branches !== 'number' || branches <= 0) throw inputError('score needs "branches": output per loop completion (e.g. invites sent per user)');
 
-  for (const s of stages) {
+  stages.forEach((s, i) => {
     if (typeof s.rate !== 'number' || s.rate < 0 || s.rate > 1) {
-      throw inputError(`stage "${s.name || '?'}" needs a rate between 0 and 1 (got ${s.rate})`);
+      const which = s.name ? `stage "${s.name}"` : `stage ${i + 1}`;
+      throw inputError(`${which} needs a rate between 0 and 1${s.rate === undefined ? ': it has none' : ` (got ${JSON.stringify(s.rate)})`}`);
     }
-  }
+  });
 
   const k = loopFactor(stages, branches);
   const amp = amplification(k);
@@ -464,7 +465,8 @@ function shapeRules() {
     ['seed', 'number'],
     ['stages', 'list'],
     ['stages[]', 'object'],
-    ['stages[].name', 'text']
+    ['stages[].name', 'text'],
+    ['stages[].rate', 'number']
   ];
 }
 function strictShapes(cfg, rules, fail) {

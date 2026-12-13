@@ -199,7 +199,7 @@ function validateDeals(input) {
     if (!d || typeof d !== "object" || Array.isArray(d)) { errs.push(label + " must be an object."); return; }
     const bad = Object.keys(d).filter(k => !DEAL_FIELDS.includes(k));
     if (bad.length) errs.push(label + ": unrecognised field " + bad.map(k => '"' + k + '"').join(", ") + ". Expected: " + DEAL_FIELDS.join(", ") + ".");
-    if (d.outcome !== "won" && d.outcome !== "lost") errs.push(label + ': "outcome" must be "won" or "lost" (got ' + JSON.stringify(d.outcome) + ").");
+    if (d.outcome !== "won" && d.outcome !== "lost") errs.push(label + ': "outcome" must be "won" or "lost"' + (d.outcome === undefined ? ": it is missing." : " (got " + JSON.stringify(d.outcome) + ")."));
     if (typeof d.amount !== "number" || !Number.isFinite(d.amount) || d.amount < 0) errs.push(label + ': "amount" must be a number, 0 or more.');
     if (d.outcome === "won" && d.lossReason) errs.push(label + ': a won deal has a "lossReason"; fix the outcome or remove it.');
     if (d.outcome === "lost" && d.winReason) errs.push(label + ': a lost deal has a "winReason"; fix the outcome or remove it.');

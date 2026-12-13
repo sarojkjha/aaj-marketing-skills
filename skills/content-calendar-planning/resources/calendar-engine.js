@@ -459,7 +459,9 @@ function shapeRules() {
     ['clusters[].name', 'text'],
     ['clusters[].pieces', 'list'],
     ['published[].cluster', 'text'],
-    ['clusters[].pieces[]', 'object']
+    ['clusters[].pieces[]', 'object'],
+    ['clusters[].pieces[].format', 'text'],
+    ['clusters[].pieces[].stage', 'text']
   ];
 }
 function strictShapes(cfg, rules, fail) {
