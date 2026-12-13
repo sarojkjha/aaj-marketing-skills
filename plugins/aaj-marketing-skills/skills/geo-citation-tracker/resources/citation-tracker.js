@@ -140,6 +140,7 @@ function readAlphaPower(cfg) {
 /* ─────────────────────────────  design mode  ───────────────────────────── */
 
 // More engines than this is a typing slip, not a plan: the total would be read by nobody.
+const MAX_PROMPTS = 1e12;  // past this a prompt count is not a plan
 const MAX_ENGINES = 50;
 
 function design(cfg) {
@@ -156,6 +157,10 @@ function design(cfg) {
 
   const perArm = sampleSizePerArm(p1, p2, alpha, power);
   const perRun = perArm * engines;
+  // A change too small to measure needs more prompts than anyone can run; past MAX_PROMPTS the
+  // count is not printed as if it were a plan (AAJ engine audit, Dec 12, 2026).
+  const tooMany = !(perArm <= MAX_PROMPTS);
+  const count = (n) => tooMany ? 'more than ' + MAX_PROMPTS.toLocaleString('en-US') : n.toLocaleString('en-US');
 
   const out = [];
   out.push('GEO citation tracker: prompt set design');
@@ -167,8 +172,8 @@ function design(cfg) {
   out.push(`Engines tracked             ${engines}`);
   out.push('');
   out.push('─'.repeat(60));
-  out.push(`Prompts per engine, per run    ${perArm}`);
-  out.push(`Total queries per run          ${perRun}   (${perArm} × ${engines} engines)`);
+  out.push(`Prompts per engine, per run    ${count(perArm)}`);
+  out.push(`Total queries per run          ${tooMany ? count(perRun) : count(perRun) + '   (' + count(perArm) + ' × ' + engines + ' engines)'}`);
   out.push('─'.repeat(60));
   out.push('');
 
@@ -183,9 +188,15 @@ function design(cfg) {
   }
   out.push('');
 
-  if (perArm > 100) {
+  if (tooMany) {
     out.push('⚠  Viability warning');
-    out.push(`   ${perArm} prompts per engine is a heavy manual run. Either accept a`);
+    out.push('   A change this small cannot be measured with a prompt set. Choose a');
+    out.push('   larger change worth detecting, or treat the runs as directional');
+    out.push('   monitoring rather than measurement, and say so in the report.');
+    out.push('');
+  } else if (perArm > 100) {
+    out.push('⚠  Viability warning');
+    out.push(`   ${count(perArm)} prompts per engine is a heavy manual run. Either accept a`);
     out.push('   larger detectable change, track fewer engines, or treat this as');
     out.push('   directional monitoring rather than measurement, and say so in the report.');
     out.push('');
@@ -634,6 +645,7 @@ function main() {
     try { cfg = JSON.parse(raw); }
     catch (e) { die(`could not parse JSON: ${e.message}`); }
     strictShapes(cfg, shapeRules());
+    strictLimits(cfg, limitRules());
     mode = typeof cfg.mode === 'string' ? cfg.mode
       : cfg.baselinePresence !== undefined ? 'design'
       : cfg.engines && typeof cfg.engines === 'object' && !Array.isArray(cfg.engines) ? 'readout'
@@ -651,6 +663,7 @@ function main() {
       die(`could not parse JSON: ${e.message}`);
     }
     strictShapes(cfg, shapeRules());
+    strictLimits(cfg, limitRules());
   }
 
   if (mode === 'design') console.log(design(cfg));
@@ -725,6 +738,41 @@ function sentenceCase(s) {
   if (/^[a-z]+(?:-[a-z]+)+$/.test(s)) s = s.replace(/-/g, ' ');
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
+// Number limits (AAJ engine audit, Dec 12, 2026). No number in the input may be larger than
+// 1,000,000,000,000, or smaller than minus that: past it the arithmetic is not readable. A count
+// named in limitRules().whole must be a whole number, and a field in limitRules().caps has its own
+// limit. Anything else is refused by name. "list[]" is each item of a list; "*" is each key.
+function limitRules() {
+  return { whole: ['runs[].prompts', 'runs[].cited', 'runs[].mentioned', 'runs[].rivalMentions'] };
+}
+function strictLimits(cfg, rules, fail) {
+  var MAX = 1e12, whole = {}, caps = {}, skip = {};
+  (rules.whole || []).forEach(function (p) { whole[p] = true; });
+  (rules.caps || []).forEach(function (c) { caps[c[0]] = c; });
+  (rules.skip || []).forEach(function (p) { skip[p] = true; });
+  function named(set, rule) { return set[rule] || set[rule.replace(/[^.\[\]]+$/, '*')]; }
+  function refuse(msg) {
+    msg = 'error: ' + msg + '\n\nRun --help for the input shape.';
+    if (fail) fail(msg);
+    console.error(msg);
+    process.exit(1);
+  }
+  (function walk(v, rule, at) {
+    if (typeof v === 'number') {
+      if (named(skip, rule)) return;
+      if (v > MAX) refuse('"' + at + '" is larger than this engine takes: at most 1,000,000,000,000 (got ' + JSON.stringify(v) + ').');
+      if (v < -MAX) refuse('"' + at + '" is below what this engine takes: at least -1,000,000,000,000 (got ' + JSON.stringify(v) + ').');
+      var c = named(caps, rule);
+      if (c && v > c[1]) refuse('"' + at + '" must be ' + c[2] + ' (got ' + JSON.stringify(v) + ').');
+      if (named(whole, rule) && v !== Math.floor(v)) refuse('"' + at + '" must be a whole number (got ' + JSON.stringify(v) + ').');
+      return;
+    }
+    if (Array.isArray(v)) { v.forEach(function (x, j) { walk(x, rule + '[]', at + '[' + (j + 1) + ']'); }); return; }
+    if (v && typeof v === 'object') Object.keys(v).forEach(function (k) { walk(v[k], rule ? rule + '.' + k : k, at ? at + '.' + k : k); });
+  })(cfg, '', '');
+  return cfg;
+}
+
 if (require.main === module) main();
 
 module.exports = {

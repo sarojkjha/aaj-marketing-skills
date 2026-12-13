@@ -98,6 +98,20 @@
         "  !  \"Consolidation is a Pro add-on\" was last checked 178 days ago. Re-check it before a rep uses it: this engine flags anything older than 90 days."
       ],
       "stderr": []
+    },
+    {
+      "name": "\"record.won\" over 1,000,000,000,000 is refused, not printed in e-notation",
+      "source": "number limits (Dec 12, 2026)",
+      "args": [
+        "{\"you\": \"Ledgerline\", \"competitor\": \"Tallybook\", \"today\": \"2026-09-26\", \"record\": {\"won\": 1000000000000000.0, \"lost\": 5}, \"whereWeWin\": [{\"point\": \"Multi-entity consolidation on every plan\", \"proof\": \"Pricing page; three customer references\"}], \"whereTheyWin\": [{\"point\": \"Payroll built in\", \"response\": \"We integrate with Gusto; most customers already use it\"}], \"facts\": [{\"claim\": \"Their entry plan is per seat\", \"source\": \"their pricing page\", \"checked\": \"2026-09-01\"}, {\"claim\": \"Consolidation is a Pro add-on\", \"source\": \"their pricing page\", \"checked\": \"2026-04-01\"}], \"objections\": [{\"objection\": \"Tallybook is cheaper\", \"type\": \"misunderstanding\", \"acknowledge\": \"Their entry price is lower.\", \"reframe\": \"At three entities the add-on costs more than our plan.\", \"prove\": \"Side-by-side quote for a three-entity company\"}], \"questions\": [\"How many entities do you close each month?\"], \"disqualifiers\": [\"Single entity with payroll as the main need\"]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"record.won\" is larger than this engine takes: at most 1,000,000,000,000 (got 1000000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

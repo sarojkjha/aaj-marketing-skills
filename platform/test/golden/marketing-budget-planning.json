@@ -1181,6 +1181,20 @@
         "",
         "Run --help for the schema, or --demo for a worked example."
       ]
+    },
+    {
+      "name": "\"pctOfRevenue\" over 1,000,000,000,000 is refused, not printed in e-notation",
+      "source": "number limits (Dec 12, 2026)",
+      "args": [
+        "{\"model\": \"marketplace\", \"stage\": \"growth\", \"annualRevenue\": 8000000, \"pctOfRevenue\": 1000000000000000.0}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"pctOfRevenue\" is larger than this engine takes: at most 1,000,000,000,000 (got 1000000000000000).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

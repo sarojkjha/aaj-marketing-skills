@@ -7453,6 +7453,18 @@
         "}"
       ],
       "stderr": []
+    },
+    {
+      "name": "\"wonDeals\" past the largest exact count is refused, not printed in e-notation",
+      "source": "number limits (Dec 12, 2026)",
+      "args": [
+        "{\"target\": 200000, \"wonDeals\": 1e+16, \"lostDeals\": 36, \"stageProbabilities\": {\"Discovery\": 0.1, \"Proposal\": 0.5, \"Negotiation\": 0.75}, \"deals\": [{\"name\": \"Example Co. renewal\", \"amount\": \"60000\", \"stage\": \"Proposal\"}, {\"name\": \"Example Co. expansion\", \"amount\": 120000, \"stage\": \"discovery\"}, {\"name\": \"Example Co. new site\", \"amount\": 90000, \"stage\": \"Negotiation\"}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "\"wonDeals\" and \"lostDeals\" are at most 1,000,000,000,000,000 each."
+      ]
     }
   ]
 }

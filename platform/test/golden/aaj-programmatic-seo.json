@@ -167,6 +167,32 @@
         "Invalid values for: pages (cannot be negative)",
         "Run --help for usage."
       ]
+    },
+    {
+      "name": "\"pages\" over 1,000,000,000,000 is refused, not printed as NaN",
+      "source": "number limits (Dec 12, 2026)",
+      "args": [
+        "{\"pages\": 1000000000000000.0, \"volume\": 40, \"conv\": 2, \"value\": 400}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "Invalid values for: pages (at most 1,000,000,000,000)",
+        "Run --help for usage."
+      ]
+    },
+    {
+      "name": "\"pages\" as a fraction is refused: it is a count",
+      "source": "number limits (Dec 12, 2026)",
+      "args": [
+        "{\"pages\": 2.5, \"volume\": 40, \"conv\": 2, \"value\": 400}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "Invalid values for: pages (a whole number)",
+        "Run --help for usage."
+      ]
     }
   ]
 }

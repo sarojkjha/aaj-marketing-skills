@@ -264,6 +264,12 @@ function parseArgs(argv) {
   for (const k of ["buildHours", "rate"]) {
     if (!(typeof o[k] === "number" && Number.isFinite(o[k]) && o[k] >= 0)) fail('"' + k + '" must be a number, 0 or more (got ' + shown(o[k]) + ").");
   }
+  // Number limits (AAJ engine audit, Dec 12, 2026): past 1,000,000,000,000 the arithmetic is not readable.
+  for (const k of ["signups", "value", "buildHours", "rate", "payback"]) {
+    if (o[k] > 1e12) fail('"' + k + '" is larger than this engine takes: at most 1,000,000,000,000 (got ' + shown(o[k]) + ").");
+  }
+  if (!Number.isInteger(o.signups)) fail('"signups" must be a whole number (got ' + shown(o.signups) + ").");
+  if (o.emails && String(o.emails).split(",").some(n => Number(n) > 1e12)) fail('"emails" counts are at most 1,000,000,000,000 each (got ' + JSON.stringify(String(o.emails)) + ").");
   return o;
 }
 

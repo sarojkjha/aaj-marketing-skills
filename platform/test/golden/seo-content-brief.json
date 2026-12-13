@@ -4694,6 +4694,21 @@
         "_Built with the AAJ Content Brief Builder: aajconsult.com/tools/content-brief-builder_"
       ],
       "stderr": []
+    },
+    {
+      "name": "\"impressions\" over 1,000,000,000,000 is refused, not printed as Infinity%",
+      "source": "number limits (Dec 12, 2026)",
+      "args": [
+        "{\"query\": \"what is a content brief\", \"action\": \"Open the Content Brief Builder\", \"audience\": \"Content leads at seed-stage startups who brief freelance writers\", \"serp\": [\"What Is a Content Brief?\", \"Content brief definition and examples\", \"How to write a content brief: a guide\"], \"intent\": \"informational\", \"format\": \"definition\", \"answer\": \"A content brief tells a writer what job a page does before any of it is written: the search intent it serves, the one question it answers in 40 to 60 words near the top, the topics it must cover to read as complete, and the named sources that back its claims.\", \"existing\": [\"/tools/seo-geo-readiness-scorer - transactional\"], \"entities\": [\"search intent\", \"answer block\", \"named sources\"], \"headings\": [\"What is a content brief?\", \"What goes in a content brief?\"], \"sources\": [\"Example Co. editorial handbook, 2026 edition (fictional) - https://example.com/handbook\"], \"linksIn\": [\"/blog/what-is-geo-ai-citations\"], \"schema\": \"Article\", \"success\": \"Cited in AI answers for the query within 90 days\", \"pages\": [{\"page\": \"https://example.com/blog/content-briefs\", \"impressions\": 1000000000000000.0, \"clicks\": 10, \"position\": 6.2}], \"pagesFor\": \"what is a content brief\"}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"pages\"[0].impressions is larger than this engine takes: at most 1,000,000,000,000.",
+        "       Got 1000000000000000.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
     }
   ]
 }

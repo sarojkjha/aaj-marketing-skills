@@ -433,6 +433,8 @@ function prepare(cfg) {
     if (!isCount(cfg.wonDeals) || !isCount(cfg.lostDeals)) {
       return fail('"wonDeals" and "lostDeals" are whole numbers, 0 or more: the deals closed won and closed lost over the same past period.');
     }
+    // Number limits (AAJ engine audit, Dec 12, 2026): past MAX_COUNT a float no longer holds every whole number.
+    if (cfg.wonDeals > MAX_COUNT || cfg.lostDeals > MAX_COUNT) return fail(`"wonDeals" and "lostDeals" are at most ${count(MAX_COUNT)} each.`);
     if (cfg.wonDeals === 0) return fail("No deals were won in that period, so there is no win rate to plan with. Use a longer period.");
     winRate = cfg.wonDeals / (cfg.wonDeals + cfg.lostDeals);
     winFrom = { won: cfg.wonDeals, closed: cfg.wonDeals + cfg.lostDeals };
