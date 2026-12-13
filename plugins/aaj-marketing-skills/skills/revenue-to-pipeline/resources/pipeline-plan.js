@@ -128,6 +128,8 @@ function normalise(cfg) {
     if (v !== Math.floor(v) || v < lo || v > hi) { err(k, '"' + k + '" must be a whole number from ' + lo + ' to ' + hi + ' (got ' + v + ').'); return null; }
     return v;
   }
+  // A currency label with a digit in it would run into every figure: "12" makes 300 read as 12300 (AAJ engine audit, Dec 13, 2026).
+  if (cfg.currency != null && /\d/.test(String(cfg.currency))) err('currency', '"currency" is a label such as "$" or "EUR", with no digits (got ' + JSON.stringify(cfg.currency) + ').');
   var s = {
     target: money('target', true, false),
     dealSize: money('dealSize', true, false),

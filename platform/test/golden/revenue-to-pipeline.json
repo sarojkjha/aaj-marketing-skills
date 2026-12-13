@@ -411,6 +411,20 @@
         "",
         "Run --help for the input shape."
       ]
+    },
+    {
+      "name": "a currency label with digits is refused: it would run into every figure",
+      "source": "currency labels (Dec 13, 2026)",
+      "args": [
+        "{\"target\": 100000, \"dealSize\": 30000, \"periodMonths\": 1, \"rates\": {\"leadsToSqls\": 0.1, \"sqlsToOpps\": 0.5, \"oppsToWins\": 0.3}, \"currency\": \"12\"}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"currency\" is a label such as \"$\" or \"EUR\", with no digits (got \"12\").",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
     }
   ]
 }

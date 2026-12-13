@@ -386,6 +386,8 @@ function normalise(cfg) {
   // The revenue field keeps its funnel's name: revenuePerWin, revenuePerPurchase or revenuePerPaid.
   s[REV] = null;
   if (cfg.currency != null && typeof cfg.currency !== 'string') throw inputError('"currency" must be text, such as "$" or "EUR" (got ' + show(cfg.currency) + ').');
+  // A currency label with a digit in it would run into every figure: "12" makes 300 read as 12300 (AAJ engine audit, Dec 13, 2026).
+  if (typeof cfg.currency === 'string' && /\d/.test(cfg.currency)) throw inputError('"currency" is a label such as "$" or "EUR", with no digits (got ' + show(cfg.currency) + ').');
   s.currency = cfg.currency == null ? '$' : clean(cfg.currency, 4); s.prior = null; s.targets = null; s.targetSource = null; s.funnel = F.key;
   Object.defineProperty(s, 'F', { value: F, enumerable: false });   // the funnel itself, for run(); not part of the result's JSON
   if (cfg[REV] != null) {

@@ -189,6 +189,20 @@
         "",
         "Run --help for the input shape."
       ]
+    },
+    {
+      "name": "a currency label with digits is refused: it would run into every figure",
+      "source": "currency labels (Dec 13, 2026)",
+      "args": [
+        "{\"segments\": [{\"name\": \"US logistics brokers, 20-200 staff\", \"accounts\": 4200, \"accountsSource\": \"industry register, 2026 export\", \"fitShare\": 0.4, \"fitSource\": \"sample of 50 checked by hand\", \"reachableShare\": 0.7, \"reachSource\": \"share with a named ops lead on LinkedIn\", \"acv\": 9000}], \"acvBasis\": \"current-pricing\", \"capacity\": {\"type\": \"sales\", \"reps\": 2, \"dealsPerRepPerYear\": 20}, \"topDown\": {\"value\": 1200000000, \"source\": \"analyst report, 2025\", \"scope\": \"all freight software\"}, \"currency\": \"12\"}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"currency\" is a label such as \"USD\" or \"EUR\", with no digits (got \"12\").",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
     }
   ]
 }

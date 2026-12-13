@@ -25,7 +25,7 @@ metadata:
     Names the stage that cost the most against your own baseline, in a preset
     funnel or your own stages, never from raw drop-off, and flags changes that
     may be noise.
-  version: 1.4.3
+  version: 1.4.4
   topic: analytics-budget
   secondary_topics: [sales-pipeline, website-conversion]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -138,7 +138,7 @@ A stage or revenue field from another funnel is rejected, with a hint naming the
 
 A date is `YYYY-MM-DD`, an ISO date-time, or epoch milliseconds. A number too small or too large to be epoch milliseconds (epoch seconds, a date written as `20260703`, microseconds) is rejected with a hint, not read as a wrong date. The engine reports how many contacts fell in each period and how many fell in neither, and it stops when a period has no contacts in it.
 
-`run(config)` returns each transition with its rate, baseline rate, change in points and relative terms, status (leaking, holding, no baseline), wins and revenue lost, rank and noise check, and what one more point there is worth (`point`); each stage with the share that reached the last stage, how many of it one win takes and what one of it is worth; the leak, and the firmest leak when the top one may be noise; top-of-funnel volume against the prior period; the verdict; notes; and AAJ's view, labelled. It rejects unknown fields, non-numbers, counts that are not whole numbers or are past the limit, gaps between stages, a stage larger than the one before it, both baselines at once, a currency that is not text, and rates written as whole percentages.
+`run(config)` returns each transition with its rate, baseline rate, change in points and relative terms, status (leaking, holding, no baseline), wins and revenue lost, rank and noise check, and what one more point there is worth (`point`); each stage with the share that reached the last stage, how many of it one win takes and what one of it is worth; the leak, and the firmest leak when the top one may be noise; top-of-funnel volume against the prior period; the verdict; notes; and AAJ's view, labelled. It rejects unknown fields, non-numbers, counts that are not whole numbers or are past the limit, gaps between stages, a stage larger than the one before it, both baselines at once, a currency that is not text or has a digit in it, and rates written as whole percentages.
 
 ## Reference
 

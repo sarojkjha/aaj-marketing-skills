@@ -4846,6 +4846,20 @@
         "  - Mamoon Hamid (Social Capital), \"SaaStr Annual talk, transcript published by SaaStr\", 2017-08-16: https://www.saastr.com/mamoon-hamid-social-capital-numbers-actually-matter-founders-video-transcript"
       ],
       "stderr": []
+    },
+    {
+      "name": "a currency label with digits is refused: it would run into every figure",
+      "source": "currency labels (Dec 13, 2026)",
+      "args": [
+        "{\"revenue\": 500000, \"revenuePrior\": 400000, \"smPrior\": 150000, \"netBurn\": -20000, \"grossMargin\": 0.8, \"segment\": \"enterprise\", \"currency\": \"12\"}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"currency\" is a label such as \"$\" or \"EUR\", with no digits (got \"12\").",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
     }
   ]
 }

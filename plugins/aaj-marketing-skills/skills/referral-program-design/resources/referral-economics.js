@@ -341,6 +341,8 @@ function main() {
     catch (e) { console.error('error: Invalid JSON. Run --help for the schema.\n       ' + e.message); process.exit(1); }
     strictShapes(cfg, shapeRules());
     strictLimits(cfg, limitRules());
+    // A currency label with a digit in it would run into every figure: "12" makes 300 read as 12300 (AAJ engine audit, Dec 13, 2026).
+    if (typeof cfg.currency === 'string' && /\d/.test(cfg.currency)) { console.error('error: "currency" is a label such as "$" or "EUR", with no digits (got ' + JSON.stringify(cfg.currency) + ').'); process.exit(1); }
   } else {
     cfg = DEMO;
     console.log('(no config, so a demo: a fictional B2B SaaS company; every rate is an example input, not a benchmark)');

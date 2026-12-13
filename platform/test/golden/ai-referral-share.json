@@ -665,6 +665,20 @@
         "",
         "Run --help for the schema, or --demo for a worked example."
       ]
+    },
+    {
+      "name": "a currency label with digits is refused: it would run into every figure",
+      "source": "currency labels (Dec 13, 2026)",
+      "args": [
+        "{\"csv\": \"# ----------------------------------------\\n# Traffic acquisition: Session source / medium\\n# Start date: 20260701\\n# End date: 20260930\\n# ----------------------------------------\\nSession source / medium,Sessions,Engaged sessions,Key events,Total revenue\\n\\\"google / organic\\\",\\\"1,200\\\",800,30,\\\"1,500.00\\\"\\nchatgpt.com / referral,90,70,6,300\\nperplexity.ai / referral,20,15,1,0\\nGrand total,1310,885,37,1800\\nfoo.ai / referral,5,1,0,0\\n\", \"currency\": \"12\"}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"currency\" is a label such as \"$\" or \"EUR\", with no digits (got \"12\").",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
     }
   ]
 }
