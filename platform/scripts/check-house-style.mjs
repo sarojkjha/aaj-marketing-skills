@@ -26,6 +26,7 @@ for (const f of ["README.md", "AUTHORING_GUIDE.md", "SKILL_TEMPLATE.md", "docs/i
   if (existsSync(join(ROOT, f))) files.push(join(ROOT, f));
 }
 if (existsSync(join(ROOT, "recipes"))) walk(join(ROOT, "recipes"));
+if (existsSync(join(ROOT, "docs/releases"))) walk(join(ROOT, "docs/releases"));
 
 // Acronyms and names that are written in capitals on purpose.
 const ACRONYMS = new Set(`AAJ ABM ACV AEO AFINN AI AIDA AOV API ARPA ARPU ARR B2B B2C BANT BOFU BPC CAC CAN
