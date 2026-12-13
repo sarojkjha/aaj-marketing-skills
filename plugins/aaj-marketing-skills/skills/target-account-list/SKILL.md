@@ -17,7 +17,7 @@ metadata:
   difficulty: Intermediate
   card: >-
     Scores and tiers accounts by ICP fit, showing the signals each matched.
-  version: 1.1.5
+  version: 1.1.6
   sprint: gtm-pipeline
   topic: sales-pipeline
   secondary_topics: [audience-research]

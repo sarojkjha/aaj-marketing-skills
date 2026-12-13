@@ -384,7 +384,8 @@ function render(c){
     const r = plan(c);
     out.push('\nAAJ A/B Test: required sample size');
     out.push('-'.repeat(46));
-    out.push(`Baseline ${r.baselineRate}% → detect +${r.mde}pt, ${r.conf}% confidence, ${r.power}% power`);
+    const plain = (v) => (typeof v === 'number' && v !== 0 && Math.abs(v) < 1e-6) ? v.toLocaleString('en-US', { maximumSignificantDigits: 6 }) : v;   // an input echoed back prints 0.000000000001, never 1e-12 (AAJ engine audit, Dec 13, 2026)
+    out.push(`Baseline ${plain(r.baselineRate)}% → detect +${plain(r.mde)}pt, ${plain(r.conf)}% confidence, ${plain(r.power)}% power`);
     out.push(`Per variant: ${r.perVariant.toLocaleString('en-US')}. Total: ${r.total.toLocaleString('en-US')} visitors`);
     out.push('\n--- JSON ---'); out.push(JSON.stringify(r, null, 2));
     return out.join('\n');

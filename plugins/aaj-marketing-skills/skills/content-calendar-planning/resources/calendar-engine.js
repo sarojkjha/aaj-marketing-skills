@@ -248,7 +248,8 @@ function renderPlan(r, c) {
   if (r.impact) {
     L.push('');
     L.push('Time to impact');
-    L.push(`  Goal ${r.impact.goalDate}, ${r.impact.rampMonths}-month ramp -> publish by ${r.impact.cutoff}`);
+    const plain = (v) => (typeof v === 'number' && v !== 0 && Math.abs(v) < 1e-6) ? v.toLocaleString('en-US', { maximumSignificantDigits: 6 }) : v;   // an input echoed back prints 0.000000000001, never 1e-12 (AAJ engine audit, Dec 13, 2026)
+    L.push(`  Goal ${r.impact.goalDate}, ${plain(r.impact.rampMonths)}-month ramp -> publish by ${r.impact.cutoff}`);
     L.push(`  ${r.impact.inTime} of ${r.schedule.length} pieces land in time; ${r.impact.tooLate} cannot contribute.`);
     if (r.impact.tooLate > 0) {
       L.push('  Move the pieces that must count for the goal to the front of the queue.');
