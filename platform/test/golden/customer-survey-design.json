@@ -491,6 +491,32 @@
         "",
         "Run --help for the input shape."
       ]
+    },
+    {
+      "name": "a segment with no name is refused by its number, not crashed on",
+      "source": "strict shapes (Dec 13, 2026)",
+      "args": [
+        "segments",
+        "{\"completes\": 400, \"confidence\": 95, \"segments\": [{\"share\": 55}, {\"name\": \"Mid-Market\", \"share\": 30}, {\"name\": \"Enterprise\", \"share\": 15}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "segment 1 needs a \"name\""
+      ]
+    },
+    {
+      "name": "a missing \"completes\" is named as missing, not as \"got undefined\"",
+      "source": "strict shapes (Dec 13, 2026)",
+      "args": [
+        "segments",
+        "{\"confidence\": 95, \"segments\": [{\"name\": \"SMB\", \"share\": 55}, {\"name\": \"Mid-Market\", \"share\": 30}, {\"name\": \"Enterprise\", \"share\": 15}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "completes is missing: it must be a number, 1 or more"
+      ]
     }
   ]
 }

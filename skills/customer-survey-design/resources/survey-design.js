@@ -74,7 +74,7 @@ function pct(v) {
 function sampleSize(cfg) {
   const conf = cfg.confidence || 95;
   const z = Z[conf];
-  if (!z) throw new Error(`confidence must be 90, 95 or 99 (got ${cfg.confidence})`);
+  if (!z) throw new Error(`confidence must be 90, 95 or 99 (got ${JSON.stringify(cfg.confidence)})`);
   const e = pct(cfg.marginOfError);
   if (!e || e <= 0 || e >= 0.5) throw new Error('marginOfError must be a positive ± in points, e.g. 5 (a value of 1 or less is read as a fraction: for ±1 point write 0.01)');
   const p = pct(cfg.expectedProportion != null ? cfg.expectedProportion : 50);
@@ -110,12 +110,13 @@ function readLabel(moePP) {
 function segments(cfg) {
   const conf = cfg.confidence || 95;
   const z = Z[conf];
-  if (!z) throw new Error(`confidence must be 90, 95 or 99 (got ${cfg.confidence})`);
+  if (!z) throw new Error(`confidence must be 90, 95 or 99 (got ${JSON.stringify(cfg.confidence)})`);
   const n = cfg.completes;
-  if (typeof n !== 'number' || !Number.isFinite(n) || n < 1) throw new Error(`completes must be a number, 1 or more (got ${JSON.stringify(n)})`);
+  if (typeof n !== 'number' || !Number.isFinite(n) || n < 1) throw new Error(n === undefined ? 'completes is missing: it must be a number, 1 or more' : `completes must be a number, 1 or more (got ${JSON.stringify(n)})`);
   if (!Array.isArray(cfg.segments) || !cfg.segments.length) throw new Error('segments must be a non-empty array of {name, share}');
   const shareSum = cfg.segments.reduce((a, s) => a + (pct(s.share) || 0), 0);
-  const rows = cfg.segments.map(s => {
+  const rows = cfg.segments.map((s, i) => {
+    if (typeof s.name !== 'string' || !s.name.trim()) throw new Error(`segment ${i + 1} needs a "name"`);
     const share = pct(s.share);
     if (share == null || share <= 0) throw new Error(`segment "${s.name}" needs a positive share`);
     const nSeg = Math.round(n * share);
@@ -194,7 +195,7 @@ function readout(cfg) {
   const allowed = ['mode', 'confidence', 'columns', 'rows', 'questions'];
   Object.keys(cfg).forEach((k) => { if (allowed.indexOf(k) < 0) fail(`unknown field "${k}" (allowed: ${allowed.join(', ')})`); });
   const conf = cfg.confidence == null ? 95 : cfg.confidence, z = Z[conf];
-  if (!z) fail(`confidence must be 90, 95 or 99 (got ${cfg.confidence})`);
+  if (!z) fail(`confidence must be 90, 95 or 99 (got ${JSON.stringify(cfg.confidence)})`);
   if (!Array.isArray(cfg.columns) || !cfg.columns.length) fail('columns must be the list of column headings, one per question');
   if (cfg.columns.length > READ_RULES.maxColumns) fail(`too many columns: ${cfg.columns.length} (the limit is ${READ_RULES.maxColumns})`);
   if (!Array.isArray(cfg.rows)) fail('rows must be a list with one list of cells per person');
@@ -509,7 +510,12 @@ function shapeRules() {
     ['columns[]', 'text'],
     ['questions[]', 'object'],
     ['rows[][]', 'text'],
-    ['questions[].options[]', 'text']
+    ['questions[].options[]', 'text'],
+    ['mode', 'text'],
+    ['confidence', 'number'],
+    ['segments', 'list'],
+    ['segments[]', 'object'],
+    ['segments[].name', 'text']
   ];
 }
 function strictShapes(cfg, rules, fail) {

@@ -129,6 +129,20 @@
         "",
         "Run --help for the schema, or --demo for a worked example."
       ]
+    },
+    {
+      "name": "a product given as an object is refused, not printed as [object Object]",
+      "source": "strict shapes (Dec 13, 2026)",
+      "args": [
+        "{\"product\": {}, \"reviews\": [{\"product\": \"Fieldnote\", \"rating\": 2, \"text\": \"Switched from Jobber. Scheduling is great but support took three days.\", \"source\": \"G2\", \"date\": \"2026-09-14\"}, {\"product\": \"Fieldnote\", \"rating\": 5, \"text\": \"Reports go out before we leave the driveway. Easy to set up.\", \"source\": \"G2\", \"date\": \"2026-09-20\"}, {\"product\": \"Fieldnote\", \"rating\": 4, \"text\": \"Simple and fast. Wish it had an export to Excel.\", \"source\": \"Capterra\", \"date\": \"2026-08-02\"}, {\"product\": \"Jobber\", \"rating\": 2, \"text\": \"Too expensive for a two-person crew and the pricing keeps changing.\", \"source\": \"G2\", \"date\": \"2026-07-11\"}, {\"product\": \"Jobber\", \"rating\": 3, \"text\": \"Scheduling works but the mobile app is slow.\", \"source\": \"Capterra\", \"date\": \"2026-06-30\"}, {\"product\": \"Jobber\", \"rating\": 5, \"text\": \"Great support team, they answered within an hour.\", \"source\": \"G2\", \"date\": \"2026-09-01\"}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"product\" must be text (got an object).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

@@ -356,7 +356,8 @@ function main() {
 function shapeRules() {
   return [
     ['currency', 'text'],
-    ['topDown.source', 'text']
+    ['topDown.source', 'text'],
+    ['segments[].name', 'text']
   ];
 }
 function strictShapes(cfg, rules, fail) {

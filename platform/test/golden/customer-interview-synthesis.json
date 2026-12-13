@@ -110,6 +110,20 @@
         "",
         "Run --help for the input shape."
       ]
+    },
+    {
+      "name": "a segment given as an object is refused, not printed as [object Object]",
+      "source": "strict shapes (Dec 13, 2026)",
+      "args": [
+        "{\"question\": \"Why do small contractors lose jobs?\", \"interviews\": [{\"id\": \"I-01\", \"segment\": {}, \"notes\": [{\"theme\": \"double booking\", \"severity\": 3, \"quote\": \"Lost a job last month because two crews showed up.\", \"workaround\": \"whiteboard photo on WhatsApp\", \"wouldPay\": true}, {\"theme\": \"late invoices\", \"severity\": 2}]}, {\"id\": \"I-02\", \"segment\": \"owner-operator\", \"notes\": [{\"theme\": \"double booking\", \"severity\": 3, \"wouldPay\": true}]}, {\"id\": \"I-03\", \"segment\": \"small crew\", \"notes\": [{\"theme\": \"late invoices\", \"severity\": 2}, {\"theme\": \"quote follow-up\", \"severity\": 3, \"wouldPay\": true}]}, {\"id\": \"I-04\", \"segment\": \"small crew\", \"notes\": [{\"theme\": \"Double booking \", \"severity\": 2}]}, {\"id\": \"I-05\", \"segment\": \"owner-operator\", \"notes\": [{\"theme\": \"late invoices\", \"severity\": 1}]}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"interviews[1].segment\" must be text (got an object).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

@@ -400,6 +400,20 @@
         "",
         "Run --help for the input shape."
       ]
+    },
+    {
+      "name": "a model given as an object is refused, not printed as [object Object]",
+      "source": "strict shapes (Dec 13, 2026)",
+      "args": [
+        "{\"model\": {}, \"aov\": 80, \"grossMargin\": 60, \"ordersPerYear\": 3, \"retentionYears\": 2, \"cac\": 40}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"model\" must be text (got an object).",
+        "",
+        "Run --help for the input shape."
+      ]
     }
   ]
 }

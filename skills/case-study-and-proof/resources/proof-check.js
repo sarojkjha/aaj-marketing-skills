@@ -346,7 +346,9 @@ function main() {
 // from 1 in a refusal; "*" is each key of an object. An engine that reports its own errors passes fail.
 function shapeRules() {
   return [
-    ['study.metric', 'text']
+    ['study.metric', 'text'],
+    ['consent.covers[]', 'text'],
+    ['consent.uses[]', 'text']
   ];
 }
 function strictShapes(cfg, rules, fail) {
