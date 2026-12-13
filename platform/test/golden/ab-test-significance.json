@@ -549,6 +549,32 @@
         "",
         "Run --help for the input shape."
       ]
+    },
+    {
+      "name": "a tiny lift is echoed as 0.000000000001, not 1e-12",
+      "source": "tiny inputs (Dec 13, 2026)",
+      "args": [
+        "{\"plan\": true, \"baselineRate\": 5, \"mde\": 1e-12, \"confidence\": 95, \"power\": 80}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "",
+        "AAJ A/B Test: required sample size",
+        "----------------------------------------------",
+        "Baseline 5% → detect +0.000000000001pt, 95% confidence, 80% power",
+        "Per variant: 7,458,007,644,384,300,000,000,000,000. Total: 14,916,015,288,768,600,000,000,000,000 visitors",
+        "",
+        "--- JSON ---",
+        "{",
+        "  \"perVariant\": 7.4580076443843e+27,",
+        "  \"total\": 1.49160152887686e+28,",
+        "  \"conf\": 95,",
+        "  \"power\": 80,",
+        "  \"baselineRate\": 5,",
+        "  \"mde\": 1e-12",
+        "}"
+      ],
+      "stderr": []
     }
   ]
 }

@@ -17,7 +17,7 @@ metadata:
   difficulty: Starter
   card: >-
     Costs a content plan in hours against real capacity, and names what to cut.
-  version: 1.1.8
+  version: 1.1.9
   sprint: ai-visibility
   topic: content-seo
   secondary_topics: [social-community]

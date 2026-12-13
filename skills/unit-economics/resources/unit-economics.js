@@ -68,6 +68,8 @@ process.argv = process.argv.map((a, i) =>
 
 function money(n){ return '$' + Math.round(n).toLocaleString('en-US'); }
 function one(n){ return (Math.round(n*10)/10).toLocaleString('en-US'); }
+// An input echoed back prints 0.000000000001, never 1e-12 (AAJ engine audit, Dec 13, 2026).
+function plain(v){ return (typeof v === 'number' && v !== 0 && Math.abs(v) < 1e-6) ? v.toLocaleString('en-US', { maximumSignificantDigits: 6 }) : v; }
 function money2(n){ return '$' + (Math.round(n*100)/100).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
 // Show two decimals when one-decimal rounding would land on or cross a verdict
 // threshold, so the printed number never contradicts the verdict beside it
@@ -152,12 +154,12 @@ function verdict(r, c, model){
   if (r.paybackMonths != null){
     const bar = paybackBar(c, model);
     if (!bar) lines.push(`• CAC payback ${one(r.paybackMonths)} mo. No sourced payback guideline for ${model}: set "paybackTargetMonths" from your cash runway to get a verdict.`);
-    else if (r.paybackMonths <= bar.months) lines.push(`✓ CAC payback ${months(r.paybackMonths, bar.months)} mo is within ${bar.months} months (${bar.source}).`);
-    else lines.push(`▼ CAC payback ${months(r.paybackMonths, bar.months)} mo exceeds ${bar.months} months (${bar.source}): cash is tied up longer; watch burn.`);
+    else if (r.paybackMonths <= bar.months) lines.push(`✓ CAC payback ${months(r.paybackMonths, bar.months)} mo is within ${plain(bar.months)} months (${bar.source}).`);
+    else lines.push(`▼ CAC payback ${months(r.paybackMonths, bar.months)} mo exceeds ${plain(bar.months)} months (${bar.source}): cash is tied up longer; watch burn.`);
   }
   const ce = cacCeiling(r, c, model);
   const gap = ce.ceiling - r.cac;
-  const which = ce.withinPayback && ce.withinPayback.cac < ce.atRatio.cac ? `the ${ce.withinPayback.months}-month payback` : `${one(ce.atRatio.ratio)}:1`;
+  const which = ce.withinPayback && ce.withinPayback.cac < ce.atRatio.cac ? `the ${plain(ce.withinPayback.months)}-month payback` : `${one(ce.atRatio.ratio)}:1`;
   lines.push(`• CAC ceiling ${money(ce.ceiling)}, set by ${which}: your CAC of ${money(r.cac)} is ${Math.abs(Math.round(gap)) < 1 ? 'at the ceiling' : `${money(Math.abs(gap))} ${gap > 0 ? 'under' : 'over'} it`}. (Arithmetic on your inputs, not a benchmark.)`);
   return lines;
 }
@@ -181,7 +183,7 @@ function render(c){
   out.push(`CAC payback             ${r.paybackMonths != null ? months(r.paybackMonths, (paybackBar(c, c.model || 'subscription') || {}).months)+' mo' : '—'}`);
   const ce = cacCeiling(r, c, c.model || 'subscription');
   out.push(`Most CAC at ${(one(ce.atRatio.ratio)+':1 ').padEnd(12)}${money(ce.atRatio.cac)}   (LTV / ${one(ce.atRatio.ratio)}, ${ce.atRatio.source})`);
-  if (ce.withinPayback) out.push(`Most CAC, ${(ce.withinPayback.months+'-mo payback ').padEnd(14)}${money(ce.withinPayback.cac)}   (monthly gross profit x ${ce.withinPayback.months}, ${ce.withinPayback.source})`);
+  if (ce.withinPayback) out.push(`Most CAC, ${(plain(ce.withinPayback.months)+'-mo payback ').padEnd(14)}${money(ce.withinPayback.cac)}   (monthly gross profit x ${plain(ce.withinPayback.months)}, ${ce.withinPayback.source})`);
   out.push('');
   verdict(r, c, c.model || 'subscription').forEach(l => out.push(l));
   out.push('');

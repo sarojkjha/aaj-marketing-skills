@@ -196,7 +196,8 @@ function main() {
 
   console.log("AAJ Target Account List (ICP fit scoring)");
   console.log("Source: " + source);
-  console.log("Weights: " + Object.entries(weights).map(([k, v]) => `${k}=${v}`).join(", ") + (disqualifiers.length ? "; rules out: " + disqualifiers.join(", ") : ""));
+  const plain = (v) => (typeof v === 'number' && v !== 0 && Math.abs(v) < 1e-6) ? v.toLocaleString('en-US', { maximumSignificantDigits: 6 }) : v;   // an input echoed back prints 0.000000000001, never 1e-12 (AAJ engine audit, Dec 13, 2026)
+  console.log("Weights: " + Object.entries(weights).map(([k, v]) => `${k}=${plain(v)}`).join(", ") + (disqualifiers.length ? "; rules out: " + disqualifiers.join(", ") : ""));
   console.log("");
   console.log("Rank  Tier  Score  Account                 Matched signals");
   console.log("----  ----  -----  ----------------------  ----------------------------------");
