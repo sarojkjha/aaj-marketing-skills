@@ -190,8 +190,8 @@ function run(cfg) {
 /* aaj:core:end */
 
 /* ─────────────────────────── render ─────────────────────────── */
-const pct = (v) => v == null ? '-' : Math.round(v * 100) + '%';
-const num = (v) => v == null ? '-' : Math.round(v).toLocaleString('en-US');
+const pct = (v) => v == null ? 'n/a' : Math.round(v * 100) + '%';
+const num = (v) => v == null ? 'n/a' : Math.round(v).toLocaleString('en-US');
 function render(r) {
   const L = [];
   if (r.ideas) {

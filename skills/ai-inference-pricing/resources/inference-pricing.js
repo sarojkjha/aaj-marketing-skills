@@ -347,7 +347,9 @@ function money(v) {
   const a = Math.abs(v);
   const d = a === 0 ? 2 : a < 0.01 ? 5 : a < 1 ? 4 : 2;
   const parts = a.toFixed(d).split('.');
-  return (v < 0 ? '-$' : '$') + parts[0].replace(/\B(?=(\d{3})+$)/g, ',') + (parts[1] ? '.' + parts[1] : '');
+  // An amount that rounds to zero prints $0.00000, never -$0.00000 (AAJ engine audit, Dec 13, 2026).
+  const zero = !/[1-9]/.test(parts.join(''));
+  return (v < 0 && !zero ? '-$' : '$') + parts[0].replace(/\B(?=(\d{3})+$)/g, ',') + (parts[1] ? '.' + parts[1] : '');
 }
 function times(k) { return (Math.round(k * 100) / 100) + 'x'; }
 // A share that is a minimum to reach, as a percentage rounded UP to two decimals, so the printed

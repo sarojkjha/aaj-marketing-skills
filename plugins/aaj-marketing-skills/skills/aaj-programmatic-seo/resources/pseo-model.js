@@ -111,7 +111,7 @@ function risks(o, r) {
   }
 
   if (r.paybackMonths > 18) {
-    out.push(["MEDIUM", `Payback of ${r.paybackMonths === Infinity ? "never" : Math.round(r.paybackMonths) + " months"} is long for a channel that can be reset by a single core update.`]);
+    out.push(["MEDIUM", `Payback of ${fmtPayback(r.paybackMonths)} is long for a channel that can be reset by a single core update.`]);
   }
 
   if (num(o.indexRate) > 0.8) {
@@ -130,14 +130,17 @@ function verdict(r, rk) {
   if (high >= 2) return ["DON'T BUILD", "Multiple high risks. The economics or the content model don't hold."];
   if (high === 1) return ["FIX FIRST", "One high risk must be resolved before building."];
   if (r.paybackMonths === Infinity) return ["DON'T BUILD", "No projected value: nothing pays this back."];
-  if (r.paybackMonths <= 6) return ["BUILD", `Payback in ${Math.round(r.paybackMonths)} months. Strong case: pilot 50 pages first.`];
-  if (r.paybackMonths <= 12) return ["BUILD (pilot)", `Payback in ${Math.round(r.paybackMonths)} months. Reasonable: validate with 50 pages before full build.`];
-  if (r.paybackMonths <= 24) return ["MARGINAL", `Payback in ${Math.round(r.paybackMonths)} months. Only worth it if the pages have value beyond search.`];
-  return ["DON'T BUILD", `Payback in ${Math.round(r.paybackMonths)} months. The maths doesn't work.`];
+  if (r.paybackMonths <= 6) return ["BUILD", `Payback in ${fmtPayback(r.paybackMonths)}. Strong case: pilot 50 pages first.`];
+  if (r.paybackMonths <= 12) return ["BUILD (pilot)", `Payback in ${fmtPayback(r.paybackMonths)}. Reasonable: validate with 50 pages before full build.`];
+  if (r.paybackMonths <= 24) return ["MARGINAL", `Payback in ${fmtPayback(r.paybackMonths)}. Only worth it if the pages have value beyond search.`];
+  return ["DON'T BUILD", `Payback in ${fmtPayback(r.paybackMonths)}. The maths doesn't work.`];
 }
 
 const fmtInt = n => Math.round(n).toLocaleString("en-US");
-const fmtMoney = n => "$" + Math.round(n).toLocaleString("en-US");
+// A negative amount prints -$5,000, never $-5,000; an amount that rounds to 0 prints $0 (AAJ engine audit, Dec 13, 2026).
+const fmtMoney = n => { const r = Math.round(n); return (r < 0 ? "-$" : "$") + Math.abs(r).toLocaleString("en-US"); };
+// Payback as printed: past 1,000,000,000,000 months the figure means only that it never pays back in practice.
+const fmtPayback = m => m === Infinity ? "never" : m > 1e12 ? "more than 1,000,000,000,000 months" : fmtInt(m) + " months";
 
 function report(o, r) {
   const rk = risks(o, r);
@@ -161,7 +164,7 @@ function report(o, r) {
   L.push("");
   L.push("Economics");
   L.push(`  Investment                  ${fmtMoney(r.investment)}   (${fmtMoney(num(o.fixedCost))} build + ${fmtInt(r.pages)} × ${fmtMoney(num(o.costPerPage))})`);
-  L.push(`  Payback                     ${r.paybackMonths === Infinity ? "never" : Math.round(r.paybackMonths) + " months"}`);
+  L.push(`  Payback                     ${fmtPayback(r.paybackMonths)}`);
   L.push(`  Year 1 net                  ${fmtMoney(r.year1)}`);
   L.push(`  Annual value per page       ${fmtMoney(r.valuePerPage)}`);
   L.push(`  Cost per ranking page       ${r.costPerRankingPage === Infinity ? "n/a" : fmtMoney(r.costPerRankingPage)}`);

@@ -21,7 +21,7 @@ metadata:
   card: >-
     Picks the segment to win first from evidence, and says when the pick is
     still a guess.
-  version: 1.0.5
+  version: 1.0.6
   topic: strategy-positioning
   secondary_topics: [gtm-growth-planning, audience-research]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]

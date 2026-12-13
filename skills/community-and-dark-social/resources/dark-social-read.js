@@ -238,9 +238,9 @@ function run(cfg) {
 /* aaj:core:end */
 
 /* ─────────────────────────── render ─────────────────────────── */
-const pct = (v) => v == null ? '-' : Math.round(v * 100) + '%';
-const num = (v) => v == null ? '-' : Math.round(v).toLocaleString('en-US');
-const arrow = (t) => !t ? '-' : t.dir === 'up' ? 'up' + (t.change == null ? '' : ' ' + (t.change > 0 ? '+' : '') + Math.round(t.change * 100) + '%') : t.dir === 'down' ? 'down ' + Math.round(t.change * 100) + '%' : 'flat';
+const pct = (v) => v == null ? 'n/a' : Math.round(v * 100) + '%';
+const num = (v) => v == null ? 'n/a' : Math.round(v).toLocaleString('en-US');
+const arrow = (t) => !t ? 'n/a' : t.dir === 'up' ? 'up' + (t.change == null ? '' : ' ' + (t.change > 0 ? '+' : '') + Math.round(t.change * 100) + '%') : t.dir === 'down' ? 'down ' + Math.round(t.change * 100) + '%' : 'flat';
 function render(r) {
   const L = [];
   if (r.map) {

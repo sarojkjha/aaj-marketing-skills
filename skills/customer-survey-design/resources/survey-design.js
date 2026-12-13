@@ -315,7 +315,9 @@ function renderSample(r) {
   L.push(`Target read        \u00b1${(r.e * 100).toFixed(1)}pp at ${r.conf}% confidence (z=${r.z})`);
   L.push(`Assumed proportion ${(r.p * 100).toFixed(0)}%${r.p === 0.5 ? ' (worst case, safest)' : ''}`);
   L.push('');
-  L.push(`Completes needed   ${r.n}${r.fpcApplied ? `   (infinite-population n=${r.n0}, corrected for N=${r.N})` : ''}`);
+  // Counts print with separators, and past 1,000,000,000,000 as a ceiling (AAJ engine audit, Dec 13, 2026).
+  const cnt = (v) => v > 1e12 ? 'more than 1,000,000,000,000' : Math.ceil(v).toLocaleString('en-US');
+  L.push(`Completes needed   ${cnt(r.n)}${r.fpcApplied ? `   (infinite-population n${r.n0 > 1e12 ? ' over 1,000,000,000,000' : '=' + cnt(r.n0)}, corrected for N=${cnt(r.N)})` : ''}`);
   if (r.invites != null) {
     L.push(`Invites needed     ${r.invites}   (at ${(r.rr * 100).toFixed(0)}% response rate)`);
   }

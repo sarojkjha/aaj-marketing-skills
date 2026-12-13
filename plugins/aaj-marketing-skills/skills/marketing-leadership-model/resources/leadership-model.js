@@ -184,7 +184,7 @@ function compare(c) {
       spent = (r.retainer + n0(r.executionMonthly) + m.tools) * q; owed = (r.retainer + n0(r.executionMonthly)) * n0(r.noticeMonths);
       note = n0(r.noticeMonths) + '-month notice, then it stops.';
     } else {
-      spent = n0(r.setupFee) + (r.retainer + m.tools) * q; var left = Math.max(0, n0(r.minTermMonths) - q); owed = r.retainer * left;
+      spent = n0(r.setupFee) + (r.retainer + m.tools) * q; var left = Math.max(0, Math.round((n0(r.minTermMonths) - q) * 100) / 100); owed = r.retainer * left;   // left prints 0.1, never 0.09999999999999964
       note = left > 0 ? 'Committed for ' + left + ' more month' + (left === 1 ? '' : 's') + ' whether it works or not.' : 'Minimum term already served.';
     }
     return { id: o.id, name: o.name, spent: spent, owed: owed, note: note };

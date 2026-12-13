@@ -334,7 +334,7 @@ function render(r) {
   if (r.pick && r.runnerUp) {
     L.push('');
     L.push(r.tiedWith.length ? `${sentenceCase(r.pick)} vs ${r.runnerUp} (tied: the points cancel out)` : `Why ${r.runnerUp} came second (points of the ${r.margin.toFixed(1)}-point gap)`);
-    r.comparison.forEach((x) => L.push(`  ${LBL[x.criterion].padEnd(12)} ${x.pick} vs ${x.runnerUp}   ${x.points >= 0 ? '+' : ''}${x.points.toFixed(1)}`));
+    r.comparison.forEach((x) => { const pts = Math.round(x.points * 10) / 10 + 0; L.push(`  ${LBL[x.criterion].padEnd(12)} ${x.pick} vs ${x.runnerUp}   ${pts >= 0 ? '+' : ''}${pts.toFixed(1)}`); });   // never -0.0
   }
   if (r.pick) {
     L.push('');

@@ -123,6 +123,27 @@
         "",
         "Run --help for the input shape."
       ]
+    },
+    {
+      "name": "months still committed print without float noise",
+      "source": "display (Dec 13, 2026)",
+      "args": [
+        "{\"compare\":{\"horizonMonths\":12,\"ownHourly\":150,\"toolsMonthly\":400,\"fractional\":{\"retainer\":10000,\"executionMonthly\":3000,\"rampMonths\":1,\"mgmtHoursPerWeek\":2,\"noticeMonths\":1},\"agency\":{\"retainer\":101,\"setupFee\":5000,\"rampMonths\":2,\"mgmtHoursPerWeek\":4,\"minTermMonths\":6.1}},\"fit\":{\"leadershipHoursPerWeek\":10,\"executionHoursPerWeek\":25,\"executionInHouse\":false,\"channelSpecialism\":[\"paid search\"],\"founderHoursPerWeek\":3,\"monthsToDecide\":12}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Compare: over 12 months, your time at 150 an hour. Nothing here is a benchmark.",
+        "  Fractional leader: 176,388 total; starts now; 11.5 productive months; 15,338 per productive month; 104 of your hours",
+        "     retainer 120,000, execution 36,000, tools 4,800, yourTime 15,588",
+        "  Agency (cheapest): 42,188 total; starts now; 11.0 productive months; 3,835 per productive month; 208 of your hours",
+        "     retainer 1,212, setup 5,000, tools 4,800, yourTime 31,176",
+        "  If you stop at month 6:",
+        "     Fractional leader: spent 80,400, still owed 13,000. 1-month notice, then it stops.",
+        "     Agency: spent 8,006, still owed 10. Committed for 0.1 more months whether it works or not.",
+        "",
+        "Fit, agency: The work is mostly hands (25 hours a week) in channels you do not have (paid search). In AAJ's view, an agency or specialist contractors fit; add a fractional leader only if nobody is setting direction."
+      ],
+      "stderr": []
     }
   ]
 }

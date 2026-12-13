@@ -200,7 +200,8 @@ const fmt = (n) => {
   if (!isFinite(n)) return '∞';
   if (Math.abs(n) >= 1000) return Math.round(n).toLocaleString('en-US');
   if (Number.isInteger(n)) return String(n);
-  return n.toFixed(2);
+  const s = n.toFixed(2);
+  return s === '-0.00' ? '0.00' : s;   // never -0.00 (AAJ engine audit, Dec 13, 2026)
 };
 const pct = (x) => `${(x * 100).toFixed(1)}%`;
 const pad = (s, n) => { s = String(s); return s + ' '.repeat(Math.max(0, n - s.length)); };

@@ -187,6 +187,30 @@
         "",
         "Run --help for the input shape."
       ]
+    },
+    {
+      "name": "a missing visitor count prints n/a, not -",
+      "source": "display (Dec 13, 2026)",
+      "args": [
+        "{\"ideas\":[{\"name\":\"Churn & NRR calculator\",\"kind\":\"tool\",\"problem\":\"Founders cannot tell whether their retention is good\",\"minutesToValue\":5,\"reusable\":true,\"icpOnly\":true,\"qualifyingInputs\":true,\"nextStep\":12,\"gated\":false,\"buildHours\":30},{\"name\":\"State of SaaS marketing report\",\"kind\":\"report\",\"problem\":\"Marketers want to know what peers spend\",\"minutesToValue\":45,\"reusable\":false,\"icpOnly\":false,\"qualifyingInputs\":false,\"nextStep\":\"\",\"gated\":true,\"buildHours\":80}],\"results\":{\"targetCostPerQualified\":60,\"magnets\":[{\"name\":\"Churn & NRR calculator\",\"starts\":610,\"completions\":480,\"emails\":130,\"qualified\":61,\"meetings\":7,\"cost\":2400}]}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Ideas: scored on AAJ's rules, ranked by score per ten build hours",
+        "  Churn & NRR calculator (tool): 10/10, 30 h to build, 3.3 per 10 h [ranked]; specific problem +2, appeals only to your buyer +2, answer in <=10 min +2, reusable +2, inputs reveal fit +1, leads somewhere +1",
+        "  State of SaaS marketing report (report, gated): 2/10, 80 h to build, 0.3 per 10 h [fix]; specific problem +2",
+        "     - It appeals beyond the buyer you want, so the list it builds will need qualifying and most of it will never buy.",
+        "     - 45 minutes to a useful answer. Above 30 most people stop before they get it.",
+        "     - A one-off: once read, never returned to. Fine, but it earns no second visit.",
+        "     - No next step. Say what the person is offered once they have their answer.",
+        "     ! A report is ideas, and ideas should travel. Gate tools and templates; publish the thinking so it can be forwarded.",
+        "  Build first: Churn & NRR calculator",
+        "",
+        "Results: on qualified leads, not downloads (target 60 per qualified lead)",
+        "  Churn & NRR calculator: n/a visitors -> 610 starts (n/a) -> 480 completions (79%) -> 130 emails (n/a of visitors) -> 61 qualified (47%) -> 7 meetings; 39 per qualified lead",
+        "     Keep: 47% of emails fit your buyer at 39 per qualified lead. Keep it, and point more of the same traffic at it."
+      ],
+      "stderr": []
     }
   ]
 }

@@ -700,6 +700,49 @@
         "",
         "Run --help for usage, or --demo for a worked example."
       ]
+    },
+    {
+      "name": "a paid feed that rounds to zero prints 0.00, not -0.00",
+      "source": "display (Dec 13, 2026)",
+      "args": [
+        "{\"k\":0.336,\"seed\":500,\"paidPerPeriod\":-0.0001,\"periods\":12}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Marketing loop: projection",
+        "══════════════════════════════════════════════════════════",
+        "",
+        "Loop factor k        0.336",
+        "Seed users           500",
+        "Paid feed / period   0.00",
+        "Periods              12",
+        "",
+        "Cumulative users",
+        "  period         new       total",
+        "  1           168.00      668.00  ███████████████████████████",
+        "  2            56.45      724.45  █████████████████████████████",
+        "  3            18.97      743.41  ██████████████████████████████",
+        "  4             6.37      749.79  ██████████████████████████████",
+        "  5             2.14      751.93  ██████████████████████████████",
+        "  6             0.72      752.65  ██████████████████████████████",
+        "  7             0.24      752.89  ██████████████████████████████",
+        "  8             0.08      752.97  ██████████████████████████████",
+        "  9             0.03      753.00  ██████████████████████████████",
+        "  10            0.01      753.01  ██████████████████████████████",
+        "  11            0.00      753.01  ██████████████████████████████",
+        "  12            0.00      753.01  ██████████████████████████████",
+        "",
+        "Where the growth came from",
+        "  Paid + seed alone    500.00",
+        "  Added by the loop    253.01",
+        "  Loop multiplier      1.51×   the loop turned 500.00 into 753.01",
+        "",
+        "What this means",
+        "  The loop adds a real but bounded lift over paid-alone. Growth here is",
+        "  mostly the paid feed; the loop lowers effective cost rather than driving",
+        "  the curve. Plan the budget accordingly."
+      ],
+      "stderr": []
     }
   ]
 }

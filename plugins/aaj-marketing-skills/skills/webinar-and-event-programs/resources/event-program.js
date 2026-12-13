@@ -249,15 +249,15 @@ function run(cfg) {
 /* aaj:core:end */
 
 /* ─────────────────────────── render ─────────────────────────── */
-const money = (v) => v == null ? '-' : Math.round(v).toLocaleString('en-US');
-const pct = (v) => v == null ? '-' : Math.round(v * 100) + '%';
+const money = (v) => v == null ? 'n/a' : Math.round(v).toLocaleString('en-US');
+const pct = (v) => v == null ? 'n/a' : Math.round(v * 100) + '%';
 function render(r) {
   const L = [];
   if (r.plan) {
     const p = r.plan;
     L.push('Plan: backwards from ' + money(p.pipelineTarget) + ' of pipeline');
     L.push(`  Opportunities ${p.opportunitiesNeeded} -> meetings ${p.meetingsNeeded == null ? '?' : p.meetingsNeeded} -> live attendees ${p.attendeesNeeded == null ? '?' : p.attendeesNeeded} -> registrations ${p.registrationsNeeded == null ? '?' : p.registrationsNeeded}`);
-    if (p.cost) L.push(`  Cost ${money(p.cost)} (people time ${money(p.costBreakdown.people)}): ${money(p.costPerRegistration)} per registration, ${money(p.costPerAttendee)} per attendee, ${money(p.costPerMeeting)} per meeting; ${p.pipelinePerDollar == null ? '-' : p.pipelinePerDollar.toFixed(1)} of pipeline per 1 spent`);
+    if (p.cost) L.push(`  Cost ${money(p.cost)} (people time ${money(p.costBreakdown.people)}): ${money(p.costPerRegistration)} per registration, ${money(p.costPerAttendee)} per attendee, ${money(p.costPerMeeting)} per meeting; ${p.pipelinePerDollar == null ? 'n/a' : p.pipelinePerDollar.toFixed(1)} of pipeline per 1 spent`);
     if (p.weakestStep) L.push(`  Weakest step: ${p.weakestStep}, the rate most worth lifting.`);
     p.findings.forEach((f) => L.push(`  ${f.level === 'fix' ? '!' : '-'} ${f.text}`));
     L.push(`  ${sentenceCase(p.verdict.level)}: ${p.verdict.text}`);
@@ -272,7 +272,7 @@ function render(r) {
   if (r.readout) {
     const x = r.readout;
     L.push('Readout: on meetings and pipeline, not registrations');
-    L.push(`  ${money(x.registrations)} registered, ${money(x.attendees)} attended live (${pct(x.showRate)}), ${x.onDemandViews == null ? 'no on-demand figure' : money(x.onDemandViews) + ' on demand'}; ${x.meetingsBooked} meetings, ${x.opportunities == null ? '-' : x.opportunities} opportunities, ${money(x.pipelineCreated)} pipeline`);
+    L.push(`  ${money(x.registrations)} registered, ${money(x.attendees)} attended live (${pct(x.showRate)}), ${x.onDemandViews == null ? 'no on-demand figure' : money(x.onDemandViews) + ' on demand'}; ${x.meetingsBooked} meetings, ${x.opportunities == null ? 'n/a' : x.opportunities} opportunities, ${money(x.pipelineCreated)} pipeline`);
     L.push(`  Cost ${money(x.cost)}: ${money(x.costPerAttendee)} per attendee, ${money(x.costPerReached)} per person reached, ${money(x.costPerMeeting)} per meeting, ${money(x.costPerOpportunity)} per opportunity; ${x.pipelinePerDollar.toFixed(1)} of pipeline per 1 spent${x.expectedRevenue == null ? '' : '; expected revenue ' + money(x.expectedRevenue)}`);
     x.findings.forEach((f) => L.push(`  ${f.level === 'fix' ? '!' : '-'} ${f.text}`));
     L.push(`  ${sentenceCase(x.verdict.level)}: ${x.verdict.text}`);

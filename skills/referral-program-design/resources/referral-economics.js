@@ -275,7 +275,9 @@ function fmt(v) {
 
 function render(r, cur) {
   const c = cur || '$';
-  const m = (v) => (v === null || !Number.isFinite(v) ? '-' : (v < 0 ? '-' : '') + c + fmt(Math.abs(v)));
+  // Money prints in whole units or with both cents: $1,636.50, never $1,636.5 (AAJ engine audit, Dec 13, 2026).
+  const cents = (x) => { const r = Math.round(x * 100) / 100; return Number.isInteger(r) ? r.toLocaleString('en-US') : r.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  const m = (v) => (v === null || !Number.isFinite(v) ? 'n/a' : (Math.round(v * 100) < 0 ? '-' : '') + c + cents(Math.abs(v)));
   const n1 = (v) => (Math.round(v * 10) / 10).toLocaleString('en-US');
   const L = [];
   L.push('');
@@ -292,12 +294,12 @@ function render(r, cur) {
   L.push('Per referred customer');
   L.push(`  Referral CAC        ${m(r.unit.referralCac)}   (rewards ${m(r.unit.rewardPerCustomer)}, fixed ${m(r.unit.fixedPerCustomer)})`);
   L.push(`  CAC it replaces     ${m(r.unit.otherCac)}`);
-  L.push(`  LTV:CAC             ${r.unit.ltvToCac === null ? '-' : r.unit.ltvToCac.toFixed(1) + 'x'}`);
-  L.push(`  Payback             ${r.unit.paybackMonths === null ? '- (give monthlyMargin)' : r.unit.paybackMonths.toFixed(1) + ' months'}`);
+  L.push(`  LTV:CAC             ${r.unit.ltvToCac === null ? 'n/a' : r.unit.ltvToCac.toFixed(1) + 'x'}`);
+  L.push(`  Payback             ${r.unit.paybackMonths === null ? 'n/a (give monthlyMargin)' : !(r.unit.paybackMonths <= 1e12) ? 'more than 1,000,000,000,000 months' : (Math.round(r.unit.paybackMonths * 10) / 10).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' months'}`);
   L.push(`  Saved vs other CAC  ${m(r.unit.savings)} this ${r.period}`);
   L.push('');
   L.push('Break-even reward');
-  L.push(`  Combined rewards per referred customer can rise to ${m(r.breakEven.rewardPerCustomer)} before referral costs as much as the channel it replaces.`);
+  if (r.breakEven.rewardPerCustomer != null && Number.isFinite(r.breakEven.rewardPerCustomer)) L.push(`  Combined rewards per referred customer can rise to ${m(r.breakEven.rewardPerCustomer)} before referral costs as much as the channel it replaces.`);
   L.push(`  Holding the friend reward, the referrer reward can be at most ${m(r.breakEven.maxReferrerReward)} per ${r.breakEven.paidOn}.`);
   L.push('');
   L.push('Loop');
