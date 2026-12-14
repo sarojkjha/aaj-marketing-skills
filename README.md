@@ -311,7 +311,7 @@ Every engine accepts `--demo` (a worked example, no config), `--help` (the input
 | **E** | [`objection-handling`](skills/objection-handling) | Builds responses to the objections that lose deals, and checks the battlecard before reps use it. | Design |
 | **E** | [`pilot-to-contract`](skills/pilot-to-contract) | Plans a pilot backwards from the buyer's budget date, so a pilot that works becomes a contract. | Design |
 | **E** | [`pipeline-and-forecast`](skills/pipeline-and-forecast) | Weights pipeline by stage and says whether coverage is real. | Execute |
-| **E** | [`revenue-to-pipeline`](skills/revenue-to-pipeline) | Turns a revenue target into the leads, MQLs, SQLs, opportunities and wins it takes, from your own rates. | Design |
+| **E** | [`revenue-to-pipeline`](skills/revenue-to-pipeline) | Turns a revenue target into the pipeline it takes, month by month, and checks it against your volume, budget and sales team. | Design |
 |  | [`sales-process-design`](skills/sales-process-design) | Designs the stages and exit criteria a forecast can rely on. | Design |
 | **E** | [`target-account-list`](skills/target-account-list) | Scores and tiers accounts by ICP fit, showing the signals each matched. | Design |
 | **E** | [`win-loss-analysis`](skills/win-loss-analysis) | Finds the Pareto of why deals are actually lost, by revenue. | Diagnose |
