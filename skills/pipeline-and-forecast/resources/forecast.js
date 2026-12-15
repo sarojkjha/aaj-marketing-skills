@@ -67,6 +67,17 @@
  *                    it: mqlToSql needs sqlToOpportunity, leadToMql needs both. It
  *                    also shows, for the win rate and each rate given, how many fewer
  *                    at the top of the funnel 5 more points on that one rate would need.
+ *   Optional (added in 1.4.0), deal health. Both need "deals" and "asOf"; each is your own
+ *   threshold in whole days, from 1 to 3650, and the engine holds none of its own:
+ *     "staleAfterDays": 30        flags open deals whose "lastActivity" date is more than
+ *                    this many days before asOf. A deal with no "lastActivity" is not checked.
+ *     "agedAfterDays": 120        flags open deals whose "created" date is more than this
+ *                    many days before asOf. A deal with no "created" date is not checked.
+ *     Each deal can carry "lastActivity" and "created" as YYYY-MM-DD; they are read only
+ *     when the threshold that uses them is given. Flagged deals are still counted. With
+ *     either threshold, the engine also gives the forecast without the flagged deals:
+ *     closed won + Σ amount × probability over the open deals that are not flagged,
+ *     where flagged means stale, open too long, or (with asOf) close date passed.
  *   Dates are YYYY-MM-DD. A longer ISO timestamp is read by its first ten characters.
  *
  *   Limits (added in 1.3.0). Money is read to the cent and compared to the cent, so a
@@ -364,7 +375,14 @@ function chanceOfReaching(items, needed) {
 }
 
 const KNOWN = ["target", "winRate", "wonDeals", "lostDeals", "stageProbabilities", "deals", "stageTotals",
-  "closedWon", "closedWonDeals", "periodEnd", "asOf", "slipRate", "averageDealSize", "funnel"];
+  "closedWon", "closedWonDeals", "periodEnd", "asOf", "slipRate", "averageDealSize", "funnel",
+  "staleAfterDays", "agedAfterDays"];
+/** The deal-health thresholds (1.4.0): whole days, your own. */
+const HEALTH = [
+  { key: "staleAfterDays", field: "lastActivity", what: "last activity" },
+  { key: "agedAfterDays", field: "created", what: "created" },
+];
+const MAX_HEALTH_DAYS = 3650;
 
 /** The funnel, from the opportunities up: the rate into the stage below, and the stage's names. */
 const FUNNEL = [
@@ -562,6 +580,28 @@ function prepare(cfg) {
       return fail(`${have(badDates.length, "deal")} a close date that is not YYYY-MM-DD: ${badDates.slice(0, 10).map((d) => JSON.stringify(label(d.name)) + " = " + JSON.stringify(d.closeDate)).join(", ")}${badDates.length > 10 ? ", \u2026" : ""}.`);
     }
   }
+  // Deal health (1.4.0): thresholds in whole days, and the dates they read, only when given.
+  const health = { staleAfterDays: null, agedAfterDays: null };
+  for (const h of HEALTH) {
+    const v = cfg[h.key];
+    if (v === undefined) continue;
+    if (!Number.isInteger(v) || v < 1 || v > MAX_HEALTH_DAYS) return fail(`"${h.key}" is your own threshold in whole days, from 1 to ${count(MAX_HEALTH_DAYS)}.`);
+    if (!hasDeals) return fail(`"${h.key}" works on each deal's "${h.field}" date, and stage totals have none. Give "deals".`);
+    if (!asOf) return fail(`"${h.key}" counts days back from today: give "asOf", today's date as YYYY-MM-DD.`);
+    const bad = [];
+    let dated = 0;
+    for (const d of deals) {
+      const raw = d[h.field];
+      if (raw === undefined || raw === null || raw === "") { d[h.field] = null; continue; }
+      const iso = dateOf(raw);
+      if (!iso) bad.push(d); else { d[h.field] = iso; dated++; }
+    }
+    if (bad.length) {
+      return fail(`${have(bad.length, "deal")} a "${h.field}" date that is not YYYY-MM-DD: ${bad.slice(0, 10).map((d) => JSON.stringify(label(d.name)) + " = " + JSON.stringify(d[h.field])).join(", ")}${bad.length > 10 ? ", \u2026" : ""}.`);
+    }
+    if (!dated) return fail(`No deal has a "${h.field}" date, so "${h.key}" has nothing to check. Add the ${h.what} date to each deal, or leave "${h.key}" out.`);
+    health[h.key] = v;
+  }
   if (cfg.slipRate !== undefined && (typeof cfg.slipRate !== "number" || !(cfg.slipRate >= 0 && cfg.slipRate <= 1))) {
     return fail('"slipRate" is the share of the open forecast you expect to slip past the period, a fraction from 0 to 1 (for example 0.2, not 20).');
   }
@@ -594,6 +634,7 @@ function prepare(cfg) {
       slipRate: cfg.slipRate === undefined ? null : cfg.slipRate,
       averageDealSize: cfg.averageDealSize === undefined ? null : cents(cfg.averageDealSize) / 100,
       funnel,
+      staleAfterDays: health.staleAfterDays, agedAfterDays: health.agedAfterDays,
     },
   };
 }
@@ -685,15 +726,44 @@ function compute(inp) {
 
   // A flagged group: its count and totals, and its largest deals by name so nobody has to
   // work out from the dates which deals are meant.
-  const group = (list) => {
+  const group = (list, on) => {
     if (!list.length) return null;
     const named = list.map((d, i) => ({ d, i })).sort((a, b) => b.d.amount - a.d.amount || a.i - b.i).slice(0, FLAG_DEALS)
-      .map((x) => ({ name: label(x.d.name), amount: x.d.amount, closeDate: x.d.closeDate || null }));
+      .map((x) => (on ? { name: label(x.d.name), amount: x.d.amount, closeDate: x.d.closeDate || null, [on]: x.d[on] }
+        : { name: label(x.d.name), amount: x.d.amount, closeDate: x.d.closeDate || null }));
     return { deals: list.length, amount: sum(list, (d) => d.amount), weighted: sum(list, (d) => d.amount * prob(d)), list: named, more: list.length - named.length };
   };
   const anyDate = byDeal && deals.some((d) => d.closeDate);
   const undated = byDeal && (periodEnd || anyDate) ? open.filter((d) => !d.closeDate) : [];
   const pastDue = byDeal && asOf ? open.filter((d) => d.closeDate && d.closeDate < asOf) : [];
+
+  // Deal health (1.4.0): days from a deal's date to asOf, against your own threshold.
+  const healthOf = (key, field) => {
+    const days = inp[key];
+    if (days === null || days === undefined) return null;
+    const flagged = open.filter((d) => d[field] && dayNumber(asOf) - dayNumber(d[field]) > days);
+    const g = group(flagged, field);
+    return { days, unchecked: open.filter((d) => !d[field]).length, ...(g || { deals: 0, amount: 0, weighted: 0, list: [], more: 0 }) };
+  };
+  const stale = healthOf("staleAfterDays", "lastActivity");
+  const aged = healthOf("agedAfterDays", "created");
+  let withoutFlagged = null;
+  if (stale || aged) {
+    const out = new Set();
+    const mark = (field, days) => { for (const d of open) if (d[field] && dayNumber(asOf) - dayNumber(d[field]) > days) out.add(d); };
+    if (stale) mark("lastActivity", stale.days);
+    if (aged) mark("created", aged.days);
+    for (const d of pastDue) out.add(d);
+    let kept = 0, amount = 0, weighted = 0;
+    for (const d of open) {
+      if (out.has(d)) { amount += d.amount; weighted += d.amount * prob(d); } else kept += d.amount * prob(d);
+    }
+    const f = closedWon + kept;
+    withoutFlagged = {
+      deals: out.size, amount, weighted, forecast: f, gap: target - f, short: !covers(f, target),
+      reasons: [pastDue.length ? "close date passed" : null, stale && stale.deals ? "no activity over " + plural(stale.days, "day") : null, aged && aged.deals ? "open over " + plural(aged.days, "day") : null].filter(Boolean),
+    };
+  }
 
   // By close month, when any deal carries a date. A month can hold deals on both sides of the period end.
   let byMonth = null;
@@ -775,6 +845,7 @@ function compute(inp) {
     afterPeriod: group(later),
     noCloseDate: group(undated),
     pastDue: group(pastDue),
+    stale, aged, withoutFlagged,
     byMonth, needed, chance, topDeals, slip, funnel,
   };
 }
@@ -814,6 +885,7 @@ const show = {
   share: (t) => pct(t.shareOfOpenForecast),
   without: (t, r) => (t.dropsBelowTarget ? moneyBeside(t.forecastWithout, r.target) : money(t.forecastWithout)),
   slipForecast: (r) => (r.slip.short ? moneyBeside(r.slip.forecast, r.target) : money(r.slip.forecast)),
+  withoutFlagged: (r) => (r.withoutFlagged.short ? moneyBeside(r.withoutFlagged.forecast, r.target) : money(r.withoutFlagged.forecast)),
   /** A lever's two ends with the same decimals, so 0.4% plus five points reads 5.4%, not 5%. */
   step: (l) => {
     const from = pct(l.from), places = (/\.(\d+)%$/.exec(from) || ["", ""])[1].length;
@@ -844,6 +916,14 @@ function render(r, source) {
   if (r.afterPeriod) { out.push("  After the period:    " + money(r.afterPeriod.amount) + " in " + plural(r.afterPeriod.deals, "deal") + ", left out of everything below"); named(r.afterPeriod); }
   if (r.noCloseDate) { out.push("  No close date:       " + money(r.noCloseDate.amount) + " in " + plural(r.noCloseDate.deals, "deal") + (r.period ? ", counted in the period" : ", counted")); named(r.noCloseDate); }
   if (r.pastDue) { out.push("  Close date passed:   " + money(r.pastDue.amount) + " in " + plural(r.pastDue.deals, "deal") + ", still counted. Check each is still closing this period."); named(r.pastDue); }
+  const health = (h, head, field, word) => {
+    out.push("  " + head + (h.deals ? money(h.amount) + " in " + plural(h.deals, "deal") + ", still counted (your threshold)." : "none (your threshold)."));
+    for (const d of h.list) out.push("    " + d.name + "  " + money(d.amount) + "  " + word + " " + d[field]);
+    if (h.more) out.push("    … and " + count(h.more) + " more");
+    if (h.unchecked) out.push("    " + plural(h.unchecked, "open deal") + " with no " + word + " date " + (h.unchecked === 1 ? "was" : "were") + " not checked.");
+  };
+  if (r.stale) health(r.stale, "No activity over " + plural(r.stale.days, "day") + ": ", "lastActivity", "last activity");
+  if (r.aged) health(r.aged, "Open over " + plural(r.aged.days, "day") + ": ", "created", "created");
   if (r.ownProbability) {
     out.push("  Probabilities:       " + (r.ownProbability === r.dealCount
       ? (r.dealCount === 1 ? "the deal carries its own" : "every deal carries its own")
@@ -855,6 +935,12 @@ function render(r, source) {
   out.push("Weighted forecast:     " + show.forecast(r) + "   <- expected (" + (r.closedWon > 0 ? "closed won + " : "") + each + ")");
   out.push("  Commit (>=75%):      " + show.commit(r));
   out.push("  Best case (all open):" + show.bestCase(r));
+  if (r.withoutFlagged) {
+    const w = r.withoutFlagged;
+    out.push("  Without flagged:     " + show.withoutFlagged(r) +
+      (!w.deals ? "   (no deal is flagged)" : w.short ? ", " + money(w.gap) + " short of the target" : ", still covers the target"));
+    if (w.deals) out.push("    leaves out " + plural(w.deals, "flagged deal") + ": " + w.reasons.join(", "));
+  }
   out.push("Early-stage share:     " + show.earlyShare(r) + " of open pipeline below 25% probability");
   out.push("");
   if (r.coverage === null) {
@@ -946,6 +1032,9 @@ function render(r, source) {
     afterPeriod: g(r.afterPeriod, flag),
     noCloseDate: g(r.noCloseDate, flag),
     pastDue: g(r.pastDue, flag),
+    ...(r.stale ? { stale: { days: r.stale.days, unchecked: r.stale.unchecked, ...flag(r.stale), list: r.stale.list.map((d) => ({ name: d.name, amount: r2(d.amount), lastActivity: d.lastActivity })) } } : {}),
+    ...(r.aged ? { aged: { days: r.aged.days, unchecked: r.aged.unchecked, ...flag(r.aged), list: r.aged.list.map((d) => ({ name: d.name, amount: r2(d.amount), created: d.created })) } } : {}),
+    ...(r.withoutFlagged ? { withoutFlagged: { deals: r.withoutFlagged.deals, amount: r2(r.withoutFlagged.amount), weighted: r2(r.withoutFlagged.weighted), forecast: r2(r.withoutFlagged.forecast), gap: r2(r.withoutFlagged.gap), reasons: r.withoutFlagged.reasons } } : {}),
     byMonth: g(r.byMonth, (rows) => rows.map((m) => ({ month: m.month, afterPeriod: m.afterPeriod, deals: m.deals, amount: r2(m.amount), weighted: r2(m.weighted) }))),
     needed: g(r.needed, (x) => ({ averageDealSize: r2(x.averageDealSize), from: x.from, wins: x.wins, dealsToAdd: x.dealsToAdd })),
     // 0 and 1 mean certain. A chance that only rounds to them is held at 0.0001 or 0.9999.
