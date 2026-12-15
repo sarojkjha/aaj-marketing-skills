@@ -31,12 +31,12 @@ engine. Read only; change nothing in HubSpot.
 
 1. With search_properties, find the internal names of the deal properties
    Deal name, Amount, Deal stage, Close date, Pipeline, Deal probability,
-   Is Closed Won and Is closed lost.
+   Is Closed Won, Is closed lost, Last activity date and Create date.
 2. With search_crm_objects, get every open deal in the [pipeline name]
    pipeline, whatever its close date. For each deal I need the name, amount,
-   deal stage, deal probability and close date. Leave out closed won and closed
-   lost deals. Page through all results. Do not filter by close date yourself:
-   the engine does that.
+   deal stage, deal probability, close date, last activity date and create
+   date. Leave out closed won and closed lost deals. Page through all
+   results. Do not filter by close date yourself: the engine does that.
 3. Closed won this quarter, same pipeline: every deal with Is Closed Won true
    and a close date from [first day] to [last day of the quarter]. I need the
    name and amount of each. Do not add them up.
@@ -48,13 +48,15 @@ engine. Read only; change nothing in HubSpot.
 6. Call run_engine with engine "pipeline-and-forecast" and input
    { target, wonDeals, lostDeals, periodEnd, asOf, closedWonDeals, deals }.
    periodEnd is [last day of the quarter] and asOf is today's date, both as
-   YYYY-MM-DD. Each deal is { name, amount, stage, probability, closeDate },
-   with the values exactly as HubSpot returns them. Each closed-won deal is
-   { name, amount }.
+   YYYY-MM-DD. Each deal is { name, amount, stage, probability, closeDate,
+   lastActivity, created }, with the values exactly as HubSpot returns them.
+   Each closed-won deal is { name, amount }. If I give you a number of days
+   for "no activity" or "open too long", add staleAfterDays and
+   agedAfterDays to the input.
 7. Report the engine's numbers as printed. Do not recompute or round them.
    The engine names the deals behind each flag (after the period, close date
-   passed, no close date): report those as printed too. List any deals you
-   left out and why.
+   passed, no close date, no activity, open too long): report those as
+   printed too. List any deals you left out and why.
 ```
 
 ## 4. How HubSpot's fields map to the engine
@@ -66,6 +68,9 @@ engine. Read only; change nothing in HubSpot.
 | `deals[].stage` | Deal stage | HubSpot returns the stage's internal ID, not its label. With a probability on every deal it is only a label |
 | `deals[].probability` | Deal probability | "The probability that the deal will close." HubSpot sets it from the stage's win probability when a deal changes stage, and stops updating it once someone edits it by hand. The engine takes a number from 0 to 1, the range HubSpot gives for a stage's probability, and stops and names the deal if a value is outside it |
 | `deals[].closeDate` | Close date | "The day the deal is expected to close, or was closed." HubSpot returns a date and time in UTC; the engine reads the first ten characters as the date |
+| `deals[].lastActivity` | Last activity date | Optional, read only with `staleAfterDays`. HubSpot sets it from the most recent date and time set for an activity, so a call logged as having happened yesterday counts as yesterday |
+| `deals[].created` | Create date | Optional, read only with `agedAfterDays`. "The date the deal was created." HubSpot sets it, but users can edit it |
+| `staleAfterDays`, `agedAfterDays` | You | Optional (engine 1.4.0). Your own number of days for "no activity" and "open too long". Flagged deals stay in the forecast, and the engine also gives the forecast without them |
 | `closedWonDeals` | Is Closed Won = true, close date in the quarter | The rows, not a total: the engine adds them. HubSpot sets a deal's close date to the day it moves into a closed-won stage, unless that automation is turned off in the pipeline's settings |
 | `periodEnd` | You | The last day of the quarter. Deals dated after it are left out of the forecast and reported on their own line |
 | `asOf` | Today's date | The engine never reads the clock. Open deals dated before it are still counted, and flagged |
@@ -97,6 +102,8 @@ For that input the engine reports a 25% win rate (12 won of 48 closed), $30,000 
 
 **To use your own stage rates instead of HubSpot's:** leave `probability` off the deals and add `stageProbabilities`, a number from 0 to 1 for each stage, keyed by the stage value HubSpot returns.
 
+**Next: plan the gap.** When the forecast falls short, [carry three of its figures into Revenue Plan](hubspot-to-revenue-plan.md#5-plan-this-quarters-gap-from-the-forecast): `leftToClose` as the target, `weightedOpen` as expected and `needed.averageDealSize` as the deal size. It works back from the gap to the leads and opportunities it takes, and when they had to start.
+
 ## 5. Before you trust it
 
 - **Probabilities are the assumption that matters most.** A deal's probability in HubSpot is its stage's win probability from the pipeline's settings unless someone edited it by hand, and those settings may be the defaults. Before quoting the forecast, replace them with your own historical stage-to-close rates (`sales-process-design` covers how).
@@ -105,15 +112,16 @@ For that input the engine reports a 25% win rate (12 won of 48 closed), $30,000 
 - **The chance treats each deal as closing on its own.** Deals that hang on the same budget or the same champion move together, so the real spread is wider than the figure.
 - **The win rate counts deals, not dollars.** Four quarters of closed deals is the window this recipe uses; a short window with few closed deals swings the win rate, and the engine stops if nothing was won.
 - **One pipeline at a time.** Stage IDs differ between pipelines, so run each pipeline separately.
+- **"No activity" means nothing recorded in HubSpot.** Last activity date comes from the activities recorded on the deal. A deal worked outside HubSpot, with nothing recorded, looks quiet. Pick the days from your own sales cycle; the engine holds no threshold of its own.
 
 ## Sources
 
-Checked on November 18, 2026. The default deal properties page, the properties API guide and the deal object definition were read again on November 25, 2026.
+Checked on November 18, 2026. The default deal properties page, the properties API guide and the deal object definition were read again on November 25, 2026, and the default deal properties page again on December 15, 2026, for Last activity date and Create date.
 
 - [Integrate with the remote HubSpot MCP server](https://developers.hubspot.com/docs/apps/developer-platform/build-apps/integrate-with-the-remote-hubspot-mcp-server) (HubSpot developer docs): server URL, OAuth with PKCE, the tool list (`search_crm_objects`, `query_crm_data`, `search_properties`), and read and write access by object
 - [Set up and use the HubSpot connector for Claude](https://knowledge.hubspot.com/integrations/set-up-and-use-the-hubspot-connector-for-claude): plans, approval, connection steps, write confirmation
 - [Connect your HubSpot account to ChatGPT](https://knowledge.hubspot.com/integrations/connect-your-hubspot-account-to-chatgpt)
-- [HubSpot's default deal properties](https://knowledge.hubspot.com/properties/hubspots-default-deal-properties): Amount, Deal stage, Close date and when HubSpot sets it, Deal probability and when HubSpot updates it, Is Closed Won, Is closed lost
+- [HubSpot's default deal properties](https://knowledge.hubspot.com/properties/hubspots-default-deal-properties): Amount, Deal stage, Close date and when HubSpot sets it, Deal probability and when HubSpot updates it, Is Closed Won, Is closed lost, Last activity date and how HubSpot sets it, Create date
 - [Deal object definition](https://developers.hubspot.com/docs/api-reference/2026-03/crm/objects/deals/object-definition.md) (HubSpot developer docs): Close date is a `datetime` property and Deal probability is a `number`
 - [CRM API: Properties](https://developers.hubspot.com/docs/api-reference/latest/crm/properties/guide) (HubSpot developer docs): date and time values come back in ISO 8601, "All times are represented in UTC", and HubSpot shows a `datetime` in the viewer's time zone
 - [CRM Pipelines API guide](https://developers.hubspot.com/docs/api-reference/2026-03/crm/pipelines/guide): a stage's `probability` is "a value between `0.0` and `1.0`"
