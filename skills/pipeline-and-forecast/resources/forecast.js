@@ -885,6 +885,7 @@ const show = {
   share: (t) => pct(t.shareOfOpenForecast),
   without: (t, r) => (t.dropsBelowTarget ? moneyBeside(t.forecastWithout, r.target) : money(t.forecastWithout)),
   slipForecast: (r) => (r.slip.short ? moneyBeside(r.slip.forecast, r.target) : money(r.slip.forecast)),
+  withoutFlagged: (r) => (r.withoutFlagged.short ? moneyBeside(r.withoutFlagged.forecast, r.target) : money(r.withoutFlagged.forecast)),
   /** A lever's two ends with the same decimals, so 0.4% plus five points reads 5.4%, not 5%. */
   step: (l) => {
     const from = pct(l.from), places = (/\.(\d+)%$/.exec(from) || ["", ""])[1].length;
@@ -936,7 +937,7 @@ function render(r, source) {
   out.push("  Best case (all open):" + show.bestCase(r));
   if (r.withoutFlagged) {
     const w = r.withoutFlagged;
-    out.push("  Without flagged:     " + (w.short ? moneyBeside(w.forecast, r.target) : money(w.forecast)) +
+    out.push("  Without flagged:     " + show.withoutFlagged(r) +
       (!w.deals ? "   (no deal is flagged)" : w.short ? ", " + money(w.gap) + " short of the target" : ", still covers the target"));
     if (w.deals) out.push("    leaves out " + plural(w.deals, "flagged deal") + ": " + w.reasons.join(", "));
   }
