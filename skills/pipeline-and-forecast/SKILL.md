@@ -18,13 +18,13 @@ metadata:
   difficulty: Intermediate
   card: >-
     Weights pipeline by stage and says whether coverage is real.
-  version: 1.4.0
+  version: 1.5.0
   sprint: unit-economics-retention
   topic: sales-pipeline
   secondary_topics: [analytics-budget]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
-  inputs: The target or quota, the open deals (amount, stage or probability, and close date if you have it) or a total per stage, the stage-to-probability mapping, and the win rate. Revenue closed won so far, the period end, today's date, a slip rate and an average deal size are optional, and so are each deal's last activity and created dates with your own thresholds for a stale or long-open deal.
-  outputs: A weighted forecast (commit vs best case), coverage of what is left to close, gap to target, new pipeline, wins and deals needed, the chance of reaching the target, the deals the forecast leans on, stale and long-open deals with the forecast without them, the SQLs, MQLs and leads it takes, and the recommended lever.
+  inputs: The target or quota, the open deals (amount, stage or probability, and close date if you have it) or a total per stage, the stage-to-probability mapping, and the win rate. Revenue closed won so far, the period end, today's date, a slip rate and an average deal size are optional, and so are each deal's last activity and created dates with your own thresholds for a stale or long-open deal, each deal's forecast category from the CRM, and a group to roll up by (an owner, a region, a product).
+  outputs: A weighted forecast (commit vs best case), coverage of what is left to close, gap to target, new pipeline, wins and deals needed, the chance of reaching the target, the deals the forecast leans on, stale and long-open deals with the forecast without them, the team's call from the CRM's forecast categories beside the weighted forecast with the deals where the two disagree, a roll-up by owner or any other group, the SQLs, MQLs and leads it takes, and the recommended lever.
   related_aaj:
     - https://aajconsult.com/tools/pipeline-forecast-calculator
     - https://aajconsult.com/resources/sales-pipeline-forecast-tracker
@@ -59,7 +59,7 @@ A weighted forecast is an average, and a pipeline of a few large deals rarely la
 3. **Compute coverage** = open pipeline ÷ what is left to close (the engine flags it against ~1/win-rate).
 4. **Compute the gap** and the new pipeline needed = gap ÷ win rate.
 5. **Separate commit from best case.**
-6. **Read the flags:** deals after the period, deals with no close date, and deals whose close date has passed. With the user's own thresholds, add deal health: deals with no activity for longer than `staleAfterDays`, and deals open longer than `agedAfterDays`. Then read the forecast without the flagged deals.
+6. **Read the flags:** deals after the period, deals with no close date, and deals whose close date has passed. With the user's own thresholds, add deal health: deals with no activity for longer than `staleAfterDays`, and deals open longer than `agedAfterDays`. Then read the forecast without the flagged deals. With the CRM's forecast categories on the deals, read the team's call beside the weighted forecast, and the deals where the call and the probability disagree. With a group on each deal, read the roll-up: which owner, region or product the forecast leans on.
 7. **Work back to the leads** when the user has conversion rates: give `funnel` and report the SQLs, MQLs and leads the deals to add need, and which rate saves the most.
 8. **Name the lever** and present the result.
 
@@ -80,6 +80,10 @@ stale             = open deal with asOf − lastActivity > staleAfterDays   (you
 long open         = open deal with asOf − created > agedAfterDays          (your threshold)
 without flagged   = closed won + Σ (amount × probability) over open deals not stale,
                     not long open and not past their close date
+called commit     = closed won + Σ amount of open deals the CRM puts in Commit   (the team's call)
+  with best case  = called commit + Σ amount of open deals in Best case
+call disagrees    = open deals in Commit below 0.75, and open deals at 0.75 or more not in Commit
+by group          = per group: open deals, Σ amount, Σ (amount × probability), commit at 0.75 or more
 ```
 
 With no closed won figure, closed won is 0 and every line is the same as before 1.1.0. A deal's probability is its stage's, unless the deal carries its own.
@@ -111,6 +115,8 @@ Optional inputs, all added in 1.1.0. Leave them out and the output is the same a
 | `averageDealSize` | The size of a typical won deal | Wins needed and deals to add. With deals and no value here, the engine uses the average of the open deals and says so |
 | `staleAfterDays` with `deals[].lastActivity` (1.4.0) | Your own threshold in whole days, 1 to 3,650, and each deal's last activity date. Needs `asOf` | Open deals with no activity for longer are flagged, by name, and still counted. Deals with no date are not checked, and the count of them is printed |
 | `agedAfterDays` with `deals[].created` (1.4.0) | Your own threshold in whole days, 1 to 3,650, and each deal's created date. Needs `asOf` | Open deals open for longer are flagged, by name, and still counted |
+| `deals[].category` (1.5.0) | The forecast category the CRM holds for the deal, such as Commit, Best case, Pipeline or Omitted (HubSpot calls it Not forecasted) | Open deals in the period summed by category; the team's call (closed won + Commit, and with Best case) beside the weighted forecast; and, by name, deals called Commit below 75% and deals at 75% or more not called Commit. Other category names are listed as given |
+| `deals[].group` with `groupBy` (1.5.0) | Any label on each deal to roll up by: an owner, a region, a product. `groupBy` names it, such as "Deal owner" | Per group, largest weighted first: open deals, amount, weighted forecast and commit, and called commit when categories are given. Fifteen groups are listed; the rest are added up on one line |
 | `funnel` | Your conversion rates: `{ "sqlToOpportunity": 0.5, "mqlToSql": 0.3, "leadToMql": 0.4 }`, fractions above 0 and up to 1 | The SQLs, MQLs and leads the deals to add need, each rounded up from the exact figure, and for the win rate and each rate, how many fewer 5 more points would need. A rate needs the ones below it |
 
 It prints the weighted forecast, commit vs best case, the early-stage share, coverage ratio with a healthy/thin flag, the gap, the new pipeline needed, wins needed and deals to add, the chance of reaching the target, the largest deals by weight with the forecast without each, and the recommended lever, then the same figures as a `--- JSON ---` block. Use these exact numbers; don't restate them from memory.
@@ -154,6 +160,8 @@ The forecast engine and its input shape live in `resources/forecast.js`. Stage p
 - **Give the dates.** Pass `periodEnd` and today's date as `asOf`. Without them every open deal counts as closable this period, and best case and coverage overstate what can land.
 - **The chance assumes deals close independently.** Report it with that sentence. It is not a promise, and a pipeline where several deals hang on one buyer is riskier than the figure says.
 - **A slip rate is the user's own estimate.** Ask for it; never supply a benchmark for it.
+- **The team's call is the CRM's, not the engine's.** Report the called commit beside the weighted forecast and the engine's commit, never in place of them. A deal called Commit below 75%, or at 75% or more and not called Commit, is a question for the deal owner, not proof either way.
+- **Roll up by a group the user names.** Pass the CRM's owner, region or product as `group` and its name as `groupBy`; do not sum by group yourself.
 - **Stale and long-open thresholds are the user's own.** Ask how many days without activity, and how long open, their team treats as a warning. The engine holds no default, and a deal past a threshold is still counted: the forecast without flagged deals is a what-if, not a correction.
 
 ## Related AAJ resources
