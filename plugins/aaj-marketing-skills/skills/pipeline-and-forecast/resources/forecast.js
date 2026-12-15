@@ -78,6 +78,18 @@
  *     either threshold, the engine also gives the forecast without the flagged deals:
  *     closed won + Σ amount × probability over the open deals that are not flagged,
  *     where flagged means stale, open too long, or (with asOf) close date passed.
+ *   Optional (added in 1.5.0), the team's call and a roll-up. Both need "deals":
+ *     Each deal can carry "category", the forecast category your CRM holds for it, such as
+ *                    Commit, Best case, Pipeline or Omitted (HubSpot: Not forecasted). The
+ *                    engine sums the open deals in the period by category, gives the team's
+ *                    call (closed won + Commit, and with Best case) beside the weighted
+ *                    forecast, and names the deals where the call and the probability
+ *                    disagree: called Commit below the 75% commit line, or at 75% or more and
+ *                    not called Commit. Other category names are listed as they are.
+ *     Each deal can carry "group", any label to roll the forecast up by: an owner, a
+ *                    region, a product. "groupBy": "Deal owner" names it in the output.
+ *                    Each group shows its open deals, amount, weighted forecast and commit
+ *                    (and called commit, with categories), largest weighted first.
  *   Dates are YYYY-MM-DD. A longer ISO timestamp is read by its first ten characters.
  *
  *   Limits (added in 1.3.0). Money is read to the cent and compared to the cent, so a
@@ -167,6 +179,15 @@ const MIN_RATE = 0.0001;
 const MAX_COUNT = 1e15;
 /** A deal's name is cut at this many characters. */
 const NAME_MAX = 80;
+/** The roll-up by group shows this many groups, largest weighted first; the rest are added up on one line. */
+const GROUP_ROWS = 15;
+/** CRM forecast categories the engine knows by name (case and spaces set aside). Any other name is listed as given. */
+const CATEGORY_KINDS = [
+  { kind: "commit", test: /^commit(ted)?$/ },
+  { kind: "bestCase", test: /^best ?case$/ },
+  { kind: "pipeline", test: /^pipeline$/ },
+  { kind: "omitted", test: /^(omitted|not forecasted|not forecast)$/ },
+];
 
 function parseArgs(argv) {
   const out = {};
@@ -376,7 +397,7 @@ function chanceOfReaching(items, needed) {
 
 const KNOWN = ["target", "winRate", "wonDeals", "lostDeals", "stageProbabilities", "deals", "stageTotals",
   "closedWon", "closedWonDeals", "periodEnd", "asOf", "slipRate", "averageDealSize", "funnel",
-  "staleAfterDays", "agedAfterDays"];
+  "staleAfterDays", "agedAfterDays", "groupBy"];
 /** The deal-health thresholds (1.4.0): whole days, your own. */
 const HEALTH = [
   { key: "staleAfterDays", field: "lastActivity", what: "last activity" },
@@ -627,9 +648,24 @@ function prepare(cfg) {
     funnel = FUNNEL.filter((x) => f[x.key] !== undefined).map((x) => ({ ...x, value: f[x.key] }));
     if (!funnel.length) return fail('"funnel" needs at least "sqlToOpportunity", the share of SQLs that become opportunities.');
   }
+  // The team's call and a roll-up (1.5.0): text labels on each deal, only when given.
+  const anyText = (k) => hasDeals && deals.some((d) => !blank(d[k]));
+  for (const k of ["category", "group"]) {
+    if (!hasDeals) continue;
+    const bad = deals.filter((d) => !blank(d[k]) && typeof d[k] !== "string" && !(typeof d[k] === "number" && Number.isFinite(d[k])));
+    if (bad.length) return fail(`${have(bad.length, "deal")} a "${k}" that is not text: ${names(bad)}.`, k === "category" ? 'A "category" is the forecast category your CRM holds, such as "Commit" or "Best case".' : 'A "group" is a label such as an owner\'s name or a region.');
+    for (const d of deals) d[k] = blank(d[k]) || String(d[k]).trim() === "" ? null : label(String(d[k]));
+  }
+  if (!hasDeals && (cfg.groupBy !== undefined)) return fail('"groupBy" names the "group" each deal carries, and stage totals have no deals. Give "deals".');
+  let groupBy = null;
+  if (cfg.groupBy !== undefined) {
+    if (typeof cfg.groupBy !== "string" || cfg.groupBy.trim() === "") return fail('"groupBy" is the name of what each deal\'s "group" holds, such as "Deal owner" or "Region".');
+    if (!anyText("group")) return fail('"groupBy" names each deal\'s "group", and no deal has one. Add a "group" to the deals, or leave "groupBy" out.');
+    groupBy = label(cfg.groupBy);
+  }
   return {
     input: {
-      mode: hasDeals ? "deals" : "stageTotals", target, winRate, winFrom, stageProbabilities, deals,
+      mode: hasDeals ? "deals" : "stageTotals", target, winRate, winFrom, stageProbabilities, deals, groupBy,
       closedWon, closedGiven, closedWonCount, periodEnd, asOf,
       slipRate: cfg.slipRate === undefined ? null : cfg.slipRate,
       averageDealSize: cfg.averageDealSize === undefined ? null : cents(cfg.averageDealSize) / 100,
@@ -765,6 +801,65 @@ function compute(inp) {
     };
   }
 
+  // The team's call (1.5.0): the open deals in the period by the forecast category the CRM holds.
+  const kindOf = (c) => { if (c === null) return null; const t = c.toLowerCase().replace(/[\s_-]+/g, " ").trim(); const k = CATEGORY_KINDS.find((x) => x.test.test(t)); return k ? k.kind : "other"; };
+  // A flagged group whose named deals also show their probability and category.
+  const withProbability = (list) => {
+    const g = group(list);
+    if (g) g.list = list.map((d, i) => ({ d, i })).sort((a, b) => b.d.amount - a.d.amount || a.i - b.i).slice(0, FLAG_DEALS)
+      .map((x) => ({ name: label(x.d.name), amount: x.d.amount, probability: prob(x.d), category: x.d.category }));
+    return g;
+  };
+  let categories = null;
+  if (byDeal && open.some((d) => d.category)) {
+    const rows = new Map(), order = { commit: 0, bestCase: 1, pipeline: 2, other: 3, omitted: 4 };
+    for (const d of open) {
+      const kind = kindOf(d.category), key = d.category === null ? "\u0000none" : d.category.toLowerCase();
+      if (!rows.has(key)) rows.set(key, { category: d.category, kind, deals: 0, amount: 0, weighted: 0, at: rows.size });
+      const r = rows.get(key);
+      r.deals++; r.amount += d.amount; r.weighted += d.amount * prob(d);
+    }
+    const list = [...rows.values()].sort((a, b) => (a.kind === null) - (b.kind === null) || order[a.kind] - order[b.kind] || a.at - b.at)
+      .map((r) => ({ category: r.category, kind: r.kind, deals: r.deals, amount: r.amount, weighted: r.weighted }));
+    const amountOf = (kind) => sum(open.filter((d) => kindOf(d.category) === kind), (d) => d.amount);
+    const calledCommit = closedWon + amountOf("commit");
+    categories = {
+      rows: list,
+      calledCommit, calledBestCase: calledCommit + amountOf("bestCase"),
+      hasCommit: open.some((d) => kindOf(d.category) === "commit"), hasBestCase: open.some((d) => kindOf(d.category) === "bestCase"),
+      // Where the call and the probability disagree, against the engine's own 75% commit line.
+      calledBelow: withProbability(open.filter((d) => kindOf(d.category) === "commit" && prob(d) < COMMIT_PROB)),
+      highNotCalled: withProbability(open.filter((d) => d.category && kindOf(d.category) !== "commit" && prob(d) >= COMMIT_PROB)),
+      uncategorised: open.filter((d) => !d.category).length,
+    };
+  }
+
+  // A roll-up by group (1.5.0): an owner, a region, a product. Largest weighted first.
+  let byGroup = null;
+  if (byDeal && open.some((d) => d.group)) {
+    const rows = new Map();
+    for (const d of open) {
+      const key = d.group === null ? "\u0000none" : d.group.toLowerCase();
+      if (!rows.has(key)) rows.set(key, { group: d.group, deals: 0, amount: 0, weighted: 0, commit: 0, called: 0, at: rows.size });
+      const r = rows.get(key), p = prob(d);
+      r.deals++; r.amount += d.amount; r.weighted += d.amount * p;
+      if (p >= COMMIT_PROB) r.commit += d.amount;
+      if (categories && kindOf(d.category) === "commit") r.called += d.amount;
+    }
+    const all = [...rows.values()].sort((a, b) => (a.group === null) - (b.group === null) || cents(b.weighted) - cents(a.weighted) || a.at - b.at);
+    const named = all.filter((r) => r.group !== null), none = all.find((r) => r.group === null) || null;
+    const shown = named.slice(0, GROUP_ROWS), rest = named.slice(GROUP_ROWS);
+    const pick = (r) => ({ group: r.group, deals: r.deals, amount: r.amount, weighted: r.weighted, commit: r.commit, ...(categories ? { calledCommit: r.called } : {}) });
+    const add = (list) => list.reduce((a, r) => ({ groups: a.groups + 1, deals: a.deals + r.deals, amount: a.amount + r.amount, weighted: a.weighted + r.weighted, commit: a.commit + r.commit, called: a.called + r.called }), { groups: 0, deals: 0, amount: 0, weighted: 0, commit: 0, called: 0 });
+    const more = rest.length ? add(rest) : null;
+    byGroup = {
+      by: inp.groupBy || "Group", groups: named.length,
+      rows: shown.map(pick),
+      more: more ? { groups: more.groups, deals: more.deals, amount: more.amount, weighted: more.weighted, commit: more.commit, ...(categories ? { calledCommit: more.called } : {}) } : null,
+      none: none ? pick(none) : null,
+    };
+  }
+
   // By close month, when any deal carries a date. A month can hold deals on both sides of the period end.
   let byMonth = null;
   if (anyDate) {
@@ -845,7 +940,7 @@ function compute(inp) {
     afterPeriod: group(later),
     noCloseDate: group(undated),
     pastDue: group(pastDue),
-    stale, aged, withoutFlagged,
+    stale, aged, withoutFlagged, categories, byGroup,
     byMonth, needed, chance, topDeals, slip, funnel,
   };
 }
@@ -886,6 +981,15 @@ const show = {
   without: (t, r) => (t.dropsBelowTarget ? moneyBeside(t.forecastWithout, r.target) : money(t.forecastWithout)),
   slipForecast: (r) => (r.slip.short ? moneyBeside(r.slip.forecast, r.target) : money(r.slip.forecast)),
   withoutFlagged: (r) => (r.withoutFlagged.short ? moneyBeside(r.withoutFlagged.forecast, r.target) : money(r.withoutFlagged.forecast)),
+  /** A group's name inside a sentence: "Deal owner" becomes "deal owner", but "AE" stays "AE". */
+  groupWord: (by) => (/^[A-Z][a-z]/.test(by) ? by.charAt(0).toLowerCase() + by.slice(1) : by),
+  /** The team's call from the CRM's forecast categories (1.5.0), in words. */
+  call: (r) => {
+    const c = r.categories, base = r.closedWon > 0 ? "closed won + " : "";
+    if (!c.hasCommit && !c.hasBestCase) return "no open deal is called Commit or Best case";
+    return (c.hasCommit ? "commit " + moneyBeside(c.calledCommit, r.target) + " (" + base + "Commit)" : "nothing called Commit") +
+      (c.hasBestCase ? ", " + moneyBeside(c.calledBestCase, r.target) + " with Best case" : "");
+  },
   /** A lever's two ends with the same decimals, so 0.4% plus five points reads 5.4%, not 5%. */
   step: (l) => {
     const from = pct(l.from), places = (/\.(\d+)%$/.exec(from) || ["", ""])[1].length;
@@ -942,6 +1046,36 @@ function render(r, source) {
     if (w.deals) out.push("    leaves out " + plural(w.deals, "flagged deal") + ": " + w.reasons.join(", "));
   }
   out.push("Early-stage share:     " + show.earlyShare(r) + " of open pipeline below 25% probability");
+  if (r.categories) {
+    const c = r.categories;
+    out.push("");
+    out.push("Forecast categories (your CRM's, open deals in the period):");
+    const w = Math.max(12, ...c.rows.map((x) => (x.category || "No category").length));
+    for (const x of c.rows) out.push("  " + (x.category || "No category").padEnd(w) + "  " + plural(x.deals, "deal").padEnd(10) + money(x.amount).padStart(12) + "   weighted " + money(x.weighted));
+    out.push("  Your team's call:    " + show.call(r));
+    out.push("  Beside it:           weighted forecast " + show.forecast(r) + ", commit at 75% or more " + show.commit(r));
+    const named2 = (g) => {
+      for (const d of g.list) out.push("    " + d.name + "  " + money(d.amount) + "  at " + pct(d.probability, PROB_MARKS) + (d.category ? ", " + d.category : ""));
+      if (g.more) out.push("    … and " + count(g.more) + " more");
+    };
+    if (c.calledBelow) { out.push("  Called commit, below 75%: " + money(c.calledBelow.amount) + " in " + plural(c.calledBelow.deals, "deal")); named2(c.calledBelow); }
+    if (c.highNotCalled) { out.push("  At 75% or more, not called commit: " + money(c.highNotCalled.amount) + " in " + plural(c.highNotCalled.deals, "deal")); named2(c.highNotCalled); }
+    if (!c.calledBelow && !c.highNotCalled) out.push("  The call and the probabilities agree on every categorised deal.");
+  }
+  if (r.byGroup) {
+    const b = r.byGroup, called = r.categories !== null, word = show.groupWord(b.by);
+    const rows = b.rows.map((x) => [x.group, x])
+      .concat(b.more ? [[plural(b.more.groups, "more group"), b.more]] : [])
+      .concat(b.none ? [["No " + word, b.none]] : []);
+    const w = Math.max(b.by.length, ...rows.map((x) => x[0].length));
+    out.push("");
+    out.push("By " + word + " (open deals in the period, largest weighted first):");
+    out.push("  " + b.by.padEnd(w) + "  " + "Deals".padStart(5) + "Amount".padStart(14) + "Weighted".padStart(14) + "Commit".padStart(14) + (called ? "Called commit".padStart(16) : ""));
+    for (const [name, x] of rows) {
+      out.push("  " + name.padEnd(w) + "  " + count(x.deals).padStart(5) + money(x.amount).padStart(14) + money(x.weighted).padStart(14) + money(x.commit).padStart(14) + (called ? money(x.calledCommit).padStart(16) : ""));
+    }
+    out.push("  Commit is the deals at 75% or more" + (called ? "; called commit is the deals your CRM puts in Commit." : "."));
+  }
   out.push("");
   if (r.coverage === null) {
     out.push("Coverage:              not needed (closed won covers the target)");
@@ -1035,6 +1169,20 @@ function render(r, source) {
     ...(r.stale ? { stale: { days: r.stale.days, unchecked: r.stale.unchecked, ...flag(r.stale), list: r.stale.list.map((d) => ({ name: d.name, amount: r2(d.amount), lastActivity: d.lastActivity })) } } : {}),
     ...(r.aged ? { aged: { days: r.aged.days, unchecked: r.aged.unchecked, ...flag(r.aged), list: r.aged.list.map((d) => ({ name: d.name, amount: r2(d.amount), created: d.created })) } } : {}),
     ...(r.withoutFlagged ? { withoutFlagged: { deals: r.withoutFlagged.deals, amount: r2(r.withoutFlagged.amount), weighted: r2(r.withoutFlagged.weighted), forecast: r2(r.withoutFlagged.forecast), gap: r2(r.withoutFlagged.gap), reasons: r.withoutFlagged.reasons } } : {}),
+    ...(r.categories ? { categories: {
+      rows: r.categories.rows.map((x) => ({ category: x.category, deals: x.deals, amount: r2(x.amount), weighted: r2(x.weighted) })),
+      calledCommit: r.categories.hasCommit ? r2(r.categories.calledCommit) : null,
+      calledBestCase: r.categories.hasBestCase ? r2(r.categories.calledBestCase) : null,
+      calledBelow: g(r.categories.calledBelow, (x) => ({ deals: x.deals, amount: r2(x.amount), list: x.list.map((d) => ({ name: d.name, amount: r2(d.amount), probability: r4(d.probability), category: d.category })), more: x.more })),
+      highNotCalled: g(r.categories.highNotCalled, (x) => ({ deals: x.deals, amount: r2(x.amount), list: x.list.map((d) => ({ name: d.name, amount: r2(d.amount), probability: r4(d.probability), category: d.category })), more: x.more })),
+      uncategorised: r.categories.uncategorised,
+    } } : {}),
+    ...(r.byGroup ? { byGroup: {
+      by: r.byGroup.by, groups: r.byGroup.groups,
+      rows: r.byGroup.rows.map((x) => ({ group: x.group, deals: x.deals, amount: r2(x.amount), weighted: r2(x.weighted), commit: r2(x.commit), ...(x.calledCommit !== undefined ? { calledCommit: r2(x.calledCommit) } : {}) })),
+      more: g(r.byGroup.more, (x) => ({ groups: x.groups, deals: x.deals, amount: r2(x.amount), weighted: r2(x.weighted), commit: r2(x.commit), ...(x.calledCommit !== undefined ? { calledCommit: r2(x.calledCommit) } : {}) })),
+      none: g(r.byGroup.none, (x) => ({ deals: x.deals, amount: r2(x.amount), weighted: r2(x.weighted), commit: r2(x.commit), ...(x.calledCommit !== undefined ? { calledCommit: r2(x.calledCommit) } : {}) })),
+    } } : {}),
     byMonth: g(r.byMonth, (rows) => rows.map((m) => ({ month: m.month, afterPeriod: m.afterPeriod, deals: m.deals, amount: r2(m.amount), weighted: r2(m.weighted) }))),
     needed: g(r.needed, (x) => ({ averageDealSize: r2(x.averageDealSize), from: x.from, wins: x.wins, dealsToAdd: x.dealsToAdd })),
     // 0 and 1 mean certain. A chance that only rounds to them is held at 0.0001 or 0.9999.
@@ -1061,7 +1209,7 @@ function run(cfg, source) {
 module.exports = {
   run, prepare, compute, render, show, count, plural, chanceOfReaching, chanceText, normalCdf, dateOf, atLeast, covers, cents, money, moneyExact, moneyBeside, pct, pair, label,
   COMMIT_PROB, EARLY_PROB, EARLY_SHARE_ADVANCE, TOP_DEALS, FLAG_DEALS, CHANCE_EXACT_DEALS, CHANCE_STEPS, CHANCE_WORK, CHANCE_MAX_SPREAD, BERRY_ESSEEN, NORMAL_ERROR,
-  MAX_AMOUNT, MIN_TARGET, MIN_RATE, MAX_COUNT, NAME_MAX, RATIO_TOL, SHARE_MARKS, PROB_MARKS, LEVER_STEP,
+  MAX_AMOUNT, MIN_TARGET, MIN_RATE, MAX_COUNT, NAME_MAX, RATIO_TOL, SHARE_MARKS, PROB_MARKS, LEVER_STEP, GROUP_ROWS, CATEGORY_KINDS,
 };
 
 const USAGE = "Usage: node forecast.js [--demo] | --input=pipeline.json | '<json>' | --help";
