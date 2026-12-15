@@ -18,13 +18,13 @@ metadata:
   difficulty: Intermediate
   card: >-
     Weights pipeline by stage and says whether coverage is real.
-  version: 1.3.3
+  version: 1.4.0
   sprint: unit-economics-retention
   topic: sales-pipeline
   secondary_topics: [analytics-budget]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
-  inputs: The target or quota, the open deals (amount, stage or probability, and close date if you have it) or a total per stage, the stage-to-probability mapping, and the win rate. Revenue closed won so far, the period end, today's date, a slip rate and an average deal size are optional.
-  outputs: A weighted forecast (commit vs best case), coverage of what is left to close, gap to target, new pipeline, wins and deals needed, the chance of reaching the target, the deals the forecast leans on, the SQLs, MQLs and leads it takes, and the recommended lever.
+  inputs: The target or quota, the open deals (amount, stage or probability, and close date if you have it) or a total per stage, the stage-to-probability mapping, and the win rate. Revenue closed won so far, the period end, today's date, a slip rate and an average deal size are optional, and so are each deal's last activity and created dates with your own thresholds for a stale or long-open deal.
+  outputs: A weighted forecast (commit vs best case), coverage of what is left to close, gap to target, new pipeline, wins and deals needed, the chance of reaching the target, the deals the forecast leans on, stale and long-open deals with the forecast without them, the SQLs, MQLs and leads it takes, and the recommended lever.
   related_aaj:
     - https://aajconsult.com/tools/pipeline-forecast-calculator
     - https://aajconsult.com/resources/sales-pipeline-forecast-tracker
@@ -59,7 +59,7 @@ A weighted forecast is an average, and a pipeline of a few large deals rarely la
 3. **Compute coverage** = open pipeline ÷ what is left to close (the engine flags it against ~1/win-rate).
 4. **Compute the gap** and the new pipeline needed = gap ÷ win rate.
 5. **Separate commit from best case.**
-6. **Read the flags:** deals after the period, deals with no close date, and deals whose close date has passed.
+6. **Read the flags:** deals after the period, deals with no close date, and deals whose close date has passed. With the user's own thresholds, add deal health: deals with no activity for longer than `staleAfterDays`, and deals open longer than `agedAfterDays`. Then read the forecast without the flagged deals.
 7. **Work back to the leads** when the user has conversion rates: give `funnel` and report the SQLs, MQLs and leads the deals to add need, and which rate saves the most.
 8. **Name the lever** and present the result.
 
@@ -76,6 +76,10 @@ best case         = closed won + Σ amount (all open)
 wins needed       = gap ÷ average deal size, rounded up
 SQLs needed       = deals to add ÷ SQL-to-opportunity rate   (then MQLs, then leads, the same way)
 chance of target  = P(closed won + Σ amount of the deals that close ≥ target)
+stale             = open deal with asOf − lastActivity > staleAfterDays   (your threshold)
+long open         = open deal with asOf − created > agedAfterDays          (your threshold)
+without flagged   = closed won + Σ (amount × probability) over open deals not stale,
+                    not long open and not past their close date
 ```
 
 With no closed won figure, closed won is 0 and every line is the same as before 1.1.0. A deal's probability is its stage's, unless the deal carries its own.
@@ -105,6 +109,8 @@ Optional inputs, all added in 1.1.0. Leave them out and the output is the same a
 | `stageTotals` | `{ stage: amount }`, in place of `deals`, when all you have is a total per stage | The outputs that need deals (dates, the chance, the largest deals) are left out |
 | `slipRate` | The share of the open forecast you expect to slip past the period, 0 to 1 | A what-if line. Nothing else moves |
 | `averageDealSize` | The size of a typical won deal | Wins needed and deals to add. With deals and no value here, the engine uses the average of the open deals and says so |
+| `staleAfterDays` with `deals[].lastActivity` (1.4.0) | Your own threshold in whole days, 1 to 3,650, and each deal's last activity date. Needs `asOf` | Open deals with no activity for longer are flagged, by name, and still counted. Deals with no date are not checked, and the count of them is printed |
+| `agedAfterDays` with `deals[].created` (1.4.0) | Your own threshold in whole days, 1 to 3,650, and each deal's created date. Needs `asOf` | Open deals open for longer are flagged, by name, and still counted |
 | `funnel` | Your conversion rates: `{ "sqlToOpportunity": 0.5, "mqlToSql": 0.3, "leadToMql": 0.4 }`, fractions above 0 and up to 1 | The SQLs, MQLs and leads the deals to add need, each rounded up from the exact figure, and for the win rate and each rate, how many fewer 5 more points would need. A rate needs the ones below it |
 
 It prints the weighted forecast, commit vs best case, the early-stage share, coverage ratio with a healthy/thin flag, the gap, the new pipeline needed, wins needed and deals to add, the chance of reaching the target, the largest deals by weight with the forecast without each, and the recommended lever, then the same figures as a `--- JSON ---` block. Use these exact numbers; don't restate them from memory.
@@ -132,6 +138,7 @@ The forecast engine and its input shape live in `resources/forecast.js`. Stage p
 - With a `funnel`: the **SQLs, MQLs and leads** the deals to add need, and the **rate that saves the most** at the top. Say that new leads take a full sales cycle to close, so for this period a rate usually moves the number sooner than more leads.
 - The **chance of reaching the target**, with its assumption in the same sentence: each deal closes on its own. It is one figure, a range, or "not worked out"; report it as printed and do not narrow a range yourself.
 - The **flags**: deals after the period, deals with no close date, deals whose close date has passed. The engine names up to ten deals behind each, largest first; report them as printed and do not work out from the dates which deals are meant.
+- With a threshold: the **stale** and **long-open** deals, and the **forecast without the flagged deals**, with the thresholds named as the user's own. Never suggest a threshold as a benchmark: the engine holds none, and neither should the answer.
 - The **largest deals by weight**, and what the forecast is without each.
 - The **recommended lever**: advance deals, build pipeline or improve conversion.
 
@@ -147,6 +154,7 @@ The forecast engine and its input shape live in `resources/forecast.js`. Stage p
 - **Give the dates.** Pass `periodEnd` and today's date as `asOf`. Without them every open deal counts as closable this period, and best case and coverage overstate what can land.
 - **The chance assumes deals close independently.** Report it with that sentence. It is not a promise, and a pipeline where several deals hang on one buyer is riskier than the figure says.
 - **A slip rate is the user's own estimate.** Ask for it; never supply a benchmark for it.
+- **Stale and long-open thresholds are the user's own.** Ask how many days without activity, and how long open, their team treats as a warning. The engine holds no default, and a deal past a threshold is still counted: the forecast without flagged deals is a what-if, not a correction.
 
 ## Related AAJ resources
 
