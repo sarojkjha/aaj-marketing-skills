@@ -51,7 +51,15 @@
  *       "rampingReps": 2,        // optional: reps not yet at full productivity
  *       "rampingShare": 0.5,     // the share of a full quota a ramping rep carries this period (needs rampingReps)
  *       "annualQuota": 600000,   // a ramped rep's annual quota, in new revenue
- *       "attainment": 0.7        // the share of quota you expect reps to reach
+ *       "attainment": 0.7,       // the share of quota you expect reps to reach
+ *
+ *       // Optional, added in 1.2.0: the team month by month. Every figure is yours.
+ *       "hires": [1, 0, 0],      // new reps starting in each month of the period, month 1 first
+ *       "rampMonths": 3,         // months a new rep takes to reach full quota, on a straight line (0: none)
+ *       "rampProfile": [0, 0.25, 0.5, 0.75],  // or your own ramp instead: the share of a full
+ *                                //   quota in each month of a new rep's tenure, then full quota
+ *       "attritionPerYear": 0.2, // the share of reps you expect to leave in a year
+ *       "backfillMonths": 2      // months a seat stays empty before its replacement starts
  *     }
  *   }
  *
@@ -97,6 +105,25 @@
  *   verdict             = each check that has its inputs passes or falls short: pipeline volume
  *                         (current), budget (costPer and budget), sales capacity (capacity) and,
  *                         for one-time deals, whether each win earns back its cost (grossMargin)
+ *
+ *   Added in 1.2.0, the team month by month (with hires or attritionPerYear):
+ *   ramp                = the share of a full quota in month k of a new rep's tenure (the month
+ *                         they start is month 1): your rampProfile, or with rampMonths N a straight
+ *                         line, k / (N + 1) while k <= N; full quota after that
+ *   monthly attrition   = 1 - (1 - attritionPerYear)^(1/12), so twelve months lose exactly the
+ *                         annual share; leavers are expected counts, not whole people
+ *   team by month       = each month, every rep on the team carries their share (ramped 1, ramping
+ *                         rampingShare, a new hire or replacement their ramp share), then the team
+ *                         loses that month's attrition at the month's end; with backfillMonths B, a
+ *                         seat left at the end of month t is filled again in month t + 1 + B, and
+ *                         the replacement ramps; seats filled after the period are not counted
+ *   capacity            = the sum over the months of rep equivalents x annualQuota / 12 x attainment
+ *   more ramped reps    = the gap / what one more ramped rep closes in the period, with attrition
+ *   hire by when        = with a ramp and a gap: for a start month from up to 6 months before the
+ *                         period through its 3rd month, the gap / what one more hire starting then
+ *                         closes in the period (its ramp, attrition and replacement), rounded up;
+ *                         a hire before the period is on the team from month 1, with no attrition
+ *                         before it
  */
 
 // --- AAJ arg normalisation ---------------------------------------------------
@@ -126,9 +153,13 @@ var STAGES = [
 var STAGE_KEYS = STAGES.map(function (s) { return s.key; });
 var FIELDS = ['target', 'dealSize', 'periodMonths', 'expected', 'rates', 'last', 'current', 'salesCycleDays', 'period', 'currency',
   'startMonth', 'costPer', 'budget', 'grossMargin', 'recurring', 'capacity'];
-var CAPACITY_FIELDS = ['rampedReps', 'rampingReps', 'rampingShare', 'annualQuota', 'attainment'];
+var CAPACITY_FIELDS = ['rampedReps', 'rampingReps', 'rampingShare', 'annualQuota', 'attainment',
+  'hires', 'rampMonths', 'rampProfile', 'attritionPerYear', 'backfillMonths'];
 var BIG = 1e13;
 var MAX_REPS = 100000;
+var MAX_RAMP = 24;               // the longest ramp or backfill, in months
+var HIRE_BEFORE = 6;             // hire by when: start months shown from up to this many months before the period
+var HIRE_THROUGH = 3;            //   through this month of the period
 var DAYS_PER_MONTH = 365 / 12;   // calendar average, used to state the period in days and the cycle in months
 var LEVER_STEP = 0.05;           // AAJ's step for the levers, the same as pipeline-and-forecast: not a benchmark
 var MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -345,7 +376,56 @@ function normalise(cfg) {
       else cap.annualQuota = q;
       if (cap.rampingReps > 0 && c.rampingShare == null) err('capacity.rampingShare', '"capacity.rampingReps" needs "rampingShare": the share of a full quota a ramping rep carries this period, above 0 and at most 1.');
       if (c.rampingShare != null && !(c.rampingReps > 0)) err('capacity.rampingShare', '"capacity.rampingShare" applies to "rampingReps", which is 0 or left out.');
-      if (cap.rampedReps === 0 && !(cap.rampingReps > 0)) err('capacity', '"capacity" has no reps: give "rampedReps" above 0, or "rampingReps" with "rampingShare".');
+
+      // 1.2.0: the team month by month. Hires, ramp, attrition and backfill are all the user's own.
+      if (c.hires != null) {
+        if (!Array.isArray(c.hires)) err('capacity.hires', '"capacity.hires" must be a list of the new reps starting in each month of the period, month 1 first, such as [1, 0, 2] (got ' + JSON.stringify(c.hires) + ').');
+        else if (!c.hires.length) err('capacity.hires', '"capacity.hires" is empty. Leave it out, or give the new reps starting in each month of the period, month 1 first.');
+        else if (s.periodMonths != null && c.hires.length > s.periodMonths) err('capacity.hires', '"capacity.hires" has ' + c.hires.length + ' months, more than the ' + s.periodMonths + '-month period. Give one number for each month of the period, month 1 first.');
+        else {
+          var okH = true;
+          c.hires.forEach(function (v, i) {
+            if (!isNum(v) || v !== Math.floor(v) || v < 0 || v > MAX_REPS) { okH = false; err('capacity.hires', '"capacity.hires" month ' + (i + 1) + ' must be a whole number from 0 to ' + MAX_REPS + ' (got ' + JSON.stringify(v) + ').'); }
+          });
+          if (okH) cap.hires = c.hires.slice();
+        }
+      }
+      var months = function (k) {
+        var v = c[k];
+        if (v == null) return null;
+        if (!isNum(v)) { err('capacity.' + k, '"capacity.' + k + '" must be a number (got ' + JSON.stringify(v) + ').'); return null; }
+        if (v !== Math.floor(v) || v < 0 || v > MAX_RAMP) { err('capacity.' + k, '"capacity.' + k + '" must be a whole number of months from 0 to ' + MAX_RAMP + ' (got ' + v + ').'); return null; }
+        return v;
+      };
+      var rm = months('rampMonths');
+      if (rm != null) cap.rampMonths = rm;
+      if (c.rampProfile != null) {
+        if (c.rampMonths != null) err('capacity.rampProfile', 'Give "capacity.rampMonths" (a straight line to full quota) or "capacity.rampProfile" (your own share for each month), not both.');
+        else if (!Array.isArray(c.rampProfile) || !c.rampProfile.length || c.rampProfile.length > MAX_RAMP) err('capacity.rampProfile', '"capacity.rampProfile" must be a list of 1 to ' + MAX_RAMP + ' shares, one for each month of a new rep\'s tenure before full quota, such as [0, 0.25, 0.5, 0.75] (got ' + JSON.stringify(c.rampProfile) + ').');
+        else {
+          var okR = true;
+          c.rampProfile.forEach(function (v, i) {
+            if (!isNum(v) || v < 0 || v > 1) { okR = false; err('capacity.rampProfile', '"capacity.rampProfile" month ' + (i + 1) + ' must be a share from 0 to 1 (got ' + JSON.stringify(v) + '). Write 25% as 0.25.'); }
+          });
+          if (okR) cap.rampProfile = c.rampProfile.slice();
+        }
+      }
+      if (c.attritionPerYear != null) {
+        var ay = c.attritionPerYear;
+        if (!isNum(ay)) err('capacity.attritionPerYear', '"capacity.attritionPerYear" must be a number (got ' + JSON.stringify(ay) + ').');
+        else if (ay <= 0 || ay >= 1) err('capacity.attritionPerYear', '"capacity.attritionPerYear" must be above 0 and below 1 (got ' + ay + '). Write 20% a year as 0.2, or leave it out for none.');
+        else cap.attritionPerYear = ay;
+      }
+      var bf = months('backfillMonths');
+      var hasRamp = c.rampMonths != null || c.rampProfile != null;
+      var hireSum = Array.isArray(c.hires) ? c.hires.reduce(function (a, v) { return a + (isNum(v) && v > 0 ? v : 0); }, 0) : 0;
+      if (hireSum > 0 && !hasRamp) err('capacity.hires', '"capacity.hires" needs a ramp: "rampMonths", the months a new rep takes to reach full quota (0 for none), or "rampProfile", the share of a full quota in each month of tenure.');
+      if (c.backfillMonths != null) {
+        if (c.attritionPerYear == null) err('capacity.backfillMonths', '"capacity.backfillMonths" refills the seats reps leave, which needs "attritionPerYear".');
+        else if (!hasRamp) err('capacity.backfillMonths', '"capacity.backfillMonths" needs a ramp for the replacements: "rampMonths" (0 for none) or "rampProfile".');
+        else if (bf != null) cap.backfillMonths = bf;
+      }
+      if (cap.rampedReps === 0 && !(cap.rampingReps > 0) && !(hireSum > 0)) err('capacity', '"capacity" has no reps: give "rampedReps" above 0, "rampingReps" with "rampingShare", or "hires".');
       if (errs.length === before) {
         if (cap.rampingReps == null) cap.rampingReps = 0;
         s.capacity = cap;
@@ -385,6 +465,63 @@ function monthLabel(startMonth, m) {
   }
   if (m >= 1) return 'Month ' + m;
   return (1 - m) + ' month' + (1 - m === 1 ? '' : 's') + ' before';
+}
+
+// 1.2.0: the share of a full quota in month k of a new rep's tenure (the month they start is month 1).
+function rampShare(c, k) {
+  if (c.rampProfile) return k <= c.rampProfile.length ? c.rampProfile[k - 1] : 1;
+  var N = c.rampMonths || 0;
+  return k <= N ? k / (N + 1) : 1;
+}
+// 1.2.0: the team month by month. Groups are {n, share} (ramped 1, ramping rampingShare) or {n, start}
+// (a new hire, on the ramp from its start month). Each month every rep on the team carries their share,
+// then the team loses that month's attrition; a seat left at the end of month t is filled again in month
+// t + 1 + backfillMonths, and the replacement ramps. Counts are expected values, not whole people.
+function teamByMonth(c, P, groups) {
+  var a = c.attritionPerYear != null ? 1 - Math.pow(1 - c.attritionPerYear, 1 / 12) : 0;
+  var B = c.backfillMonths, perMonthRep = c.annualQuota / 12 * c.attainment;
+  var gs = groups.map(function (g) { return { n: g.n, share: g.share, start: g.start, refill: !!g.refill }; });
+  var rows = [], revenue = 0, eqSum = 0, refillAfter = 0;
+  for (var t = 1; t <= P; t++) {
+    var row = { month: t, hires: 0, refills: 0, reps: 0, repEquivalents: 0, leaving: 0 };
+    var on = gs.filter(function (g) { return g.start == null || g.start <= t; });
+    on.forEach(function (g) {
+      if (g.start === t) { if (g.refill) row.refills += g.n; else row.hires += g.n; }
+      row.reps += g.n;
+      row.repEquivalents += g.n * (g.share != null ? g.share : rampShare(c, t - g.start + 1));
+    });
+    on.forEach(function (g) { var d = g.n * a; row.leaving += d; g.n -= d; });
+    if (B != null && row.leaving > 0) {
+      if (t + 1 + B <= P) gs.push({ n: row.leaving, start: t + 1 + B, refill: true });
+      else refillAfter += row.leaving;
+    }
+    row.revenue = row.repEquivalents * perMonthRep;
+    revenue += row.revenue; eqSum += row.repEquivalents;
+    rows.push(row);
+  }
+  return { monthlyRate: a, rows: rows, revenue: revenue, repEquivalents: eqSum / P, refillAfter: refillAfter };
+}
+
+// 1.2.0, shared with the AAJ tool so both say it the same way. The ramp in words, or null with no ramp.
+function rampText(c) {
+  var p = function (v) { return (Math.round(v * 1000) / 10).toFixed(1) + '%'; }, mo = function (n) { return n + ' month' + (n === 1 ? '' : 's'); };
+  if (c.rampProfile) return 'your profile: ' + c.rampProfile.map(p).join(', ') + ' of a full quota in a new rep\'s first ' + mo(c.rampProfile.length) + ', then full quota';
+  if (c.rampMonths == null) return null;
+  if (!c.rampMonths) return 'none: a new rep carries a full quota from the first month';
+  var sh = []; for (var k = 1; k <= c.rampMonths; k++) sh.push(p(k / (c.rampMonths + 1)));
+  return 'a straight line over ' + mo(c.rampMonths) + ': ' + sh.join(', ') + ' of a full quota, then full quota';
+}
+// When a hire starts, for a sentence: "in Jan 2027", "in month 1" or "2 months before the period".
+function whenText(s, h) {
+  if (s.startMonth) return 'in ' + h.label;
+  return h.start < 1 ? h.label + ' the period' : 'in month ' + h.start;
+}
+// The hire-by row for a start month, or null.
+function hireAt(r, m) {
+  var hb = r.capacity && r.capacity.hireBy;
+  if (!hb) return null;
+  for (var i = 0; i < hb.length; i++) if (hb[i].start === m) return hb[i];
+  return null;
 }
 
 // The counts needed at each stage, from the bottom up, rounding up at every stage.
@@ -511,11 +648,46 @@ function run(cfg) {
   if (s.capacity) {
     var c = s.capacity, perRep = c.annualQuota / 12 * s.periodMonths * c.attainment;
     var fte = c.rampedReps + c.rampingReps * (c.rampingShare || 0), capRev = fte * perRep;
+    // 1.2.0: with hires or attrition, the team is counted month by month.
+    var team = null, P = s.periodMonths;
+    if (c.hires != null || c.attritionPerYear != null) {
+      var groups = [{ n: c.rampedReps, share: 1 }];
+      if (c.rampingReps > 0) groups.push({ n: c.rampingReps, share: c.rampingShare });
+      (c.hires || []).forEach(function (h, i) { if (h > 0) groups.push({ n: h, start: i + 1 }); });
+      team = teamByMonth(c, P, groups);
+      capRev = tidy(team.revenue); fte = team.repEquivalents;
+    }
+    // What one more ramped rep closes in the period: with attrition (and a replacement), less than perRep.
+    var perAdded = c.attritionPerYear != null ? teamByMonth(c, P, [{ n: 1, share: 1 }]).revenue : perRep;
     out.capacity = {
       perRampedRep: tidy(perRep), repEquivalents: tidy(fte), revenue: tidy(capRev), against: s.target,
       gap: tidy(s.target - capRev), status: capRev >= s.target ? 'covered' : 'short',
-      moreRampedReps: capRev >= s.target ? 0 : up((s.target - capRev) / perRep)
+      moreRampedReps: capRev >= s.target ? 0 : up((s.target - capRev) / perAdded)
     };
+    if (c.attritionPerYear != null) out.capacity.perAddedRampedRep = tidy(perAdded);
+    if (team) {
+      out.capacity.byMonth = {
+        monthlyAttrition: tidy(team.monthlyRate),
+        hires: (c.hires || []).reduce(function (a, v) { return a + v; }, 0),
+        leaving: tidy(team.rows.reduce(function (a, r) { return a + r.leaving; }, 0)),
+        refills: tidy(team.rows.reduce(function (a, r) { return a + r.refills; }, 0)),
+        refillAfter: tidy(team.refillAfter),
+        months: team.rows.map(function (r) {
+          return { month: r.month, label: monthLabel(s.startMonth, r.month), hires: r.hires, refills: tidy(r.refills), reps: tidy(r.reps),
+            repEquivalents: tidy(r.repEquivalents), leaving: tidy(r.leaving), revenue: tidy(r.revenue) };
+        })
+      };
+    }
+    // Hire by when: with a ramp and a gap, the hires that close the gap by the month they start.
+    var RL = c.rampProfile ? c.rampProfile.length : c.rampMonths;
+    if (RL != null && out.capacity.status === 'short') {
+      var hb = [];
+      for (var hm = 1 - Math.min(RL, HIRE_BEFORE); hm <= Math.min(P, HIRE_THROUGH); hm++) {
+        var each = tidy(teamByMonth(c, P, [{ n: 1, start: hm }]).revenue);
+        if (each > 0) hb.push({ start: hm, label: monthLabel(s.startMonth, hm), beforePeriod: hm < 1, eachCloses: each, hires: up(out.capacity.gap / each) });
+      }
+      if (hb.length) out.capacity.hireBy = hb;
+    }
   }
 
   // What these numbers support: the most revenue each check allows, and the one that sets the limit.
@@ -584,6 +756,7 @@ function render(r) {
   const one = (v) => (Math.round(v * 10) / 10).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const num = (v) => (Number.isInteger(v) ? count(v) : one(v));
   const pct = (v) => (Math.round(v * 1000) / 10).toFixed(1) + '%';
+  const pct2 = (v) => (Math.round(v * 10000) / 100).toFixed(2) + '%';
   const pad = (t, w) => (t + ' '.repeat(w)).slice(0, Math.max(w, t.length));
   const kv = (label, text) => wrap(text, 50).forEach((x, i) => L.push((i ? ' '.repeat(25) : pad('  ' + label, 25)) + x));
   const lpad = (t, w) => (' '.repeat(w) + t).slice(-Math.max(w, t.length));
@@ -615,8 +788,10 @@ function render(r) {
         t = ch.ok ? `covered. The plan costs ${money(r.cost.planCost)} and the budget is ${money(r.cost.budget)}.`
           : `short by ${money(r.cost.gap)}. The plan costs ${money(r.cost.planCost)} and the budget of ${money(r.cost.budget)} covers ${pct(r.cost.cover)} of it.`;
       } else if (ch.key === 'capacity') {
+        const h1 = hireAt(r, 1);
         t = ch.ok ? `covered. The team can close about ${money(r.capacity.revenue)} against the ${money(r.capacity.against)} target.`
-          : `short by ${money(r.capacity.gap)}. The team can close about ${money(r.capacity.revenue)} against the ${money(r.capacity.against)} target: ${r.capacity.moreRampedReps} more ramped rep${r.capacity.moreRampedReps === 1 ? '' : 's'} at your quota and attainment.`;
+          : `short by ${money(r.capacity.gap)}. The team can close about ${money(r.capacity.revenue)} against the ${money(r.capacity.against)} target: ${r.capacity.moreRampedReps} more ramped rep${r.capacity.moreRampedReps === 1 ? '' : 's'} at your quota and attainment` +
+            (h1 ? `, or ${h1.hires} new hire${h1.hires === 1 ? '' : 's'} starting ${whenText(s, h1)} at your ramp.` : '.');
       } else {
         t = ch.ok ? `covered. Each win costs ${money(r.cost.costPerWin)} and earns ${money(r.cost.grossProfitPerWin)} of gross profit.`
           : `short. Each win costs ${money(r.cost.costPerWin)} and earns ${money(r.cost.grossProfitPerWin)} of gross profit, so it does not earn back its cost.`;
@@ -693,14 +868,39 @@ function render(r) {
     if (k.unitStatus) kv('Gross profit per win', `${money(k.grossProfitPerWin)} (one-time deals, ${pct(s.grossMargin)} margin): ` + (k.unitStatus === 'covered' ? 'each win earns back its cost' : 'each win costs more than it earns'));
   }
   if (r.capacity) {
-    const c = s.capacity, k = r.capacity;
+    const c = s.capacity, k = r.capacity, bm = k.byMonth;
     L.push('');
     L.push('Sales capacity');
-    kv('Reps', `${count(c.rampedReps)} ramped` + (c.rampingReps ? `, ${count(c.rampingReps)} ramping at ${pct(c.rampingShare)} of a full quota` : '') + `: ${num(k.repEquivalents)} rep equivalent${k.repEquivalents === 1 ? '' : 's'}`);
+    kv('Reps', `${count(c.rampedReps)} ramped` + (c.rampingReps ? `, ${count(c.rampingReps)} ramping at ${pct(c.rampingShare)} of a full quota` : '') +
+      (bm && bm.hires ? `, ${count(bm.hires)} hire${bm.hires === 1 ? '' : 's'} planned` : '') +
+      (bm ? `: ${one(k.repEquivalents)} rep equivalents a month on average` : `: ${num(k.repEquivalents)} rep equivalent${k.repEquivalents === 1 ? '' : 's'}`));
     kv('Per ramped rep', `${money(c.annualQuota)} a year / 12 x ${s.periodMonths} month${s.periodMonths === 1 ? '' : 's'} x ${pct(c.attainment)} attainment = ${money(k.perRampedRep)}`);
+    const rt = rampText(c);
+    if (rt) kv('Ramp', rt);
+    if (c.attritionPerYear != null) kv('Attrition', `${pct(c.attritionPerYear)} a year, so ${pct2(bm.monthlyAttrition)} a month (the monthly share that leaves ${pct(1 - c.attritionPerYear)} of a team after twelve months): about ${one(bm.leaving)} rep${bm.leaving === 1 ? '' : 's'} leave in the period, an expected count`);
+    if (c.backfillMonths != null) kv('Backfill', `a seat stays empty ${c.backfillMonths} month${c.backfillMonths === 1 ? '' : 's'}, then its replacement ramps: ` +
+      (bm.refills > 0 ? `about ${one(bm.refills)} start in the period` : 'none start in the period') + (bm.refillAfter > 0 ? `, about ${one(bm.refillAfter)} after it` : ''));
     kv('Can close about', `${money(k.revenue)} against the ${money(k.against)} target`);
-    kv('Result', (k.status === 'covered' ? 'covered' : `${money(k.gap)} short: ${k.moreRampedReps} more ramped rep${k.moreRampedReps === 1 ? '' : 's'} at that rate`));
-    wrap('Capacity is compared with the whole target, because reps close the deals already open too. A rep hired now ramps first, so closing the gap takes more hires than the ramped count.', 70).forEach((x) => L.push('  ' + x));
+    kv('Result', (k.status === 'covered' ? 'covered' : `${money(k.gap)} short: ${k.moreRampedReps} more ramped rep${k.moreRampedReps === 1 ? '' : 's'} at that rate` + (k.perAddedRampedRep != null ? ` (each closes about ${money(k.perAddedRampedRep)} after attrition)` : '')));
+    if (bm) {
+      const hasH = c.hires != null, hasR = bm.refills > 0, hasL = c.attritionPerYear != null;
+      const w1 = Math.max(10, ...bm.months.map((mm) => mm.label.length + 2));
+      L.push('');
+      L.push('  Team by month');
+      L.push('  ' + pad('Month', w1) + (hasH ? lpad('Hires', 7) : '') + (hasR ? lpad('Refills', 9) : '') + (hasL ? lpad('Leaving', 9) : '') + lpad('Reps', 8) + lpad('Rep equiv.', 12) + lpad('Can close', 13));
+      bm.months.forEach((mm) => L.push('  ' + pad(mm.label, w1) + (hasH ? lpad(count(mm.hires), 7) : '') + (hasR ? lpad(one(mm.refills), 9) : '') + (hasL ? lpad(one(mm.leaving), 9) : '') +
+        lpad(one(mm.reps), 8) + lpad(one(mm.repEquivalents), 12) + lpad(money(mm.revenue), 13)));
+      wrap('Each month, every rep carries their share of a full quota (a ramping or new rep less), then the team loses that month\'s attrition. Leavers and refills are expected counts, not whole people.', 70).forEach((x) => L.push('  ' + x));
+    }
+    if (k.hireBy) {
+      L.push('');
+      L.push('  To close the gap with new hires, on top of the team above');
+      const w2 = Math.max(18, ...k.hireBy.map((h) => h.label.length + 2));
+      L.push('  ' + pad('Starting', w2) + lpad('Each closes', 13) + lpad('Hires needed', 14));
+      k.hireBy.forEach((h) => L.push('  ' + pad(h.label, w2) + lpad(money(h.eachCloses), 13) + lpad(count(h.hires), 14)));
+      wrap('Each closes is what one more hire starting that month brings in this period at your ramp' + (c.attritionPerYear != null ? ', attrition' + (c.backfillMonths != null ? ' and backfill' : '') : '') + '. A hire before the period is counted from the first month of the period.', 70).forEach((x) => L.push('  ' + x));
+    }
+    wrap('Capacity is compared with the whole target, because reps close the deals already open too.' + (k.hireBy ? '' : ' A rep hired now ramps first, so closing the gap takes more hires than the ramped count.'), 70).forEach((x) => L.push('  ' + x));
   }
   if (r.levers && r.levers.length) {
     const topSt = stageOf(r.stages[0].stage);
@@ -739,7 +939,8 @@ const DEMO = {
   salesCycleDays: 75, startMonth: '2027-01',
   current: { leads: 450, mqls: 160, sqls: 70, opps: 20 },
   costPer: { leads: 120 }, budget: 150000, grossMargin: 0.8, recurring: true,
-  capacity: { rampedReps: 5, rampingReps: 2, rampingShare: 0.5, annualQuota: 600000, attainment: 0.7 },
+  capacity: { rampedReps: 4, rampingReps: 2, rampingShare: 0.5, annualQuota: 600000, attainment: 0.7,
+    hires: [1, 0, 0], rampMonths: 3, attritionPerYear: 0.2, backfillMonths: 2 },
 };
 
 function main() {
@@ -775,7 +976,11 @@ function main() {
 // from 1 in a refusal; "*" is each key of an object. An engine that reports its own errors passes fail.
 function shapeRules() {
   return [
-    ['period', 'text']
+    ['period', 'text'],
+    ['capacity.hires', 'list'],
+    ['capacity.hires[]', 'number'],
+    ['capacity.rampProfile', 'list'],
+    ['capacity.rampProfile[]', 'number']
   ];
 }
 function strictShapes(cfg, rules, fail) {
@@ -825,4 +1030,4 @@ function strictShapes(cfg, rules, fail) {
 
 if (require.main === module) main();
 
-module.exports = { run, render, normalise, STAGES, RATE_KEYS };
+module.exports = { run, render, normalise, rampText, whenText, STAGES, RATE_KEYS };

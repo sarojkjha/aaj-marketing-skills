@@ -3,7 +3,7 @@
   "limitations": [
     "The plan is only as good as the rates, costs, quota and attainment, and the engine holds none of its own or judges them. Rates from one quarter can be noisy; use rates held for two quarters.",
     "Rates from last period's counts are approximate when deals crossed periods, and expected revenue from open pipeline is subtracted as given: it should be weighted.",
-    "The schedule and lead time treat every deal as taking the same days, rounded to whole months for the schedule. Sales capacity assumes every rep sells all period at the attainment given.",
+    "The schedule treats every deal as taking the same days, rounded to whole months. Capacity uses the same attainment every month, and attrition and backfill as expected counts, not whole people.",
     "The levers move one rate at a time by AAJ's 5-point step, not a benchmark, with every other input as given."
   ],
   "review": "The revenue or sales lead confirms the rates against the CRM for the same stage definitions, that the target and deal size are both new revenue, that the expected figure from open pipeline is weighted, and that the cost, quota and attainment figures are the team's own."

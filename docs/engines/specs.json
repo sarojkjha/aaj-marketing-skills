@@ -3029,12 +3029,12 @@
       "id": "revenue-to-pipeline",
       "slug": "revenue-to-pipeline",
       "title": "Revenue to Pipeline",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "phase": "Design",
       "category": "Sales & Pipeline",
       "decision": "What does this period's revenue target take, month by month at our own rates, and is it within reach of our volume, budget and sales team?",
-      "inputs": "A revenue target for a period, the average deal size, the period length in months, and either stage-to-stage conversion rates or last period's counts at each stage; optionally revenue already expected from open pipeline, the sales cycle in days, a start month, current monthly volumes, the cost of one unit at a stage you track, the budget, gross margin, and the sales team (ramped and ramping reps, annual quota, attainment)",
-      "outputs": "Wins, opportunities, SQLs, MQLs and leads needed, exact and rounded up, per period and per month; a month-by-month plan placing the top of the funnel one sales cycle before its wins; the monthly gap at each stage; plan cost, cost per win, budget gap and payback; sales capacity against the target; the plan at 5 points more on each rate; the most revenue the inputs support and what limits it; spend by month; one verdict across the checks",
+      "inputs": "A revenue target for a period, the average deal size, the period length in months, and either stage-to-stage conversion rates or last period's counts at each stage; optionally revenue already expected from open pipeline, the sales cycle in days, a start month, current monthly volumes, the cost of one unit at a stage you track, the budget, gross margin, and the sales team (ramped and ramping reps, annual quota, attainment, and optionally new hires by month, a ramp, yearly attrition and backfill months)",
+      "outputs": "Wins, opportunities, SQLs, MQLs and leads needed, exact and rounded up, per period and per month; a month-by-month plan placing the top of the funnel one sales cycle before its wins; the monthly gap at each stage; plan cost, cost per win, budget gap and payback; sales capacity against the target, month by month when hires or attrition are given; the hires that close a capacity gap by the month they start; the plan at 5 points more on each rate; the most revenue the inputs support and what limits it; spend by month; one verdict across the checks",
       "engine": "skills/revenue-to-pipeline/resources/pipeline-plan.js",
       "setup": {
         "install": "npx skills add sarojkjha/aaj-marketing-skills --skill revenue-to-pipeline",
@@ -3074,7 +3074,7 @@
       "limitations": [
         "The plan is only as good as the rates, costs, quota and attainment, and the engine holds none of its own or judges them. Rates from one quarter can be noisy; use rates held for two quarters.",
         "Rates from last period's counts are approximate when deals crossed periods, and expected revenue from open pipeline is subtracted as given: it should be weighted.",
-        "The schedule and lead time treat every deal as taking the same days, rounded to whole months for the schedule. Sales capacity assumes every rep sells all period at the attainment given.",
+        "The schedule treats every deal as taking the same days, rounded to whole months. Capacity uses the same attainment every month, and attrition and backfill as expected counts, not whole people.",
         "The levers move one rate at a time by AAJ's 5-point step, not a benchmark, with every other input as given."
       ],
       "review": "The revenue or sales lead confirms the rates against the CRM for the same stage definitions, that the target and deal size are both new revenue, that the expected figure from open pipeline is weighted, and that the cost, quota and attainment figures are the team's own."
