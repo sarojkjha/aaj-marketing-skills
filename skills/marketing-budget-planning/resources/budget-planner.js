@@ -65,6 +65,25 @@
  *                                  //   100m_to_499m | 500m_to_999m | 1b_to_9.9b | 10b_plus
  *     "pctOfRevenue": 9,           // optional: your own %; replaces the range
  *     "split": { "Paid acquisition": 50, "Content": 30, "Tooling": 20 } }  // optional, must sum to 100
+ *
+ * Plan check (added in 1.3.0, optional): set the budget against the cost of a revenue
+ * plan, such as the one the revenue-to-pipeline engine works out from a target.
+ *     "planCost": 192000,          // what the plan costs over planMonths ($), above 0
+ *     "planMonths": 3,             // the months it spends that over, a whole number from 1 to 36
+ *     "acquisitionBucket": "Paid acquisition"   // optional: the split bucket the plan is paid from
+ *   The check is month by month, so the budget needs a monthly figure (a seed budget
+ *   needs "runwayMonths"). The plan's cost is taken as spread evenly over its months.
+ *     plan per month   = planCost ÷ planMonths
+ *     acquisition line = monthly budget × that bucket's share of the split. Without
+ *                        "acquisitionBucket" it is the first bucket of AAJ's default split
+ *                        (demand gen or paid acquisition); with your own split and no
+ *                        bucket named, the plan is checked against the whole budget only.
+ *     verdict          = fits the acquisition line, over the acquisition line (inside the
+ *                        budget), over the budget, or inside the budget (no line named)
+ *     to fund it       = the budget × (plan per month ÷ the line, or the budget, per month),
+ *                        given only when the plan is over: the budget it would take at
+ *                        this split, and that as a share of the same base
+ *   With an annual revenue base, it also gives the plan alone as a share of revenue.
  */
 
 // --- AAJ arg normalisation ---------------------------------------------------
@@ -148,6 +167,11 @@ const SPLIT = {
 };
 
 function money(n){ return '$' + Math.round(n).toLocaleString('en-US'); }
+// To the cent where whole dollars would hide it: a gap under $1, or a figure that rounds onto the one beside it.
+function moneyNear(n, beside){
+  const off = beside === undefined ? (n > 0 && n < 1) : (Math.round(n) === Math.round(beside) && cents(n) !== cents(beside));
+  return off ? '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : money(n);
+}
 function r1(n){ return Math.round(n * 10) / 10; }
 function groupFor(revenue){ return Object.keys(CMO_SURVEY.revenue).find(k => revenue < CMO_SURVEY.revenue[k].below); }
 
@@ -156,7 +180,19 @@ function die(msg, hint){
   process.exit(1);
 }
 
-const KNOWN = ['model','stage','annualRevenue','quarterlyBurn','fundingRaised','runwayMonths','growthTarget','audience','revenueGroup','pctOfRevenue','split'];
+const KNOWN = ['model','stage','annualRevenue','quarterlyBurn','fundingRaised','runwayMonths','growthTarget','audience','revenueGroup','pctOfRevenue','split',
+  'planCost','planMonths','acquisitionBucket'];
+// Revenue Plan's own limit on the months in a period.
+const MAX_PLAN_MONTHS = 36;
+// Money compared to the cent, so a plan equal to its line on paper is never read as over it.
+const cents = (n) => Math.round(n * 100);
+// A share printed to one decimal, never rounded onto 100% from the other side of it.
+function shareText(x, over){
+  const v = r1(x * 100);
+  if (over && v <= 100) return 'just over 100%';
+  if (!over && v >= 100 && x < 1) return 'just under 100%';
+  return v + '%';
+}
 
 function validate(c){
   if (c === null || typeof c !== 'object' || Array.isArray(c)) die('config must be a JSON object.');
@@ -200,6 +236,50 @@ function validate(c){
   }
   const unused = ['annualRevenue','quarterlyBurn','fundingRaised'].filter(k => c[k] !== undefined && k !== base);
   if (unused.length) die(`"${unused.join('", "')}" is not used for this run, which sizes the budget from "${base}".`, 'Remove it so the plan is not read as using it.');
+  // The plan check (1.3.0).
+  if (c.planCost === undefined && (c.planMonths !== undefined || c.acquisitionBucket !== undefined))
+    die('"planMonths" and "acquisitionBucket" go with "planCost", the cost of a revenue plan.', 'Give "planCost" and "planMonths", or leave all three out.');
+  if (c.planCost !== undefined) {
+    if (typeof c.planCost !== 'number' || !isFinite(c.planCost) || c.planCost <= 0) die('"planCost" must be a number above 0: what the plan costs over "planMonths".');
+    if (c.planMonths === undefined) die(`"planCost" needs "planMonths": the months the plan spends it over, 1 to ${MAX_PLAN_MONTHS}.`);
+    if (!Number.isInteger(c.planMonths) || c.planMonths < 1 || c.planMonths > MAX_PLAN_MONTHS) die(`"planMonths" must be a whole number from 1 to ${MAX_PLAN_MONTHS} (got ${JSON.stringify(c.planMonths)}).`);
+    if (c.acquisitionBucket !== undefined) {
+      const split = c.split || SPLIT[model];
+      if (!Object.prototype.hasOwnProperty.call(split, c.acquisitionBucket)) die(`"acquisitionBucket" is not a bucket of the split: "${c.acquisitionBucket}".`, 'Use one of: ' + Object.keys(split).map(k => '"' + k + '"').join(', ') + '.');
+      if (!(split[c.acquisitionBucket] > 0)) die(`"acquisitionBucket" "${c.acquisitionBucket}" is 0% of the split, so no plan can be paid from it.`);
+    }
+    if (base === 'fundingRaised' && c.runwayMonths === undefined)
+      die('"planCost" is checked month by month, and a seed budget over the round has no monthly figure.', 'Give "runwayMonths" to spread the round per month.');
+  }
+}
+
+/** The plan check: the plan's cost per month against the budget and its acquisition line. */
+function planCheck(c, model, budget, monthly, pct, baseKey, baseAmount, split){
+  const perMonth = c.planCost / c.planMonths;
+  const bucket = c.acquisitionBucket !== undefined ? c.acquisitionBucket : c.split ? null : Object.keys(SPLIT[model])[0];
+  const line = bucket === null ? null : {
+    bucket, pct: split[bucket], perMonth: monthly * split[bucket] / 100,
+    source: c.acquisitionBucket !== undefined ? 'user' : 'aaj-default-assumption'
+  };
+  const against = line ? line.perMonth : monthly;
+  const overBudget = cents(perMonth) > cents(monthly);
+  const overLine = line ? cents(perMonth) > cents(line.perMonth) : overBudget;
+  const status = overBudget ? 'over the budget' : !line ? 'inside the budget' : overLine ? 'over the acquisition line' : 'fits the acquisition line';
+  // What the budget would be to fund the plan at this split, only when the plan is over and there is a budget to scale.
+  const ratio = against > 0 ? perMonth / against : null;
+  const fund = overLine && ratio !== null ? { budget: budget * ratio, pct: pct * ratio } : null;
+  return {
+    cost: c.planCost, months: c.planMonths, perMonth, budgetPerMonth: monthly, line,
+    shareOfLine: line && line.perMonth > 0 ? perMonth / line.perMonth : null,
+    shareOfBudget: monthly > 0 ? perMonth / monthly : null,
+    status, overBudget, overLine,
+    // Counted in cents, the unit the verdict compares in, so a plan equal to its line has $0 to spare.
+    spare: overLine ? null : (cents(against) - cents(perMonth)) / 100,
+    short: overLine ? (cents(perMonth) - cents(against)) / 100 : null,
+    budgetShort: overBudget ? (cents(perMonth) - cents(monthly)) / 100 : null,
+    fund,
+    impliedPct: baseKey === 'annualRevenue' && baseAmount > 0 ? perMonth * 12 / baseAmount * 100 : null
+  };
 }
 
 function run(c){
@@ -252,6 +332,7 @@ function run(c){
 
   const split = c.split || SPLIT[model];
   const rows = Object.entries(split).map(([k, w]) => ({ bucket: k, pct: w, amount: budget * w / 100, monthly: monthly != null ? monthly * w / 100 : null }));
+  const plan = c.planCost !== undefined ? planCheck(c, model, budget, monthly, pct, baseKey, baseAmount, split) : null;
 
   const perWord = { yr: '/ yr', qtr: '/ quarter', round: 'over the round' }[periodLabel];
   out.push(`\nAAJ Marketing Budget Plan: ${LABEL[model]}, ${STAGE_LABEL[stage]}`);
@@ -267,6 +348,30 @@ function run(c){
   out.push(`Allocation: ${c.split ? 'your split' : "AAJ default split (an assumption to edit, not a benchmark)"}`);
   out.push('-'.repeat(62));
   rows.forEach(r => out.push(`${r.bucket.padEnd(34)} ${String(r.pct + '%').padStart(4)}  ${money(r.amount).padStart(11)}${r.monthly != null ? '  ' + money(r.monthly).padStart(9) + '/mo' : ''}`));
+  if (plan) {
+    const perWordShort = { yr: '/ yr', qtr: '/ quarter', round: 'over the round' }[periodLabel];
+    out.push('');
+    out.push('Plan check: the cost of your revenue plan');
+    out.push('-'.repeat(62));
+    out.push(`Plan cost:          ${money(plan.cost)} over ${plan.months} month${plan.months === 1 ? '' : 's'}, ${money(plan.perMonth)} / mo (taken as spread evenly)`);
+    out.push(`Budget:             ${money(plan.budgetPerMonth)} / mo`);
+    if (plan.line) out.push(`Acquisition line:   ${plan.line.bucket}, ${plan.line.pct}% of the split${plan.line.source === 'user' ? '' : ' (AAJ default)'}: ${money(plan.line.perMonth)} / mo`);
+    else out.push('Acquisition line:   none named, so the plan is checked against the whole budget. Set "acquisitionBucket" to check one line.');
+    const takes = [plan.shareOfLine !== null ? `${shareText(plan.shareOfLine, plan.overLine)} of the acquisition line` : null,
+      plan.shareOfBudget !== null ? `${shareText(plan.shareOfBudget, plan.overBudget)} of the whole budget` : null].filter(Boolean);
+    if (takes.length) out.push(`The plan takes:     ${takes.join(', ')}`);
+    const verdict = plan.status === 'fits the acquisition line' ? `Fits the acquisition line, with ${moneyNear(plan.spare)} / mo to spare`
+      : plan.status === 'inside the budget' ? `Inside the budget, with ${moneyNear(plan.spare)} / mo to spare`
+      : plan.status === 'over the acquisition line' ? `Over the acquisition line by ${moneyNear(plan.short)} / mo, inside the whole budget`
+      : `Over the budget by ${moneyNear(plan.budgetShort)} / mo`;
+    out.push(`Verdict:            ${verdict}`);
+    if (plan.fund) {
+      const fundPct = r1(plan.fund.pct);
+      out.push(`To fund it:         at this ${plan.line ? 'split' : 'budget'}, the budget would be ${moneyNear(plan.fund.budget, budget)} ${perWordShort}, ${fundPct}% ${baseLabel}${lo != null ? ` (range ${lo}–${hi}%)` : ''}.`);
+    } else if (plan.overLine) out.push('To fund it:         the budget is $0, so no share of it can fund the plan.');
+    if (plan.impliedPct !== null) out.push(`The plan alone:     ${r1(plan.impliedPct)}% ${baseLabel} over a year at this pace.`);
+    if (plan.overLine) out.push(`Next move (AAJ's view): close the gap from both ends. Raise the budget${plan.fund ? ' toward the figure above' : ''}, or lower the plan's cost: a better conversion rate or a lower cost per stage in the revenue plan.`);
+  }
   out.push('');
   out.push('Published reference points (compare, don\'t copy):');
   out.push('• Gartner 2026: marketing budgets averaged 7.8% of company revenue, mostly at companies above $1B revenue.');
@@ -289,6 +394,14 @@ function run(c){
     monthlyBudget: monthly != null ? Math.round(monthly) : null,
     splitSource: c.split ? 'user' : 'aaj-default-assumption',
     allocation: rows.map(r => ({ bucket: r.bucket, pct: r.pct, amount: Math.round(r.amount), monthly: r.monthly != null ? Math.round(r.monthly) : null })),
+    ...(plan ? { plan: {
+      cost: plan.cost, months: plan.months, perMonth: Math.round(plan.perMonth), budgetPerMonth: Math.round(plan.budgetPerMonth),
+      line: plan.line ? { bucket: plan.line.bucket, pct: plan.line.pct, perMonth: Math.round(plan.line.perMonth), source: plan.line.source } : null,
+      shareOfLine: plan.shareOfLine === null ? null : r1(plan.shareOfLine * 100), shareOfBudget: plan.shareOfBudget === null ? null : r1(plan.shareOfBudget * 100),
+      status: plan.status, spare: plan.spare, short: plan.short, budgetShort: plan.budgetShort,
+      fund: plan.fund ? { budget: cents(plan.fund.budget) / 100, pct: r1(plan.fund.pct) } : null,
+      impliedPct: plan.impliedPct === null ? null : r1(plan.impliedPct)
+    } } : {}),
     references: REFERENCES
   }, null, 2));
   return out.join('\n');
@@ -351,7 +464,11 @@ function shapeRules() {
     ['stage', 'text'],
     ['growthTarget', 'text'],
     ['audience', 'text'],
-    ['revenueGroup', 'text']
+    ['revenueGroup', 'text'],
+    ['acquisitionBucket', 'text'],
+    ['planCost', 'number'],
+    ['planMonths', 'number'],
+    ['split', 'object']
   ];
 }
 function strictShapes(cfg, rules, fail) {
