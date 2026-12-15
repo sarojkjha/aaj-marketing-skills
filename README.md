@@ -170,9 +170,10 @@ Setup for each client, troubleshooting, and the smoke test:
 
 ## Recipes: vendor data in, a verdict out
 
-Vendor MCP servers bring the data; the engines turn it into a verdict. Each recipe is a prompt to paste, a field-by-field mapping and the checks to make before you trust the result:
+Vendor MCP servers bring the data; the engines turn it into a verdict. Each recipe is a prompt to paste, a field-by-field mapping and the checks to make before you trust the result. Using HubSpot in Claude? Start with [HubSpot in Claude, with the AAJ engines](recipes/hubspot-in-claude.md).
 
 - [HubSpot deals into `pipeline-and-forecast`](recipes/hubspot-to-pipeline-forecast.md): weighted forecast, coverage against your win rate, and the lever to pull.
+- [HubSpot counts into `revenue-to-pipeline`](recipes/hubspot-to-revenue-plan.md): what a target takes, month by month, from last period's HubSpot funnel; or this quarter's gap, worked back into volume.
 - [HubSpot contacts into `funnel-leak-finder`](recipes/hubspot-to-funnel-leak.md): the stage that cost the most wins against last period.
 - [GA4 results into `ab-test-significance`](recipes/ga4-to-ab-test-significance.md): sample size before the test, a verdict after it.
 - [GA4 traffic sources into `ai-referral-share`](recipes/ga4-to-ai-referral-share.md): how much traffic AI assistants send, and whether it converts differently.
