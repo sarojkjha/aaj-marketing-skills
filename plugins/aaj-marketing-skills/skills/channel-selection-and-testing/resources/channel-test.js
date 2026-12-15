@@ -29,6 +29,7 @@
  *     "precision": 0.3,             // optional: how close the read must be, 0.3 = within ±30% (default)
  *     "confidence": 0.9,            // optional: 0.8 to 0.99 (default 0.9)
  *     "currency": "$",              // optional: symbol for the output
+ *     "gapLeadsPerMonth": 83,       // optional (1.1.0): the leads a month your revenue plan is short
  *     "channels": [                 // 1 to 6 candidates
  *       { "name": "LinkedIn Ads",
  *         "cpc": 9,                 // cost per click, OR "cpm" with "ctr" (cpc = cpm / (1000 x ctr))
@@ -48,6 +49,11 @@
  *   customer-level read would take, a stop table, a verdict and options.
  *   Across channels: a ranking by cost to judge, and which to test first.
  *   With "progress": stop, ahead of target, read complete, or keep going.
+ *   With "gapLeadsPerMonth" (1.1.0): per channel, the leads a month it would add at
+ *   your weekly budget once it passes (weekly budget × 52 ÷ 12 ÷ its cost per lead),
+ *   that as a share of the plan's gap, and the monthly spend that fills the whole gap
+ *   at its cost per lead. The revenue-to-pipeline engine gives the gap as its top
+ *   stage's monthly gap; count the same stage as the lead here.
  */
 
 // --- AAJ arg normalisation ---------------------------------------------------
@@ -76,9 +82,10 @@ var MAX_CHANNELS = 6;
 var MAX_STOP_ROWS = 6;
 var CLOSE_COST = 0.10;         // two channels within 10% on cost to judge: prefer the one with more room under target
 var LEVEL_ORDER = { testable: 0, slow: 1, 'over-budget': 2, 'misses-on-paper': 3 };
+var WEEKS_PER_MONTH = 52 / 12; // a month of spend at the weekly budget: arithmetic, not a benchmark
 
 var TOP_FIELDS = ['channels', 'targetCpa', 'weeklyBudget', 'leadToCustomer', 'testBudget', 'salesCycleDays',
-  'maxWeeks', 'minWeeks', 'precision', 'confidence', 'currency'];
+  'maxWeeks', 'minWeeks', 'precision', 'confidence', 'currency', 'gapLeadsPerMonth'];
 var CHANNEL_FIELDS = ['name', 'cpc', 'cpm', 'ctr', 'clickToLead', 'leadToCustomer', 'progress'];
 var PROGRESS_FIELDS = ['spent', 'leads', 'customers'];
 
@@ -195,6 +202,7 @@ function normalise(cfg) {
     precision: cfg.precision == null ? DEFAULT_PRECISION : cfg.precision,
     confidence: cfg.confidence == null ? DEFAULT_CONFIDENCE : cfg.confidence,
     currency: cfg.currency == null ? '$' : String(cfg.currency).slice(0, 4),
+    gapLeadsPerMonth: cfg.gapLeadsPerMonth == null ? null : positive(cfg.gapLeadsPerMonth, '"gapLeadsPerMonth"'),
     // Settings the user did not give: printed as AAJ's defaults, never as theirs (Oct 29).
     defaulted: ['maxWeeks', 'minWeeks', 'precision', 'confidence', 'salesCycleDays'].filter(function (k) { return cfg[k] == null; })
   };
@@ -351,6 +359,12 @@ function assess(ch, s, alpha, leadsNeeded) {
     r.options.push({ id: 'cheaper-lead', text: 'Count an earlier, more frequent conversion as the lead, if it tracks customers.' });
   }
   if (ch.progress) r.progress = readProgress(ch.progress, ch, s, leadsNeeded, r.alphaPerCheck);
+  // The prize (1.1.0): what the channel would add to the plan at the test's weekly budget, on your numbers.
+  if (s.gapLeadsPerMonth != null) {
+    var atBudget = s.weeklyBudget * WEEKS_PER_MONTH / r.expectedCpl;
+    r.gapFill = { gap: s.gapLeadsPerMonth, leadsPerMonth: atBudget, share: atBudget / s.gapLeadsPerMonth,
+      spendToFill: s.gapLeadsPerMonth * r.expectedCpl, fills: atBudget >= s.gapLeadsPerMonth };
+  }
   return r;
 }
 
@@ -383,10 +397,25 @@ function run(cfg) {
     }
   }
   return { settings: { targetCpa: s.targetCpa, weeklyBudget: s.weeklyBudget, testBudget: s.testBudget, salesCycleDays: s.salesCycleDays,
-      maxWeeks: s.maxWeeks, minWeeks: s.minWeeks, precision: s.precision, confidence: s.confidence, currency: s.currency, defaulted: s.defaulted },
+      maxWeeks: s.maxWeeks, minWeeks: s.minWeeks, precision: s.precision, confidence: s.confidence, currency: s.currency, defaulted: s.defaulted,
+      gapLeadsPerMonth: s.gapLeadsPerMonth },
     alpha: alpha, leadsNeeded: leadsNeeded, channels: channels, ranking: ranking, recommendation: recommendation,
     rules: { DEFAULT_PRECISION: DEFAULT_PRECISION, DEFAULT_CONFIDENCE: DEFAULT_CONFIDENCE, DEFAULT_MIN_WEEKS: DEFAULT_MIN_WEEKS,
-      DEFAULT_MAX_WEEKS: DEFAULT_MAX_WEEKS, MAX_CHANNELS: MAX_CHANNELS, CLOSE_COST: CLOSE_COST } };
+      DEFAULT_MAX_WEEKS: DEFAULT_MAX_WEEKS, MAX_CHANNELS: MAX_CHANNELS, CLOSE_COST: CLOSE_COST, WEEKS_PER_MONTH: WEEKS_PER_MONTH } };
+}
+// Leads as they are printed: whole from 10 up, one decimal below (shared by the page and the CLI).
+function leadsText(n) { return n >= 10 ? Math.round(n).toLocaleString('en-US') : String(Math.round(n * 10) / 10); }
+// The plan-gap line, word for word, for the page and the CLI.
+function gapText(c, st) {
+  var g = c.gapFill, cur = st.currency, money = function (v) { return cur + Math.round(v).toLocaleString('en-US'); };
+  var share = Math.round(g.share * 100);
+  // Two counts that would print the same while one is short of the other get a decimal each.
+  var adds = leadsText(g.leadsPerMonth), gap = leadsText(g.gap);
+  if (!g.fills && adds === gap) { adds = (Math.floor(g.leadsPerMonth * 10) / 10).toLocaleString('en-US'); gap = (Math.ceil(g.gap * 10) / 10).toLocaleString('en-US'); }
+  return 'At ' + money(st.weeklyBudget) + ' a week on your numbers, about ' + adds + ' leads a month: ' +
+    (g.fills ? 'enough for the ' : (share >= 100 ? 'just under' : share + '% of') + ' the ') + gap + ' a month your plan is short. ' +
+    'The whole gap costs about ' + money(g.spendToFill) + ' a month at ' + money(c.expectedCpl) + ' a lead' +
+    (c.onPaper === 'misses' ? ', above your ' + money(c.targetCpl) + ' target cost per lead.' : '.');
 }
 /* aaj:core:end */
 
@@ -432,6 +461,7 @@ function render(r) {
     L.push('');
     L.push(`  Lead read           ${c.leadRead.leads} leads, ${money(c.leadRead.spend)}, ${c.leadRead.weeks} weeks (${money(c.leadRead.perWeek)} a week)`);
     L.push(`  Customer read       ${c.customerRead.customers} customers, ${money(c.customerRead.spend)}, ${c.customerRead.weeks} weeks${c.customerRead.feasible ? '' : ((st.defaulted || []).indexOf('maxWeeks') >= 0 && st.testBudget == null ? `, beyond the ${st.maxWeeks}-week default limit` : ', beyond your limits')}`);
+    if (c.gapFill) L.push(`  Plan gap            ${gapText(c, st)}`);
     L.push(`  Zero customers      ${pct(c.zeroCustomerChance, 0)} chance of none by the end of the lead read at your own rates (${pct(c.zeroCustomerChanceOnTarget, 0)} if exactly on target), with every sale closed`);
     L.push('');
     L.push('  Stop rule: check once a week; stop if you reach this spend with this many leads or fewer:');
