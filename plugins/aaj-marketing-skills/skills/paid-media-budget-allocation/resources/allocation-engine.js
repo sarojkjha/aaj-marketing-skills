@@ -78,6 +78,21 @@
  * A fixed budget buys more or fewer customers; a CAC target supports more or less spend;
  * a customer goal needs a smaller or larger budget.
  *
+ * Plan check (added in 1.4.0, optional): set a revenue plan against these channels, such as
+ * the plan the revenue-to-pipeline engine works out from a target.
+ *   "planCustomers": 20,   // the customers (wins) the plan needs over planMonths, above 0
+ *   "planMonths": 3,       // a whole number from 1 to 36; given with planCustomers
+ *   "planCost": 192000     // optional: what the plan budgets for them over planMonths, above 0
+ * The check is monthly, like the rest of the plan, and runs on the optimized split whatever
+ * the mode:
+ *   customers a month  = planCustomers / planMonths
+ *   what they need     = the budget the customer-goal search finds for that many a month
+ *   what the plan buys = the customers its budget (planCost / planMonths) buys at these rates
+ *   verdict            = covered (the plan's budget is at least what its customers need, to
+ *                        the cent), short, out of reach (these channels cannot deliver that
+ *                        many a month at any spend this engine will plan), or, with no
+ *                        planCost, just what the plan's customers need
+ *
  * Output is a per-channel table plus a machine-readable JSON block.
  */
 
@@ -104,6 +119,10 @@ const DR_MAP = { gentle: 0.4, moderate: 0.8, aggressive: 1.5 };
 
 // Average days in a month (365 / 12), as Google Ads uses for a monthly spending limit.
 const DAYS_PER_MONTH = 30.4;
+// Revenue Plan's own limit on the months in a period.
+const PLAN_MAX_MONTHS = 36;
+// Money compared to the cent, so a plan whose budget equals what it needs is covered.
+const cents = n => Math.round(n * 100);
 // AAJ's default what-if range on every channel's cost per customer. Not a benchmark.
 const RANGE_DEFAULT_PCT = 20;
 const r4 = n => Math.round(n * 1e4) / 1e4;
@@ -335,7 +354,8 @@ function buildChannels(cfg, DR) {
 function validate(c) {
   if (!c || typeof c !== 'object' || Array.isArray(c)) return ['The input must be a JSON object.'];
   const errs = [];
-  const known = ['model', 'mode', 'budget', 'cacTarget', 'customerGoal', 'diminishingReturns', 'ltv', 'acv', 'margin', 'channels', 'onlyListedChannels', 'rangePct', 'showMath'];
+  const known = ['model', 'mode', 'budget', 'cacTarget', 'customerGoal', 'diminishingReturns', 'ltv', 'acv', 'margin', 'channels', 'onlyListedChannels', 'rangePct', 'showMath',
+    'planCustomers', 'planMonths', 'planCost'];
   const unknown = Object.keys(c).filter(k => !known.includes(k));
   if (unknown.length) errs.push('Unrecognised field' + (unknown.length > 1 ? 's' : '') + ': ' + unknown.map(k => '"' + k + '"').join(', ') + '. Expected: ' + known.join(', ') + '.');
   if (c.model !== undefined && !has(PRESETS, c.model)) errs.push('"model" is one of: ' + Object.keys(PRESETS).join(', ') + '.');
@@ -353,6 +373,13 @@ function validate(c) {
   if (c.onlyListedChannels !== undefined && typeof c.onlyListedChannels !== 'boolean') errs.push('"onlyListedChannels" is true or false.');
   if (c.rangePct !== undefined && !(typeof c.rangePct === 'number' && c.rangePct >= 1 && c.rangePct <= 90)) errs.push('"rangePct" is a number from 1 to 90.');
   if (c.showMath !== undefined && typeof c.showMath !== 'boolean') errs.push('"showMath" is true or false.');
+  // The plan check (1.4.0): customers and months together; a cost only with them.
+  if (c.planCustomers !== undefined || c.planMonths !== undefined || c.planCost !== undefined) {
+    if (c.planCustomers === undefined || c.planMonths === undefined) errs.push('The plan check needs "planCustomers" and "planMonths" together' + (c.planCost !== undefined ? ', and "planCost" goes with them' : '') + '.');
+    if (c.planCustomers !== undefined) { const fault = figureFault(c.planCustomers); if (fault) errs.push('"planCustomers" ' + fault); }
+    if (c.planMonths !== undefined && !(Number.isInteger(c.planMonths) && c.planMonths >= 1 && c.planMonths <= PLAN_MAX_MONTHS)) errs.push('"planMonths" is a whole number of months from 1 to ' + PLAN_MAX_MONTHS + ' (got ' + shown(c.planMonths) + ').');
+    if (c.planCost !== undefined) { const fault = figureFault(c.planCost); if (fault) errs.push('"planCost" ' + fault); }
+  }
   // What an entry of "channels" is: a channel (an object), one with a known key, and its model.
   const preset = has(PRESETS, c.model) ? PRESETS[c.model] : PRESETS.saas;
   const isChannel = o => !!o && typeof o === 'object' && !Array.isArray(o);
@@ -592,6 +619,7 @@ function run(cfg) {
     };
   };
   const range = { pct: rangePct, isDefault: cfg.rangePct == null, ifCostsLower: planAt(1 - rangePct / 100), ifCostsHigher: planAt(1 + rangePct / 100) };
+  const plan = cfg.planCustomers != null ? planCheck(chs, cfg, DR) : null;
   const totalPace = pacing(totSpend);
 
   // ---- print ----
@@ -649,6 +677,7 @@ function run(cfg) {
   if (ph.length) out.push(`⚠ Placeholder inputs: ${ph.map(phName).join(', ')} ${ph.length === 1 ? 'uses' : 'use'} AAJ's illustrative defaults, not benchmarks. Replace with account data before budgeting from this.`);
   const zero = rows.filter(r => r.spend === 0);
   if (zero.length) out.push(`• Excluded at this budget (base CAC too high to compete): ${zero.map(z => z.channel).join(', ')}.`);
+  if (plan) planLines(plan, ph.length > 0).forEach(l => out.push(l));
   out.push('');
   if (totSpend >= 1) out.push(`Pacing: ${money(totalPace.weekly)} a week and ${money(totalPace.daily)} a day in total (month \u00f7 ${DAYS_PER_MONTH}, the average days in a month, as Google Ads counts a monthly limit).`);
   rangeLines(mode, cfg, range, ltvcac).forEach(l => out.push(l));
@@ -681,10 +710,66 @@ function run(cfg) {
       return { channels: w.map(c => LABEL[c.key]), monthlySpend: Math.round(S * 100) / 100, monthlyRevenue: Math.round(V * 100) / 100, roas: Math.round(V / S * 100) / 100 };
     })(),
     placeholderChannels: rows.filter(r => r.placeholderInputs).map(r => r.channel),
+    ...(plan ? { plan: planJson(plan) } : {}),
     ltvCacReference: { figure: 'LTV:CAC above 3:1', source: 'David Skok, SaaS Metrics 2.0', url: 'https://www.forentrepreneurs.com/saas-metrics-2/' },
     allocation: rows
   }, null, 2));
   return out.join('\n');
+}
+
+// ---------------------------------------------------------------------------
+// Plan check (1.4.0)
+// ---------------------------------------------------------------------------
+/** The plan's customers a month against these channels, on the optimized split. */
+function planCheck(chs, cfg, DR) {
+  const months = cfg.planMonths, perMonth = cfg.planCustomers / months;
+  const total = sp => sp.reduce((a, b) => a + b, 0);
+  const custOf = sp => chs.reduce((s, c, i) => s + custFromSpend(sp[i], c.baseCAC, c.cap, DR), 0);
+  const need = allocateGoal(chs, perMonth, DR);
+  const needSpend = total(need), found = custOf(need);
+  // The same test as a goal in goal mode: short only when the search cannot reach it.
+  const reachable = found >= perMonth * (1 - 1e-6) || goalReachable(chs, perMonth, DR);
+  const budget = cfg.planCost != null ? cfg.planCost / months : null;
+  const bought = budget != null ? custOf(allocateBudget(chs, budget, DR)) : null;
+  const status = !reachable ? 'out of reach' : budget == null ? 'needs' : cents(needSpend) <= cents(budget) ? 'covered' : 'short';
+  return {
+    customers: cfg.planCustomers, months, perMonth, cost: cfg.planCost != null ? cfg.planCost : null, budget,
+    costPerCustomer: cfg.planCost != null ? cfg.planCost / cfg.planCustomers : null,
+    need: reachable ? needSpend : null, needCAC: reachable && found > 0 ? needSpend / found : null, found: reachable ? null : found,
+    bought, status,
+    spare: status === 'covered' ? (cents(budget) - cents(needSpend)) / 100 : null,
+    short: status === 'short' ? (cents(needSpend) - cents(budget)) / 100 : null,
+    fewer: status === 'short' ? perMonth - bought : null
+  };
+}
+function planLines(p, placeholders) {
+  const out = ['', 'Plan check: your revenue plan'];
+  const mo = n => n + ' month' + (n === 1 ? '' : 's');
+  const each = n => (n < 0.01 ? 'under $0.01' : n < 1 ? '$' + n.toFixed(2) : money(n));
+  out.push(`  The plan: ${one(p.customers)} customers over ${mo(p.months)}, ${two(p.perMonth)} a month` +
+    (p.cost != null ? `, and ${money(p.cost)} over those months, ${money(p.budget)} a month (${each(p.costPerCustomer)} per customer).` : '.'));
+  if (p.status === 'out of reach') {
+    out.push(`  Verdict: Out of reach. These channels deliver about ${one(p.found)} of the ${two(p.perMonth)} customers a month, even at the most this engine will spend.`);
+    out.push("  Next move (AAJ's view): add channels or raise their caps, or spread the plan over more months.");
+  } else {
+    out.push(`  At these channels: ${two(p.perMonth)} customers a month need ${money(p.need)} a month, a blended CAC of ${money(p.needCAC)}.`);
+    if (p.status === 'needs') out.push('  Give "planCost" to check the plan\'s own budget against it.');
+    else if (p.status === 'covered') out.push(`  Verdict: Covered. The plan's ${money(p.budget)} a month is ${p.spare < 1 && p.spare > 0 ? '$' + p.spare.toFixed(2) : money(p.spare)} more than its customers need, and buys about ${one(p.bought)} a month at these rates.`);
+    else {
+      out.push(`  Verdict: Short. The plan's ${money(p.budget)} a month buys about ${one(p.bought)} customers a month at these rates, ${one(p.fewer)} fewer than it needs. Its customers need ${p.short < 1 ? '$' + p.short.toFixed(2) : money(p.short)} a month more.`);
+      out.push(`  Next move (AAJ's view): raise the plan's budget to ${money(p.need)} a month, or lower the cost per customer: better rates on these channels, or a cheaper channel added.`);
+    }
+  }
+  if (placeholders) out.push("  This check uses AAJ's placeholder channel inputs where you gave none. Replace them with your own before relying on it.");
+  return out;
+}
+function planJson(p) {
+  const r = (n, k) => (n == null ? null : Math.round(n * k) / k);
+  return {
+    customers: p.customers, months: p.months, perMonth: r(p.perMonth, 100), cost: p.cost, budget: r(p.budget, 100), costPerCustomer: r(p.costPerCustomer, 100),
+    status: p.status, need: r(p.need, 100), needCAC: r(p.needCAC, 100), found: r(p.found, 10), bought: r(p.bought, 10),
+    spare: p.spare, short: p.short, fewer: r(p.fewer, 10)
+  };
 }
 
 // ---------------------------------------------------------------------------

@@ -19,12 +19,12 @@ metadata:
   card: >-
     Splits spend across channels to hit a CAC target, with diminishing returns
     modelled.
-  version: 1.3.6
+  version: 1.4.0
   sprint: unit-economics-retention
   topic: paid-media
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
-  inputs: Business model, monthly budget OR CAC target OR customer goal, LTV, and per channel either CPC / click-to-lead % / lead-to-customer % (cost-per-lead for directories) or a past period's spend, clicks, leads and customers
-  outputs: A per-channel budget split with projected customers, CAC and ROAS per channel, blended CAC, LTV:CAC, ROAS, payback, weekly and daily pacing, and a what-if range on costs
+  inputs: Business model, monthly budget OR CAC target OR customer goal, LTV, and per channel either CPC / click-to-lead % / lead-to-customer % (cost-per-lead for directories) or a past period's spend, clicks, leads and customers. Optional: a revenue plan's customers, months and cost, to check the plan against these channels
+  outputs: A per-channel budget split with projected customers, CAC and ROAS per channel, blended CAC, LTV:CAC, ROAS, payback, weekly and daily pacing, a what-if range on costs, and with a revenue plan whether its budget buys the customers it needs
   related_aaj:
     - https://aajconsult.com/tools/paid-media-budget-allocator
     - https://aajconsult.com/playbooks/paid-media-budget-allocation-playbook
@@ -120,6 +120,22 @@ The engine prints a per-channel table with a per-day budget for each channel, th
 
 The engine is strict about its inputs and stops with the reason instead of guessing. A channel is listed once, with a known `key`; its `model` is `funnel` (paid per click, takes `cpc` and `cvr`) or `cpl` (paid per lead, takes `cpl`), and a figure of the other kind is refused, not dropped. Percentages (`cvr`, `l2c`, `margin`) run from 0.0001 to 100; money and counts run from 0.0001 to 1,000,000,000,000. Each business model has placeholder numbers for some channels only: a channel it has none for, such as Pinterest under `saas`, needs all of its own inputs.
 
+### Check a revenue plan against the channels (1.4.0)
+
+A revenue plan says how many customers a target needs and, with a cost per stage, what it budgets for them. Pass those and the engine checks them against these channels, month by month, on the optimized split, whatever the mode:
+
+```bash
+node .agents/skills/paid-media-budget-allocation/resources/allocation-engine.js '{"model":"saas","budget":30000,"planCustomers":20,"planMonths":3,"planCost":192000}'
+```
+
+| Input | What it is |
+|---|---|
+| `planCustomers` | The customers (wins) the plan needs over `planMonths`, above 0 |
+| `planMonths` | A whole number from 1 to 36, given with `planCustomers` |
+| `planCost` | Optional: what the plan budgets for them over `planMonths` |
+
+It prints the plan's customers a month, the budget those customers need at these channels' rates and its blended CAC, and a verdict: covered (with what is to spare), short (the customers the plan's budget buys, how many fewer, and how much more it needs), or out of reach (the channels cannot deliver that many a month at any spend the engine plans). With no `planCost`, it gives what the customers need. The `revenue-to-pipeline` engine gives the wins needed and the plan cost; the `marketing-budget-planning` engine sets that cost against the whole budget.
+
 ## Channel defaults
 
 To run on the user's numbers alone, add `"onlyListedChannels": true`: the engine then uses only the channels listed (each needs `cpc`, `cvr`, `l2c` and `cap`, or `cpl`, `l2c` and `cap`), no preset LTV, ACV or margin, and skips LTV:CAC, ROAS or payback when their input is missing. The default channel set per business model and placeholder CPC / conversion / close-rate numbers are in `resources/channel-benchmarks.md`. They are AAJ's illustrative defaults, not benchmarks, and aren't traced to a published survey. Say so whenever an output still uses them, and replace them with the client's own numbers before anyone budgets from the result.
@@ -137,6 +153,7 @@ Use the format in `resources/output-format.md`: the split (channel, $, %, per da
 - **Right-size the channel count.** Three to five channels funded above their learning minimums beat many channels starved of budget. If two or more channels would get under about 1,500 USD a month, recommend consolidating (the engine flags this; 1,500 USD is this engine's rule of thumb, not a platform minimum).
 - **Mind attribution and lag.** In B2B, deals close weeks after the click: track ROAS to 90 days and year one, not month one.
 - **Rebalance monthly, not daily.** Large budget swings reset platform learning; give a change two to four weeks.
+- **A plan check is only as good as the channel inputs.** On placeholder channels it tells you nothing about your account: say so, and ask for the channels' own rates or results before relying on a covered or short verdict.
 - **Be explicit that this is paid-media CAC.** Fully-loaded CAC (salaries, tools, content) is higher, so LTV:CAC and payback here reflect ad efficiency only.
 
 ## Related AAJ resources
