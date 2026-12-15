@@ -977,12 +977,12 @@
       "id": "channel-selection-and-testing",
       "slug": "channel-selection-and-testing",
       "title": "Channel Selection & Testing",
-      "version": "1.0.6",
+      "version": "1.1.0",
       "phase": "Design",
       "category": "Paid Media & Budgeting",
       "decision": "How much should we spend, and for how long, before judging a new channel; when should we stop early; and which channel should we test first?",
-      "inputs": "Target cost per customer, weekly budget, and for each candidate channel its cost per click (or CPM and CTR), the share of clicks that become a lead, and the share of leads that become customers; optionally a total test budget, sales cycle, time limit, and the spend and leads so far",
-      "outputs": "Per channel (expected cost per lead and per customer on the user's own numbers, the leads, spend and weeks a fair read needs, what a customer-level read would take, a stop table and a verdict; across channels), which to test first; with progress (stop, ahead, read complete or keep going)",
+      "inputs": "Target cost per customer, weekly budget, and for each candidate channel its cost per click (or CPM and CTR), the share of clicks that become a lead, and the share of leads that become customers; optionally a total test budget, sales cycle, time limit, and the spend and leads so far; optionally the leads a month a revenue plan is short",
+      "outputs": "Per channel (expected cost per lead and per customer on the user's own numbers, the leads, spend and weeks a fair read needs, what a customer-level read would take, a stop table and a verdict; across channels), which to test first; with progress (stop, ahead, read complete or keep going); with a plan's gap, the leads a month each channel would add and what the whole gap costs",
       "engine": "skills/channel-selection-and-testing/resources/channel-test.js",
       "setup": {
         "install": "npx skills add sarojkjha/aaj-marketing-skills --skill channel-selection-and-testing",
@@ -1020,7 +1020,7 @@
         }
       ],
       "limitations": [
-        "It is only as good as the rates you give it. Cost per click, click-to-lead and lead-to-customer rates are your inputs; guesses there carry straight into the plan, so label them and re-run once the first week's numbers are in.",
+        "It is only as good as the rates you give it: cost per click, click-to-lead and lead-to-customer are your inputs, and guesses carry into the plan and the plan-gap line. Label them and re-run after the first week.",
         "The read is on leads, not customers, because customers arrive too slowly to judge a test on. A good cost per lead still has to be followed to customers over one full sales cycle before you scale.",
         "The lead count, stop table and progress checks use exact Poisson math, and assume leads arrive at a steady rate, which a campaign change, a holiday or a viral post breaks. The stop rule assumes one check a week.",
         "The ±30% precision, 90% confidence, two-week minimum, twelve-week maximum and the 10% near-tie rule are AAJ's defaults, not industry benchmarks. Change them to fit the decision."

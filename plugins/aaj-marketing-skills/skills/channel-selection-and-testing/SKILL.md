@@ -20,12 +20,12 @@ metadata:
   card: >-
     Says how much to spend, and for how long, before judging a channel, and
     when to stop early.
-  version: 1.0.6
+  version: 1.1.0
   topic: paid-media
   secondary_topics: [gtm-growth-planning, analytics-budget]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
-  inputs: Target cost per customer, weekly budget, and for each candidate channel its cost per click (or CPM and CTR), the share of clicks that become a lead, and the share of leads that become customers; optionally a total test budget, sales cycle, time limit, and the spend and leads so far
-  outputs: Per channel (expected cost per lead and per customer on the user's own numbers, the leads, spend and weeks a fair read needs, what a customer-level read would take, a stop table and a verdict; across channels), which to test first; with progress (stop, ahead, read complete or keep going)
+  inputs: Target cost per customer, weekly budget, and for each candidate channel its cost per click (or CPM and CTR), the share of clicks that become a lead, and the share of leads that become customers; optionally a total test budget, sales cycle, time limit, and the spend and leads so far; optionally the leads a month a revenue plan is short
+  outputs: Per channel (expected cost per lead and per customer on the user's own numbers, the leads, spend and weeks a fair read needs, what a customer-level read would take, a stop table and a verdict; across channels), which to test first; with progress (stop, ahead, read complete or keep going); with a plan's gap, the leads a month each channel would add and what the whole gap costs
   related_aaj:
     - https://aajconsult.com/tools/channel-test-budget-calculator
     - https://aajconsult.com/tools/paid-media-budget-allocator
@@ -74,7 +74,7 @@ Do not use it to split an ongoing budget across channels that already work: that
 
 **Step 1: Shortlist.** Two to four channels where the buyer already looks. Use evidence: "where did you hear about us" answers, customer interviews, review sites (`review-mining`). AAJ's view: a competitor using a channel is not evidence your buyers are there.
 
-**Step 2: Size.** Run the engine with every shortlisted channel. Drop any that miss on paper unless the user can show a rate is wrong.
+**Step 2: Size.** Run the engine with every shortlisted channel. Drop any that miss on paper unless the user can show a rate is wrong. When a revenue plan is short of pipeline, pass its top stage's monthly gap as `gapLeadsPerMonth`, with the plan's cost per win as `targetCpa` and its rate from that stage to a win as `leadToCustomer` (`revenue-to-pipeline` gives all three). Each channel then shows the leads a month it would add at the weekly budget and what the whole gap would cost.
 
 **Step 3: Choose.** Take the engine's recommendation, or the user's reason for overriding it, stated plainly.
 
@@ -93,6 +93,14 @@ node resources/channel-test.js --help
 ```
 
 `run(config)` returns, for each channel, the expected cost per lead and per customer, the target cost per lead, the break-even click-to-lead rate, the lead read (leads, spend, weeks, weekly pace), the customer read and whether it fits, the chance of no customers by the end (at the user's own rates and exactly on target), the stop table and the weekly checks it assumes, a verdict ("testable", "slow", "over-budget" or "misses-on-paper") with options, and, with `progress`, a status ("stop", "ahead", "read" or "continue"). Across channels it returns a ranking and a recommendation. It rejects unknown fields rather than guessing.
+
+### The plan's gap (1.1.0)
+
+| Input | What it is |
+|---|---|
+| `gapLeadsPerMonth` | Optional: the leads a month a revenue plan is short, counted at the same stage as the lead here |
+
+Per channel: the leads a month it would add at the weekly budget on the user's numbers (weekly budget × 52 ÷ 12 ÷ its cost per lead), that as a share of the gap, and the monthly spend that fills the whole gap at its cost per lead, flagged when that cost per lead is above the target. It changes no verdict and no ranking: a channel is still judged on whether a test can read it.
 
 ## Reference
 
@@ -114,6 +122,7 @@ The free browser version is at https://aajconsult.com/tools/channel-test-budget-
 - **Do not let the lead definition drift mid-test.** Changing what counts as a lead resets the read.
 - **Do not quote platform-wide averages as the user's numbers.** Cost per click, click-to-lead and lead-to-customer rates must be the user's own, or labelled as estimates. The engine has no benchmarks built in.
 - **Do not split a small budget across many channels.** Fewer, readable tests beat many unreadable ones.
+- **The plan-gap line is a prize, not a promise.** It is worked out on the user's guesses before any test; say so, and never rank a channel on it ahead of whether a test can read it.
 - **A good cost per lead is not yet a good channel.** Follow the leads to customers over one full sales cycle before scaling.
 
 ## Related AAJ resources
