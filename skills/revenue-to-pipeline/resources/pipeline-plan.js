@@ -86,6 +86,12 @@
  *                         close the deals already open too); more reps = gap / per ramped rep, up
  *   levers              = for each rate, the plan again with that one rate 5 points higher (at most
  *                         100%): AAJ's step, the same as the pipeline-and-forecast engine, not a benchmark
+ *   spend by month      = plan cost x that month's top-stage volume / the top-stage total: spend
+ *                         is placed in the month the volume it pays for is created
+ *   most supported      = the lowest of: expected + wins today's volume yields (each stage's
+ *                         monthly volume x months x its rates down to a win, rounded down, the
+ *                         lowest stage counting); expected + wins the budget buys (budget /
+ *                         (cost / those rates), rounded down); and sales capacity
  *   verdict             = each check that has its inputs passes or falls short: pipeline volume
  *                         (current), budget (costPer and budget), sales capacity (capacity) and,
  *                         for one-time deals, whether each win earns back its cost (grossMargin)
@@ -488,6 +494,15 @@ function run(cfg) {
       if (s.recurring) out.cost.paybackMonths = tidy(out.cost.costPerWin / (gp / 12));
       else out.cost.unitStatus = out.cost.costPerWin <= gp ? 'covered' : 'short';
     }
+    // Spend by month: the plan cost placed in the month the top-stage volume it pays for is created.
+    if (out.schedule) {
+      var sb = 0;
+      out.schedule.months.forEach(function (mm) {
+        mm.spend = rounded[0] > 0 ? tidy(planCost * mm.create / rounded[0]) : 0;
+        if (!mm.inPeriod) sb += mm.spend;
+      });
+      out.schedule.spendBefore = tidy(sb);
+    }
   }
 
   // Sales capacity, against the whole target: reps close the deals already open too.
@@ -499,6 +514,31 @@ function run(cfg) {
       gap: tidy(s.target - capRev), status: capRev >= s.target ? 'covered' : 'short',
       moreRampedReps: capRev >= s.target ? 0 : up((s.target - capRev) / perRep)
     };
+  }
+
+  // What these numbers support: the most revenue each check allows, and the one that sets the limit.
+  // Pipeline volume: today's monthly volume at a stage, over the period, carried down at your rates.
+  // Budget: the wins the budget buys at the exact cost per win. Capacity: what the team can close.
+  var toWins = function (k) { var p = 1; for (var j = chain.indexOf(k); j < n - 1; j++) p *= rateFrom[chain[j]]; return p; };
+  var sup = [];
+  if (s.current) {
+    var best = null;
+    chain.forEach(function (k) {
+      if (s.current[k] == null) return;
+      var w = Math.floor(tidy(s.current[k] * s.periodMonths * toWins(k)));
+      if (!best || w < best.wins) best = { stage: k, label: stageOf(k).label, perMonth: s.current[k], wins: w };
+    });
+    sup.push({ key: 'pipeline', label: 'Pipeline volume', stage: best.stage, stageLabel: best.label, perMonth: best.perMonth, wins: best.wins, revenue: tidy(expected + best.wins * s.dealSize) });
+  }
+  if (out.cost && s.budget != null) {
+    var perWin = out.cost.unitCost / toWins(out.cost.stage), bw = Math.floor(tidy(s.budget / perWin));
+    sup.push({ key: 'budget', label: 'Budget', costPerWin: tidy(perWin), wins: bw, revenue: tidy(expected + bw * s.dealSize) });
+  }
+  if (out.capacity) sup.push({ key: 'capacity', label: 'Sales capacity', revenue: out.capacity.revenue });
+  if (sup.length) {
+    var low = Math.min.apply(null, sup.map(function (x) { return x.revenue; }));
+    var lims = sup.filter(function (x) { return x.revenue === low; });
+    out.supports = { items: sup, revenue: low, limits: lims.map(function (x) { return x.key; }), share: tidy(low / s.target), coversTarget: low >= s.target };
   }
 
   // Levers: the plan again with one rate 5 points higher, everything else as given.
@@ -582,9 +622,18 @@ function render(r) {
       wrap(`${ch.label}: ${t}`, 68).forEach((x, i) => L.push((i ? '    ' : '  - ') + x));
     });
   }
+  if (r.supports) {
+    const su = r.supports, by = { pipeline: 'today\'s pipeline volume', budget: 'the budget', capacity: 'sales capacity' };
+    wrap(su.coversTarget
+      ? `Most these numbers support: about ${money(su.revenue)}, at or above the ${money(r.target)} target.`
+      : `Most these numbers support: about ${money(su.revenue)}, ${pct(su.share)} of the target, set by ${su.limits.map((k) => by[k]).join(' and ')}.`, 70).forEach((x) => L.push('  ' + x));
+    if (su.items.length > 1) wrap(su.items.map((x) => (x.key === 'pipeline' ? `pipeline volume ${money(x.revenue)} (${stageOf(x.stage).many} at ${num(x.perMonth)} a month)` : `${x.label.toLowerCase()} ${money(x.revenue)}`)).join(', ').replace(/^./, (c) => c.toUpperCase()) + '.', 66).forEach((x) => L.push('    ' + x));
+  }
   if (r.schedule && r.schedule.createdBefore > 0) {
     const sc = r.schedule, st = stageOf(sc.topStage);
-    wrap(`Timing: ${count(sc.createdBefore)} of the ${count(sc.topTotal)} ${sc.topTotal === 1 ? st.one : st.many} have to be created before the period starts (month by month, below).`, 70).forEach((x) => L.push('  ' + x));
+    wrap(`Timing: ${count(sc.createdBefore)} of the ${count(sc.topTotal)} ${sc.topTotal === 1 ? st.one : st.many}` +
+      (sc.spendBefore > 0 ? `, and ${money(sc.spendBefore)} of the ${money(r.cost.planCost)} plan cost,` : '') +
+      ` have to come before the period starts (month by month, below).`, 70).forEach((x) => L.push('  ' + x));
   }
   L.push('');
   L.push(pad('Stage', 15) + lpad('Rate on', 9) + lpad('Exact', 12) + lpad('Needed', 10) + lpad('Per month', 11));
@@ -622,8 +671,10 @@ function render(r) {
     L.push('Month by month');
     wrap(`A ${s.salesCycleDays}-day cycle is about ${mo(sc.lagMonths)} (${s.salesCycleDays} / (365/12) = ${sc.cycleMonthsExact.toFixed(2)}, rounded to whole months), so the ${topSt.many} created in a month feed the wins ${mo(sc.lagMonths)} later. Wins are spread evenly over the period in whole wins, and each month's wins take their share of the ${topSt.many}. This treats every deal as taking the same ${s.salesCycleDays} days; real cycles vary.`, 70).forEach((x) => L.push('  ' + x));
     const w1 = Math.max(18, ...sc.months.map((mm) => mm.label.length + 2));
-    L.push('  ' + pad('Month', w1) + lpad(`${topSt.label} to create`, 24) + lpad('Wins to close', 15));
-    sc.months.forEach((mm) => L.push('  ' + pad(mm.label, w1) + lpad(count(mm.create), 24) + lpad(mm.inPeriod ? count(mm.wins) : '-', 15)));
+    const sp = r.cost != null;
+    L.push('  ' + pad('Month', w1) + lpad(`${topSt.label} to create`, 24) + lpad('Wins to close', 15) + (sp ? lpad('Spend', 14) : ''));
+    sc.months.forEach((mm) => L.push('  ' + pad(mm.label, w1) + lpad(count(mm.create), 24) + lpad(mm.inPeriod ? count(mm.wins) : '-', 15) + (sp ? lpad(money(mm.spend), 14) : '')));
+    if (sp) wrap(`Spend is placed in the month the ${topSt.many} it pays for are created: the plan cost x that month's share of the ${topSt.many}.`, 70).forEach((x) => L.push('  ' + x));
     const lastFed = Math.min(sc.lagMonths, s.periodMonths);
     if (sc.createdBefore > 0) wrap(`${count(sc.createdBefore)} of the ${count(sc.topTotal)} ${sc.topTotal === 1 ? topSt.one : topSt.many} have to be created before the period starts.`, 70).forEach((x) => L.push('  ' + x));
     if (lastFed > 0) wrap(`${cap(topSt.many)} created in the period's last ${lastFed === 1 ? 'month' : mo(lastFed)} feed the next period's wins, which this plan does not count.`, 70).forEach((x) => L.push('  ' + x));

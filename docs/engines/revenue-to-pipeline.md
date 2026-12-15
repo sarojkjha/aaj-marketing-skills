@@ -7,7 +7,7 @@
 
 **Inputs:** A revenue target for a period, the average deal size, the period length in months, and either stage-to-stage conversion rates or last period's counts at each stage; optionally revenue already expected from open pipeline, the sales cycle in days, a start month, current monthly volumes, the cost of one unit at a stage you track, the budget, gross margin, and the sales team (ramped and ramping reps, annual quota, attainment)
 
-**Output:** Wins, opportunities, SQLs, MQLs and leads needed, exact and rounded up, per period and per month; a month-by-month plan placing the top of the funnel one sales cycle before its wins; the monthly gap at each stage; plan cost, cost per win, budget gap and payback; sales capacity against the target; the plan at 5 points more on each rate; one verdict across the checks
+**Output:** Wins, opportunities, SQLs, MQLs and leads needed, exact and rounded up, per period and per month; a month-by-month plan placing the top of the funnel one sales cycle before its wins; the monthly gap at each stage; plan cost, cost per win, budget gap and payback; sales capacity against the target; the plan at 5 points more on each rate; the most revenue the inputs support and what limits it; spend by month; one verdict across the checks
 
 **Setup:**
 - Install the skill: `npx skills add sarojkjha/aaj-marketing-skills --skill revenue-to-pipeline`

@@ -11,7 +11,8 @@ description: >-
   or a revenue target with no plan behind it. Produces the count needed at
   every stage, a month-by-month plan with the sales cycle, what the plan
   costs against the budget, sales capacity against the target, payback, the
-  rate that moves the plan most, and one verdict.
+  rate that moves the plan most, the most revenue the numbers support, and
+  one verdict.
 license: MIT
 metadata:
   search_description: "Work back from a revenue target to the leads, opportunities and wins it takes, month by month, and check it against your volume, budget and sales capacity."
@@ -28,7 +29,7 @@ metadata:
   secondary_topics: [gtm-growth-planning, analytics-budget]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
   inputs: A revenue target for a period, the average deal size, the period length in months, and either stage-to-stage conversion rates or last period's counts at each stage; optionally revenue already expected from open pipeline, the sales cycle in days, a start month, current monthly volumes, the cost of one unit at a stage you track, the budget, gross margin, and the sales team (ramped and ramping reps, annual quota, attainment)
-  outputs: Wins, opportunities, SQLs, MQLs and leads needed, exact and rounded up, per period and per month; a month-by-month plan placing the top of the funnel one sales cycle before its wins; the monthly gap at each stage; plan cost, cost per win, budget gap and payback; sales capacity against the target; the plan at 5 points more on each rate; one verdict across the checks
+  outputs: Wins, opportunities, SQLs, MQLs and leads needed, exact and rounded up, per period and per month; a month-by-month plan placing the top of the funnel one sales cycle before its wins; the monthly gap at each stage; plan cost, cost per win, budget gap and payback; sales capacity against the target; the plan at 5 points more on each rate; the most revenue the inputs support and what limits it; spend by month; one verdict across the checks
   related_aaj:
     - https://aajconsult.com/tools/revenue-to-pipeline-planner
     - https://aajconsult.com/tools/pipeline-forecast-calculator
@@ -80,13 +81,15 @@ rates from counts = next stage's count / this stage's count, last period
 
 **Why the largest gap is relative.** A shortfall of 80 leads and a shortfall of 7 opportunities are not comparable in count. As a share of each stage's own need, they are.
 
-**Month by month.** With a sales cycle (days from the top stage to a win), the engine turns the cycle into whole months (days / (365/12), rounded), spreads the wins evenly over the period, gives each month's wins their share of the top stage, and places that share one cycle earlier. It shows how much of the top of the funnel has to exist before the period starts, and labels months from a start month such as 2027-01 when given. It never reads the clock, and it treats every deal as taking the same time.
+**Month by month.** With a sales cycle (days from the top stage to a win), the engine turns the cycle into whole months (days / (365/12), rounded), spreads the wins evenly over the period, gives each month's wins their share of the top stage, and places that share one cycle earlier. It shows how much of the top of the funnel has to exist before the period starts, and labels months from a start month such as 2027-01 when given. With a cost, the plan cost is placed in the month the top-stage volume it pays for is created, so it also shows how much spend goes out before the period starts. It never reads the clock, and it treats every deal as taking the same time.
 
 **Cost, budget and payback.** With the cost of one unit at a stage the team tracks (a lead, an opportunity, or a win), the plan cost is that stage's count times its cost, and cost per win is the plan cost over the wins. With a budget, the gap and the share covered. With gross margin: on recurring deals, payback months (cost per win over a month's gross profit on the deal size); on one-time deals, whether each win earns back its cost.
 
 **Sales capacity.** Capacity is (ramped reps + ramping reps x the share of a full quota they carry) x annual quota / 12 x months x attainment, all the user's own figures. It is compared with the whole target, because reps close the deals already open too, and a shortfall is stated in money and in ramped reps at that rate.
 
 **Levers.** For each rate, the plan again with that one rate 5 points higher: the top-of-funnel count and, with a cost, the plan cost. The step is AAJ's, the same as `pipeline-and-forecast`, not a benchmark.
+
+**What the numbers support.** The most revenue each check allows: today's monthly volume at each stage carried down the funnel over the period at the team's rates (the lowest stage counts), the wins the budget buys at the exact cost per win, and sales capacity. The lowest of these is the target the numbers can carry, named with the limit that sets it.
 
 **The verdict.** Every check that has its inputs passes or falls short: pipeline volume (current monthly volumes), budget, sales capacity, and on one-time deals, cost per win. Within reach means every check given passes. With no checks, the output says it is a plan only and names the inputs that would test it.
 
@@ -120,7 +123,7 @@ The free browser version is at https://aajconsult.com/tools/revenue-to-pipeline-
 
 ## Present the result
 
-1. **The verdict**: within reach, short on some checks, or a plan only, and for each check that falls short, by how much.
+1. **The verdict**: within reach, short on some checks, or a plan only, and for each check that falls short, by how much. Then the most revenue the numbers support and the limit that sets it: the number the team can commit to today.
 2. **The plan**: per stage, the count needed for the period and per month.
 3. **Month by month**, when a sales cycle was given: how much of the top of the funnel has to exist before the period starts.
 4. **Cost, budget and capacity**, when given, and the lever that moves the plan most.
