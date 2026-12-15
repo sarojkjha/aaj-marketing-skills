@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 /*
- * AAJ Revenue-to-Pipeline Planner: engine
+ * AAJ Revenue Plan: engine
  * Part of the "revenue-to-pipeline" Agent Skill.
  *
  * Works backward from a revenue target for a period to the wins, opportunities,
  * SQLs, MQLs and leads it takes, using the team's own conversion rates. Rates
  * come either typed in directly or derived from last period's stage counts.
+ * With the team's own volumes, costs, budget, margin and sales capacity, it tests
+ * the plan, says the most revenue those numbers support, and gives one verdict.
  * AAJ supplies no conversion rates and no benchmarks: every rate is yours.
  *
  * Usage
