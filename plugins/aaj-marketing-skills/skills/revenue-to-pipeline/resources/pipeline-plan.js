@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 /*
- * AAJ Revenue-to-Pipeline Planner: engine
+ * AAJ Revenue Plan: engine
  * Part of the "revenue-to-pipeline" Agent Skill.
  *
  * Works backward from a revenue target for a period to the wins, opportunities,
  * SQLs, MQLs and leads it takes, using the team's own conversion rates. Rates
  * come either typed in directly or derived from last period's stage counts.
+ * With the team's own volumes, costs, budget, margin and sales capacity, it tests
+ * the plan, says the most revenue those numbers support, and gives one verdict.
  * AAJ supplies no conversion rates and no benchmarks: every rate is yours.
  *
  * Usage
@@ -34,7 +36,23 @@
  *       "leads": 450, "mqls": 160, "sqls": 70, "opps": 20
  *     },
  *     "period": "Q1 2027",       // optional label
- *     "currency": "$"            // optional
+ *     "currency": "$",           // optional
+ *
+ *     // Optional, added in 1.1.0. Every figure is your own; the engine holds none.
+ *     "startMonth": "2027-01",   // labels the month-by-month plan (needs salesCycleDays); the engine never reads the clock
+ *     "costPer": { "leads": 120 },   // what one unit at ONE stage of your plan costs to create, such as
+ *                                //   {"leads":120}, {"opps":1500} or {"wins":9000} (cost per win)
+ *     "budget": 150000,          // the budget you have for the period (needs costPer)
+ *     "grossMargin": 0.8,        // gross margin on the deal size, with "recurring" (needs costPer)
+ *     "recurring": true,         // true: the deal size is annual recurring revenue (gives payback months);
+ *                                //   false: each deal is paid once (checks each win earns back its cost)
+ *     "capacity": {              // your sales team this period
+ *       "rampedReps": 5,         // reps at full productivity for the whole period
+ *       "rampingReps": 2,        // optional: reps not yet at full productivity
+ *       "rampingShare": 0.5,     // the share of a full quota a ramping rep carries this period (needs rampingReps)
+ *       "annualQuota": 600000,   // a ramped rep's annual quota, in new revenue
+ *       "attainment": 0.7        // the share of quota you expect reps to reach
+ *     }
  *   }
  *
  * Stages, top to bottom: leads, mqls, sqls, opps, wins. Use any of them in that
@@ -52,6 +70,33 @@
  *   monthly gap         = per-month need - current monthly volume; the stage with the
  *                         largest gap as a share of its need is named
  *   rates from counts   = count at the next stage / count at this stage, last period
+ *
+ *   Added in 1.1.0, each shown only when its inputs are given:
+ *   month by month      = the cycle in whole months is salesCycleDays / (365/12), rounded to the
+ *                         nearest whole month; wins are spread evenly over the period (the running
+ *                         total to month k is wins x k / months, rounded to the nearest whole win),
+ *                         each month's wins take their share of the top stage, split the same way,
+ *                         and that share is placed that many months before the wins it feeds
+ *   plan cost           = count needed at the costPer stage x its cost
+ *   cost per win        = plan cost / wins needed
+ *   budget gap          = plan cost - budget; cover = budget / plan cost
+ *   payback (recurring) = cost per win / (deal size x grossMargin / 12), in months
+ *   gross profit (once) = deal size x grossMargin, compared with cost per win
+ *   per ramped rep      = annualQuota / 12 x periodMonths x attainment
+ *   rep equivalents     = rampedReps + rampingReps x rampingShare
+ *   capacity            = rep equivalents x per ramped rep, compared with the whole target (reps
+ *                         close the deals already open too); more reps = gap / per ramped rep, up
+ *   levers              = for each rate, the plan again with that one rate 5 points higher (at most
+ *                         100%): AAJ's step, the same as the pipeline-and-forecast engine, not a benchmark
+ *   spend by month      = plan cost x that month's top-stage volume / the top-stage total: spend
+ *                         is placed in the month the volume it pays for is created
+ *   most supported      = the lowest of: expected + wins today's volume yields (each stage's
+ *                         monthly volume x months x its rates down to a win, rounded down, the
+ *                         lowest stage counting); expected + wins the budget buys (budget /
+ *                         (cost / those rates), rounded down); and sales capacity
+ *   verdict             = each check that has its inputs passes or falls short: pipeline volume
+ *                         (current), budget (costPer and budget), sales capacity (capacity) and,
+ *                         for one-time deals, whether each win earns back its cost (grossMargin)
  */
 
 // --- AAJ arg normalisation ---------------------------------------------------
@@ -79,9 +124,14 @@ var STAGES = [
   { key: 'wins', label: 'Wins', one: 'win', many: 'wins' }
 ];
 var STAGE_KEYS = STAGES.map(function (s) { return s.key; });
-var FIELDS = ['target', 'dealSize', 'periodMonths', 'expected', 'rates', 'last', 'current', 'salesCycleDays', 'period', 'currency'];
+var FIELDS = ['target', 'dealSize', 'periodMonths', 'expected', 'rates', 'last', 'current', 'salesCycleDays', 'period', 'currency',
+  'startMonth', 'costPer', 'budget', 'grossMargin', 'recurring', 'capacity'];
+var CAPACITY_FIELDS = ['rampedReps', 'rampingReps', 'rampingShare', 'annualQuota', 'attainment'];
 var BIG = 1e13;
-var DAYS_PER_MONTH = 365 / 12;   // calendar average, used only to state the period in days
+var MAX_REPS = 100000;
+var DAYS_PER_MONTH = 365 / 12;   // calendar average, used to state the period in days and the cycle in months
+var LEVER_STEP = 0.05;           // AAJ's step for the levers, the same as pipeline-and-forecast: not a benchmark
+var MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 function cap(k) { return k.charAt(0).toUpperCase() + k.slice(1); }
 function rateKey(from, to) { return from + 'To' + cap(to); }
@@ -223,8 +273,126 @@ function normalise(cfg) {
     }
   }
 
+  // 1.1.0: month by month, cost, budget, margin and sales capacity. All optional, all the user's own.
+  if (cfg.startMonth != null) {
+    if (typeof cfg.startMonth !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(cfg.startMonth)) err('startMonth', '"startMonth" must be a year and month such as "2027-01" (got ' + JSON.stringify(cfg.startMonth) + ').');
+    else if (cfg.salesCycleDays == null) err('startMonth', '"startMonth" labels the month-by-month plan, which needs "salesCycleDays" to place the top of the funnel.');
+    else s.startMonth = cfg.startMonth;
+  }
+
+  if (cfg.costPer != null) {
+    if (!isObj(cfg.costPer)) err('costPer', '"costPer" must be an object with one stage and its cost, such as {"leads":120} or {"wins":9000}.');
+    else {
+      var ck = Object.keys(cfg.costPer);
+      if (ck.length !== 1) err('costPer', '"costPer" takes one stage and its cost (got ' + ck.length + '). Give the stage whose cost you track, such as {"leads":120}.');
+      else if (STAGE_KEYS.indexOf(ck[0]) < 0) err('costPer.' + ck[0], 'Unknown stage "' + ck[0] + '" in "costPer". Stages: ' + STAGE_KEYS.join(', ') + '.');
+      else if (s.chain && s.chain.indexOf(ck[0]) < 0) err('costPer.' + ck[0], '"costPer.' + ck[0] + '" is not a stage in your rates (' + s.chain.join(', ') + ').');
+      else {
+        var cv = cfg.costPer[ck[0]];
+        if (!isNum(cv)) err('costPer.' + ck[0], '"costPer.' + ck[0] + '" must be a number (got ' + JSON.stringify(cv) + ').');
+        else if (cv <= 0 || cv > BIG) err('costPer.' + ck[0], '"costPer.' + ck[0] + '" must be above 0 (got ' + cv + ').');
+        else s.costPer = { stage: ck[0], amount: cv };
+      }
+    }
+  }
+
+  s.budget = money('budget', false, true);
+  if (cfg.budget != null && cfg.costPer == null) err('budget', '"budget" is compared with what the plan costs, which needs "costPer": the cost of one unit at a stage you track, such as {"leads":120}.');
+
+  if (cfg.grossMargin != null) {
+    var gm = cfg.grossMargin;
+    if (!isNum(gm)) err('grossMargin', '"grossMargin" must be a number (got ' + JSON.stringify(gm) + ').');
+    else if (gm <= 0 || gm > 1) err('grossMargin', '"grossMargin" must be above 0 and at most 1 (got ' + gm + '). Write 80% as 0.8.');
+    else s.grossMargin = gm;
+    if (cfg.costPer == null) err('grossMargin', '"grossMargin" is used with the plan\'s cost per win, which needs "costPer".');
+    if (cfg.recurring == null) err('recurring', '"grossMargin" needs "recurring": true when the deal size is annual recurring revenue, false when each deal is paid once.');
+  }
+  if (cfg.recurring != null) {
+    if (typeof cfg.recurring !== 'boolean') err('recurring', '"recurring" must be true or false (got ' + JSON.stringify(cfg.recurring) + ').');
+    else if (cfg.grossMargin == null) err('recurring', '"recurring" goes with "grossMargin": give both, or neither.');
+    else s.recurring = cfg.recurring;
+  }
+
+  if (cfg.capacity != null) {
+    if (!isObj(cfg.capacity)) err('capacity', '"capacity" must be an object such as {"rampedReps":5,"annualQuota":600000,"attainment":0.7}.');
+    else {
+      var c = cfg.capacity, cap = {}, before = errs.length;
+      Object.keys(c).forEach(function (k) {
+        if (CAPACITY_FIELDS.indexOf(k) < 0) err('capacity.' + k, 'Unknown field "' + k + '" in "capacity". Allowed: ' + CAPACITY_FIELDS.join(', ') + '.');
+      });
+      var reps = function (k, required) {
+        var v = c[k];
+        if (v == null) { if (required) err('capacity.' + k, '"capacity.' + k + '" is required.'); return null; }
+        if (!isNum(v)) { err('capacity.' + k, '"capacity.' + k + '" must be a number (got ' + JSON.stringify(v) + ').'); return null; }
+        if (v !== Math.floor(v) || v < 0 || v > MAX_REPS) { err('capacity.' + k, '"capacity.' + k + '" must be a whole number from 0 to ' + MAX_REPS + ' (got ' + v + ').'); return null; }
+        return v;
+      };
+      var share = function (k, required, what) {
+        var v = c[k];
+        if (v == null) { if (required) err('capacity.' + k, '"capacity.' + k + '" is required: ' + what + '.'); return null; }
+        if (!isNum(v)) { err('capacity.' + k, '"capacity.' + k + '" must be a number (got ' + JSON.stringify(v) + ').'); return null; }
+        if (v <= 0 || v > 1) { err('capacity.' + k, '"capacity.' + k + '" must be above 0 and at most 1 (got ' + v + '). Write 70% as 0.7.'); return null; }
+        return v;
+      };
+      cap.rampedReps = reps('rampedReps', true);
+      cap.rampingReps = reps('rampingReps', false);
+      cap.rampingShare = share('rampingShare', false, '');
+      cap.attainment = share('attainment', true, 'the share of quota you expect reps to reach, your own figure');
+      var q = c.annualQuota;
+      if (q == null) err('capacity.annualQuota', '"capacity.annualQuota" is required: a ramped rep\'s annual quota, in new revenue.');
+      else if (!isNum(q)) err('capacity.annualQuota', '"capacity.annualQuota" must be a number (got ' + JSON.stringify(q) + ').');
+      else if (q <= 0 || q > BIG) err('capacity.annualQuota', '"capacity.annualQuota" must be above 0 (got ' + q + ').');
+      else cap.annualQuota = q;
+      if (cap.rampingReps > 0 && c.rampingShare == null) err('capacity.rampingShare', '"capacity.rampingReps" needs "rampingShare": the share of a full quota a ramping rep carries this period, above 0 and at most 1.');
+      if (c.rampingShare != null && !(c.rampingReps > 0)) err('capacity.rampingShare', '"capacity.rampingShare" applies to "rampingReps", which is 0 or left out.');
+      if (cap.rampedReps === 0 && !(cap.rampingReps > 0)) err('capacity', '"capacity" has no reps: give "rampedReps" above 0, or "rampingReps" with "rampingShare".');
+      if (errs.length === before) {
+        if (cap.rampingReps == null) cap.rampingReps = 0;
+        s.capacity = cap;
+      }
+    }
+  }
+
   if (errs.length) throw inputError(errs);
   return s;
+}
+
+// Spread a whole number evenly over n months: the running total at the end of month k is
+// total x k / n rounded to the nearest whole number (halves up), and each month takes the step.
+function spread(total, n) {
+  var out = [], prev = 0;
+  for (var k = 1; k <= n; k++) { var cum = Math.floor(tidy(total * k / n) + 0.5); out.push(cum - prev); prev = cum; }
+  return out;
+}
+// Split a whole number in proportion to whole-number parts, by the same rounded running totals.
+function shareOf(total, parts) {
+  var sum = parts.reduce(function (a, b) { return a + b; }, 0), out = [], prev = 0, run = 0;
+  parts.forEach(function (p) {
+    run += p;
+    var cum = sum ? Math.floor(tidy(total * run / sum) + 0.5) : 0;
+    out.push(cum - prev); prev = cum;
+  });
+  return out;
+}
+
+// Month m of the period (1 is the first; 0 and below are before it), labelled from startMonth
+// when given ("2027-01" makes month 1 "Jan 2027"), otherwise in words. Never reads the clock.
+function monthLabel(startMonth, m) {
+  if (startMonth) {
+    var y = Number(startMonth.slice(0, 4)), mo = Number(startMonth.slice(5, 7)) - 1;
+    var idx = mo + (m - 1), yy = y + Math.floor(idx / 12), mm = ((idx % 12) + 12) % 12;
+    return MONTH_NAMES[mm] + ' ' + yy;
+  }
+  if (m >= 1) return 'Month ' + m;
+  return (1 - m) + ' month' + (1 - m === 1 ? '' : 's') + ' before';
+}
+
+// The counts needed at each stage, from the bottom up, rounding up at every stage.
+function countsFor(chain, rateFrom, wins) {
+  var n = chain.length, r = new Array(n);
+  r[n - 1] = wins;
+  for (var i = n - 2; i >= 0; i--) r[i] = up(r[i + 1] / rateFrom[chain[i]]);
+  return r;
 }
 
 function run(cfg) {
@@ -296,7 +464,109 @@ function run(cfg) {
           : topSt.label + ' created in the last ' + d + ' days of the period close after it ends.') +
         ' This treats every deal as taking the same ' + d + ' days; real cycles vary.'
     };
+
+    // Month by month: wins spread over the period, the top stage placed one cycle (in whole months) earlier.
+    var lag = Math.round(tidy(d / DAYS_PER_MONTH)), P = s.periodMonths;
+    var winsBy = spread(rounded[n - 1], P), topBy = shareOf(rounded[0], winsBy), months = [], createdBefore = 0;
+    for (var m = 1 - lag; m <= P; m++) {
+      var feeds = m + lag, create = feeds >= 1 && feeds <= P ? topBy[feeds - 1] : 0;
+      months.push({ month: m, label: monthLabel(s.startMonth, m), inPeriod: m >= 1, create: create, wins: m >= 1 ? winsBy[m - 1] : 0 });
+      if (m < 1) createdBefore += create;
+    }
+    out.schedule = { lagMonths: lag, cycleMonthsExact: tidy(d / DAYS_PER_MONTH), topStage: chain[0], topTotal: rounded[0], wins: rounded[n - 1], createdBefore: createdBefore, months: months };
   }
+
+  // Cost, budget and margin.
+  if (s.costPer) {
+    var ci = chain.indexOf(s.costPer.stage), planCost = rounded[ci] * s.costPer.amount;
+    out.cost = {
+      stage: s.costPer.stage, unitCost: s.costPer.amount, units: rounded[ci], planCost: planCost,
+      perMonth: tidy(planCost / s.periodMonths),
+      costPerWin: rounded[n - 1] > 0 ? tidy(planCost / rounded[n - 1]) : null
+    };
+    if (s.budget != null) {
+      out.cost.budget = s.budget;
+      out.cost.gap = tidy(planCost - s.budget);
+      out.cost.cover = planCost > 0 ? tidy(s.budget / planCost) : null;
+      out.cost.status = s.budget >= planCost ? 'covered' : 'short';
+    }
+    if (s.grossMargin != null && out.cost.costPerWin != null) {
+      var gp = s.dealSize * s.grossMargin;
+      out.cost.grossProfitPerWin = tidy(gp);
+      if (s.recurring) out.cost.paybackMonths = tidy(out.cost.costPerWin / (gp / 12));
+      else out.cost.unitStatus = out.cost.costPerWin <= gp ? 'covered' : 'short';
+    }
+    // Spend by month: the plan cost placed in the month the top-stage volume it pays for is created.
+    if (out.schedule) {
+      var sb = 0;
+      out.schedule.months.forEach(function (mm) {
+        mm.spend = rounded[0] > 0 ? tidy(planCost * mm.create / rounded[0]) : 0;
+        if (!mm.inPeriod) sb += mm.spend;
+      });
+      out.schedule.spendBefore = tidy(sb);
+    }
+  }
+
+  // Sales capacity, against the whole target: reps close the deals already open too.
+  if (s.capacity) {
+    var c = s.capacity, perRep = c.annualQuota / 12 * s.periodMonths * c.attainment;
+    var fte = c.rampedReps + c.rampingReps * (c.rampingShare || 0), capRev = fte * perRep;
+    out.capacity = {
+      perRampedRep: tidy(perRep), repEquivalents: tidy(fte), revenue: tidy(capRev), against: s.target,
+      gap: tidy(s.target - capRev), status: capRev >= s.target ? 'covered' : 'short',
+      moreRampedReps: capRev >= s.target ? 0 : up((s.target - capRev) / perRep)
+    };
+  }
+
+  // What these numbers support: the most revenue each check allows, and the one that sets the limit.
+  // Pipeline volume: today's monthly volume at a stage, over the period, carried down at your rates.
+  // Budget: the wins the budget buys at the exact cost per win. Capacity: what the team can close.
+  var toWins = function (k) { var p = 1; for (var j = chain.indexOf(k); j < n - 1; j++) p *= rateFrom[chain[j]]; return p; };
+  var sup = [];
+  if (s.current) {
+    var best = null;
+    chain.forEach(function (k) {
+      if (s.current[k] == null) return;
+      var w = Math.floor(tidy(s.current[k] * s.periodMonths * toWins(k)));
+      if (!best || w < best.wins) best = { stage: k, label: stageOf(k).label, perMonth: s.current[k], wins: w };
+    });
+    sup.push({ key: 'pipeline', label: 'Pipeline volume', stage: best.stage, stageLabel: best.label, perMonth: best.perMonth, wins: best.wins, revenue: tidy(expected + best.wins * s.dealSize) });
+  }
+  if (out.cost && s.budget != null) {
+    var perWin = out.cost.unitCost / toWins(out.cost.stage), bw = Math.floor(tidy(s.budget / perWin));
+    sup.push({ key: 'budget', label: 'Budget', costPerWin: tidy(perWin), wins: bw, revenue: tidy(expected + bw * s.dealSize) });
+  }
+  if (out.capacity) sup.push({ key: 'capacity', label: 'Sales capacity', revenue: out.capacity.revenue });
+  if (sup.length) {
+    var low = Math.min.apply(null, sup.map(function (x) { return x.revenue; }));
+    var lims = sup.filter(function (x) { return x.revenue === low; });
+    out.supports = { items: sup, revenue: low, limits: lims.map(function (x) { return x.key; }), share: tidy(low / s.target), coversTarget: low >= s.target };
+  }
+
+  // Levers: the plan again with one rate 5 points higher, everything else as given.
+  if (out.wins > 0) {
+    out.levers = s.links.map(function (l) {
+      var nr = Math.min(1, tidy(l.rate + LEVER_STEP)), rf = {};
+      Object.keys(rateFrom).forEach(function (k) { rf[k] = rateFrom[k]; });
+      rf[l.from] = nr;
+      var r2 = countsFor(chain, rf, rounded[n - 1]);
+      var lv = { key: l.key, from: l.from, to: l.to, rate: l.rate, newRate: nr, atMost: nr === 1, top: r2[0], fewer: rounded[0] - r2[0] };
+      if (out.cost) { lv.planCost = r2[chain.indexOf(out.cost.stage)] * out.cost.unitCost; lv.saving = tidy(out.cost.planCost - lv.planCost); }
+      return lv;
+    }).filter(function (lv) { return lv.newRate > lv.rate; });
+  }
+
+  // Verdict: every check that has its inputs, passing or short.
+  var checks = [];
+  if (out.gapStages) checks.push({ key: 'pipeline', label: 'Pipeline volume', ok: !out.largestGap });
+  if (out.cost && out.cost.status) checks.push({ key: 'budget', label: 'Budget', ok: out.cost.status === 'covered' });
+  if (out.capacity) checks.push({ key: 'capacity', label: 'Sales capacity', ok: out.capacity.status === 'covered' });
+  if (out.cost && out.cost.unitStatus) checks.push({ key: 'unit', label: 'Cost per win', ok: out.cost.unitStatus === 'covered' });
+  var shortN = checks.filter(function (x) { return !x.ok; }).length;
+  out.verdict = {
+    status: !checks.length ? 'plan only' : shortN ? 'short' : 'within reach',
+    checks: checks, short: shortN
+  };
 
   if (out.covered) out.notes.push('The revenue you expect from open pipeline (' + money(expected) + ') meets the target, so on these numbers no new pipeline is needed this period. Check that the expected figure is weighted, not the full value of every open deal.');
   else if (s.expected != null) out.notes.push('Revenue expected from open pipeline is your own figure and is subtracted as given. If it is the full value of open deals rather than a weighted forecast, the plan understates what is needed.');
@@ -315,6 +585,7 @@ function render(r) {
   const num = (v) => (Number.isInteger(v) ? count(v) : one(v));
   const pct = (v) => (Math.round(v * 1000) / 10).toFixed(1) + '%';
   const pad = (t, w) => (t + ' '.repeat(w)).slice(0, Math.max(w, t.length));
+  const kv = (label, text) => wrap(text, 50).forEach((x, i) => L.push((i ? ' '.repeat(25) : pad('  ' + label, 25)) + x));
   const lpad = (t, w) => (' '.repeat(w) + t).slice(-Math.max(w, t.length));
   const L = [];
   L.push('Revenue-to-pipeline plan');
@@ -325,6 +596,47 @@ function render(r) {
   L.push(`New revenue still to win     ${money(r.remaining)}`);
   L.push(`Average deal size            ${money(s.dealSize)}`);
   L.push(`Rates                        ${r.rateSource === 'entered' ? 'as you entered them' : "from last period's counts"}`);
+  L.push('');
+  L.push('Verdict');
+  const v = r.verdict;
+  if (v.status === 'plan only') {
+    wrap('Plan only: no check has its inputs. Add what each stage produces per month now, a cost per stage with a budget, or your sales capacity, and the plan is tested against them.', 70).forEach((x) => L.push('  ' + x));
+  } else {
+    const n = v.checks.length;
+    L.push('  ' + (v.status === 'within reach'
+      ? `Within reach on these numbers: ${n === 1 ? 'the one check passes' : `all ${n} checks pass`}.`
+      : `Short on ${v.short} of ${n} check${n === 1 ? '' : 's'}.`));
+    v.checks.forEach((ch) => {
+      let t;
+      if (ch.key === 'pipeline') {
+        t = ch.ok ? 'every stage you gave meets its monthly need.'
+          : `short. ${r.largestGap.labels.join(' and ')} are furthest short, ${pct(r.largestGap.share)} below the monthly need.`;
+      } else if (ch.key === 'budget') {
+        t = ch.ok ? `covered. The plan costs ${money(r.cost.planCost)} and the budget is ${money(r.cost.budget)}.`
+          : `short by ${money(r.cost.gap)}. The plan costs ${money(r.cost.planCost)} and the budget of ${money(r.cost.budget)} covers ${pct(r.cost.cover)} of it.`;
+      } else if (ch.key === 'capacity') {
+        t = ch.ok ? `covered. The team can close about ${money(r.capacity.revenue)} against the ${money(r.capacity.against)} target.`
+          : `short by ${money(r.capacity.gap)}. The team can close about ${money(r.capacity.revenue)} against the ${money(r.capacity.against)} target: ${r.capacity.moreRampedReps} more ramped rep${r.capacity.moreRampedReps === 1 ? '' : 's'} at your quota and attainment.`;
+      } else {
+        t = ch.ok ? `covered. Each win costs ${money(r.cost.costPerWin)} and earns ${money(r.cost.grossProfitPerWin)} of gross profit.`
+          : `short. Each win costs ${money(r.cost.costPerWin)} and earns ${money(r.cost.grossProfitPerWin)} of gross profit, so it does not earn back its cost.`;
+      }
+      wrap(`${ch.label}: ${t}`, 68).forEach((x, i) => L.push((i ? '    ' : '  - ') + x));
+    });
+  }
+  if (r.supports) {
+    const su = r.supports, by = { pipeline: 'today\'s pipeline volume', budget: 'the budget', capacity: 'sales capacity' };
+    wrap(su.coversTarget
+      ? `Most these numbers support: about ${money(su.revenue)}, at or above the ${money(r.target)} target.`
+      : `Most these numbers support: about ${money(su.revenue)}, ${pct(su.share)} of the target, set by ${su.limits.map((k) => by[k]).join(' and ')}.`, 70).forEach((x) => L.push('  ' + x));
+    if (su.items.length > 1) wrap(su.items.map((x) => (x.key === 'pipeline' ? `pipeline volume ${money(x.revenue)} (${stageOf(x.stage).many} at ${num(x.perMonth)} a month)` : `${x.label.toLowerCase()} ${money(x.revenue)}`)).join(', ').replace(/^./, (c) => c.toUpperCase()) + '.', 66).forEach((x) => L.push('    ' + x));
+  }
+  if (r.schedule && r.schedule.createdBefore > 0) {
+    const sc = r.schedule, st = stageOf(sc.topStage);
+    wrap(`Timing: ${count(sc.createdBefore)} of the ${count(sc.topTotal)} ${sc.topTotal === 1 ? st.one : st.many}` +
+      (sc.spendBefore > 0 ? `, and ${money(sc.spendBefore)} of the ${money(r.cost.planCost)} plan cost,` : '') +
+      ` have to come before the period starts (month by month, below).`, 70).forEach((x) => L.push('  ' + x));
+  }
   L.push('');
   L.push(pad('Stage', 15) + lpad('Rate on', 9) + lpad('Exact', 12) + lpad('Needed', 10) + lpad('Per month', 11));
   r.stages.forEach((row) => {
@@ -350,10 +662,56 @@ function render(r) {
     L.push(r.largestGap ? `  Largest gap for its size: ${r.largestGap.labels.join(' and ')} (${pct(r.largestGap.share)} short)`
       : '  Every stage you gave meets or beats its monthly need.');
   }
-  if (r.leadTime) {
+  if (r.leadTime && !r.schedule) {
     L.push('');
     L.push('Lead time');
     wrap(r.leadTime.text, 70).forEach((x) => L.push('  ' + x));
+  }
+  if (r.schedule) {
+    const sc = r.schedule, topSt = stageOf(sc.topStage), mo = (k) => `${k} month${k === 1 ? '' : 's'}`;
+    L.push('');
+    L.push('Month by month');
+    wrap(`A ${s.salesCycleDays}-day cycle is about ${mo(sc.lagMonths)} (${s.salesCycleDays} / (365/12) = ${sc.cycleMonthsExact.toFixed(2)}, rounded to whole months), so the ${topSt.many} created in a month feed the wins ${mo(sc.lagMonths)} later. Wins are spread evenly over the period in whole wins, and each month's wins take their share of the ${topSt.many}. This treats every deal as taking the same ${s.salesCycleDays} days; real cycles vary.`, 70).forEach((x) => L.push('  ' + x));
+    const w1 = Math.max(18, ...sc.months.map((mm) => mm.label.length + 2));
+    const sp = r.cost != null;
+    L.push('  ' + pad('Month', w1) + lpad(`${topSt.label} to create`, 24) + lpad('Wins to close', 15) + (sp ? lpad('Spend', 14) : ''));
+    sc.months.forEach((mm) => L.push('  ' + pad(mm.label, w1) + lpad(count(mm.create), 24) + lpad(mm.inPeriod ? count(mm.wins) : '-', 15) + (sp ? lpad(money(mm.spend), 14) : '')));
+    if (sp) wrap(`Spend is placed in the month the ${topSt.many} it pays for are created: the plan cost x that month's share of the ${topSt.many}.`, 70).forEach((x) => L.push('  ' + x));
+    const lastFed = Math.min(sc.lagMonths, s.periodMonths);
+    if (sc.createdBefore > 0) wrap(`${count(sc.createdBefore)} of the ${count(sc.topTotal)} ${sc.topTotal === 1 ? topSt.one : topSt.many} have to be created before the period starts.`, 70).forEach((x) => L.push('  ' + x));
+    if (lastFed > 0) wrap(`${cap(topSt.many)} created in the period's last ${lastFed === 1 ? 'month' : mo(lastFed)} feed the next period's wins, which this plan does not count.`, 70).forEach((x) => L.push('  ' + x));
+  }
+  if (r.cost) {
+    const k = r.cost, st = stageOf(k.stage);
+    L.push('');
+    L.push('Cost and budget');
+    L.push(pad(`  Cost per ${st.one}`, 25) + `${money(k.unitCost)} (your figure)`);
+    kv('Plan cost', `${money(k.planCost)} for ${count(k.units)} ${k.units === 1 ? st.one : st.many} (${money(k.perMonth)} a month)`);
+    if (k.costPerWin != null && k.stage !== 'wins') kv('Cost per win', money(k.costPerWin));
+    if (k.budget != null) kv('Budget', `${money(k.budget)}: ` + (k.status === 'covered' ? 'covers the plan' : `${money(k.gap)} short, covers ${pct(k.cover)} of the plan`));
+    if (k.paybackMonths != null) kv('Payback', `${one(k.paybackMonths)} months of gross profit per win (the deal size read as annual recurring revenue, at ${pct(s.grossMargin)} gross margin)`);
+    if (k.unitStatus) kv('Gross profit per win', `${money(k.grossProfitPerWin)} (one-time deals, ${pct(s.grossMargin)} margin): ` + (k.unitStatus === 'covered' ? 'each win earns back its cost' : 'each win costs more than it earns'));
+  }
+  if (r.capacity) {
+    const c = s.capacity, k = r.capacity;
+    L.push('');
+    L.push('Sales capacity');
+    kv('Reps', `${count(c.rampedReps)} ramped` + (c.rampingReps ? `, ${count(c.rampingReps)} ramping at ${pct(c.rampingShare)} of a full quota` : '') + `: ${num(k.repEquivalents)} rep equivalent${k.repEquivalents === 1 ? '' : 's'}`);
+    kv('Per ramped rep', `${money(c.annualQuota)} a year / 12 x ${s.periodMonths} month${s.periodMonths === 1 ? '' : 's'} x ${pct(c.attainment)} attainment = ${money(k.perRampedRep)}`);
+    kv('Can close about', `${money(k.revenue)} against the ${money(k.against)} target`);
+    kv('Result', (k.status === 'covered' ? 'covered' : `${money(k.gap)} short: ${k.moreRampedReps} more ramped rep${k.moreRampedReps === 1 ? '' : 's'} at that rate`));
+    wrap('Capacity is compared with the whole target, because reps close the deals already open too. A rep hired now ramps first, so closing the gap takes more hires than the ramped count.', 70).forEach((x) => L.push('  ' + x));
+  }
+  if (r.levers && r.levers.length) {
+    const topSt = stageOf(r.stages[0].stage);
+    L.push('');
+    L.push(`If one rate were ${Math.round(LEVER_STEP * 100)} points higher (AAJ's step, not a benchmark)`);
+    r.levers.forEach((lv) => {
+      const name = `${stageOf(lv.from).label} to ${stageOf(lv.to).many}`;
+      let t = `${name} ${pct(lv.rate)} to ${pct(lv.newRate)}${lv.atMost ? ' (at most 100%)' : ''}: ${count(lv.top)} ${lv.top === 1 ? topSt.one : topSt.many}, ${count(lv.fewer)} fewer`;
+      if (lv.saving > 0) t += `; plan cost ${money(lv.planCost)}, ${money(lv.saving)} less`;
+      wrap(t, 70).forEach((x, i) => L.push((i ? '    ' : '  ') + x));
+    });
   }
   const notes = r.notes;
   if (notes.length) {
@@ -378,8 +736,10 @@ function wrap(text, w) {
 const DEMO = {
   period: 'Q1 2027', target: 600000, dealSize: 25000, periodMonths: 3, expected: 120000,
   last: { leads: 2400, mqls: 840, sqls: 300, opps: 120, wins: 30 },
-  salesCycleDays: 75,
+  salesCycleDays: 75, startMonth: '2027-01',
   current: { leads: 450, mqls: 160, sqls: 70, opps: 20 },
+  costPer: { leads: 120 }, budget: 150000, grossMargin: 0.8, recurring: true,
+  capacity: { rampedReps: 5, rampingReps: 2, rampingShare: 0.5, annualQuota: 600000, attainment: 0.7 },
 };
 
 function main() {

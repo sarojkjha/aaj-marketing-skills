@@ -1,10 +1,10 @@
 {
-  "decision": "How many wins, opportunities, SQLs, MQLs and leads does this period's revenue target take per month, at our own rates, and which stage is furthest short?",
+  "decision": "What does this period's revenue target take, month by month at our own rates, and is it within reach of our volume, budget and sales team?",
   "limitations": [
-    "The plan is only as good as the rates, and the engine holds none of its own. Rates from one quarter can be noisy; use rates the team has held for two quarters where it can.",
-    "Rates derived from last period's counts compare stages within the same period. Deals that crossed periods make them approximate; a cohort view is more exact.",
-    "Revenue expected from open pipeline is the user's own figure and is subtracted as given. It should be a weighted forecast, not the full value of open deals.",
-    "The lead time treats every deal as taking the same number of days. Real sales cycles vary."
+    "The plan is only as good as the rates, costs, quota and attainment, and the engine holds none of its own or judges them. Rates from one quarter can be noisy; use rates held for two quarters.",
+    "Rates from last period's counts are approximate when deals crossed periods, and expected revenue from open pipeline is subtracted as given: it should be weighted.",
+    "The schedule and lead time treat every deal as taking the same days, rounded to whole months for the schedule. Sales capacity assumes every rep sells all period at the attainment given.",
+    "The levers move one rate at a time by AAJ's 5-point step, not a benchmark, with every other input as given."
   ],
-  "review": "The revenue or sales lead confirms the rates against the CRM for the same stage definitions, that the target and deal size are both new revenue, and that the expected figure from open pipeline is weighted."
+  "review": "The revenue or sales lead confirms the rates against the CRM for the same stage definitions, that the target and deal size are both new revenue, that the expected figure from open pipeline is weighted, and that the cost, quota and attainment figures are the team's own."
 }
