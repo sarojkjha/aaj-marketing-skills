@@ -19,12 +19,12 @@ metadata:
   card: >-
     Splits spend across channels to hit a CAC target, with diminishing returns
     modelled.
-  version: 1.5.0
+  version: 1.6.0
   sprint: unit-economics-retention
   topic: paid-media
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
-  inputs: Business model, monthly budget OR CAC target OR customer goal, LTV, and per channel either CPC / click-to-lead % / lead-to-customer % (cost-per-lead for directories) or a past period's spend, clicks, leads and customers, or weeks of spend and customers to fit the channel's own curve. Optional: a revenue plan's customers, months and cost, to check the plan against these channels
-  outputs: A per-channel budget split with projected customers, CAC and ROAS per channel, blended CAC, LTV:CAC, ROAS, payback, weekly and daily pacing, a what-if range on costs, each fitted channel's curve with its R squared and whether its weeks show returns diminishing, and with a revenue plan whether its budget buys the customers it needs
+  inputs: Business model, monthly budget OR CAC target OR customer goal, LTV, and per channel either CPC / click-to-lead % / lead-to-customer % (cost-per-lead for directories) or a past period's spend, clicks, leads and customers, or weeks of spend and customers to fit the channel's own curve. Optional: a minimum, maximum or fixed spend per channel, an incrementality factor from a lift test, and a revenue plan's customers, months and cost, to check the plan against these channels
+  outputs: A per-channel budget split with projected customers, CAC and ROAS per channel, blended CAC, LTV:CAC, ROAS, payback, weekly and daily pacing, a what-if range on costs, each fitted channel's curve with its R squared and whether its weeks show returns diminishing, the channels held at a spend limit and what the limits cost, and with a revenue plan whether its budget buys the customers it needs
   related_aaj:
     - https://aajconsult.com/tools/paid-media-budget-allocator
     - https://aajconsult.com/playbooks/paid-media-budget-allocation-playbook
@@ -93,6 +93,18 @@ k a month        = k a week ÷ (30.4 ÷ 7)
 ```
 
 For each k, the best a is worked out exactly (least squares); k comes from a fixed grid of 4,001 values refined by golden-section search, so the same weeks always give the same curve. The engine reports R squared, and tests the curve against a straight line through zero with an F-test (1 and weeks − 2 degrees of freedom). When p < 0.05 the weeks show returns diminishing, and the channel keeps its own fitted curvature in place of the `diminishingReturns` setting. When they don't, the curve keeps your setting and the channel's `cap`, and only Base CAC is fitted through the weeks; the engine stops if that channel has no `cap`. A week's customers are read against that week's spend, with no carryover from one week to the next. When the plan puts more on a channel in a week than its highest week, the engine says the curve is read beyond your data.
+
+### Spend limits and incrementality (1.6.0)
+
+Give a channel `"minSpend"` (at least this a month), `"maxSpend"` (at most) or `"fixedSpend"` (exactly this, such as a committed contract). Each channel's spend is its usual one, held inside its limits:
+
+```
+spend = min(maxSpend, max(minSpend, the spend at which its next customer costs λ))
+```
+
+λ is found as before, so the channels the plan is free to move still end at the same cost for the next customer. The engine names each channel held at a limit and what its next customer costs there, against the channels it is free to move, and what the same budget, target or goal would give without the limits. It stops when the minimums add up to more than the budget, or every channel has a maximum and together they come to less, or the minimums are more than a plan check's budget a month.
+
+Give `"incrementality"` from your own lift test: the share of the channel's attributed customers that are incremental (above 0 and up to 10; 0.6 means 60%). The channel's base CAC is divided by it, so the plan counts incremental customers on that channel, and the output says which channels are incremental and which are as attributed. AAJ's `incrementality-and-mmm` skill sizes and reads such a test.
 
 If the results include `"revenue"` (what those customers paid in the period, such as an ad platform's conversion value), the engine also reports the period as it was, per channel: reported ROAS (revenue / spend), cost per customer (spend / customers) and value per customer (revenue / customers), and with two or more channels the total revenue / total spend. Revenue does not change the plan. Say that platform-reported revenue counts each platform's own conversions, so the channels' sum can count one sale twice.
 
@@ -165,6 +177,8 @@ Use the format in `resources/output-format.md`: the split (channel, $, %, per da
 - **Mind attribution and lag.** In B2B, deals close weeks after the click: track ROAS to 90 days and year one, not month one.
 - **Rebalance monthly, not daily.** Large budget swings reset platform learning; give a change two to four weeks.
 - **A fitted curve is only as good as its weeks.** Report its R squared and whether the weeks show returns diminishing, as printed. Weeks run at one or two spend levels can't show the curve; varied spend can. Where the plan runs past a channel's highest week, say that part is read beyond the data. Attributed customers include ones that would have bought anyway; an incrementality test is the check on that.
+- **A limit is a business decision, not a forecast.** Report what it costs as printed ("without them, the same budget buys ..."), and let the user decide whether a committed contract or a channel floor is worth it.
+- **Keep incremental and attributed customers apart.** When only some channels carry a lift-test factor, the blended figures mix incremental and attributed customers; say so, as the engine does.
 - **A plan check is only as good as the channel inputs.** On placeholder channels it tells you nothing about your account: say so, and ask for the channels' own rates or results before relying on a covered or short verdict.
 - **Be explicit that this is paid-media CAC.** Fully-loaded CAC (salaries, tools, content) is higher, so LTV:CAC and payback here reflect ad efficiency only.
 
