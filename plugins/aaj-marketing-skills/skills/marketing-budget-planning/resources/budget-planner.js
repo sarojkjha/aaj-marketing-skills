@@ -84,6 +84,26 @@
  *                        given only when the plan is over: the budget it would take at
  *                        this split, and that as a share of the same base
  *   With an annual revenue base, it also gives the plan alone as a share of revenue.
+ *
+ * Phasing and actuals (added in 1.4.0, optional). The budget's months are the year (12), the
+ * quarter (3) or the round's runway ("runwayMonths", a whole number up to 60).
+ *     "phasing": "even"                       // the default: budget ÷ months each month
+ *     "phasing": { "quarters": [20, 25, 25, 30] }   // a year only: each quarter's share, ÷ 3 a month
+ *     "phasing": { "months": [ ... ] }        // one share per month; shares sum to 100
+ *     "startMonth": "2027-01"                 // optional: names the months; without it, Month 1, 2, ...
+ *     "actuals": [ 38500, 33000, 41000 ]      // the months spent so far, from the first: a total each
+ *     "actuals": [ { "Paid acquisition": 21000, "Content": 9000, ... }, ... ]  // or each line of the split
+ *     "varianceFlagPct": 10                   // optional: flags a line or month this far from plan, in %
+ *                                             //   (AAJ's default review trigger, 10, not a benchmark)
+ *   Every line's planned spend in a month is the month's planned spend x the line's share of the split.
+ *     variance          = actual − planned, and ÷ planned as a %
+ *     to date           = the months with an actual, added up
+ *     if the rest goes to plan = actual to date + the planned spend of the months left
+ *     at this pace      = actual to date + the months left's plan x (actual to date ÷ planned to date)
+ *     to land on budget = (budget − actual to date) over the months left, in their phasing: as a
+ *                         share of their plan, and a month on average
+ *   With actuals by line, each line gets its variance to date and what is left of its share of the
+ *   budget for the months left.
  */
 
 // --- AAJ arg normalisation ---------------------------------------------------
@@ -181,7 +201,23 @@ function die(msg, hint){
 }
 
 const KNOWN = ['model','stage','annualRevenue','quarterlyBurn','fundingRaised','runwayMonths','growthTarget','audience','revenueGroup','pctOfRevenue','split',
-  'planCost','planMonths','acquisitionBucket'];
+  'planCost','planMonths','acquisitionBucket','phasing','startMonth','actuals','varianceFlagPct'];
+// Phasing and actuals (1.4.0): the most months a round's runway can be phased over, and AAJ's default review trigger.
+const MAX_PHASE_MONTHS = 60, FLAG_PCT = 10;
+// The months the budget covers: a year, a quarter, or the round's runway (null when the round has none).
+function periodMonths(c, model, stage){
+  if (c.pctOfRevenue !== undefined || model !== 'b2b_saas') return 12;
+  const base = SAAS_BANDS[stage].base;
+  return base === 'quarterlyBurn' ? 3 : base === 'fundingRaised' ? (c.runwayMonths || null) : 12;
+}
+// "2027-01" plus m months, as YYYY-MM.
+function monthLabel(start, m){
+  if (!start) return 'Month ' + (m + 1);
+  const y = +start.slice(0, 4), mo = +start.slice(5, 7) - 1 + m;
+  return (y + Math.floor(mo / 12)) + '-' + String(mo % 12 + 1).padStart(2, '0');
+}
+function signedMoney(n){ return cents(n) > 0 ? '+' + money(n) : cents(n) < 0 ? '\u2212' + money(-n) : '$0'; }
+function signedPct(x){ if (x == null) return 'no plan to compare'; const v = r1(x * 100); return (v > 0 ? '+' : v < 0 ? '\u2212' : '') + Math.abs(v) + '%'; }
 // Revenue Plan's own limit on the months in a period.
 const MAX_PLAN_MONTHS = 36;
 // Money compared to the cent, so a plan equal to its line on paper is never read as over it.
@@ -251,6 +287,55 @@ function validate(c){
     if (base === 'fundingRaised' && c.runwayMonths === undefined)
       die('"planCost" is checked month by month, and a seed budget over the round has no monthly figure.', 'Give "runwayMonths" to spread the round per month.');
   }
+  // Phasing and actuals (1.4.0).
+  if (c.phasing !== undefined || c.actuals !== undefined || c.startMonth !== undefined || c.varianceFlagPct !== undefined) {
+    const N = periodMonths(c, model, stage);
+    if (N == null) die('"phasing" and "actuals" go month by month, and a seed budget over the round has no monthly figure.', 'Give "runwayMonths" to spread the round per month.');
+    if (!Number.isInteger(N) || N > MAX_PHASE_MONTHS) die(`"runwayMonths" must be a whole number of months up to ${MAX_PHASE_MONTHS} to phase the budget or read actuals (got ${JSON.stringify(N)}).`);
+    const split = c.split || SPLIT[model], buckets = Object.keys(split);
+    const shares = (list, what, n) => {
+      if (!Array.isArray(list) || list.length !== n) die(`"phasing.${what}" must be a list of ${n} shares${what === 'quarters' ? ', one a quarter' : ', one a month'} (got ${Array.isArray(list) ? list.length + ' item' + (list.length === 1 ? '' : 's') : JSON.stringify(list)}).`);
+      if (list.some(v => typeof v !== 'number' || !isFinite(v) || v < 0)) die(`"phasing.${what}" shares must be numbers of 0 or more.`);
+      const sum = list.reduce((a, b) => a + b, 0);
+      if (Math.abs(sum - 100) > 0.5) die(`"phasing.${what}" must sum to 100 (got ${r1(sum)}).`);
+    };
+    if (c.phasing !== undefined && c.phasing !== 'even') {
+      const ph = c.phasing;
+      if (!ph || typeof ph !== 'object' || Array.isArray(ph)) die('"phasing" is "even", { "quarters": [4 shares] } or { "months": [a share a month] }.');
+      const keys = Object.keys(ph);
+      if (keys.length !== 1 || !['quarters', 'months'].includes(keys[0])) die('"phasing" takes one of "quarters" or "months" (got ' + keys.map(k => JSON.stringify(k)).join(', ') + ').');
+      if (keys[0] === 'quarters') { if (N !== 12) die('"phasing.quarters" is for a year\'s budget; this one runs ' + N + ' months. Use "phasing.months".'); shares(ph.quarters, 'quarters', 4); }
+      else shares(ph.months, 'months', N);
+    }
+    if (c.startMonth !== undefined && !(typeof c.startMonth === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(c.startMonth))) die('"startMonth" is the first month of the budget as YYYY-MM, for example "2027-01" (got ' + JSON.stringify(c.startMonth) + ').');
+    if (c.varianceFlagPct !== undefined) {
+      if (c.actuals === undefined) die('"varianceFlagPct" flags actuals that run far from plan, so it needs "actuals".');
+      if (typeof c.varianceFlagPct !== 'number' || !(c.varianceFlagPct >= 0.1 && c.varianceFlagPct <= 100)) die('"varianceFlagPct" is a percent from 0.1 to 100 (got ' + JSON.stringify(c.varianceFlagPct) + ').');
+    }
+    if (c.actuals !== undefined) {
+      const A = c.actuals;
+      if (!Array.isArray(A) || !A.length) die('"actuals" is a list of the months spent so far, from the first: a total each, or { line: spend } for each line of the split.');
+      if (A.length > N) die(`"actuals" has ${A.length} months, and the budget runs ${N}.`);
+      const totals = A.every(v => typeof v === 'number'), byLine = A.every(v => v && typeof v === 'object' && !Array.isArray(v));
+      const kindOf = v => (typeof v === 'number' ? 'total' : v && typeof v === 'object' && !Array.isArray(v) ? 'line' : null);
+      const odd = A.map((v, i) => (kindOf(v) ? 0 : i + 1)).filter(Boolean);
+      const months = list => (list.length === 1 ? 'month ' : 'months ') + list.slice(0, 10).join(', ') + (list.length > 10 ? ' and more' : '');
+      if (odd.length) die(`"actuals" ${months(odd)} must be a spend (a number) or { line: spend } for each line of the split.`);
+      if (!totals && !byLine) {
+        const j = A.findIndex(v => kindOf(v) !== kindOf(A[0]));
+        die('"actuals" must be all totals or all { line: spend }, the same form every month.', `Month 1 is ${kindOf(A[0]) === 'total' ? 'a total' : 'by line'} and month ${j + 1} is ${kindOf(A[j]) === 'total' ? 'a total' : 'by line'}.`);
+      }
+      const ok = v => typeof v === 'number' && isFinite(v) && v >= 0;
+      if (totals) { const bad = A.map((v, i) => (ok(v) ? 0 : i + 1)).filter(Boolean); if (bad.length) die(`"actuals" ${months(bad)} must be a spend of 0 or more.`); }
+      else A.forEach((m, i) => {
+        const extra = Object.keys(m).filter(k => !buckets.includes(k)), missing = buckets.filter(k => !(k in m));
+        if (extra.length) die(`"actuals" month ${i + 1} has a line the split does not: ${extra.map(k => JSON.stringify(k)).join(', ')}.`, 'Use the split\'s lines: ' + buckets.map(k => JSON.stringify(k)).join(', ') + '.');
+        if (missing.length) die(`"actuals" month ${i + 1} has no figure for ${missing.map(k => JSON.stringify(k)).join(', ')}.`, 'Give every line of the split each month, 0 where nothing was spent, or give the month\'s total.');
+        const bad = buckets.filter(k => !ok(m[k]));
+        if (bad.length) die(`"actuals" month ${i + 1}: ${bad.map(k => JSON.stringify(k)).join(', ')} must be a spend of 0 or more.`);
+      });
+    }
+  }
 }
 
 /** The plan check: the plan's cost per month against the budget and its acquisition line. */
@@ -280,6 +365,47 @@ function planCheck(c, model, budget, monthly, pct, baseKey, baseAmount, split){
     fund,
     impliedPct: baseKey === 'annualRevenue' && baseAmount > 0 ? perMonth * 12 / baseAmount * 100 : null
   };
+}
+
+// Phasing and actuals (1.4.0): the planned spend each month, and actuals set against it.
+function phase(c, budget, split, N){
+  const ph = c.phasing && c.phasing !== 'even' ? c.phasing : null;
+  const kind = !ph ? 'even' : ph.quarters ? 'quarters' : 'months';
+  const w = kind === 'even' ? Array.from({ length: N }, () => 1 / N)
+    : kind === 'quarters' ? ph.quarters.flatMap(q => [q, q, q].map(x => x / 300))
+    : ph.months.map(x => x / 100);
+  // The shares may sum to 100 ± 0.5: scale them to the whole budget.
+  const W = w.reduce((a, b) => a + b, 0);
+  const months = w.map((x, m) => ({ label: monthLabel(c.startMonth, m), planned: budget * x / W }));
+  const buckets = Object.keys(split);
+  const out = { kind, N, months, actuals: null };
+  if (!c.actuals) return out;
+  const k = c.actuals.length, flagPct = c.varianceFlagPct !== undefined ? Math.round(c.varianceFlagPct * 100) / 100 : FLAG_PCT;
+  const byLine = typeof c.actuals[0] === 'object';
+  const total = a => (byLine ? buckets.reduce((s, b) => s + a[b], 0) : a);
+  const vs = (planned, actual) => ({ planned, actual, variance: actual - planned, pct: cents(planned) > 0 ? (actual - planned) / planned : null });
+  const flagOf = v => (v.pct != null && Math.abs(v.pct) * 100 > flagPct ? (v.variance > 0 ? 'over' : 'under') : null);
+  const rows = months.map((mo, m) => (m < k ? Object.assign({ label: mo.label }, vs(mo.planned, total(c.actuals[m]))) : { label: mo.label, planned: mo.planned, actual: null }));
+  rows.forEach(r => { if (r.actual != null) r.flag = flagOf(r); });
+  const P = months.slice(0, k).reduce((s, mo) => s + mo.planned, 0), A = c.actuals.reduce((s, a) => s + total(a), 0);
+  const R = months.slice(k).reduce((s, mo) => s + mo.planned, 0);
+  const toDate = vs(P, A); toDate.flag = flagOf(toDate);
+  const lines = byLine ? buckets.map(b => {
+    const v = vs(P * split[b] / 100, c.actuals.reduce((s, a) => s + a[b], 0));
+    const lineBudget = budget * split[b] / 100;
+    return Object.assign({ bucket: b }, v, { flag: flagOf(v), left: lineBudget - v.actual, leftShareOfPlan: cents(R * split[b] / 100) > 0 ? (lineBudget - v.actual) / (R * split[b] / 100) : null });
+  }) : null;
+  // Shares and a pace are only read off a plan of at least a cent.
+  const pace = cents(P) > 0 ? A / P : null;
+  const left = budget - A;
+  out.actuals = {
+    k, flagPct, flagPctSource: c.varianceFlagPct !== undefined ? 'user' : 'aaj-default', byLine, rows, toDate, lines,
+    reforecast: {
+      toPlan: A + R, pace, atPace: pace != null ? A + R * pace : null, left, monthsLeft: N - k,
+      leftShareOfPlan: cents(R) > 0 ? left / R : null, averageLeft: N - k > 0 ? left / (N - k) : null,
+    },
+  };
+  return out;
 }
 
 function run(c){
@@ -333,6 +459,7 @@ function run(c){
   const split = c.split || SPLIT[model];
   const rows = Object.entries(split).map(([k, w]) => ({ bucket: k, pct: w, amount: budget * w / 100, monthly: monthly != null ? monthly * w / 100 : null }));
   const plan = c.planCost !== undefined ? planCheck(c, model, budget, monthly, pct, baseKey, baseAmount, split) : null;
+  const phased = c.phasing !== undefined || c.actuals !== undefined || c.startMonth !== undefined ? phase(c, budget, split, periodMonths(c, model, stage)) : null;
 
   const perWord = { yr: '/ yr', qtr: '/ quarter', round: 'over the round' }[periodLabel];
   out.push(`\nAAJ Marketing Budget Plan: ${LABEL[model]}, ${STAGE_LABEL[stage]}`);
@@ -348,6 +475,51 @@ function run(c){
   out.push(`Allocation: ${c.split ? 'your split' : "AAJ default split (an assumption to edit, not a benchmark)"}`);
   out.push('-'.repeat(62));
   rows.forEach(r => out.push(`${r.bucket.padEnd(34)} ${String(r.pct + '%').padStart(4)}  ${money(r.amount).padStart(11)}${r.monthly != null ? '  ' + money(r.monthly).padStart(9) + '/mo' : ''}`));
+  if (phased) {
+    const span = { yr: 'year', qtr: 'quarter', round: 'round' }[periodLabel];
+    const a = phased.actuals;
+    out.push('');
+    out.push(`Phasing: ${phased.kind === 'even' ? 'even, the same each month' : phased.kind === 'quarters' ? 'by quarter, ' + c.phasing.quarters.map(q => r1(q) + '%').join(', ') : 'by month, your shares'}${a ? `; actuals for ${a.k} of ${phased.N} months` : ''}`);
+    if (phased.kind !== 'even') out.push('The allocation\'s /mo figures above are the average month.');
+    out.push('-'.repeat(62));
+    // Months with an actual get a row each; the months after them are grouped where the plan is the same.
+    const rowsShown = a ? a.rows : phased.months, table = [];
+    for (let m = 0; m < rowsShown.length;) {
+      const r = rowsShown[m];
+      if (a && r.actual != null) { table.push([r.label, money(r.planned), money(r.actual), `${signedMoney(r.variance)} (${signedPct(r.pct)})${r.flag ? ' \u26a0' : ''}`]); m++; continue; }
+      let n = m + 1;
+      while (n < rowsShown.length && cents(rowsShown[n].planned) === cents(r.planned)) n++;
+      table.push(n - m === 1 ? [r.label, money(r.planned)] : [r.label + ' to ' + rowsShown[n - 1].label, money(r.planned), 'each']);
+      m = n;
+    }
+    const lw = Math.max(5, ...table.map(t => t[0].length)) + 2, pw = Math.max(7, ...table.map(t => t[1].length));
+    out.push(`${'Month'.padEnd(lw)}${'Planned'.padStart(pw)}${a ? '  ' + 'Actual'.padStart(10) + '  Variance' : ''}`);
+    table.forEach(t => out.push(`${t[0].padEnd(lw)}${t[1].padStart(pw)}${t.length > 3 ? '  ' + t[2].padStart(10) + '  ' + t[3] : t.length > 2 ? ' ' + t[2] : ''}`));
+    if (a) {
+      const t = a.toDate, ref = a.reforecast;
+      out.push('');
+      out.push(`To date (${a.k} of ${phased.N} months): planned ${money(t.planned)}, actual ${money(t.actual)}, ${signedMoney(t.variance)} (${signedPct(t.pct)})${t.flag ? ' \u26a0' : ''}.`);
+      if (a.lines) {
+        out.push('');
+        const bw = Math.max(16, ...a.lines.map(l => l.bucket.length)) + 2;
+        const vText = l => signedMoney(l.variance) + ' (' + signedPct(l.pct) + ')' + (l.flag ? ' \u26a0' : ''), vw = Math.max(8, ...a.lines.map(l => vText(l).length)) + 2;
+        out.push(`${'By line, to date'.padEnd(bw)}${'Planned'.padStart(11)}${'Actual'.padStart(11)}  ${'Variance'.padEnd(vw)}Left for the ${span}`);
+        a.lines.forEach(l => out.push(`${l.bucket.padEnd(bw)}${money(l.planned).padStart(11)}${money(l.actual).padStart(11)}  ${vText(l).padEnd(vw)}${cents(l.left) < 0 ? money(-l.left) + ' over its share' : money(l.left)}`));
+      }
+      if ([...a.rows, a.toDate, ...(a.lines || [])].some(r => r.flag)) out.push(`\u26a0 more than ${a.flagPct}% from plan${a.flagPctSource === 'user' ? ' (your threshold)' : ' (AAJ\'s default review trigger, not a benchmark; set "varianceFlagPct")'}.`);
+      out.push('');
+      if (ref.monthsLeft === 0) out.push(`The ${span} is done: ${money(t.actual)} spent, ${cents(ref.left) >= 0 ? money(ref.left) + ' under' : money(-ref.left) + ' over'} the ${money(budget)} budget.`);
+      else {
+        const against = x => (cents(x - budget) === 0 ? 'on the budget' : `${money(Math.abs(x - budget))} ${x > budget ? 'over' : 'under'} the ${money(budget)} budget`);
+        out.push(`Reforecast to the end of the ${span}:`);
+        out.push(`  If the rest goes to plan: ${money(ref.toPlan)}, ${against(ref.toPlan)}.`);
+        if (ref.pace != null) out.push(`  At this pace (${r1(ref.pace * 100)}% of plan to date): ${money(ref.atPace)}, ${against(ref.atPace)}.`);
+        out.push(cents(ref.left) <= 0
+          ? `  To land on budget: it is already ${cents(ref.left) < 0 ? money(-ref.left) + ' over' : 'spent'}, so the ${ref.monthsLeft} month${ref.monthsLeft === 1 ? '' : 's'} left would get nothing.`
+          : `  To land on budget: ${money(ref.left)} for the ${ref.monthsLeft} month${ref.monthsLeft === 1 ? '' : 's'} left, ${ref.leftShareOfPlan == null ? 'which have no plan' : r1(ref.leftShareOfPlan * 100) + '% of their plan'} (${money(ref.averageLeft)} a month on average).`);
+      }
+    }
+  }
   if (plan) {
     const perWordShort = { yr: '/ yr', qtr: '/ quarter', round: 'over the round' }[periodLabel];
     out.push('');
@@ -394,6 +566,24 @@ function run(c){
     monthlyBudget: monthly != null ? Math.round(monthly) : null,
     splitSource: c.split ? 'user' : 'aaj-default-assumption',
     allocation: rows.map(r => ({ bucket: r.bucket, pct: r.pct, amount: Math.round(r.amount), monthly: r.monthly != null ? Math.round(r.monthly) : null })),
+    ...(phased ? { phasing: {
+      kind: phased.kind, months: phased.months.map(m => ({ label: m.label, planned: cents(m.planned) / 100 }))
+    } } : {}),
+    ...(phased && phased.actuals ? { actuals: ((a) => {
+      const v = x => ({ planned: cents(x.planned) / 100, actual: cents(x.actual) / 100, variance: cents(x.variance) / 100, pct: x.pct == null ? null : r1(x.pct * 100), flag: x.flag || null });
+      return {
+        months: a.k, of: phased.N, byLine: a.byLine, flagPct: a.flagPct, flagPctSource: a.flagPctSource,
+        rows: a.rows.filter(r => r.actual != null).map(r => Object.assign({ label: r.label }, v(r))),
+        toDate: v(a.toDate),
+        lines: a.lines ? a.lines.map(l => Object.assign({ bucket: l.bucket }, v(l), { left: cents(l.left) / 100, leftShareOfPlan: l.leftShareOfPlan == null ? null : r1(l.leftShareOfPlan * 100) })) : null,
+        reforecast: {
+          toPlan: cents(a.reforecast.toPlan) / 100, pace: a.reforecast.pace == null ? null : r1(a.reforecast.pace * 100),
+          atPace: a.reforecast.atPace == null ? null : cents(a.reforecast.atPace) / 100, left: cents(a.reforecast.left) / 100,
+          monthsLeft: a.reforecast.monthsLeft, leftShareOfPlan: a.reforecast.leftShareOfPlan == null ? null : r1(a.reforecast.leftShareOfPlan * 100),
+          averageLeft: a.reforecast.averageLeft == null ? null : cents(a.reforecast.averageLeft) / 100
+        }
+      };
+    })(phased.actuals) } : {}),
     ...(plan ? { plan: {
       cost: plan.cost, months: plan.months, perMonth: Math.round(plan.perMonth), budgetPerMonth: Math.round(plan.budgetPerMonth),
       line: plan.line ? { bucket: plan.line.bucket, pct: plan.line.pct, perMonth: Math.round(plan.line.perMonth), source: plan.line.source } : null,
@@ -468,7 +658,9 @@ function shapeRules() {
     ['acquisitionBucket', 'text'],
     ['planCost', 'number'],
     ['planMonths', 'number'],
-    ['split', 'object']
+    ['split', 'object'],
+    ['startMonth', 'text'],
+    ['varianceFlagPct', 'number']
   ];
 }
 function strictShapes(cfg, rules, fail) {

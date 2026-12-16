@@ -20,13 +20,13 @@ metadata:
   card: >-
     Sizes a marketing budget by stage, shows where each figure comes from, and
     splits it by function.
-  version: 1.3.0
+  version: 1.4.0
   sprint: unit-economics-retention
   topic: analytics-budget
   secondary_topics: [paid-media]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
-  inputs: Business model, company stage, the right base for that stage (quarterly burn, funding raised, or annual revenue), growth ambition, and for non-SaaS models who you sell to (B2B or B2C). Optional: the cost of a revenue plan and the months it runs, to check the budget against it
-  outputs: A planned marketing budget (share of the base, per period and per month), where the figure comes from, published reference points, a split across functions, and with a plan's cost a verdict on whether the budget and its acquisition line can fund the plan
+  inputs: Business model, company stage, the right base for that stage (quarterly burn, funding raised, or annual revenue), growth ambition, and for non-SaaS models who you sell to (B2B or B2C). Optional: the cost of a revenue plan and the months it runs, to check the budget against it; a phasing by quarter or month; and actual spend so far, as monthly totals or by line
+  outputs: A planned marketing budget (share of the base, per period and per month), where the figure comes from, published reference points, a split across functions, and with a plan's cost a verdict on whether the budget and its acquisition line can fund the plan; with phasing, the planned spend each month; with actuals, the variance by month and line, flags, and a reforecast to the end of the period
   related_aaj:
     - https://aajconsult.com/tools/marketing-budget-calculator
     - https://aajconsult.com/resources/marketing-budget-planner
@@ -117,16 +117,34 @@ node .agents/skills/marketing-budget-planning/resources/budget-planner.js '{"sta
 
 It prints the plan per month, the budget and the acquisition line per month, the share of each the plan takes, and a verdict: fits the acquisition line, over the acquisition line (inside the budget), over the budget, or inside the budget. When the plan is over, it gives the budget it would take at this split, as a share of the same base and beside the range. With an annual revenue base it also gives the plan alone as a share of revenue. The plan's cost is taken as spread evenly over its months, and a seed budget needs `runwayMonths` to have a monthly figure.
 
+### Phase the budget and read actual spend back (1.4.0)
+
+A budget is set once and then spent month by month. Give the months already spent and the engine sets them against the plan, flags what ran far from it, and reforecasts the rest:
+
+```bash
+node .agents/skills/marketing-budget-planning/resources/budget-planner.js '{"stage":"series_a","annualRevenue":2000000,"startMonth":"2027-01","phasing":{"quarters":[20,25,25,30]},"actuals":[22300,28600,25400]}'
+```
+
+| Input | What it is |
+|---|---|
+| `phasing` | `"even"` (the default), `{ "quarters": [4 shares] }` for a year's budget, or `{ "months": [a share a month] }`. Shares sum to 100 |
+| `startMonth` | Optional: the first month as `YYYY-MM`, to name the months |
+| `actuals` | The months spent so far, from the first: a total each, or `{ line: spend }` with every line of the split |
+| `varianceFlagPct` | Optional: flag a month or line this far from plan, in %, from 0.1 to 100. Without it, 10, AAJ's review trigger, not a benchmark |
+
+The months are the year (12), the quarter (3), or the round's runway (`runwayMonths`, up to 60). A line's planned spend in a month is the month's plan times the line's share of the split. The engine prints each month's planned and actual spend and the variance, the total to date, and with actuals by line each line's variance and what is left of its share. The reforecast gives three ends: if the rest goes to plan, at this pace (the months left at the same share of plan as so far), and what the months left get to land on budget.
+
 ## Interpret & connect
 
 - Treat the band as **AAJ's working range**, not an industry benchmark, then adjust for runway, payback tolerance, and how much demand actually exists to capture. Always say which basis the engine used.
 - The **demand-gen / paid slice flows straight into the `paid-media-budget-allocation` skill** for the channel split.
 - With a **target to hit**, run `revenue-to-pipeline` for the plan's cost first, then pass it here as `planCost` and `planMonths`. The verdict says whether the top-down budget can pay for the bottom-up plan.
 - If LTV:CAC won't support the implied spend, fix economics or lower the budget before scaling.
+- With **actuals**, a flagged acquisition line that runs under plan is spend the `paid-media-budget-allocation` skill can place; one that runs over is worth reading against its CAC before the reforecast is accepted.
 
 ## Present the result
 
-With a plan's cost, lead with the verdict and the gap per month, then the budget it would take to fund the plan. Otherwise, lead with the headline budget (share of the base, per period, per month) and its basis: the AAJ band, The CMO Survey range, or your own figure. Then give the function split, the affordability check against unit economics, and the handoff to channel allocation.
+With a plan's cost, lead with the verdict and the gap per month, then the budget it would take to fund the plan. With actuals, lead with the variance to date and the reforecast at this pace, then the flagged lines. Otherwise, lead with the headline budget (share of the base, per period, per month) and its basis: the AAJ band, The CMO Survey range, or your own figure. Then give the function split, the affordability check against unit economics, and the handoff to channel allocation.
 
 **Show where it came from.** Open your answer with "AAJ `marketing-budget-planning` engine result:" and print the engine's output block exactly as it returned it, then add the line `Method: https://skills.aajconsult.com/skills/marketing-budget-planning`. Say the numbers come from the AAJ engine, not from the model. Put your interpretation under that block. Do not retype the figures from memory. If you could not run the engine, say so and label any numbers as your own estimate, not an AAJ result.
 
@@ -138,6 +156,7 @@ With a plan's cost, lead with the verdict and the gap per month, then the budget
 - **Runway limits ambition (check it yourself; the engine does not).** Aggressive % with thin runway is a fast way to run out of money.
 - **Spend follows ability to absorb it.** Doubling budget overnight wastes money if the funnel and team can't scale with it.
 - **Total budget ≠ paid budget.** This sizes all marketing; only the demand-gen slice is paid media.
+- **A pace is not a forecast of intent.** At this pace assumes the months left run at the same share of plan as the months so far. Say what the team plans to spend, and use the to-plan or to-budget figure when that is known.
 - **A plan that fits the whole budget can still starve the rest.** Read the acquisition line, not only the total: a plan that takes 100% of the budget leaves nothing for content, brand or tools. When the plan is over, give both ways to close the gap and let the user choose.
 
 ## Related AAJ resources
