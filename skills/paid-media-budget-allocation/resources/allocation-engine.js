@@ -93,6 +93,31 @@
  *                        many a month at any spend this engine will plan), or, with no
  *                        planCost, just what the plan's customers need
  *
+ * Weekly history (added in 1.5.0, optional, per channel): fit the channel's own curve.
+ *   { "key": "google", "weeks": [ { "spend": 4200, "customers": 9 }, ... ] }
+ *   Each week is { spend, customers }, or { spend, leads } with the channel's "l2c" beside the
+ *   weeks (customers = leads x l2c). 6 to 260 weeks; AAJ's floor of 6 leaves four weeks over the
+ *   curve's two numbers to test it with. A channel with weeks takes no cpc, cvr, cpl or results.
+ *   The curve is the one every channel uses, written per week:
+ *     customers = (a / k) x ln(1 + k x spend)
+ *   a is customers per dollar at the first dollar (base CAC = 1 / a) and k how fast returns
+ *   diminish. For each k, the a that fits best is worked out exactly (least squares); k is found
+ *   on a fixed grid of 4,001 values and refined by golden-section search, so the same weeks
+ *   always give the same curve. Then:
+ *     R squared      = 1 − (squared misses of the curve) / (squared spread of the weeks' customers)
+ *     curve shown    = an F-test of the curve against a straight line through zero
+ *                      (customers = a x spend): F = (SSE line − SSE curve) / (SSE curve / (weeks − 2)),
+ *                      p from the F distribution with 1 and weeks − 2 degrees of freedom
+ *                      (the regularized incomplete beta function). Shown when p < 0.05.
+ *   When the weeks show it, the channel's curvature is the fitted k, a month at a time:
+ *     k a month = k a week x 7 / 30.4, and diminishing returns = k a month x cap
+ *   (cap is the channel's "cap" if given, else its highest week as a month, x 30.4 / 7; it only
+ *   sets the scale). When they do not, the curve keeps your diminishing-returns setting and the
+ *   channel's "cap", and only a is fitted through the weeks; without a "cap" the run stops.
+ *   A week's customers are read against that week's spend: no carryover from one week to the next.
+ *   The plan says when a channel's weekly spend runs past its highest week, where the curve is
+ *   read beyond the weeks it was fitted to.
+ *
  * Output is a per-channel table plus a machine-readable JSON block.
  */
 
@@ -131,6 +156,7 @@ const r4 = n => Math.round(n * 1e4) / 1e4;
 const has = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
 // A wrong value as a message shows it back: as it was typed, cut short if it is long.
 function shown(v) {
+  if (v === undefined) return 'nothing';
   if (typeof v === 'number' && !Number.isFinite(v)) return 'a number too large to read';
   const s = JSON.stringify(v);
   return s.length > 60 ? s.slice(0, 57) + '...' : s;
@@ -138,6 +164,121 @@ function shown(v) {
 // The widest figures the engine plans with. Past them the arithmetic overflows, and nobody
 // budgets a trillion dollars a month or pays a ten-thousandth of a cent a click.
 const MAX_FIGURE = 1e12, MIN_FIGURE = 0.0001;
+// Weekly history (1.5.0): AAJ's floor and ceiling on the weeks, and the test's level.
+const MIN_WEEKS = 6, MAX_WEEKS = 260, CURVE_P = 0.05;
+// Weeks in a month: the average days in a month (DAYS_PER_MONTH, below) over 7.
+const WEEKS_PER_MONTH = DAYS_PER_MONTH / 7;
+
+// ln of the gamma function, Lanczos (g = 7, 9 terms), for the incomplete beta below.
+function lnGamma(z) {
+  const g = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059,
+    12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+  if (z < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * z)) - lnGamma(1 - z);
+  z -= 1;
+  let x = g[0];
+  for (let i = 1; i < 9; i++) x += g[i] / (z + i);
+  const t = z + 7.5;
+  return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);
+}
+// The regularized incomplete beta function I_x(a, b), by its continued fraction (modified Lentz).
+function betaInc(a, b, x) {
+  if (x <= 0) return 0;
+  if (x >= 1) return 1;
+  const front = Math.exp(lnGamma(a + b) - lnGamma(a) - lnGamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+  const cf = (a, b, x) => {
+    const tiny = 1e-300;
+    let c = 1, d = 1 - (a + b) * x / (a + 1);
+    if (Math.abs(d) < tiny) d = tiny;
+    d = 1 / d;
+    let h = d;
+    for (let m = 1; m <= 300; m++) {
+      const m2 = 2 * m;
+      let aa = m * (b - m) * x / ((a - 1 + m2) * (a + m2));
+      d = 1 + aa * d; if (Math.abs(d) < tiny) d = tiny;
+      c = 1 + aa / c; if (Math.abs(c) < tiny) c = tiny;
+      d = 1 / d; h *= d * c;
+      aa = -(a + m) * (a + b + m) * x / ((a + m2) * (a + 1 + m2));
+      d = 1 + aa * d; if (Math.abs(d) < tiny) d = tiny;
+      c = 1 + aa / c; if (Math.abs(c) < tiny) c = tiny;
+      d = 1 / d;
+      const del = d * c;
+      h *= del;
+      if (Math.abs(del - 1) < 1e-15) break;
+    }
+    return h;
+  };
+  return x < (a + 1) / (a + b + 2) ? front * cf(a, b, x) / a : 1 - front * cf(b, a, 1 - x) / b;
+}
+// The chance of an F at least this large with 1 and df degrees of freedom.
+const fTail = (F, df) => (F === Infinity ? 0 : !(F > 0) ? 1 : 1 - betaInc(0.5, df / 2, F / (F + df)));
+
+/**
+ * The curve customers = (a / k) ln(1 + k spend) fitted to weeks of { spend, customers }.
+ * For each k, a = Σ c f / Σ f² is the exact least-squares a; k runs on a grid of x = k x the
+ * highest week from 1e-6 to 1e4 (4,001 points, evenly spaced in log), then golden-section
+ * search between the best point's neighbours. `fixedK`, when given, fits a alone.
+ */
+function fitCurve(weeks, fixedK) {
+  const top = Math.max(...weeks.map(w => w.spend));
+  const f = (k, s) => (k > 0 ? Math.log1p(k * s) / k : s);
+  const fitAt = k => {
+    let cf = 0, ff = 0;
+    for (const w of weeks) { const x = f(k, w.spend); cf += w.customers * x; ff += x * x; }
+    const a = ff > 0 ? cf / ff : 0;
+    let sse = 0;
+    for (const w of weeks) { const e = w.customers - a * f(k, w.spend); sse += e * e; }
+    return { k, a, sse };
+  };
+  if (fixedK != null) return fitAt(fixedK);
+  const GRID = 4000, LO = -6, HI = 4;
+  const at = i => Math.pow(10, LO + (HI - LO) * i / GRID) / top;
+  let best = 0, bestFit = fitAt(at(0));
+  for (let i = 1; i <= GRID; i++) { const t = fitAt(at(i)); if (t.sse < bestFit.sse) { best = i; bestFit = t; } }
+  let lo = Math.log(at(Math.max(0, best - 1))), hi = Math.log(at(Math.min(GRID, best + 1)));
+  const phi = (Math.sqrt(5) - 1) / 2;
+  let x1 = hi - phi * (hi - lo), x2 = lo + phi * (hi - lo), f1 = fitAt(Math.exp(x1)), f2 = fitAt(Math.exp(x2));
+  for (let i = 0; i < 80; i++) {
+    if (f1.sse <= f2.sse) { hi = x2; x2 = x1; f2 = f1; x1 = hi - phi * (hi - lo); f1 = fitAt(Math.exp(x1)); }
+    else { lo = x1; x1 = x2; f1 = f2; x2 = lo + phi * (hi - lo); f2 = fitAt(Math.exp(x2)); }
+  }
+  const out = [bestFit, f1, f2].reduce((m, t) => (t.sse < m.sse ? t : m));
+  // At the top of the grid the curve has no bend the weeks can pin down: customers barely move with spend.
+  out.edge = best === GRID;
+  return out;
+}
+
+/** A channel's weeks, fitted: the curve, how well it fits, and whether the weeks show it bending. */
+function fitWeeks(weeks, DR, cap) {
+  const n = weeks.length;
+  const spends = weeks.map(w => w.spend), total = weeks.reduce((a, w) => a + w.customers, 0);
+  const mean = total / n;
+  const sst = weeks.reduce((a, w) => a + (w.customers - mean) * (w.customers - mean), 0);
+  const curve = fitCurve(weeks);
+  // The straight line through zero: customers = a x spend.
+  const ss = weeks.reduce((a, w) => a + w.spend * w.spend, 0), cs = weeks.reduce((a, w) => a + w.customers * w.spend, 0);
+  const a0 = cs / ss, sseLine = weeks.reduce((a, w) => a + (w.customers - a0 * w.spend) * (w.customers - a0 * w.spend), 0);
+  const gain = Math.max(0, sseLine - curve.sse);
+  const F = curve.sse > 0 ? gain / (curve.sse / (n - 2)) : gain > 0 ? Infinity : 0;
+  const p = fTail(F, n - 2);
+  const shown = p < CURVE_P;
+  const highMonth = Math.max(...spends) * WEEKS_PER_MONTH;
+  let used, dr, capUsed;
+  if (shown) {
+    used = curve;
+    capUsed = cap != null ? cap : highMonth;
+    dr = curve.k / WEEKS_PER_MONTH * capUsed;
+  } else {
+    capUsed = cap;
+    dr = DR;
+    used = cap != null ? fitCurve(weeks, DR / cap * WEEKS_PER_MONTH) : null;
+  }
+  return {
+    weeks: n, spendLow: Math.min(...spends), spendHigh: Math.max(...spends), customers: total,
+    r2: used && sst > 0 ? 1 - used.sse / sst : null, p, shown, F,
+    baseCAC: used ? 1 / used.a : null, dr, cap: capUsed, kWeek: used ? used.k : null, needsCap: !used,
+    flat: !!(shown && curve.edge),
+  };
+}
 const ABOVE_ZERO = 'must be a number above 0.';
 // What is wrong with a figure that must be above 0, in words, or '' when it is fine.
 // A percentage cannot pass 100.
@@ -173,6 +314,13 @@ function fromResults(model, r) {
 // The channel as the engine uses it: a "results" block replaced by the rates it gives and
 // the monthly point (spend, customers) its curve is fitted through.
 function withRates(o, model) {
+  if (o.weeks) {
+    // Weekly history (1.5.0): each week as { spend, customers }; leads become customers at the channel's l2c.
+    const weekly = o.weeks.map(w => ({ spend: w.spend, customers: w.customers != null ? w.customers : w.leads * o.l2c / 100 }));
+    const eff = Object.assign({}, o, { weekly, fromWeeks: true });
+    delete eff.weeks;
+    return eff;
+  }
   if (!o.results) return o;
   const r = o.results, months = r.months || 1;
   const eff = Object.assign({}, o, fromResults(model, r), { fromResults: true });
@@ -260,11 +408,16 @@ const PRESETS = {
 // Engine (verified — do not "optimize" the math)
 // ---------------------------------------------------------------------------
 function econ(c, DR) {
+  // Weekly history (1.5.0): the channel's own curve, and its own diminishing returns when the weeks show them.
+  if (c.weekly) {
+    const history = fitWeeks(c.weekly, DR, c.cap);
+    return Object.assign({}, c, { baseCAC: history.baseCAC, cap: history.cap, dr: history.dr, cplValue: null, fitted: false, history });
+  }
   const cpl = c.model === 'cpl' ? c.cpl : c.cpc / (c.cvr / 100);
   // Given as results: the base CAC that makes the curve give those customers at that spend.
   const fitted = c.obsSpend != null;
   const baseCAC = fitted ? (c.cap / (c.obsCustomers * DR)) * Math.log(1 + (DR * c.obsSpend) / c.cap) : cpl / (c.l2c / 100);
-  return Object.assign({}, c, { baseCAC, cplValue: cpl, fitted });
+  return Object.assign({}, c, { baseCAC, cplValue: cpl, fitted, dr: DR });
 }
 const custFromSpend  = (S, b, cap, DR) => (S <= 0 ? 0 : (cap / (b * DR)) * Math.log(1 + (DR * S) / cap));
 const spendForMarginal = (lam, b, cap, DR) => (lam <= b ? 0 : (cap / DR) * (lam / b - 1));
@@ -275,17 +428,17 @@ function allocateBudget(chs, B, DR) {
   let lo = Math.min(...chs.map(c => c.baseCAC));
   let hi = Math.max(...chs.map(c => c.baseCAC)) * 60;
   // Widen the search until the whole budget can be spent (returns diminish but never stop).
-  const spendAt = lam => chs.reduce((s, c) => s + spendForMarginal(lam, c.baseCAC, c.cap, DR), 0);
+  const spendAt = lam => chs.reduce((s, c) => s + spendForMarginal(lam, c.baseCAC, c.cap, c.dr), 0);
   for (let k = 0; k < 200 && spendAt(hi) < B; k++) hi *= 2;
   for (let i = 0; i < 90; i++) {
     const mid = (lo + hi) / 2;
-    const tot = chs.reduce((s, c) => s + spendForMarginal(mid, c.baseCAC, c.cap, DR), 0);
+    const tot = chs.reduce((s, c) => s + spendForMarginal(mid, c.baseCAC, c.cap, c.dr), 0);
     if (tot > B) hi = mid; else lo = mid;
   }
   const lam = (lo + hi) / 2;
-  return chs.map(c => spendForMarginal(lam, c.baseCAC, c.cap, DR));
+  return chs.map(c => spendForMarginal(lam, c.baseCAC, c.cap, c.dr));
 }
-const allocateCAC = (chs, T, DR) => chs.map(c => spendForMarginal(T, c.baseCAC, c.cap, DR));
+const allocateCAC = (chs, T, DR) => chs.map(c => spendForMarginal(T, c.baseCAC, c.cap, c.dr));
 
 // How far the goal search may go: the last customer at most this many times the dearest base CAC.
 const GOAL_SEARCH_LIMIT = 1e6;
@@ -298,15 +451,15 @@ function allocateGoal(chs, G, DR) {
   // cost GOAL_SEARCH_LIMIT times the dearest channel's base CAC. Past that the goal is out of
   // reach, and the runner says so rather than printing a silent shortfall.
   const limit = Math.max(...chs.map(c => c.baseCAC)) * GOAL_SEARCH_LIMIT;
-  const custAt = lam => chs.reduce((s, c) => s + custFromSpend(spendForMarginal(lam, c.baseCAC, c.cap, DR), c.baseCAC, c.cap, DR), 0);
+  const custAt = lam => chs.reduce((s, c) => s + custFromSpend(spendForMarginal(lam, c.baseCAC, c.cap, c.dr), c.baseCAC, c.cap, c.dr), 0);
   while (hi < limit && custAt(hi) < G) hi = Math.min(limit, hi * 2);
   for (let i = 0; i < 90; i++) {
     const mid = (lo + hi) / 2;
-    const cust = chs.reduce((s, c) => s + custFromSpend(spendForMarginal(mid, c.baseCAC, c.cap, DR), c.baseCAC, c.cap, DR), 0);
+    const cust = chs.reduce((s, c) => s + custFromSpend(spendForMarginal(mid, c.baseCAC, c.cap, c.dr), c.baseCAC, c.cap, c.dr), 0);
     if (cust > G) hi = mid; else lo = mid;
   }
   const lam = (lo + hi) / 2;
-  return chs.map(c => spendForMarginal(lam, c.baseCAC, c.cap, DR));
+  return chs.map(c => spendForMarginal(lam, c.baseCAC, c.cap, c.dr));
 }
 
 // Can the goal be reached at all? At the search limit, do the channels deliver it?
@@ -316,7 +469,7 @@ function allocateGoal(chs, G, DR) {
 function goalReachable(chs, G, DR) {
   if (!chs.length) return false;
   const limit = Math.max(...chs.map(c => c.baseCAC)) * GOAL_SEARCH_LIMIT;
-  return chs.reduce((s, c) => s + custFromSpend(spendForMarginal(limit, c.baseCAC, c.cap, DR), c.baseCAC, c.cap, DR), 0) >= G;
+  return chs.reduce((s, c) => s + custFromSpend(spendForMarginal(limit, c.baseCAC, c.cap, c.dr), c.baseCAC, c.cap, c.dr), 0) >= G;
 }
 
 // ---------------------------------------------------------------------------
@@ -336,11 +489,13 @@ function buildChannels(cfg, DR) {
     // Reading it from the config alone flagged a per-lead channel's CPC as a placeholder (Nov 25, 2026).
     const model = raw.model || base.model || 'funnel';
     const o = withRates(raw, model);
-    const need = model === 'cpl' ? ['cpl', 'l2c', 'cap'] : ['cpc', 'cvr', 'l2c', 'cap'];
+    const need = o.weekly ? [] : model === 'cpl' ? ['cpl', 'l2c', 'cap'] : ['cpc', 'cvr', 'l2c', 'cap'];
     // The inputs still on a placeholder. null means all of them (a channel not listed at all).
     const missing = need.filter(f => o[f] == null);
     const placeholder = missing.length > 0;
-    map[o.key] = Object.assign({ key: o.key, model: 'funnel' }, base, o, { placeholder, placeholderFields: missing.length === need.length ? null : missing });
+    // A channel fitted to its weeks borrows nothing from the preset: no rates, and no cap unless you give one.
+    const from = o.weekly ? {} : base;
+    map[o.key] = Object.assign({ key: o.key, model: 'funnel' }, from, o, { placeholder, placeholderFields: missing.length === need.length ? null : missing });
   });
   return Object.keys(map).map(k => econ(map[k], DR));
 }
@@ -429,7 +584,7 @@ function validate(c) {
     else rated.forEach((o, i) => {
       // An entry that is not a channel, or has no name or model to go by, is named once, below.
       if (!isChannel(o) || typeof o.key !== 'string' || badModel(o)) return;
-      const need = o.model === 'cpl' ? ['cpl', 'l2c', 'cap'] : ['cpc', 'cvr', 'l2c', 'cap'];
+      const need = o.weeks !== undefined ? [] : o.model === 'cpl' ? ['cpl', 'l2c', 'cap'] : ['cpc', 'cvr', 'l2c', 'cap'];
       const miss = need.filter(f => o[f] == null);
       if (miss.length) errs.push('channels[' + i + '] (' + o.key + ') needs ' + miss.join(', ') + ' with "onlyListedChannels": every input must be your own.');
     });
@@ -446,12 +601,43 @@ function validate(c) {
         if (!has(LABEL, o.key)) { errs.push('channels[' + i + '].key "' + o.key + '" is not a known channel. ' + names); return; }
         if (has(listedAt, o.key)) errs.push('channels[' + i + ']: "' + o.key + '" is already listed at channels[' + listedAt[o.key] + ']. List each channel once.');
         else listedAt[o.key] = i;
-        const fields = ['model', 'key', 'cpc', 'cvr', 'l2c', 'cap', 'cpl', 'results'];
+        const fields = ['model', 'key', 'cpc', 'cvr', 'l2c', 'cap', 'cpl', 'results', 'weeks'];
         const bad = Object.keys(o).filter(k => !fields.includes(k));
         if (bad.length) errs.push(o.key + ': unrecognised field ' + bad.map(k => '"' + k + '"').join(', ') + '. Expected: ' + fields.join(', ') + '.');
         if (badModel(o)) { errs.push(o.key + '.model is "funnel" (paid per click) or "cpl" (paid per lead) (got ' + shown(o.model) + ').'); return; }
+        // Weekly history (1.5.0): 6 to 260 weeks of { spend, customers } or { spend, leads } with l2c.
+        if (o.weeks !== undefined) {
+          const at = o.key + '.weeks';
+          const clash = ['cpc', 'cvr', 'cpl', 'results'].filter(k => o[k] !== undefined);
+          if (clash.length) errs.push(o.key + ': give "weeks" or ' + clash.map(k => '"' + k + '"').join(', ') + ', not both. A curve fitted to the weeks takes the place of rates.');
+          if (!Array.isArray(o.weeks)) errs.push(at + ' is a list of weeks: [{ "spend": 4200, "customers": 9 }, ...].');
+          else if (o.weeks.length < MIN_WEEKS || o.weeks.length > MAX_WEEKS) errs.push(at + ' has ' + o.weeks.length + ' week' + (o.weeks.length === 1 ? '' : 's') + '; give ' + MIN_WEEKS + ' to ' + MAX_WEEKS + '. ' + MIN_WEEKS + ' is AAJ\'s floor: four weeks over the curve\'s two numbers to test it with.');
+          else {
+            const before = errs.length;
+            const notWeek = o.weeks.map((w, j) => (w && typeof w === 'object' && !Array.isArray(w) ? 0 : j + 1)).filter(Boolean);
+            if (notWeek.length) errs.push(at + ': week' + (notWeek.length > 1 ? 's ' : ' ') + notWeek.slice(0, 10).join(', ') + (notWeek.length > 1 ? ' are' : ' is') + ' not { "spend", "customers" }.');
+            else {
+              const kind = o.weeks[0].customers !== undefined ? 'customers' : 'leads';
+              o.weeks.forEach((w, j) => {
+                const extra = Object.keys(w).filter(k => k !== 'spend' && k !== kind);
+                if (extra.length) { if (errs.length - before < 5) errs.push(at + '[' + j + ']: ' + (extra.includes('customers') || extra.includes('leads') ? 'give every week "customers", or every week "leads", not a mix.' : 'unrecognised field ' + extra.map(k => '"' + k + '"').join(', ') + '. A week is { "spend", "' + kind + '" }.')); return; }
+                for (const k of ['spend', kind]) {
+                  const v = w[k];
+                  if (!(typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= MAX_FIGURE)) { if (errs.length - before < 5) errs.push(at + '[' + j + '].' + k + ' is a number from 0 to ' + MAX_FIGURE.toLocaleString('en-US') + ' (got ' + shown(v) + ').'); }
+                }
+              });
+              if (errs.length === before) {
+                if (!o.weeks.some(w => w.spend > 0)) errs.push(at + ': every week has 0 spend, so there is no curve to fit.');
+                if (!o.weeks.some(w => w[kind] > 0)) errs.push(at + ': every week has 0 ' + kind + ', so there is no curve to fit.');
+                if (o.weeks.filter(w => w.spend > 0).every(w => w.spend === o.weeks.find(x => x.spend > 0).spend) && o.weeks.filter(w => w.spend > 0).length === o.weeks.length) errs.push(at + ': every week has the same spend, so the weeks cannot show a curve. Give weeks at different spend.');
+                if (kind === 'leads' && o.l2c === undefined) errs.push(o.key + ': the weeks give leads, so give "l2c", the share of leads that become customers.');
+                if (kind === 'customers' && o.l2c !== undefined) errs.push(o.key + ': the weeks give customers, so "l2c" is not used. Leave it out.');
+              }
+            }
+          }
+        }
         // A figure of the other kind of channel used to be dropped without a word.
-        if (o.results === undefined) {
+        if (o.results === undefined && o.weeks === undefined) {
           const perLead = modelOf(o) === 'cpl';
           const stray = (perLead ? ['cpc', 'cvr'] : ['cpl']).filter(k => o[k] !== undefined);
           if (stray.length) errs.push(perLead
@@ -461,7 +647,7 @@ function validate(c) {
         for (const k of ['cpc', 'cvr', 'l2c', 'cap', 'cpl']) if (o[k] !== undefined) { const fault = figureFault(o[k], PERCENT_FIELDS.includes(k)); if (fault) errs.push(o.key + '.' + k + ' ' + fault); }
         // Inputs left out fall back on the model's placeholder numbers. Where it has none for this
         // channel, or only for the other way of paying, the channel used to run as a row of NaN.
-        if (c.onlyListedChannels !== true && rated[i]) {
+        if (c.onlyListedChannels !== true && rated[i] && o.weeks === undefined) {
           const perLead = modelOf(o) === 'cpl';
           const given = Object.assign({}, preset.ch[o.key], rated[i]);
           const miss = (perLead ? ['cpl', 'l2c', 'cap'] : ['cpc', 'cvr', 'l2c', 'cap']).filter(f => given[f] == null);
@@ -473,6 +659,15 @@ function validate(c) {
   // Sound inputs can still fail to give a cost per customer: results whose spend is so small
   // beside the scale cap that no curve can be fitted through them.
   if (!errs.length) buildChannels(c, DR_MAP[c.diminishingReturns || 'moderate']).forEach(ch => {
+    if (ch.history && ch.history.needsCap) {
+      errs.push(ch.key + '.weeks: the weeks do not show returns diminishing (F-test against a straight line, p = ' + ch.history.p.toFixed(3) + '), so the curve keeps your diminishing-returns setting and needs the channel\'s scale cap. Add "cap".');
+      return;
+    }
+    if (ch.history && ch.history.flat) {
+      errs.push(ch.key + '.weeks: the customers barely move with spend in these weeks, so no curve fits them: the best fit puts nearly every customer at the first dollar. Check the weeks (a lead or sale counted in the wrong week, or customers that come without the ads), or give the channel rates instead.');
+      return;
+    }
+    if (ch.history) return;
     if (!ch.fitted || (Number.isFinite(ch.baseCAC) && ch.baseCAC > 0)) return;
     errs.push(ch.key + '.results: ' + (ch.obsSpend >= 0.01 ? money2(ch.obsSpend) : '$' + Number(ch.obsSpend.toPrecision(2))) + ' a month is too small beside the ' + money(ch.cap) + ' scale cap to fit a curve through. Check the spend and the cap.');
   });
@@ -488,8 +683,23 @@ function two(n) { return (Math.round(n * 100) / 100).toLocaleString('en-US'); }
 
 // How one funded channel's numbers are worked out, in the engine's own formulas.
 // Figures are rounded for display; the engine works from the unrounded ones.
-function mathLines(label, c, spend, DR) {
-  const customers = custFromSpend(spend, c.baseCAC, c.cap, DR);
+function mathLines(label, c, spend) {
+  const DR = c.dr;
+  const customers = custFromSpend(spend, c.baseCAC, c.cap, c.dr);
+  if (c.history) {
+    const h = c.history, kw = h.kWeek;
+    return [label].concat([
+      ['Curve', `fitted to ${h.weeks} weeks: customers a week = (a \u00f7 k) \u00d7 ln(1 + k \u00d7 spend), a = 1 \u00f7 ${money(h.baseCAC)}, k = 1 \u00f7 ${money(1 / kw)}`],
+      ['Base CAC', `1 \u00f7 a = ${money(c.baseCAC)}, the cost of the first customer`],
+      h.shown
+        ? ['A month', `k \u00f7 ${WEEKS_PER_MONTH.toFixed(4)} weeks a month \u00d7 ${money(c.cap)} scale = diminishing returns ${num(DR)}`]
+        : ['A month', `your setting ${num(DR)} \u00f7 ${money(c.cap)} cap \u00d7 ${WEEKS_PER_MONTH.toFixed(4)} weeks a month = k (the weeks do not show it)`],
+      ['Customers', `(${money(c.cap)} \u00f7 (${money(c.baseCAC)} \u00d7 ${num(DR)})) \u00d7 ln(1 + ${num(DR)} \u00d7 ${money(spend)} \u00f7 ${money(c.cap)}) = ${two(customers)}`],
+      ['Average CAC', `${money(spend)} \u00f7 ${two(customers)} = ${money(spend / customers)}`],
+      ['Next customer', `${money(c.baseCAC)} \u00d7 (1 + ${num(DR)} \u00d7 ${money(spend)} \u00f7 ${money(c.cap)}) = ${money(marginalCAC(spend, c.baseCAC, c.cap, c.dr))}`],
+      ['Per day', `${money(spend)} \u00f7 ${DAYS_PER_MONTH} days = ${money(spend / DAYS_PER_MONTH)}`],
+    ].map(r => '  ' + r[0].padEnd(15) + r[1]));
+  }
   const rows = [
     ['Cost per lead', c.model === 'cpl' ? `${money2(c.cpl)} (paid per lead)` : `${money2(c.cpc)} a click \u00f7 ${num(c.cvr)}% ${c.clickToCustomer ? 'click-to-customer (no lead stage given)' : 'click-to-lead'} = ${money2(c.cplValue)}`],
     c.fitted
@@ -497,7 +707,7 @@ function mathLines(label, c, spend, DR) {
       : ['Base CAC', `${money2(c.cplValue)} \u00f7 ${num(c.l2c)}% lead-to-customer = ${money(c.baseCAC)}`],
     ['Customers', `(${money(c.cap)} cap \u00f7 (${money(c.baseCAC)} \u00d7 ${num(DR)})) \u00d7 ln(1 + ${num(DR)} \u00d7 ${money(spend)} \u00f7 ${money(c.cap)}) = ${two(customers)}`],
     ['Average CAC', `${money(spend)} \u00f7 ${two(customers)} = ${money(spend / customers)}`],
-    ['Next customer', `${money(c.baseCAC)} \u00d7 (1 + ${num(DR)} \u00d7 ${money(spend)} \u00f7 ${money(c.cap)}) = ${money(marginalCAC(spend, c.baseCAC, c.cap, DR))}`],
+    ['Next customer', `${money(c.baseCAC)} \u00d7 (1 + ${num(DR)} \u00d7 ${money(spend)} \u00f7 ${money(c.cap)}) = ${money(marginalCAC(spend, c.baseCAC, c.cap, c.dr))}`],
     ['Per day', `${money(spend)} \u00f7 ${DAYS_PER_MONTH} days = ${money(spend / DAYS_PER_MONTH)}`]
   ];
   return [label].concat(rows.map(r => '  ' + r[0].padEnd(15) + r[1]));
@@ -561,8 +771,8 @@ function run(cfg) {
   let totSpend = 0, totCust = 0;
   const rows = chs.map((c, i) => {
     const spend = spends[i];
-    const customers = custFromSpend(spend, c.baseCAC, c.cap, DR);
-    const leads = c.model === 'cpl' ? (c.cpl > 0 ? spend / c.cpl : 0) : (spend / c.cpc) * (c.cvr / 100);
+    const customers = custFromSpend(spend, c.baseCAC, c.cap, c.dr);
+    const leads = c.weekly ? null : c.model === 'cpl' ? (c.cpl > 0 ? spend / c.cpl : 0) : (spend / c.cpc) * (c.cvr / 100);
     totSpend += spend; totCust += customers;
     const pace = pacing(spend);
     return {
@@ -573,11 +783,16 @@ function run(cfg) {
       customers: Math.round(customers * 10) / 10,
       cac: customers > 0 ? Math.round(spend / customers) : null,
       roas: acv == null || !(spend > 0) ? null : Math.round((customers * acv / spend) * 100) / 100,
-      marginalCAC: Math.round(marginalCAC(spend, c.baseCAC, c.cap, DR)),
+      marginalCAC: Math.round(marginalCAC(spend, c.baseCAC, c.cap, c.dr)),
       baseCAC: Math.round(c.baseCAC),
-      clicks: c.model === 'cpl' ? null : Math.round(spend / c.cpc),
-      leads: Math.round(leads),
-      inputs: c.model === 'cpl' ? { cpl: c.cpl, l2c: c.l2c, cap: c.cap } : { cpc: c.cpc, cvr: c.cvr, l2c: c.l2c, cap: c.cap },
+      clicks: c.weekly || c.model === 'cpl' ? null : Math.round(spend / c.cpc),
+      leads: leads == null ? null : Math.round(leads),
+      inputs: c.weekly ? { weeks: c.weekly.length, cap: Math.round(c.cap * 100) / 100 } : c.model === 'cpl' ? { cpl: c.cpl, l2c: c.l2c, cap: c.cap } : { cpc: c.cpc, cvr: c.cvr, l2c: c.l2c, cap: c.cap },
+      ...(c.history ? { history: (h => ({
+        weeks: h.weeks, spendLow: Math.round(h.spendLow * 100) / 100, spendHigh: Math.round(h.spendHigh * 100) / 100,
+        r2: h.r2 == null ? null : r4(h.r2), p: r4(h.p), curveShown: h.shown, diminishingReturns: r4(h.dr), cap: Math.round(h.cap * 100) / 100,
+        planWeekly: Math.round(pace.weekly * 100) / 100, beyondWeeks: cents(pace.weekly) > cents(h.spendHigh),
+      }))(c.history) } : {}),
       fromResults: !!c.fromResults,
       observed: c.fitted ? Object.assign(
         { monthlySpend: Math.round(c.obsSpend * 100) / 100, monthlyCustomers: Math.round(c.obsCustomers * 100) / 100, cac: Math.round(c.obsSpend / c.obsCustomers), months: c.obsMonths },
@@ -607,7 +822,7 @@ function run(cfg) {
     const sc = chs.map(c => Object.assign({}, c, { baseCAC: c.baseCAC * f }));
     const sp = mode === 'cac' ? allocateCAC(sc, cfg.cacTarget, DR) : mode === 'goal' ? allocateGoal(sc, cfg.customerGoal, DR) : allocateBudget(sc, cfg.budget, DR);
     let S = 0, C = 0;
-    sc.forEach((c, i) => { S += sp[i]; C += custFromSpend(sp[i], c.baseCAC, c.cap, DR); });
+    sc.forEach((c, i) => { S += sp[i]; C += custFromSpend(sp[i], c.baseCAC, c.cap, c.dr); });
     const cac = C > 0 ? S / C : 0;
     const contrib = acv == null || margin == null ? null : acv * margin / 100 / 12;
     return {
@@ -659,6 +874,21 @@ function run(cfg) {
     derived.filter(c => c.obsSpend > c.cap).forEach(c => out.push(`\u26a0 ${LABEL[c.key]} spent ${money(c.obsSpend)} a month, above its ${money(c.cap)} scale cap, so the fit leans heavily on the cap. Check it before budgeting from this.`));
     out.push('');
   }
+  const weekly = chs.map((c, i) => ({ c, spend: spends[i] })).filter(x => x.c.history);
+  if (weekly.length) {
+    out.push("From weekly history (each curve is fitted to the channel's own weeks of spend and customers):");
+    weekly.forEach(({ c, spend }) => {
+      const h = c.history, pv = h.p < 0.001 ? 'p < 0.001' : 'p = ' + h.p.toFixed(3);
+      out.push(`  ${LABEL[c.key]}: ${h.weeks} weeks, ${money(h.spendLow)} to ${money(h.spendHigh)} a week, ${two(h.customers)} customers. Base CAC at low spend ${money(c.baseCAC)}. R squared ${h.r2 == null ? 'not defined (every week had the same customers)' : h.r2.toFixed(2)}.`);
+      out.push(h.shown
+        ? `    The weeks show returns diminishing (F-test against a straight line, ${pv}): diminishing returns ${num(c.dr)} at a ${money(c.cap)} scale, from the fit.`
+        : `    The weeks do not show returns diminishing (F-test against a straight line, ${pv}), so the curve keeps your setting, ${num(c.dr)} at the ${money(c.cap)} cap, fitted through the weeks.`);
+      const week = pacing(spend).weekly;
+      if (cents(week) > cents(h.spendHigh)) out.push(`\u26a0 ${LABEL[c.key]}'s plan runs ${money(week)} a week, ${two(week / h.spendHigh)}x its highest week (${money(h.spendHigh)}): past the weeks the curve was fitted to, so it is read beyond your data.`);
+    });
+    out.push('  A week\'s customers are read against that week\'s spend, with no carryover between weeks.');
+    out.push('');
+  }
   const metrics = [];
   if (ltvcac != null) metrics.push(`LTV:CAC ${one(ltvcac)}:1`);
   if (roas != null) metrics.push(`ROAS ${one(roas)}x`);
@@ -686,7 +916,7 @@ function run(cfg) {
     if (funded.length) {
       out.push('');
       out.push('How each number is worked out (figures rounded for display)');
-      funded.forEach(x => mathLines(LABEL[x.c.key] || x.c.key, x.c, x.spend, DR).forEach(l => out.push(l)));
+      funded.forEach(x => mathLines(LABEL[x.c.key] || x.c.key, x.c, x.spend).forEach(l => out.push(l)));
     }
   }
   out.push('');
@@ -724,7 +954,7 @@ function run(cfg) {
 function planCheck(chs, cfg, DR) {
   const months = cfg.planMonths, perMonth = cfg.planCustomers / months;
   const total = sp => sp.reduce((a, b) => a + b, 0);
-  const custOf = sp => chs.reduce((s, c, i) => s + custFromSpend(sp[i], c.baseCAC, c.cap, DR), 0);
+  const custOf = sp => chs.reduce((s, c, i) => s + custFromSpend(sp[i], c.baseCAC, c.cap, c.dr), 0);
   const need = allocateGoal(chs, perMonth, DR);
   const needSpend = total(need), found = custOf(need);
   // The same test as a goal in goal mode: short only when the search cannot reach it.
