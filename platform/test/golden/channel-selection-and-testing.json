@@ -971,6 +971,599 @@
         "",
         "Run --help for the schema, or --demo for a worked example."
       ]
+    },
+    {
+      "name": "incremental: three channels on site-wide visitors, none fits the limit",
+      "source": "incremental read (1.2.0)",
+      "args": [
+        "{\"targetCpa\": 3000, \"weeklyBudget\": 2500, \"testBudget\": 20000, \"leadToCustomer\": 0.1, \"salesCycleDays\": 45, \"incremental\": {\"dailyVisitors\": 4000, \"visitorToLead\": 0.025}, \"channels\": [{\"name\": \"LinkedIn Ads\", \"cpc\": 9, \"clickToLead\": 0.02, \"leadToCustomer\": 0.08}, {\"name\": \"Google Search\", \"cpc\": 6, \"clickToLead\": 0.035, \"leadToCustomer\": 0.12}, {\"name\": \"Meta\", \"cpm\": 18, \"ctr\": 0.009, \"clickToLead\": 0.012}]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Channel test budget",
+        "══════════════════════════════════════════════════════════",
+        "Target $3,000 a customer, $2,500 a week, test budget $20,000, up to 12 weeks (AAJ's default)",
+        "Assumed (AAJ defaults, not your settings): judging after at least 2 weeks.",
+        "Read: cost per lead within ±30% at 90% confidence → 46 leads per channel (±30% and 90% are AAJ's defaults)",
+        "",
+        "Recommendation",
+        "  Test Google Search first: it costs about the same to judge as Meta (within 10%) and has more room under your target, $1,429 against $1,667 a customer on your numbers.",
+        "",
+        "Which to test first",
+        "  1. Google Search          Testable                         $7,886, 4 wk",
+        "  2. Meta                   Testable                         $7,667, 4 wk",
+        "  3. LinkedIn Ads           Misses your target on paper      $20,700, 9 wk",
+        "",
+        "LinkedIn Ads: Misses your target on paper",
+        "──────────────────────────────────────────────────────────",
+        "  On your own numbers this channel costs about $5,625 a customer against a $3,000 target. A test can only confirm that unless your guesses are wrong: clicks would need to turn into leads at 3.8% or better, against the 2% you entered.",
+        "",
+        "  Cost per click      $9.00",
+        "  Cost per lead       $450   target $240 (target CPA × 8% lead-to-customer)",
+        "  Cost per customer   $5,625   on your own rates; misses the target",
+        "  Break-even          clicks must become leads at 3.75% or better (you entered 2%)",
+        "",
+        "  Lead read           46 leads, $20,700, 9 weeks ($2,300 a week)",
+        "  Customer read       46 customers, $258,750, 111 weeks, beyond your limits",
+        "  Incremental read    Not worth a holdout yet: on your numbers it misses your target. Even if every lead it claims were new, it would be a lift of 1.59%, below the 2.98% break-even.",
+        "                      Break-even: 10 leads a week that would not have come anyway, a lift of 2.98% (AAJ's rule for the smallest lift worth detecting). If every lead it claims were new: 5.6 leads a week, a lift of 1.59%.",
+        "                      699,406 visitors in each group at a two-sided 5% and 80% power: 350 days, 50 weeks, about $125,000 on the channel.",
+        "                      Holdout Test Planner: baseline 2.5%, lift 2.98%, 4,000 visitors a day, 50% held out (AAJ's default), each lead valued at your $240 target cost per lead.",
+        "  Zero customers      3% chance of none by the end of the lead read at your own rates (0% if exactly on target), with every sale closed",
+        "",
+        "  Stop rule: check once a week; stop if you reach this spend with this many leads or fewer:",
+        "    no leads  by $1,080",
+        "      1 lead   by $1,564",
+        "      2 leads  by $1,985",
+        "      3 leads  by $2,376",
+        "      4 leads  by $2,748",
+        "      5 leads  by $3,107",
+        "    (a channel on its $240 target cost per lead hits a line by mistake less than 10% of the time over all 9 weekly checks)",
+        "",
+        "  Options",
+        "   - Check the click-to-lead and lead-to-customer rates before spending; if they hold, skip this channel.",
+        "",
+        "Google Search: Testable",
+        "──────────────────────────────────────────────────────────",
+        "  About 46 leads, roughly $7,886 over 4 weeks ($1,971 a week). Judge it on cost per lead against $360.",
+        "",
+        "  Cost per click      $6.00",
+        "  Cost per lead       $171   target $360 (target CPA × 12% lead-to-customer)",
+        "  Cost per customer   $1,429   on your own rates; clears the target",
+        "  Break-even          clicks must become leads at 1.67% or better (you entered 3.50%)",
+        "",
+        "  Lead read           46 leads, $7,886, 4 weeks ($1,971 a week)",
+        "  Customer read       46 customers, $65,714, 34 weeks, beyond your limits",
+        "  Incremental read    A holdout that tells a 1.98% lift (the break-even) from none takes 113 weeks at $2,500 a week, longer than your 12-week limit. It fits from about $7,719 a week. Read leads now, and run a holdout once the channel is a bigger share of your leads, or on the visitors of only the region or segment it reaches.",
+        "                      Break-even: 6.9 leads a week that would not have come anyway, a lift of 1.98% (AAJ's rule for the smallest lift worth detecting). If every lead it claims were new: 15 leads a week, a lift of 4.17%.",
+        "                      1,576,680 visitors in each group at a two-sided 5% and 80% power: 789 days, 113 weeks, about $281,786 on the channel.",
+        "                      Holdout Test Planner: baseline 2.5%, lift 1.98%, 4,000 visitors a day, 50% held out (AAJ's default), each lead valued at your $360 target cost per lead.",
+        "  Zero customers      0% chance of none by the end of the lead read at your own rates (7% if exactly on target), with every sale closed",
+        "",
+        "  Stop rule: check once a week; stop if you reach this spend with this many leads or fewer:",
+        "    no leads  by $1,328",
+        "      1 lead   by $2,006",
+        "      2 leads  by $2,601",
+        "      3 leads  by $3,156",
+        "      4 leads  by $3,687",
+        "      5 leads  by $4,201",
+        "    (a channel on its $360 target cost per lead hits a line by mistake less than 10% of the time over all 4 weekly checks)",
+        "",
+        "Meta: Testable",
+        "──────────────────────────────────────────────────────────",
+        "  About 46 leads, roughly $7,667 over 4 weeks ($1,917 a week). Judge it on cost per lead against $300.",
+        "",
+        "  Cost per click      $2.00  (from CPM and CTR)",
+        "  Cost per lead       $167   target $300 (target CPA × 10% lead-to-customer)",
+        "  Cost per customer   $1,667   on your own rates; clears the target",
+        "  Break-even          clicks must become leads at 0.67% or better (you entered 1.20%)",
+        "",
+        "  Lead read           46 leads, $7,667, 4 weeks ($1,917 a week)",
+        "  Customer read       46 customers, $76,667, 38 weeks, beyond your limits",
+        "  Incremental read    A holdout that tells a 2.38% lift (the break-even) from none takes 79 weeks at $2,500 a week, longer than your 12-week limit. It fits from about $6,433 a week. Read leads now, and run a holdout once the channel is a bigger share of your leads, or on the visitors of only the region or segment it reaches.",
+        "                      Break-even: 8.3 leads a week that would not have come anyway, a lift of 2.38% (AAJ's rule for the smallest lift worth detecting). If every lead it claims were new: 15 leads a week, a lift of 4.29%.",
+        "                      1,093,344 visitors in each group at a two-sided 5% and 80% power: 547 days, 79 weeks, about $195,357 on the channel.",
+        "                      Holdout Test Planner: baseline 2.5%, lift 2.38%, 4,000 visitors a day, 50% held out (AAJ's default), each lead valued at your $300 target cost per lead.",
+        "  Zero customers      1% chance of none by the end of the lead read at your own rates (8% if exactly on target), with every sale closed",
+        "",
+        "  Stop rule: check once a week; stop if you reach this spend with this many leads or fewer:",
+        "    no leads  by $1,107",
+        "      1 lead   by $1,671",
+        "      2 leads  by $2,167",
+        "      3 leads  by $2,630",
+        "      4 leads  by $3,072",
+        "      5 leads  by $3,500",
+        "    (a channel on its $300 target cost per lead hits a line by mistake less than 10% of the time over all 4 weekly checks)"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "incremental: a segment small enough that the lead read's weeks cover it",
+      "source": "incremental read (1.2.0)",
+      "args": [
+        "{\"targetCpa\": 3000, \"weeklyBudget\": 2500, \"testBudget\": 20000, \"leadToCustomer\": 0.1, \"salesCycleDays\": 45, \"incremental\": {\"dailyVisitors\": 3000, \"visitorToLead\": 0.002}, \"channels\": [{\"name\": \"Google Search\", \"cpc\": 6, \"clickToLead\": 0.035, \"leadToCustomer\": 0.12}]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Channel test budget",
+        "══════════════════════════════════════════════════════════",
+        "Target $3,000 a customer, $2,500 a week, test budget $20,000, up to 12 weeks (AAJ's default)",
+        "Assumed (AAJ defaults, not your settings): judging after at least 2 weeks.",
+        "Read: cost per lead within ±30% at 90% confidence → 46 leads per channel (±30% and 90% are AAJ's defaults)",
+        "",
+        "Google Search: Testable",
+        "──────────────────────────────────────────────────────────",
+        "  About 46 leads, roughly $7,886 over 4 weeks ($1,971 a week). Judge it on cost per lead against $360.",
+        "",
+        "  Cost per click      $6.00",
+        "  Cost per lead       $171   target $360 (target CPA × 12% lead-to-customer)",
+        "  Cost per customer   $1,429   on your own rates; clears the target",
+        "  Break-even          clicks must become leads at 1.67% or better (you entered 3.50%)",
+        "",
+        "  Lead read           46 leads, $7,886, 4 weeks ($1,971 a week)",
+        "  Customer read       46 customers, $65,714, 34 weeks, beyond your limits",
+        "  Incremental read    A holdout that tells a 33.1% lift (the break-even) from none takes 8 weeks, longer than the lead read's 4 but within your 12-week limit.",
+        "                      Break-even: 6.9 leads a week that would not have come anyway, a lift of 33.1% (AAJ's rule for the smallest lift worth detecting). If every lead it claims were new: 15 leads a week, a lift of 69.4%.",
+        "                      83,298 visitors in each group at a two-sided 5% and 80% power: 56 days, 8 weeks, about $20,000 on the channel.",
+        "                      Holdout Test Planner: baseline 0.2%, lift 33.1%, 3,000 visitors a day, 50% held out (AAJ's default), each lead valued at your $360 target cost per lead.",
+        "  Zero customers      0% chance of none by the end of the lead read at your own rates (7% if exactly on target), with every sale closed",
+        "",
+        "  Stop rule: check once a week; stop if you reach this spend with this many leads or fewer:",
+        "    no leads  by $1,328",
+        "      1 lead   by $2,006",
+        "      2 leads  by $2,601",
+        "      3 leads  by $3,156",
+        "      4 leads  by $3,687",
+        "      5 leads  by $4,201",
+        "    (a channel on its $360 target cost per lead hits a line by mistake less than 10% of the time over all 4 weekly checks)"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "incremental: fits the limit, longer than the lead read",
+      "source": "incremental read (1.2.0)",
+      "args": [
+        "{\"targetCpa\": 3000, \"weeklyBudget\": 2500, \"testBudget\": 20000, \"leadToCustomer\": 0.1, \"salesCycleDays\": 45, \"incremental\": {\"dailyVisitors\": 6000, \"visitorToLead\": 0.006}, \"channels\": [{\"name\": \"Google Search\", \"cpc\": 6, \"clickToLead\": 0.035, \"leadToCustomer\": 0.12}]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Channel test budget",
+        "══════════════════════════════════════════════════════════",
+        "Target $3,000 a customer, $2,500 a week, test budget $20,000, up to 12 weeks (AAJ's default)",
+        "Assumed (AAJ defaults, not your settings): judging after at least 2 weeks.",
+        "Read: cost per lead within ±30% at 90% confidence → 46 leads per channel (±30% and 90% are AAJ's defaults)",
+        "",
+        "Google Search: Testable",
+        "──────────────────────────────────────────────────────────",
+        "  About 46 leads, roughly $7,886 over 4 weeks ($1,971 a week). Judge it on cost per lead against $360.",
+        "",
+        "  Cost per click      $6.00",
+        "  Cost per lead       $171   target $360 (target CPA × 12% lead-to-customer)",
+        "  Cost per customer   $1,429   on your own rates; clears the target",
+        "  Break-even          clicks must become leads at 1.67% or better (you entered 3.50%)",
+        "",
+        "  Lead read           46 leads, $7,886, 4 weeks ($1,971 a week)",
+        "  Customer read       46 customers, $65,714, 34 weeks, beyond your limits",
+        "  Incremental read    A holdout that tells a 5.51% lift (the break-even) from none takes 42 weeks at $2,500 a week, longer than your 12-week limit. It fits from about $4,726 a week. Read leads now, and run a holdout once the channel is a bigger share of your leads, or on the visitors of only the region or segment it reaches.",
+        "                      Break-even: 6.9 leads a week that would not have come anyway, a lift of 5.51% (AAJ's rule for the smallest lift worth detecting). If every lead it claims were new: 15 leads a week, a lift of 11.6%.",
+        "                      880,042 visitors in each group at a two-sided 5% and 80% power: 294 days, 42 weeks, about $105,000 on the channel.",
+        "                      Holdout Test Planner: baseline 0.6%, lift 5.51%, 6,000 visitors a day, 50% held out (AAJ's default), each lead valued at your $360 target cost per lead.",
+        "  Zero customers      0% chance of none by the end of the lead read at your own rates (7% if exactly on target), with every sale closed",
+        "",
+        "  Stop rule: check once a week; stop if you reach this spend with this many leads or fewer:",
+        "    no leads  by $1,328",
+        "      1 lead   by $2,006",
+        "      2 leads  by $2,601",
+        "      3 leads  by $3,156",
+        "      4 leads  by $3,687",
+        "      5 leads  by $4,201",
+        "    (a channel on its $360 target cost per lead hits a line by mistake less than 10% of the time over all 4 weekly checks)"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "incremental: an uneven holdout share of the user's",
+      "source": "incremental read (1.2.0)",
+      "args": [
+        "{\"targetCpa\": 3000, \"weeklyBudget\": 2500, \"testBudget\": 20000, \"leadToCustomer\": 0.1, \"salesCycleDays\": 45, \"incremental\": {\"dailyVisitors\": 3000, \"visitorToLead\": 0.002, \"holdoutShare\": 0.2}, \"channels\": [{\"name\": \"Google Search\", \"cpc\": 6, \"clickToLead\": 0.035, \"leadToCustomer\": 0.12}]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Channel test budget",
+        "══════════════════════════════════════════════════════════",
+        "Target $3,000 a customer, $2,500 a week, test budget $20,000, up to 12 weeks (AAJ's default)",
+        "Assumed (AAJ defaults, not your settings): judging after at least 2 weeks.",
+        "Read: cost per lead within ±30% at 90% confidence → 46 leads per channel (±30% and 90% are AAJ's defaults)",
+        "",
+        "Google Search: Testable",
+        "──────────────────────────────────────────────────────────",
+        "  About 46 leads, roughly $7,886 over 4 weeks ($1,971 a week). Judge it on cost per lead against $360.",
+        "",
+        "  Cost per click      $6.00",
+        "  Cost per lead       $171   target $360 (target CPA × 12% lead-to-customer)",
+        "  Cost per customer   $1,429   on your own rates; clears the target",
+        "  Break-even          clicks must become leads at 1.67% or better (you entered 3.50%)",
+        "",
+        "  Lead read           46 leads, $7,886, 4 weeks ($1,971 a week)",
+        "  Customer read       46 customers, $65,714, 34 weeks, beyond your limits",
+        "  Incremental read    A holdout that tells a 20.7% lift (the break-even) from none takes 49 weeks at $2,500 a week, longer than your 12-week limit. It fits from about $5,261 a week. Read leads now, and run a holdout once the channel is a bigger share of your leads, or on the visitors of only the region or segment it reaches.",
+        "                      Break-even: 6.9 leads a week that would not have come anyway, a lift of 20.7% (AAJ's rule for the smallest lift worth detecting). If every lead it claims were new: 15 leads a week, a lift of 43.4%.",
+        "                      201,687 visitors in each group at a two-sided 5% and 80% power: 337 days, 49 weeks, about $120,357 on the channel.",
+        "                      Holdout Test Planner: baseline 0.2%, lift 20.7%, 3,000 visitors a day, 20% held out, each lead valued at your $360 target cost per lead.",
+        "  Zero customers      0% chance of none by the end of the lead read at your own rates (7% if exactly on target), with every sale closed",
+        "",
+        "  Stop rule: check once a week; stop if you reach this spend with this many leads or fewer:",
+        "    no leads  by $1,328",
+        "      1 lead   by $2,006",
+        "      2 leads  by $2,601",
+        "      3 leads  by $3,156",
+        "      4 leads  by $3,687",
+        "      5 leads  by $4,201",
+        "    (a channel on its $360 target cost per lead hits a line by mistake less than 10% of the time over all 4 weekly checks)"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "incremental: more than ten years, and a budget that fits",
+      "source": "incremental read (1.2.0)",
+      "args": [
+        "{\"targetCpa\": 3000, \"weeklyBudget\": 2500, \"testBudget\": 20000, \"leadToCustomer\": 0.1, \"salesCycleDays\": 45, \"incremental\": {\"dailyVisitors\": 200000, \"visitorToLead\": 0.03}, \"channels\": [{\"name\": \"Google Search\", \"cpc\": 6, \"clickToLead\": 0.035, \"leadToCustomer\": 0.12}]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Channel test budget",
+        "══════════════════════════════════════════════════════════",
+        "Target $3,000 a customer, $2,500 a week, test budget $20,000, up to 12 weeks (AAJ's default)",
+        "Assumed (AAJ defaults, not your settings): judging after at least 2 weeks.",
+        "Read: cost per lead within ±30% at 90% confidence → 46 leads per channel (±30% and 90% are AAJ's defaults)",
+        "",
+        "Google Search: Testable",
+        "──────────────────────────────────────────────────────────",
+        "  About 46 leads, roughly $7,886 over 4 weeks ($1,971 a week). Judge it on cost per lead against $360.",
+        "",
+        "  Cost per click      $6.00",
+        "  Cost per lead       $171   target $360 (target CPA × 12% lead-to-customer)",
+        "  Cost per customer   $1,429   on your own rates; clears the target",
+        "  Break-even          clicks must become leads at 1.67% or better (you entered 3.50%)",
+        "",
+        "  Lead read           46 leads, $7,886, 4 weeks ($1,971 a week)",
+        "  Customer read       46 customers, $65,714, 34 weeks, beyond your limits",
+        "  Incremental read    A holdout that tells a 0.0331% lift (the break-even) from none takes more than ten years at $2,500 a week, longer than your 12-week limit. It fits from about $58,878 a week. Read leads now, and run a holdout once the channel is a bigger share of your leads, or on the visitors of only the region or segment it reaches.",
+        "                      Break-even: 6.9 leads a week that would not have come anyway, a lift of 0.0331% (AAJ's rule for the smallest lift worth detecting). If every lead it claims were new: 15 leads a week, a lift of 0.0694%.",
+        "                      4,633,470,386 visitors in each group at a two-sided 5% and 80% power: more than ten years at 200,000 visitors a day.",
+        "                      Holdout Test Planner: baseline 3%, lift 0.0331%, 200,000 visitors a day, 50% held out (AAJ's default), each lead valued at your $360 target cost per lead.",
+        "  Zero customers      0% chance of none by the end of the lead read at your own rates (7% if exactly on target), with every sale closed",
+        "",
+        "  Stop rule: check once a week; stop if you reach this spend with this many leads or fewer:",
+        "    no leads  by $1,328",
+        "      1 lead   by $2,006",
+        "      2 leads  by $2,601",
+        "      3 leads  by $3,156",
+        "      4 leads  by $3,687",
+        "      5 leads  by $4,201",
+        "    (a channel on its $360 target cost per lead hits a line by mistake less than 10% of the time over all 4 weekly checks)"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "incremental: a break-even past a doubling says to count the channel's own visitors",
+      "source": "incremental read (1.2.0)",
+      "args": [
+        "{\"targetCpa\": 3000, \"weeklyBudget\": 50000, \"leadToCustomer\": 0.1, \"salesCycleDays\": 45, \"incremental\": {\"dailyVisitors\": 100, \"visitorToLead\": 0.01}, \"channels\": [{\"name\": \"Google Search\", \"cpc\": 6, \"clickToLead\": 0.035, \"leadToCustomer\": 0.12}]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Channel test budget",
+        "══════════════════════════════════════════════════════════",
+        "Target $3,000 a customer, $50,000 a week, up to 12 weeks (AAJ's default)",
+        "Assumed (AAJ defaults, not your settings): judging after at least 2 weeks.",
+        "Read: cost per lead within ±30% at 90% confidence → 46 leads per channel (±30% and 90% are AAJ's defaults)",
+        "",
+        "Google Search: Testable",
+        "──────────────────────────────────────────────────────────",
+        "  About 46 leads, roughly $7,886 over 2 weeks ($3,943 a week). Judge it on cost per lead against $360.",
+        "",
+        "  Cost per click      $6.00",
+        "  Cost per lead       $171   target $360 (target CPA × 12% lead-to-customer)",
+        "  Cost per customer   $1,429   on your own rates; clears the target",
+        "  Break-even          clicks must become leads at 1.67% or better (you entered 3.50%)",
+        "",
+        "  Lead read           46 leads, $7,886, 2 weeks ($3,943 a week)",
+        "  Customer read       46 customers, $65,714, 9 weeks",
+        "  Incremental read    At the break-even the channel would more than double the treated visitors' leads, so count the visitors its own clicks bring in the visitors a day. Run the lead test on 50% of your visitors and hold the rest out: the 2 weeks of the lead read also read whether its leads are new, down to a lift of 3968%, the break-even.",
+        "                      Break-even: 139 leads a week that would not have come anyway, a lift of 3968% (AAJ's rule for the smallest lift worth detecting). If every lead it claims were new: 292 leads a week, a lift of 8333%.",
+        "                      13 visitors in each group at a two-sided 5% and 80% power: 1 day, 1 week, about $7,143 on the channel.",
+        "                      Holdout Test Planner: baseline 1%, lift 3968%, 100 visitors a day, 50% held out (AAJ's default), each lead valued at your $360 target cost per lead.",
+        "  Zero customers      0% chance of none by the end of the lead read at your own rates (7% if exactly on target), with every sale closed",
+        "",
+        "  Stop rule: check once a week; stop if you reach this spend with this many leads or fewer:",
+        "    no leads  by $1,078",
+        "      1 lead   by $1,708",
+        "      2 leads  by $2,266",
+        "      3 leads  by $2,791",
+        "      4 leads  by $3,295",
+        "      5 leads  by $3,785",
+        "    (a channel on its $360 target cost per lead hits a line by mistake less than 10% of the time over all 2 weekly checks)"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "incremental: with progress and a plan gap",
+      "source": "incremental read (1.2.0)",
+      "args": [
+        "{\"targetCpa\": 3000, \"weeklyBudget\": 2500, \"testBudget\": 20000, \"leadToCustomer\": 0.1, \"salesCycleDays\": 45, \"gapLeadsPerMonth\": 83, \"incremental\": {\"dailyVisitors\": 2500, \"visitorToLead\": 0.004}, \"channels\": [{\"name\": \"Google Search\", \"cpc\": 6, \"clickToLead\": 0.035, \"leadToCustomer\": 0.12, \"progress\": {\"spent\": 3000, \"leads\": 12}}]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Channel test budget",
+        "══════════════════════════════════════════════════════════",
+        "Target $3,000 a customer, $2,500 a week, test budget $20,000, up to 12 weeks (AAJ's default)",
+        "Assumed (AAJ defaults, not your settings): judging after at least 2 weeks.",
+        "Read: cost per lead within ±30% at 90% confidence → 46 leads per channel (±30% and 90% are AAJ's defaults)",
+        "",
+        "Google Search: Testable",
+        "──────────────────────────────────────────────────────────",
+        "  About 46 leads, roughly $7,886 over 4 weeks ($1,971 a week). Judge it on cost per lead against $360.",
+        "",
+        "  Cost per click      $6.00",
+        "  Cost per lead       $171   target $360 (target CPA × 12% lead-to-customer)",
+        "  Cost per customer   $1,429   on your own rates; clears the target",
+        "  Break-even          clicks must become leads at 1.67% or better (you entered 3.50%)",
+        "",
+        "  Lead read           46 leads, $7,886, 4 weeks ($1,971 a week)",
+        "  Customer read       46 customers, $65,714, 34 weeks, beyond your limits",
+        "  Plan gap            At $2,500 a week on your numbers, about 63 leads a month: 76% of the 83 a month your plan is short. The whole gap costs about $14,229 a month at $171 a lead.",
+        "  Incremental read    A holdout that tells a 19.8% lift (the break-even) from none takes 13 weeks at $2,500 a week, longer than your 12-week limit. It fits from about $2,551 a week. Read leads now, and run a holdout once the channel is a bigger share of your leads, or on the visitors of only the region or segment it reaches.",
+        "                      Break-even: 6.9 leads a week that would not have come anyway, a lift of 19.8% (AAJ's rule for the smallest lift worth detecting). If every lead it claims were new: 15 leads a week, a lift of 41.7%.",
+        "                      109,527 visitors in each group at a two-sided 5% and 80% power: 88 days, 13 weeks, about $31,429 on the channel.",
+        "                      Holdout Test Planner: baseline 0.4%, lift 19.8%, 2,500 visitors a day, 50% held out (AAJ's default), each lead valued at your $360 target cost per lead.",
+        "  Zero customers      0% chance of none by the end of the lead read at your own rates (7% if exactly on target), with every sale closed",
+        "",
+        "  Stop rule: check once a week; stop if you reach this spend with this many leads or fewer:",
+        "    no leads  by $1,328",
+        "      1 lead   by $2,006",
+        "      2 leads  by $2,601",
+        "      3 leads  by $3,156",
+        "      4 leads  by $3,687",
+        "      5 leads  by $4,201",
+        "    (a channel on its $360 target cost per lead hits a line by mistake less than 10% of the time over all 4 weekly checks)",
+        "",
+        "  Progress (Keep going)",
+        "    $3,000 spent, 12 leads; on target you would expect about 8.3 leads by now.",
+        "    Cost per lead $250 (range $154 to $433); implies about $2,083 a customer at 12% lead-to-customer.",
+        "    Too early to tell either way. Keep spending to the planned lead count, and stop early only if the stop rule says so.",
+        "    34 more leads to finish the read. Stop if you reach $7,546 with 12 or fewer."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "incremental: the break-even lift breaks the model",
+      "source": "incremental read (1.2.0)",
+      "args": [
+        "{\"targetCpa\": 3000, \"weeklyBudget\": 200000, \"leadToCustomer\": 0.1, \"incremental\": {\"dailyVisitors\": 100, \"visitorToLead\": 0.01}, \"channels\": [{\"name\": \"Google Search\", \"cpc\": 6, \"clickToLead\": 0.035, \"leadToCustomer\": 0.12}]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Channel test budget",
+        "══════════════════════════════════════════════════════════",
+        "Target $3,000 a customer, $200,000 a week, up to 12 weeks (AAJ's default)",
+        "Assumed (AAJ defaults, not your settings): a sales cycle of 0 days; judging after at least 2 weeks.",
+        "Read: cost per lead within ±30% at 90% confidence → 46 leads per channel (±30% and 90% are AAJ's defaults)",
+        "",
+        "Google Search: Testable",
+        "──────────────────────────────────────────────────────────",
+        "  About 46 leads, roughly $7,886 over 2 weeks ($3,943 a week). Judge it on cost per lead against $360.",
+        "",
+        "  Cost per click      $6.00",
+        "  Cost per lead       $171   target $360 (target CPA × 12% lead-to-customer)",
+        "  Cost per customer   $1,429   on your own rates; clears the target",
+        "  Break-even          clicks must become leads at 1.67% or better (you entered 3.50%)",
+        "",
+        "  Lead read           46 leads, $7,886, 2 weeks ($3,943 a week)",
+        "  Customer read       46 customers, $65,714, 2 weeks",
+        "  Incremental read    At the break-even, the channel would need more new leads than there are treated visitors, so a holdout on these visitors cannot read it. Give the visitors and lead rate of the whole region or segment the channel reaches.",
+        "                      Break-even: 556 leads a week that would not have come anyway, a lift of 15873% (AAJ's rule for the smallest lift worth detecting). If every lead it claims were new: 1,167 leads a week, a lift of 33333%.",
+        "  Zero customers      0% chance of none by the end of the lead read at your own rates (7% if exactly on target), with every sale closed",
+        "",
+        "  Stop rule: check once a week; stop if you reach this spend with this many leads or fewer:",
+        "    no leads  by $1,078",
+        "      1 lead   by $1,708",
+        "      2 leads  by $2,266",
+        "      3 leads  by $2,791",
+        "      4 leads  by $3,295",
+        "      5 leads  by $3,785",
+        "    (a channel on its $360 target cost per lead hits a line by mistake less than 10% of the time over all 2 weekly checks)"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "incremental: not an object is refused",
+      "source": "incremental read (1.2.0)",
+      "args": [
+        "{\"targetCpa\": 3000, \"weeklyBudget\": 2500, \"testBudget\": 20000, \"leadToCustomer\": 0.1, \"salesCycleDays\": 45, \"incremental\": [4000], \"channels\": [{\"name\": \"Google Search\", \"cpc\": 6, \"clickToLead\": 0.035, \"leadToCustomer\": 0.12}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"incremental\" must be an object {...} (got a list).",
+        "",
+        "Run --help for the input shape."
+      ]
+    },
+    {
+      "name": "incremental: an unknown field is refused",
+      "source": "incremental read (1.2.0)",
+      "args": [
+        "{\"targetCpa\": 3000, \"weeklyBudget\": 2500, \"testBudget\": 20000, \"leadToCustomer\": 0.1, \"salesCycleDays\": 45, \"incremental\": {\"dailyVisitors\": 4000, \"visitorToLead\": 0.02, \"split\": 50}, \"channels\": [{\"name\": \"Google Search\", \"cpc\": 6, \"clickToLead\": 0.035, \"leadToCustomer\": 0.12}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: Unknown field \"split\" in \"incremental\".",
+        "       Allowed: dailyVisitors, visitorToLead, holdoutShare.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "incremental: visitors missing is refused",
+      "source": "incremental read (1.2.0)",
+      "args": [
+        "{\"targetCpa\": 3000, \"weeklyBudget\": 2500, \"testBudget\": 20000, \"leadToCustomer\": 0.1, \"salesCycleDays\": 45, \"incremental\": {\"visitorToLead\": 0.02}, \"channels\": [{\"name\": \"Google Search\", \"cpc\": 6, \"clickToLead\": 0.035, \"leadToCustomer\": 0.12}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"incremental.dailyVisitors\" must be a number above 0: it is missing.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "incremental: a lead rate as a percentage is refused",
+      "source": "incremental read (1.2.0)",
+      "args": [
+        "{\"targetCpa\": 3000, \"weeklyBudget\": 2500, \"testBudget\": 20000, \"leadToCustomer\": 0.1, \"salesCycleDays\": 45, \"incremental\": {\"dailyVisitors\": 4000, \"visitorToLead\": 2.5}, \"channels\": [{\"name\": \"Google Search\", \"cpc\": 6, \"clickToLead\": 0.035, \"leadToCustomer\": 0.12}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"incremental.visitorToLead\" must be a fraction between 0 and 1 (got 2.5).",
+        "       Write 3% as 0.03.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "incremental: a lead rate of 1 is refused",
+      "source": "incremental read (1.2.0)",
+      "args": [
+        "{\"targetCpa\": 3000, \"weeklyBudget\": 2500, \"testBudget\": 20000, \"leadToCustomer\": 0.1, \"salesCycleDays\": 45, \"incremental\": {\"dailyVisitors\": 4000, \"visitorToLead\": 1}, \"channels\": [{\"name\": \"Google Search\", \"cpc\": 6, \"clickToLead\": 0.035, \"leadToCustomer\": 0.12}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"incremental.visitorToLead\" must be below 1: it is the share of visitors who become a lead.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "incremental: a holdout share of 0 is refused",
+      "source": "incremental read (1.2.0)",
+      "args": [
+        "{\"targetCpa\": 3000, \"weeklyBudget\": 2500, \"testBudget\": 20000, \"leadToCustomer\": 0.1, \"salesCycleDays\": 45, \"incremental\": {\"dailyVisitors\": 4000, \"visitorToLead\": 0.02, \"holdoutShare\": 0}, \"channels\": [{\"name\": \"Google Search\", \"cpc\": 6, \"clickToLead\": 0.035, \"leadToCustomer\": 0.12}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"incremental.holdoutShare\" must be a fraction above 0 and below 1 (got 0).",
+        "       Hold out half as 0.5.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "incremental: a holdout share of 50 is refused",
+      "source": "incremental read (1.2.0)",
+      "args": [
+        "{\"targetCpa\": 3000, \"weeklyBudget\": 2500, \"testBudget\": 20000, \"leadToCustomer\": 0.1, \"salesCycleDays\": 45, \"incremental\": {\"dailyVisitors\": 4000, \"visitorToLead\": 0.02, \"holdoutShare\": 50}, \"channels\": [{\"name\": \"Google Search\", \"cpc\": 6, \"clickToLead\": 0.035, \"leadToCustomer\": 0.12}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"incremental.holdoutShare\" must be a fraction above 0 and below 1 (got 50).",
+        "       Hold out half as 0.5.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "incremental: a break-even too small for any holdout",
+      "source": "incremental read (1.2.0)",
+      "args": [
+        "{\"targetCpa\": 3000, \"weeklyBudget\": 5, \"leadToCustomer\": 0.1, \"incremental\": {\"dailyVisitors\": 1000000000, \"visitorToLead\": 0.05}, \"channels\": [{\"name\": \"Google Search\", \"cpc\": 6, \"clickToLead\": 0.035, \"leadToCustomer\": 0.12}]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "Channel test budget",
+        "══════════════════════════════════════════════════════════",
+        "Target $3,000 a customer, $5 a week, up to 12 weeks (AAJ's default)",
+        "Assumed (AAJ defaults, not your settings): a sales cycle of 0 days; judging after at least 2 weeks.",
+        "Read: cost per lead within ±30% at 90% confidence → 46 leads per channel (±30% and 90% are AAJ's defaults)",
+        "",
+        "Google Search: Too slow at this weekly budget",
+        "──────────────────────────────────────────────────────────",
+        "  Reaching 46 leads takes about $7,886, which is 1578 weeks at $5 a week, longer than the 12-week default limit.",
+        "",
+        "  Cost per click      $6.00",
+        "  Cost per lead       $171   target $360 (target CPA × 12% lead-to-customer)",
+        "  Cost per customer   $1,429   on your own rates; clears the target",
+        "  Break-even          clicks must become leads at 1.67% or better (you entered 3.50%)",
+        "",
+        "  Lead read           46 leads, $7,886, 1578 weeks ($5 a week)",
+        "  Customer read       46 customers, $65,714, 13143 weeks, beyond the 12-week default limit",
+        "  Incremental read    At this budget the break-even is a lift below 0.001% in your visitors' leads: far too small for any holdout to see. Read leads now, and size a holdout on the visitors of only the region or segment the channel reaches.",
+        "                      Break-even: under 0.1 leads a week that would not have come anyway, a lift below 0.001% (AAJ's rule for the smallest lift worth detecting). If every lead it claims were new: under 0.1 leads a week, a lift below 0.001%.",
+        "  Zero customers      0% chance of none by the end of the lead read at your own rates (7% if exactly on target), with every sale closed",
+        "",
+        "  Stop rule: check once a week; stop if you reach this spend with this many leads or fewer:",
+        "    no leads  by $3,480",
+        "      1 lead   by $4,410",
+        "      2 leads  by $5,203",
+        "      3 leads  by $5,928",
+        "      4 leads  by $6,609",
+        "      5 leads  by $7,259",
+        "    (a channel on its $360 target cost per lead hits a line by mistake less than 10% of the time over all 1578 weekly checks)",
+        "",
+        "  Options",
+        "   - Spend about $657 a week to finish in 12 weeks.",
+        "   - Count an earlier, more frequent conversion as the lead, if it tracks customers."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "incremental: a lead rate under 1 in 10,000 is refused",
+      "source": "incremental read (1.2.0)",
+      "args": [
+        "{\"targetCpa\": 3000, \"weeklyBudget\": 2500, \"leadToCustomer\": 0.1, \"incremental\": {\"dailyVisitors\": 4000, \"visitorToLead\": 1e-05}, \"channels\": [{\"name\": \"Google Search\", \"cpc\": 6, \"clickToLead\": 0.035, \"leadToCustomer\": 0.12}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"incremental.visitorToLead\" must be at least 0.0001, one lead in 10,000 visitors (got 0.00001).",
+        "       Write 2.5% as 0.025.",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "incremental: more than a billion visitors a day is refused",
+      "source": "incremental read (1.2.0)",
+      "args": [
+        "{\"targetCpa\": 3000, \"weeklyBudget\": 2500, \"leadToCustomer\": 0.1, \"incremental\": {\"dailyVisitors\": 2000000000.0, \"visitorToLead\": 0.02}, \"channels\": [{\"name\": \"Google Search\", \"cpc\": 6, \"clickToLead\": 0.035, \"leadToCustomer\": 0.12}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"incremental.dailyVisitors\" must be from 1 to 1,000,000,000 visitors a day (got 2000000000).",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "incremental: a holdout share under 1% is refused",
+      "source": "incremental read (1.2.0)",
+      "args": [
+        "{\"targetCpa\": 3000, \"weeklyBudget\": 2500, \"leadToCustomer\": 0.1, \"incremental\": {\"dailyVisitors\": 4000, \"visitorToLead\": 0.02, \"holdoutShare\": 0.005}, \"channels\": [{\"name\": \"Google Search\", \"cpc\": 6, \"clickToLead\": 0.035, \"leadToCustomer\": 0.12}]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"incremental.holdoutShare\" must be from 0.01 to 0.99 (got 0.005).",
+        "",
+        "Run --help for the schema, or --demo for a worked example."
+      ]
     }
   ]
 }

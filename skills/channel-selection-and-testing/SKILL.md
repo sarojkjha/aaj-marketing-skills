@@ -20,12 +20,12 @@ metadata:
   card: >-
     Says how much to spend, and for how long, before judging a channel, and
     when to stop early.
-  version: 1.1.0
+  version: 1.2.0
   topic: paid-media
   secondary_topics: [gtm-growth-planning, analytics-budget]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
-  inputs: Target cost per customer, weekly budget, and for each candidate channel its cost per click (or CPM and CTR), the share of clicks that become a lead, and the share of leads that become customers; optionally a total test budget, sales cycle, time limit, and the spend and leads so far; optionally the leads a month a revenue plan is short
-  outputs: Per channel (expected cost per lead and per customer on the user's own numbers, the leads, spend and weeks a fair read needs, what a customer-level read would take, a stop table and a verdict; across channels), which to test first; with progress (stop, ahead, read complete or keep going); with a plan's gap, the leads a month each channel would add and what the whole gap costs
+  inputs: Target cost per customer, weekly budget, and for each candidate channel its cost per click (or CPM and CTR), the share of clicks that become a lead, and the share of leads that become customers; optionally a total test budget, sales cycle, time limit, and the spend and leads so far; optionally the leads a month a revenue plan is short; optionally the visitors a day and the share who become a lead, to size a holdout
+  outputs: Per channel (expected cost per lead and per customer on the user's own numbers, the leads, spend and weeks a fair read needs, what a customer-level read would take, a stop table and a verdict; across channels), which to test first; with progress (stop, ahead, read complete or keep going); with a plan's gap, the leads a month each channel would add and what the whole gap costs; with visitors, the holdout that reads whether each channel's leads are new, and the Holdout Test Planner's inputs for it
   related_aaj:
     - https://aajconsult.com/tools/channel-test-budget-calculator
     - https://aajconsult.com/tools/paid-media-budget-allocator
@@ -102,6 +102,22 @@ node resources/channel-test.js --help
 
 Per channel: the leads a month it would add at the weekly budget on the user's numbers (weekly budget × 52 ÷ 12 ÷ its cost per lead), that as a share of the gap, and the monthly spend that fills the whole gap at its cost per lead, flagged when that cost per lead is above the target. It changes no verdict and no ranking: a channel is still judged on whether a test can read it.
 
+### Whether the leads are new: an incremental read (1.2.0)
+
+A cost per lead says what the channel's leads cost. It does not say whether they would have come anyway. Give the visitors you get now and the share who become a lead, and the engine sizes a holdout that reads it:
+
+| Input | What it is |
+|---|---|
+| `incremental.dailyVisitors` | Visitors a day now, from every source, in the regions or segment the channel would reach |
+| `incremental.visitorToLead` | The share of those visitors who become a lead now, as a fraction |
+| `incremental.holdoutShare` | Optional: the share held out as control (default 0.5) |
+
+The holdout compares leads per visitor with the channel on and off. The smallest lift worth detecting is the break-even, AAJ's rule: the lift at which the channel's new leads just pay for its spend at the target cost per lead (weekly budget ÷ 7 ÷ target cost per lead, over the treated visitors' leads a day). The engine sizes it as the `incrementality-and-mmm` engine does, at a two-sided 5% and 80% power, and gives the visitors per group, the days and weeks, the spend, and whether the lead read's weeks cover it. If not, it gives the weekly budget at which it fits the time limit. It also prints the lift if every lead the channel claims were new, and the Holdout Test Planner's inputs, so the same test opens there and is read out there when it ends.
+
+```bash
+node .agents/skills/channel-selection-and-testing/resources/channel-test.js '{"targetCpa":3000,"weeklyBudget":2500,"leadToCustomer":0.1,"incremental":{"dailyVisitors":4000,"visitorToLead":0.025},"channels":[{"name":"Google Search","cpc":6,"clickToLead":0.035}]}'
+```
+
 ## Reference
 
 The free browser version is at https://aajconsult.com/tools/channel-test-budget-calculator and runs the same engine.
@@ -124,6 +140,7 @@ The free browser version is at https://aajconsult.com/tools/channel-test-budget-
 - **Do not split a small budget across many channels.** Fewer, readable tests beat many unreadable ones.
 - **The plan-gap line is a prize, not a promise.** It is worked out on the user's guesses before any test; say so, and never rank a channel on it ahead of whether a test can read it.
 - **A good cost per lead is not yet a good channel.** Follow the leads to customers over one full sales cycle before scaling.
+- **A holdout on a small channel is often longer than the test.** When the incremental read does not fit, say so plainly, read leads now, and plan the holdout for when the channel is a bigger share of leads. Never present a lead read as proof that the leads are new.
 
 ## Related AAJ resources
 

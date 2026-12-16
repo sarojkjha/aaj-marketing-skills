@@ -30,6 +30,10 @@
  *     "confidence": 0.9,            // optional: 0.8 to 0.99 (default 0.9)
  *     "currency": "$",              // optional: symbol for the output
  *     "gapLeadsPerMonth": 83,       // optional (1.1.0): the leads a month your revenue plan is short
+ *     "incremental": {              // optional (1.2.0): size a holdout that reads whether the leads are new
+ *       "dailyVisitors": 4000,      //   visitors a day now, from every source, in the regions or segment the channel would reach
+ *       "visitorToLead": 0.025,     //   the share of those visitors who become a lead now
+ *       "holdoutShare": 0.5 },      //   optional: the share held out as control (default 0.5)
  *     "channels": [                 // 1 to 6 candidates
  *       { "name": "LinkedIn Ads",
  *         "cpc": 9,                 // cost per click, OR "cpm" with "ctr" (cpc = cpm / (1000 x ctr))
@@ -54,6 +58,17 @@
  *   that as a share of the plan's gap, and the monthly spend that fills the whole gap
  *   at its cost per lead. The revenue-to-pipeline engine gives the gap as its top
  *   stage's monthly gap; count the same stage as the lead here.
+ *   With "incremental" (1.2.0): per channel, a holdout that reads whether its leads are new
+ *   (incremental), sized the way AAJ's Holdout Test Planner (the incrementality-and-mmm skill)
+ *   sizes one: two groups of visitors, the channel on in one and off in the other, compared on
+ *   leads per visitor. The smallest lift worth detecting is the break-even, AAJ's rule: the lift
+ *   at which the channel's new leads just pay for its spend at your target cost per lead
+ *     break-even new leads a day = weekly budget / 7 / target cost per lead
+ *     lift = new leads a day / (visitors a day x (1 - holdout share) x visitor-to-lead)
+ *   at a two-sided 5% and 80% power, the planner's defaults. It gives the visitors per group, the
+ *   days and weeks, the spend, whether the lead read's weeks cover it, the weekly budget at which
+ *   it fits your time limit, and the planner's inputs to open the same test there. The lift if
+ *   every lead the channel claims were new is printed beside it, for scale.
  */
 
 // --- AAJ arg normalisation ---------------------------------------------------
@@ -83,9 +98,17 @@ var MAX_STOP_ROWS = 6;
 var CLOSE_COST = 0.10;         // two channels within 10% on cost to judge: prefer the one with more room under target
 var LEVEL_ORDER = { testable: 0, slow: 1, 'over-budget': 2, 'misses-on-paper': 3 };
 var WEEKS_PER_MONTH = 52 / 12; // a month of spend at the weekly budget: arithmetic, not a benchmark
+// Incremental read (1.2.0): sized as AAJ's Holdout Test Planner sizes a holdout, at its defaults of a
+// two-sided 5% and 80% power, so the planner opened with the same inputs shows the same test.
+var HOLDOUT_Z_ALPHA = 1.9600, HOLDOUT_Z_POWER = 0.8416;
+var DEFAULT_HOLDOUT_SHARE = 0.5;
+var HOLDOUT_MAX_DAYS = 3650;   // past ten years a holdout is not a test: no spend or weeks are worked out
+var MIN_LIFT = 0.00001;        // a break-even lift below 0.001% is too small for any holdout to see: none is sized
+var MIN_VISITOR_TO_LEAD = 0.0001, MAX_DAILY_VISITORS = 1e9;   // 1 lead in 10,000 visitors, a billion visitors a day
 
 var TOP_FIELDS = ['channels', 'targetCpa', 'weeklyBudget', 'leadToCustomer', 'testBudget', 'salesCycleDays',
-  'maxWeeks', 'minWeeks', 'precision', 'confidence', 'currency', 'gapLeadsPerMonth'];
+  'maxWeeks', 'minWeeks', 'precision', 'confidence', 'currency', 'gapLeadsPerMonth', 'incremental'];
+var INCREMENTAL_FIELDS = ['dailyVisitors', 'visitorToLead', 'holdoutShare'];
 var CHANNEL_FIELDS = ['name', 'cpc', 'cpm', 'ctr', 'clickToLead', 'leadToCustomer', 'progress'];
 var PROGRESS_FIELDS = ['spent', 'leads', 'customers'];
 
@@ -203,6 +226,7 @@ function normalise(cfg) {
     confidence: cfg.confidence == null ? DEFAULT_CONFIDENCE : cfg.confidence,
     currency: cfg.currency == null ? '$' : String(cfg.currency).slice(0, 4),
     gapLeadsPerMonth: cfg.gapLeadsPerMonth == null ? null : positive(cfg.gapLeadsPerMonth, '"gapLeadsPerMonth"'),
+    incremental: null,
     // Settings the user did not give: printed as AAJ's defaults, never as theirs (Oct 29).
     defaulted: ['maxWeeks', 'minWeeks', 'precision', 'confidence', 'salesCycleDays'].filter(function (k) { return cfg[k] == null; })
   };
@@ -212,6 +236,20 @@ function normalise(cfg) {
   if (!isNum(s.precision) || s.precision < 0.05 || s.precision > 0.9) throw inputError('"precision" must be between 0.05 and 0.9 (0.3 = within ±30%).');
   if (!isNum(s.confidence) || s.confidence < 0.8 || s.confidence > 0.99) throw inputError('"confidence" must be between 0.8 and 0.99.');
   if (cfg.leadToCustomer != null) rate(cfg.leadToCustomer, '"leadToCustomer"');
+  if (cfg.incremental != null) {
+    var inc = cfg.incremental;
+    if (typeof inc !== 'object' || Array.isArray(inc)) throw inputError('"incremental" must be an object: { "dailyVisitors": ..., "visitorToLead": ... }.');
+    unknownFields(inc, INCREMENTAL_FIELDS, ' in "incremental"');
+    var share = inc.holdoutShare == null ? DEFAULT_HOLDOUT_SHARE : inc.holdoutShare;
+    if (!isNum(share) || share <= 0 || share >= 1) throw inputError('"incremental.holdoutShare" must be a fraction above 0 and below 1 (got ' + JSON.stringify(share) + ').', 'Hold out half as 0.5.');
+    if (share < 0.01 || share > 0.99) throw inputError('"incremental.holdoutShare" must be from 0.01 to 0.99 (got ' + JSON.stringify(share) + ').');
+    var vtl = rate(inc.visitorToLead, '"incremental.visitorToLead"');
+    if (vtl >= 1) throw inputError('"incremental.visitorToLead" must be below 1: it is the share of visitors who become a lead.');
+    if (vtl < MIN_VISITOR_TO_LEAD) throw inputError('"incremental.visitorToLead" must be at least 0.0001, one lead in 10,000 visitors (got ' + JSON.stringify(vtl) + ').', 'Write 2.5% as 0.025.');
+    var dv = positive(inc.dailyVisitors, '"incremental.dailyVisitors"');
+    if (dv < 1 || dv > MAX_DAILY_VISITORS) throw inputError('"incremental.dailyVisitors" must be from 1 to 1,000,000,000 visitors a day (got ' + JSON.stringify(dv) + ').');
+    s.incremental = { dailyVisitors: dv, visitorToLead: vtl, holdoutShare: share, shareDefaulted: inc.holdoutShare == null };
+  }
   if (!Array.isArray(cfg.channels) || !cfg.channels.length) throw inputError('Give "channels": a list of 1 to ' + MAX_CHANNELS + ' candidate channels.');
   if (cfg.channels.length > MAX_CHANNELS) throw inputError('At most ' + MAX_CHANNELS + ' channels at once (got ' + cfg.channels.length + ').');
   var names = {}, given = {};
@@ -284,6 +322,83 @@ function readProgress(p, ch, s, leadsNeeded, alphaLook) {
     out.status = 'continue';
     out.headline = 'Keep going';
     out.body = 'Too early to tell either way. Keep spending to the planned lead count, and stop early only if the stop rule says so.';
+  }
+  return out;
+}
+
+// A figure for the planner, to n significant digits, as plain text with no exponent.
+function sigText(x, n) {
+  if (!(x > 0)) return '0';
+  var d = Math.max(0, Math.min(12, n - 1 - Math.floor(Math.log(x) / Math.LN10)));
+  var t = x.toFixed(d);
+  return d > 0 ? t.replace(/\.?0+$/, '') : t;
+}
+// "a lift of 2.98%", or "a lift below 0.001%" when it is too small to print.
+function liftPhrase(x) { return x < MIN_LIFT ? 'a lift below 0.001%' : 'a lift of ' + sigText(x * 100, 3) + '%'; }
+// The holdout as the planner sizes it, from the planner's own inputs (percentages, as it takes them).
+function holdoutPlan(baselinePct, mdePct, daily, splitPct) {
+  var p1 = baselinePct / 100, p2 = p1 * (1 + mdePct / 100);
+  if (!(p2 < 1)) return null;
+  var nPerGroup = Math.ceil(Math.pow(HOLDOUT_Z_ALPHA + HOLDOUT_Z_POWER, 2) * (p1 * (1 - p1) + p2 * (1 - p2)) / Math.pow(p2 - p1, 2));
+  var share = splitPct / 100, controlDaily = daily * share, treatDaily = daily * (1 - share);
+  var limiting = Math.min(controlDaily, treatDaily);
+  return { p1: p1, p2: p2, nPerGroup: nPerGroup, days: limiting > 0 ? Math.ceil(nPerGroup / limiting) : Infinity };
+}
+// Incremental read (1.2.0): the holdout that tells the break-even lift from none, for one channel.
+function incrementalRead(r, s) {
+  var inc = s.incremental, treated = inc.dailyVisitors * (1 - inc.holdoutShare) * inc.visitorToLead;  // leads a day the treated group gives now
+  var liftAt = function (budget) { return budget / 7 / r.targetCpl / treated; };
+  var out = { breakEvenLeadsPerWeek: s.weeklyBudget / r.targetCpl, expectedLeadsPerWeek: s.weeklyBudget / r.expectedCpl,
+    breakEvenLift: liftAt(s.weeklyBudget), fullLift: s.weeklyBudget / 7 / r.expectedCpl / treated };
+  out.handoff = { mode: 'design', baseline: sigText(inc.visitorToLead * 100, 4), mde: sigText(out.breakEvenLift * 100, 3),
+    daily: sigText(inc.dailyVisitors, 6), split: sigText(inc.holdoutShare * 100, 4), value: sigText(r.targetCpl, 6), alpha: '0.05', power: '0.80' };
+  if (out.breakEvenLift < MIN_LIFT) {
+    out.level = 'too-small';
+    out.text = 'At this budget the break-even is ' + liftPhrase(out.breakEvenLift) + ' in your visitors\' leads: far too small for any holdout to see. Read leads now, and size a holdout on the visitors of only the region or segment the channel reaches.';
+    out.handoff = null;
+    return out;
+  }
+  var plan = holdoutPlan(Number(out.handoff.baseline), Number(out.handoff.mde), Number(out.handoff.daily), Number(out.handoff.split));
+  if (!plan) {
+    out.level = 'unreadable';
+    out.text = 'At the break-even, the channel would need more new leads than there are treated visitors, so a holdout on these visitors cannot read it. Give the visitors and lead rate of the whole region or segment the channel reaches.';
+    return out;
+  }
+  out.nPerGroup = plan.nPerGroup; out.days = plan.days;
+  out.weeks = plan.days > HOLDOUT_MAX_DAYS ? null : Math.ceil(plan.days / 7);
+  out.spend = out.weeks == null ? null : plan.days / 7 * s.weeklyBudget;
+  out.withLeadRead = out.weeks != null && out.weeks <= r.leadRead.weeks;
+  out.fits = out.weeks != null && out.weeks <= s.maxWeeks;
+  // The weekly budget at which the holdout fits the time limit: the break-even lift grows with the budget.
+  out.weeklyBudgetToFit = null;
+  if (!out.fits) {
+    var days = function (b) { var lift = liftAt(b), p = holdoutPlan(inc.visitorToLead * 100, lift * 100, inc.dailyVisitors, inc.holdoutShare * 100); return p ? p.days : -1; };
+    var cap = (1 - inc.visitorToLead) / inc.visitorToLead * 0.999 * 7 * r.targetCpl * treated;  // past this the lift breaks the model
+    var lo = s.weeklyBudget, hi = Math.min(1e12, cap);
+    if (hi > lo && days(hi) > 0 && days(hi) <= s.maxWeeks * 7) {
+      for (var i = 0; i < 200 && hi - lo > Math.max(0.5, lo * 1e-9); i++) { var mid = (lo + hi) / 2, d = days(mid); if (d > 0 && d <= s.maxWeeks * 7) hi = mid; else lo = mid; }
+      out.weeklyBudgetToFit = Math.ceil(hi);
+    }
+  }
+  var cur = s.currency, money = function (v) { return cur + Math.round(v).toLocaleString('en-US'); };
+  var wk = function (n) { return n + (n === 1 ? ' week' : ' weeks'); };
+  var lift = out.handoff.mde + '%';
+  // Past a doubling, the channel's own clicks are a large share of the visitors: say so before the read.
+  var big = out.breakEvenLift > 1 ? 'At the break-even the channel would more than double the treated visitors\' leads, so count the visitors its own clicks bring in the visitors a day. ' : '';
+  if (r.level === 'misses-on-paper') {
+    out.level = 'not-worth';
+    out.text = 'Not worth a holdout yet: on your numbers it misses your target. Even if every lead it claims were new, it would be ' + liftPhrase(out.fullLift) + ', below the ' + lift + ' break-even.';
+  } else if (out.withLeadRead) {
+    out.level = 'with-lead-read';
+    out.text = big + 'Run the lead test on ' + sigText((1 - inc.holdoutShare) * 100, 3) + '% of your visitors and hold the rest out: the ' + wk(r.leadRead.weeks) + ' of the lead read also read whether its leads are new, down to a lift of ' + lift + ', the break-even.';
+  } else if (out.fits) {
+    out.level = 'fits';
+    out.text = big + 'A holdout that tells a ' + lift + ' lift (the break-even) from none takes ' + wk(out.weeks) + ', longer than the lead read\'s ' + r.leadRead.weeks + ' but within your ' + s.maxWeeks + '-week limit.';
+  } else {
+    out.level = 'too-slow';
+    out.text = big + 'A holdout that tells a ' + lift + ' lift (the break-even) from none takes ' + (out.weeks == null ? 'more than ten years' : wk(out.weeks)) + ' at ' + money(s.weeklyBudget) + ' a week, longer than your ' + s.maxWeeks + '-week limit. ' +
+      (out.weeklyBudgetToFit != null ? 'It fits from about ' + money(out.weeklyBudgetToFit) + ' a week. ' : '') +
+      'Read leads now, and run a holdout once the channel is a bigger share of your leads, or on the visitors of only the region or segment it reaches.';
   }
   return out;
 }
@@ -365,6 +480,7 @@ function assess(ch, s, alpha, leadsNeeded) {
     r.gapFill = { gap: s.gapLeadsPerMonth, leadsPerMonth: atBudget, share: atBudget / s.gapLeadsPerMonth,
       spendToFill: s.gapLeadsPerMonth * r.expectedCpl, fills: atBudget >= s.gapLeadsPerMonth };
   }
+  if (s.incremental) r.incremental = incrementalRead(r, s);
   return r;
 }
 
@@ -398,10 +514,11 @@ function run(cfg) {
   }
   return { settings: { targetCpa: s.targetCpa, weeklyBudget: s.weeklyBudget, testBudget: s.testBudget, salesCycleDays: s.salesCycleDays,
       maxWeeks: s.maxWeeks, minWeeks: s.minWeeks, precision: s.precision, confidence: s.confidence, currency: s.currency, defaulted: s.defaulted,
-      gapLeadsPerMonth: s.gapLeadsPerMonth },
+      gapLeadsPerMonth: s.gapLeadsPerMonth, incremental: s.incremental },
     alpha: alpha, leadsNeeded: leadsNeeded, channels: channels, ranking: ranking, recommendation: recommendation,
     rules: { DEFAULT_PRECISION: DEFAULT_PRECISION, DEFAULT_CONFIDENCE: DEFAULT_CONFIDENCE, DEFAULT_MIN_WEEKS: DEFAULT_MIN_WEEKS,
-      DEFAULT_MAX_WEEKS: DEFAULT_MAX_WEEKS, MAX_CHANNELS: MAX_CHANNELS, CLOSE_COST: CLOSE_COST, WEEKS_PER_MONTH: WEEKS_PER_MONTH } };
+      DEFAULT_MAX_WEEKS: DEFAULT_MAX_WEEKS, MAX_CHANNELS: MAX_CHANNELS, CLOSE_COST: CLOSE_COST, WEEKS_PER_MONTH: WEEKS_PER_MONTH,
+      DEFAULT_HOLDOUT_SHARE: DEFAULT_HOLDOUT_SHARE, HOLDOUT_MAX_DAYS: HOLDOUT_MAX_DAYS } };
 }
 // Leads as they are printed: whole from 10 up, one decimal below (shared by the page and the CLI).
 function leadsText(n) { return n >= 10 ? Math.round(n).toLocaleString('en-US') : String(Math.round(n * 10) / 10); }
@@ -462,6 +579,7 @@ function render(r) {
     L.push(`  Lead read           ${c.leadRead.leads} leads, ${money(c.leadRead.spend)}, ${c.leadRead.weeks} weeks (${money(c.leadRead.perWeek)} a week)`);
     L.push(`  Customer read       ${c.customerRead.customers} customers, ${money(c.customerRead.spend)}, ${c.customerRead.weeks} weeks${c.customerRead.feasible ? '' : ((st.defaulted || []).indexOf('maxWeeks') >= 0 && st.testBudget == null ? `, beyond the ${st.maxWeeks}-week default limit` : ', beyond your limits')}`);
     if (c.gapFill) L.push(`  Plan gap            ${gapText(c, st)}`);
+    if (c.incremental) incrementalLines(c, st).forEach((x) => L.push(x));
     L.push(`  Zero customers      ${pct(c.zeroCustomerChance, 0)} chance of none by the end of the lead read at your own rates (${pct(c.zeroCustomerChanceOnTarget, 0)} if exactly on target), with every sale closed`);
     L.push('');
     L.push('  Stop rule: check once a week; stop if you reach this spend with this many leads or fewer:');
@@ -487,6 +605,21 @@ function render(r) {
     L.push('');
   });
   return L.join('\n').trimEnd();
+}
+
+// The incremental read (1.2.0), as the CLI prints it.
+function incrementalLines(c, st) {
+  const cur = st.currency, money = (v) => cur + Math.round(v).toLocaleString('en-US');
+  const i = c.incremental, h = i.handoff || {}, L = [];
+  const leads = (n) => (n < 0.05 ? 'under 0.1 leads' : leadsText(n) + (Math.round(n * 10) === 10 ? ' lead' : ' leads'));
+  L.push(`  Incremental read    ${i.text}`);
+  L.push(`                      Break-even: ${leads(i.breakEvenLeadsPerWeek)} a week that would not have come anyway, ${liftPhrase(i.breakEvenLift)} (AAJ's rule for the smallest lift worth detecting). If every lead it claims were new: ${leads(i.expectedLeadsPerWeek)} a week, ${liftPhrase(i.fullLift)}.`);
+  if (i.nPerGroup != null) {
+    L.push(`                      ${i.nPerGroup.toLocaleString('en-US')} visitors in each group at a two-sided 5% and 80% power` +
+      (i.weeks == null ? `: more than ten years at ${Number(h.daily).toLocaleString('en-US')} visitors a day.` : `: ${i.days.toLocaleString('en-US')} day${i.days === 1 ? '' : 's'}, ${i.weeks} week${i.weeks === 1 ? '' : 's'}, about ${money(i.spend)} on the channel.`));
+  }
+  if (i.handoff && i.level !== 'unreadable') L.push(`                      Holdout Test Planner: baseline ${h.baseline}%, lift ${h.mde}%, ${Number(h.daily).toLocaleString('en-US')} visitors a day, ${h.split}% held out${st.incremental.shareDefaulted ? " (AAJ's default)" : ''}, each lead valued at your ${money(Number(h.value))} target cost per lead.`);
+  return L;
 }
 
 /* ─────────────────────────── cli ─────────────────────────── */
@@ -581,7 +714,8 @@ function shapeRules() {
   return [
     ['channels', 'list'],
     ['channels[]', 'object'],
-    ['channels[].name', 'text']
+    ['channels[].name', 'text'],
+    ['incremental', 'object']
   ];
 }
 function strictShapes(cfg, rules, fail) {
@@ -631,5 +765,5 @@ function strictShapes(cfg, rules, fail) {
 
 if (require.main === module) main();
 
-module.exports = { run, render, normalise, poissonCdf, poissonUpper, poissonLower, normInv,
+module.exports = { run, render, normalise, poissonCdf, poissonUpper, poissonLower, normInv, holdoutPlan, sigText,
   DEFAULT_PRECISION, DEFAULT_CONFIDENCE, DEFAULT_MIN_WEEKS, DEFAULT_MAX_WEEKS, MAX_CHANNELS };
