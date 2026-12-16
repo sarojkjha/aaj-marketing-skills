@@ -16,7 +16,8 @@ Each recipe gives you a prompt to paste, the field-by-field mapping and the chec
 
 | You want to know | Recipe | AAJ engine | What you get |
 |---|---|---|---|
-| Will we hit the number this quarter? | [HubSpot deals into the forecast](hubspot-to-pipeline-forecast.md) | `pipeline-and-forecast` | What has closed won, a weighted forecast, commit against best case, coverage against your win rate, deals that have gone quiet or stayed open too long, the chance of reaching the target and the one lever to pull |
+| Will we hit the number this quarter? | [HubSpot deals into the forecast](hubspot-to-pipeline-forecast.md) | `pipeline-and-forecast` | What has closed won, a weighted forecast, commit against best case, the team's call beside it, a roll-up by owner, coverage against your win rate, deals that have gone quiet or stayed open too long, the chance of reaching the target and the one lever to pull |
+| What changed in the pipeline since last time? | [HubSpot deals into the forecast](hubspot-to-pipeline-forecast.md), with your earlier run's input | `pipeline-and-forecast` | The period's pipeline then and now, and what moved it: new, pulled in, raised, cut, pushed out, won, lost |
 | What does next quarter's target take? | [HubSpot counts into Revenue Plan](hubspot-to-revenue-plan.md) | `revenue-to-pipeline` | The leads, MQLs, SQLs, opportunities and wins it takes, month by month, the stage furthest short today, and the most revenue today's volume supports |
 | How do we close this quarter's gap? | Run the forecast, then [plan the gap](hubspot-to-revenue-plan.md#5-plan-this-quarters-gap-from-the-forecast) | `pipeline-and-forecast`, then `revenue-to-pipeline` | The forecast's gap, worked back into the volume it takes and when it had to start |
 | Where did the funnel leak? | [HubSpot contacts into the funnel leak finder](hubspot-to-funnel-leak.md) | `funnel-leak-finder` | The funnel for two periods and the stage that cost the most wins |

@@ -90,6 +90,27 @@
  *                    region, a product. "groupBy": "Deal owner" names it in the output.
  *                    Each group shows its open deals, amount, weighted forecast and commit
  *                    (and called commit, with categories), largest weighted first.
+ *   Optional (added in 1.6.0), what changed since an earlier export. Needs "deals",
+ *   "asOf" and "periodEnd":
+ *     "previous": { "asOf": "2026-11-15", "deals": [ { "id", "name", "amount", "closeDate" }, ... ] }
+ *                    the open deals as an earlier export had them. The engine matches each deal
+ *                    to today's by "id" (the CRM's record ID) when every deal in both lists has
+ *                    one, and by name otherwise; a name or id used twice in one list stops the
+ *                    run. For the open deals in the period (close date by periodEnd, or none),
+ *                    it gives the pipeline then and now, and every step between them, each in
+ *                    whole cents so the steps add up exactly:
+ *                      then + new + pulled in + raised − cut − pushed out − won − lost − left = now
+ *                    new: open now, not in the earlier export. Pulled in: dated after the period
+ *                    then, in it now. Raised and cut: in the period both times, at another
+ *                    amount. Pushed out: in the period then, dated after it now. Won, lost and
+ *                    left: in the period then, not open now. A deal that leaves is taken out at
+ *                    its earlier amount. Each step names its largest deals.
+ *     "closedDeals": [ { "id", "name", "outcome": "won" or "lost" }, ... ]
+ *                    the deals closed since the earlier export, as your CRM marks them. A deal
+ *                    that is no longer open is won or lost by this list, then won if it is in
+ *                    "closedWonDeals", and otherwise "left, not won or lost" (removed, merged,
+ *                    moved to another pipeline, or closed and not listed). A deal in this list
+ *                    that is also open today stops the run.
  *   Dates are YYYY-MM-DD. A longer ISO timestamp is read by its first ten characters.
  *
  *   Limits (added in 1.3.0). Money is read to the cent and compared to the cent, so a
@@ -179,6 +200,17 @@ const MIN_RATE = 0.0001;
 const MAX_COUNT = 1e15;
 /** A deal's name is cut at this many characters. */
 const NAME_MAX = 80;
+/** The steps between the earlier export's pipeline and today's (1.6.0), in the order they are added up. */
+const CHANGE_STEPS = [
+  { step: "new", label: "New", sign: 1 },
+  { step: "pulledIn", label: "Pulled into the period", sign: 1 },
+  { step: "increased", label: "Amounts raised", sign: 1 },
+  { step: "decreased", label: "Amounts cut", sign: -1 },
+  { step: "pushedOut", label: "Pushed out of the period", sign: -1 },
+  { step: "won", label: "Closed won", sign: -1 },
+  { step: "lost", label: "Closed lost", sign: -1 },
+  { step: "left", label: "Left, not won or lost", sign: -1 },
+];
 /** The roll-up by group shows this many groups, largest weighted first; the rest are added up on one line. */
 const GROUP_ROWS = 15;
 /** CRM forecast categories the engine knows by name (case and spaces set aside). Any other name is listed as given. */
@@ -186,7 +218,8 @@ const CATEGORY_KINDS = [
   { kind: "commit", test: /^commit(ted)?$/ },
   { kind: "bestCase", test: /^best ?case$/ },
   { kind: "pipeline", test: /^pipeline$/ },
-  { kind: "omitted", test: /^(omitted|not forecasted|not forecast)$/ },
+  // HubSpot's API returns OMIT for the category it shows as Not forecasted (1.6.0).
+  { kind: "omitted", test: /^(omit|omitted|not forecasted|not forecast)$/ },
 ];
 
 function parseArgs(argv) {
@@ -397,7 +430,7 @@ function chanceOfReaching(items, needed) {
 
 const KNOWN = ["target", "winRate", "wonDeals", "lostDeals", "stageProbabilities", "deals", "stageTotals",
   "closedWon", "closedWonDeals", "periodEnd", "asOf", "slipRate", "averageDealSize", "funnel",
-  "staleAfterDays", "agedAfterDays", "groupBy"];
+  "staleAfterDays", "agedAfterDays", "groupBy", "previous", "closedDeals"];
 /** The deal-health thresholds (1.4.0): whole days, your own. */
 const HEALTH = [
   { key: "staleAfterDays", field: "lastActivity", what: "last activity" },
@@ -659,13 +692,102 @@ function prepare(cfg) {
   if (!hasDeals && (cfg.groupBy !== undefined)) return fail('"groupBy" names the "group" each deal carries, and stage totals have no deals. Give "deals".');
   let groupBy = null;
   if (cfg.groupBy !== undefined) {
-    if (typeof cfg.groupBy !== "string" || cfg.groupBy.trim() === "") return fail('"groupBy" is the name of what each deal\'s "group" holds, such as "Deal owner" or "Region".');
+    if (typeof cfg.groupBy !== "string" || !/[\p{L}\p{N}]/u.test(cfg.groupBy)) return fail('"groupBy" is the name of what each deal\'s "group" holds, such as "Deal owner" or "Region".');
     if (!anyText("group")) return fail('"groupBy" names each deal\'s "group", and no deal has one. Add a "group" to the deals, or leave "groupBy" out.');
     groupBy = label(cfg.groupBy);
   }
+  // What changed since an earlier export (1.6.0).
+  let previous = null;
+  if (cfg.previous !== undefined || cfg.closedDeals !== undefined) {
+    const PREV = '"previous" is the earlier export: { "asOf": "2026-11-15", "deals": [{ "id", "name", "amount", "closeDate" }] }.';
+    if (cfg.previous === undefined) return fail('"closedDeals" says which deals from the earlier export closed won or lost, so it needs "previous": ' + PREV.slice(PREV.indexOf("{")));
+    const pv = cfg.previous;
+    if (!isObj(pv) || !Array.isArray(pv.deals)) return fail(PREV);
+    const extra = Object.keys(pv).filter((k) => k !== "asOf" && k !== "deals");
+    if (extra.length) return fail(`"previous" has an unrecognised field ${JSON.stringify(label(extra[0]))}. It takes "asOf" and "deals".`);
+    if (!hasDeals) return fail('"previous" is compared deal by deal, and stage totals have no deals. Give "deals".');
+    const from = dateOf(pv.asOf);
+    if (!from) return fail('"previous.asOf" is the date of the earlier export as YYYY-MM-DD, for example "2026-11-15".');
+    if (!asOf) return fail('"previous" is compared with today\'s deals: give "asOf", today\'s date as YYYY-MM-DD.');
+    if (!periodEnd) return fail('The comparison is for one period: give "periodEnd", its last day as YYYY-MM-DD.');
+    if (from >= asOf) return fail(`The earlier export is dated ${from}, which is not before the as-of date ${asOf}. "previous.asOf" is the earlier date.`);
+    const notDeals = pv.deals.map((d, i) => (isObj(d) ? 0 : i + 1)).filter(Boolean);
+    if (notDeals.length) {
+      return fail(`${plural(notDeals.length, "row")} in "previous.deals" ${notDeals.length === 1 ? "is not a deal: row" : "are not deals: rows"} ${notDeals.slice(0, 10).join(", ")}${notDeals.length > 10 ? ", \u2026" : ""}.`,
+        'Each deal is { "id", "name", "amount", "closeDate" }. Take the row out, or fill it in.');
+    }
+    const earlier = pv.deals.map((d) => ({ id: d.id, name: d.name, amount: asNumber(d.amount), closeDate: d.closeDate }));
+    const noAmt = earlier.filter((d) => typeof d.amount !== "number" || !Number.isFinite(d.amount) || d.amount < 0 || d.amount > MAX_AMOUNT);
+    if (noAmt.length) return fail(`${plural(noAmt.length, "deal")} in "previous.deals" ${noAmt.length === 1 ? "has" : "have"} no amount from 0 to ${count(MAX_AMOUNT)}: ${names(noAmt)}.`, "Give each one an amount, or leave it out of both exports.");
+    for (const d of earlier) d.amount = cents(d.amount) / 100;
+    const badDates = [];
+    for (const d of earlier) {
+      if (blank(d.closeDate)) { d.closeDate = null; continue; }
+      const iso = dateOf(d.closeDate);
+      if (!iso) badDates.push(d); else d.closeDate = iso;
+    }
+    if (badDates.length) {
+      return fail(`${plural(badDates.length, "deal")} in "previous.deals" ${badDates.length === 1 ? "has" : "have"} a close date that is not YYYY-MM-DD: ${badDates.slice(0, 10).map((d) => JSON.stringify(label(d.name)) + " = " + JSON.stringify(d.closeDate)).join(", ")}${badDates.length > 10 ? ", \u2026" : ""}.`);
+    }
+    // Deals are matched by id when every deal in both lists has one, by name otherwise.
+    const keyText = (v) => (typeof v === "number" && Number.isFinite(v) ? String(v) : typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f\u2028\u2029\s]+/g, " ").trim() : "");
+    const both = deals.concat(earlier);
+    const withId = both.filter((d) => keyText(d.id) !== "").length;
+    if (withId && withId < both.length) {
+      const without = both.filter((d) => keyText(d.id) === "");
+      return fail(`${have(without.length, "deal")} no "id" while others have one: ${names(without)}.`,
+        'Give every deal in "deals" and "previous.deals" its CRM record ID, or leave "id" off them all to match by name.');
+    }
+    const byId = withId > 0;
+    // A deal named in a message: its name, or its id when it has no name.
+    const who = (list) => list.slice(0, 10).map((d) => JSON.stringify(label(keyText(d.name) || (byId && keyText(d.id) ? "id " + keyText(d.id) : "")))).join(", ") + (list.length > 10 ? ", \u2026" : "");
+    const keyOf = (d) => (byId ? "id:" + keyText(d.id) : "name:" + keyText(d.name).toLowerCase());
+    const unnamed = byId ? [] : both.filter((d) => keyText(d.name) === "");
+    if (unnamed.length) return fail(`${have(unnamed.length, "deal")} no name, and with no "id" a deal is matched to the earlier export by its name.`, 'Give each deal a name, or give every deal its CRM record ID as "id".');
+    const twice = (list, where) => {
+      const seen = new Map(), dup = [];
+      for (const d of list) { const k = keyOf(d); if (seen.has(k) && !dup.includes(seen.get(k))) dup.push(seen.get(k)); else seen.set(k, d); }
+      if (!dup.length) return null;
+      return fail(`${plural(dup.length, byId ? "id" : "name")} ${dup.length === 1 ? "is" : "are"} used twice in "${where}": ${dup.slice(0, 10).map((d) => JSON.stringify(label(byId ? keyText(d.id) : d.name))).join(", ")}${dup.length > 10 ? ", \u2026" : ""}.`,
+        byId ? "Each deal is matched to the earlier export by its id, so an id is used once per list." : 'Each deal is matched to the earlier export by its name, so a name is used once per list. Give every deal its CRM record ID as "id" to match by that instead.');
+    };
+    const dupNow = twice(deals, "deals") || twice(earlier, "previous.deals");
+    if (dupNow) return dupNow;
+    for (const d of deals) d.matchKey = keyOf(d);
+    for (const d of earlier) d.matchKey = keyOf(d);
+    // Outcomes: closedDeals first, then closedWonDeals as won.
+    const outcomes = new Map();
+    if (cfg.closedDeals !== undefined) {
+      if (!Array.isArray(cfg.closedDeals)) return fail('"closedDeals" is a list of the deals closed since the earlier export: [{ "id", "name", "outcome": "won" or "lost" }].');
+      const rows = cfg.closedDeals;
+      const notRows = rows.map((d, i) => (isObj(d) ? 0 : i + 1)).filter(Boolean);
+      if (notRows.length) return fail(`${plural(notRows.length, "row")} in "closedDeals" ${notRows.length === 1 ? "is not a deal: row" : "are not deals: rows"} ${notRows.slice(0, 10).join(", ")}${notRows.length > 10 ? ", \u2026" : ""}.`);
+      const outcomeOf = (v) => (typeof v === "string" && /^\s*(won|lost)\s*$/i.test(v) ? v.trim().toLowerCase() : null);
+      const badOutcome = rows.filter((d) => !outcomeOf(d.outcome));
+      if (badOutcome.length) return fail(`${have(badOutcome.length, "closed deal")} no "outcome" of "won" or "lost": ${who(badOutcome)}.`);
+      const noKey = rows.filter((d) => keyText(byId ? d.id : d.name) === "");
+      if (noKey.length) return fail(`${have(noKey.length, "closed deal")} no ${byId ? '"id"' : "name"} to match by: ${byId ? names(noKey) : "rows " + rows.map((d, i) => (keyText(d.name) === "" ? i + 1 : 0)).filter(Boolean).slice(0, 10).join(", ")}.`,
+        byId ? "The deals are matched by id, so each closed deal needs its CRM record ID too." : "The deals are matched by name, so each closed deal needs its name.");
+      const clash = [];
+      for (const d of rows) {
+        const k = keyOf(d), o = outcomeOf(d.outcome);
+        if (outcomes.has(k) && outcomes.get(k) !== o) { if (!clash.includes(d)) clash.push(d); } else outcomes.set(k, o);
+      }
+      if (clash.length) return fail(`${have(clash.length, "closed deal")} both "won" and "lost" in "closedDeals": ${who(clash)}.`);
+      const openKeys = new Set(deals.map((d) => d.matchKey));
+      const stillOpen = rows.filter((d) => openKeys.has(keyOf(d)));
+      if (stillOpen.length) return fail(`${plural(stillOpen.length, "deal")} in "closedDeals" ${stillOpen.length === 1 ? "is" : "are"} also open in "deals": ${who(stillOpen)}.`,
+        byId ? "A deal is open or closed, not both. Check the exports are of the same moment." : 'A deal is open or closed, not both. If two deals share a name, give every deal its CRM record ID as "id".');
+    }
+    const wonKeys = new Set();
+    if (Array.isArray(cfg.closedWonDeals)) {
+      for (const d of cfg.closedWonDeals) if (isObj(d) && keyText(byId ? d.id : d.name) !== "") wonKeys.add(keyOf(d));
+    }
+    previous = { asOf: from, deals: earlier, byId, outcomes, wonKeys };
+  }
   return {
     input: {
-      mode: hasDeals ? "deals" : "stageTotals", target, winRate, winFrom, stageProbabilities, deals, groupBy,
+      mode: hasDeals ? "deals" : "stageTotals", target, winRate, winFrom, stageProbabilities, deals, groupBy, previous,
       closedWon, closedGiven, closedWonCount, periodEnd, asOf,
       slipRate: cfg.slipRate === undefined ? null : cfg.slipRate,
       averageDealSize: cfg.averageDealSize === undefined ? null : cents(cfg.averageDealSize) / 100,
@@ -860,6 +982,52 @@ function compute(inp) {
     };
   }
 
+  // What changed since the earlier export (1.6.0): the period's open pipeline then and now, step by step, in whole cents.
+  let changes = null;
+  if (inp.previous) {
+    const pv = inp.previous;
+    const inPeriod = (d) => !(d.closeDate && d.closeDate > periodEnd);
+    const now = new Map(deals.map((d) => [d.matchKey, d]));
+    const then = new Map(pv.deals.map((d) => [d.matchKey, d]));
+    const steps = new Map(CHANGE_STEPS.map((s) => [s.step, { step: s.step, deals: 0, cents: 0, items: [] }]));
+    const put = (step, c, item) => { const s = steps.get(step); s.deals++; s.cents += c; s.items.push({ c: Math.abs(c), at: s.items.length, item }); };
+    let startCents = 0, startDeals = 0, endCents = 0, endDeals = 0, sameDeals = 0, sameCents = 0;
+    for (const e of pv.deals) {
+      if (!inPeriod(e)) continue;
+      startDeals++; startCents += cents(e.amount);
+      const d = now.get(e.matchKey), a = cents(e.amount);
+      if (d && inPeriod(d)) {
+        const diff = cents(d.amount) - a;
+        if (diff > 0) put("increased", diff, { name: label(d.name), earlierAmount: e.amount, amount: d.amount });
+        else if (diff < 0) put("decreased", diff, { name: label(d.name), earlierAmount: e.amount, amount: d.amount });
+        else { sameDeals++; sameCents += a; }
+      } else if (d) put("pushedOut", -a, { name: label(d.name), amount: e.amount, earlierCloseDate: e.closeDate, closeDate: d.closeDate });
+      else {
+        const o = pv.outcomes.get(e.matchKey) || (pv.wonKeys.has(e.matchKey) ? "won" : null);
+        put(o === "won" ? "won" : o === "lost" ? "lost" : "left", -a, { name: label(e.name), amount: e.amount, earlierCloseDate: e.closeDate });
+      }
+    }
+    for (const d of deals) {
+      if (!inPeriod(d)) continue;
+      endDeals++; endCents += cents(d.amount);
+      const e = then.get(d.matchKey);
+      if (!e) put("new", cents(d.amount), { name: label(d.name), amount: d.amount, closeDate: d.closeDate });
+      else if (!inPeriod(e)) put("pulledIn", cents(d.amount), { name: label(d.name), amount: d.amount, earlierCloseDate: e.closeDate, closeDate: d.closeDate });
+    }
+    const list = CHANGE_STEPS.map((s) => {
+      const x = steps.get(s.step);
+      const named = x.items.sort((a, b) => b.c - a.c || a.at - b.at).slice(0, FLAG_DEALS).map((i) => i.item);
+      return { step: s.step, label: s.label, deals: x.deals, change: x.cents / 100, list: named, more: x.deals - named.length };
+    });
+    // The largest move, by size; ties keep the order of the steps.
+    const largest = list.reduce((best, x) => (x.deals && (!best || Math.abs(cents(x.change)) > Math.abs(cents(best.change))) ? x : best), null);
+    changes = {
+      from: pv.asOf, to: asOf, periodEnd, matchedBy: pv.byId ? "id" : "name",
+      start: { deals: startDeals, amount: startCents / 100 }, steps: list, end: { deals: endDeals, amount: endCents / 100 },
+      net: (endCents - startCents) / 100, unchanged: { deals: sameDeals, amount: sameCents / 100 }, largest: largest ? largest.step : null,
+    };
+  }
+
   // By close month, when any deal carries a date. A month can hold deals on both sides of the period end.
   let byMonth = null;
   if (anyDate) {
@@ -940,7 +1108,7 @@ function compute(inp) {
     afterPeriod: group(later),
     noCloseDate: group(undated),
     pastDue: group(pastDue),
-    stale, aged, withoutFlagged, categories, byGroup,
+    stale, aged, withoutFlagged, categories, byGroup, changes,
     byMonth, needed, chance, topDeals, slip, funnel,
   };
 }
@@ -989,6 +1157,17 @@ const show = {
     if (!c.hasCommit && !c.hasBestCase) return "no open deal is called Commit or Best case";
     return (c.hasCommit ? "commit " + moneyBeside(c.calledCommit, r.target) + " (" + base + "Commit)" : "nothing called Commit") +
       (c.hasBestCase ? ", " + moneyBeside(c.calledBestCase, r.target) + " with Best case" : "");
+  },
+  /** A step of the comparison (1.6.0), signed: "+$40,000", "\u2212$60,000" (a minus sign, as a change and not an amount), or "$0". */
+  signed: (n) => (cents(n) > 0 ? "+" + money(n) : cents(n) < 0 ? "\u2212" + money(-n) : money(n)),
+  /** The comparison in one sentence: the net change, and the largest move. */
+  moved: (r) => {
+    const c = r.changes, net = cents(c.net), whole = "since " + c.from + ".";
+    if (!c.largest) return c.start.deals ? "Nothing moved in the period's pipeline " + whole : "The period had no open pipeline on " + c.from + " or on " + c.to + ".";
+    const big = c.steps.find((x) => x.step === c.largest);
+    const share = c.start.amount > 0 ? ", " + pct(Math.abs(c.net) / c.start.amount) + " of what it was then." : ".";
+    return (net === 0 ? "The period's pipeline totals the same as on " + c.from + "." : "The period's pipeline " + (net > 0 ? "grew " : "fell ") + money(Math.abs(c.net)) + " since " + c.from + share) +
+      " The largest move: " + big.label.charAt(0).toLowerCase() + big.label.slice(1) + ", " + show.signed(big.change) + " in " + plural(big.deals, "deal") + ".";
   },
   /** A lever's two ends with the same decimals, so 0.4% plus five points reads 5.4%, not 5%. */
   step: (l) => {
@@ -1075,6 +1254,27 @@ function render(r, source) {
       out.push("  " + name.padEnd(w) + "  " + count(x.deals).padStart(5) + money(x.amount).padStart(14) + money(x.weighted).padStart(14) + money(x.commit).padStart(14) + (called ? money(x.calledCommit).padStart(16) : ""));
     }
     out.push("  Commit is the deals at 75% or more" + (called ? "; called commit is the deals your CRM puts in Commit." : "."));
+  }
+  if (r.changes) {
+    const c = r.changes, w = Math.max(...CHANGE_STEPS.map((s) => s.label.length), ("Pipeline on " + c.from).length);
+    const line = (name, amount, n) => out.push("  " + name.padEnd(w) + "  " + amount.padStart(16) + "   " + plural(n, "deal"));
+    out.push("");
+    out.push("What changed since " + c.from + " (open deals dated by " + c.periodEnd + " or undated, matched by " + c.matchedBy + "):");
+    line("Pipeline on " + c.from, money(c.start.amount), c.start.deals);
+    for (const x of c.steps) line(x.label, show.signed(x.change), x.deals);
+    line("Pipeline on " + c.to, money(c.end.amount), c.end.deals);
+    out.push("  " + show.moved(r));
+    const when = (d) => d || "no date";
+    for (const x of c.steps) {
+      if (!x.deals) continue;
+      out.push("  " + x.label + ":");
+      for (const d of x.list) {
+        out.push("    " + d.name + "  " + (x.step === "increased" || x.step === "decreased" ? money(d.earlierAmount) + " to " + money(d.amount)
+          : money(d.amount) + (x.step === "new" ? (d.closeDate ? "  " + d.closeDate : "") : x.step === "pulledIn" || x.step === "pushedOut" ? "  " + when(d.earlierCloseDate) + " to " + when(d.closeDate) : "")));
+      }
+      if (x.more) out.push("    … and " + count(x.more) + " more");
+    }
+    if (c.steps.find((x) => x.step === "left").deals) out.push("  Left means not open today and not in closedDeals or closedWonDeals: removed, merged, moved to another pipeline, or closed and not listed.");
   }
   out.push("");
   if (r.coverage === null) {
@@ -1183,6 +1383,14 @@ function render(r, source) {
       more: g(r.byGroup.more, (x) => ({ groups: x.groups, deals: x.deals, amount: r2(x.amount), weighted: r2(x.weighted), commit: r2(x.commit), ...(x.calledCommit !== undefined ? { calledCommit: r2(x.calledCommit) } : {}) })),
       none: g(r.byGroup.none, (x) => ({ deals: x.deals, amount: r2(x.amount), weighted: r2(x.weighted), commit: r2(x.commit), ...(x.calledCommit !== undefined ? { calledCommit: r2(x.calledCommit) } : {}) })),
     } } : {}),
+    ...(r.changes ? { changes: {
+      from: r.changes.from, to: r.changes.to, periodEnd: r.changes.periodEnd, matchedBy: r.changes.matchedBy,
+      start: { deals: r.changes.start.deals, amount: r2(r.changes.start.amount) },
+      steps: r.changes.steps.map((x) => ({ step: x.step, deals: x.deals, change: r2(x.change),
+        list: x.list.map((d) => Object.assign({}, d, d.amount !== undefined ? { amount: r2(d.amount) } : {}, d.earlierAmount !== undefined ? { earlierAmount: r2(d.earlierAmount) } : {})), more: x.more })),
+      end: { deals: r.changes.end.deals, amount: r2(r.changes.end.amount) },
+      net: r2(r.changes.net), unchanged: { deals: r.changes.unchanged.deals, amount: r2(r.changes.unchanged.amount) }, largest: r.changes.largest,
+    } } : {}),
     byMonth: g(r.byMonth, (rows) => rows.map((m) => ({ month: m.month, afterPeriod: m.afterPeriod, deals: m.deals, amount: r2(m.amount), weighted: r2(m.weighted) }))),
     needed: g(r.needed, (x) => ({ averageDealSize: r2(x.averageDealSize), from: x.from, wins: x.wins, dealsToAdd: x.dealsToAdd })),
     // 0 and 1 mean certain. A chance that only rounds to them is held at 0.0001 or 0.9999.
@@ -1209,7 +1417,7 @@ function run(cfg, source) {
 module.exports = {
   run, prepare, compute, render, show, count, plural, chanceOfReaching, chanceText, normalCdf, dateOf, atLeast, covers, cents, money, moneyExact, moneyBeside, pct, pair, label,
   COMMIT_PROB, EARLY_PROB, EARLY_SHARE_ADVANCE, TOP_DEALS, FLAG_DEALS, CHANCE_EXACT_DEALS, CHANCE_STEPS, CHANCE_WORK, CHANCE_MAX_SPREAD, BERRY_ESSEEN, NORMAL_ERROR,
-  MAX_AMOUNT, MIN_TARGET, MIN_RATE, MAX_COUNT, NAME_MAX, RATIO_TOL, SHARE_MARKS, PROB_MARKS, LEVER_STEP, GROUP_ROWS, CATEGORY_KINDS,
+  MAX_AMOUNT, MIN_TARGET, MIN_RATE, MAX_COUNT, NAME_MAX, RATIO_TOL, SHARE_MARKS, PROB_MARKS, LEVER_STEP, GROUP_ROWS, CATEGORY_KINDS, CHANGE_STEPS,
 };
 
 const USAGE = "Usage: node forecast.js [--demo] | --input=pipeline.json | '<json>' | --help";

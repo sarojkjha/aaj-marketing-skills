@@ -3,7 +3,7 @@
   "limitations": [
     "The forecast is only as good as the probabilities. Optimistic ones give a wish, not a forecast; take them from real conversion history and mark them as assumed if not.",
     "Required coverage is 1 divided by your win rate, and commit is deals at 75% or more. A wrong win rate moves the coverage verdict and the new-pipeline figure together. The team's call is the CRM's category, read as given.",
-    "Close dates are read as written: a slipping deal dated in the period counts in full, and with no period end every open deal counts. Stale and long-open flags use your thresholds; a deal with no matching date is not checked.",
+    "Close dates are read as written, so a slipping deal dated in the period counts in full. Stale and long-open flags use your thresholds. The comparison with an earlier export is in amounts, not weighted, and matches deals by id or name.",
     "The chance treats each deal as closing on its own, so deals that share a budget or champion make the real spread wider. Past 20 uncertain deals it can be a range, and a range wider than 20 points is not printed."
   ],
   "review": "The sales lead checks each deal's stage, the stage probabilities against historical conversion, and the win rate before the forecast goes to the board. Report commit and best case separately."
