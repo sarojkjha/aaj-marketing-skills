@@ -111,6 +111,19 @@
  *                    "closedWonDeals", and otherwise "left, not won or lost" (removed, merged,
  *                    moved to another pipeline, or closed and not listed). A deal in this list
  *                    that is also open today stops the run.
+ *   Optional (added in 1.7.0), your track record: past calls against what closed.
+ *     "history": [ { "period": "2026-Q2", "forecast": 640000, "closed": 655000 }, ... ]
+ *                    2 to 24 past periods: the call you made at the same point in each period
+ *                    as today (the same week of the quarter, say), and what closed by its end.
+ *     "historyOf": "weighted"     which of today's figures those calls compare with: "weighted"
+ *                    (the default), "commit" (closed won + deals at 75% or more), or "called"
+ *                    (the team's call: closed won + the deals called Commit; needs "category").
+ *                    For each period: closed ÷ called (accuracy, as Clari and others measure
+ *                    it: actual over forecast) and the miss. Then the average of closed ÷
+ *                    called, the bias (that average − 1: above 0 you call low, below 0 high),
+ *                    the spread (the average of |closed ÷ called − 1|), and today's figure
+ *                    times the average, and times the lowest and highest, against the target.
+ *                    The verdict and the lever stay on the weighted forecast.
  *   Dates are YYYY-MM-DD. A longer ISO timestamp is read by its first ten characters.
  *
  *   Limits (added in 1.3.0). Money is read to the cent and compared to the cent, so a
@@ -430,7 +443,11 @@ function chanceOfReaching(items, needed) {
 
 const KNOWN = ["target", "winRate", "wonDeals", "lostDeals", "stageProbabilities", "deals", "stageTotals",
   "closedWon", "closedWonDeals", "periodEnd", "asOf", "slipRate", "averageDealSize", "funnel",
-  "staleAfterDays", "agedAfterDays", "groupBy", "previous", "closedDeals"];
+  "staleAfterDays", "agedAfterDays", "groupBy", "previous", "closedDeals", "history", "historyOf"];
+/** A track record (1.7.0): at least two past periods, at most two years of months. */
+const MIN_HISTORY = 2, MAX_HISTORY = 24;
+/** Which of today's figures the past calls are set against. */
+const HISTORY_OF = { weighted: "weighted forecast", commit: "commit (closed won + deals at 75% or more)", called: "team's call (closed won + the deals called Commit)" };
 /** The deal-health thresholds (1.4.0): whole days, your own. */
 const HEALTH = [
   { key: "staleAfterDays", field: "lastActivity", what: "last activity" },
@@ -785,9 +802,41 @@ function prepare(cfg) {
     }
     previous = { asOf: from, deals: earlier, byId, outcomes, wonKeys };
   }
+  // A track record (1.7.0): past calls against what closed.
+  let history = null;
+  if (cfg.history !== undefined || cfg.historyOf !== undefined) {
+    const HIST = 'Each past period is { "period": "2026-Q2", "forecast": 640000, "closed": 655000 }: the call you made at the same point in that period, and what closed.';
+    if (cfg.history === undefined) return fail('"historyOf" says which of today\'s figures your past calls compare with, so it needs "history".', HIST);
+    if (!Array.isArray(cfg.history)) return fail('"history" is a list of your past periods.', HIST);
+    const H = cfg.history;
+    if (H.length < MIN_HISTORY || H.length > MAX_HISTORY) return fail(`"history" needs ${MIN_HISTORY} to ${MAX_HISTORY} past periods (got ${H.length}).`, H.length < MIN_HISTORY ? "One period is not a track record." : "Keep the most recent ones.");
+    const notRows = H.map((x, i) => (isObj(x) ? 0 : i + 1)).filter(Boolean);
+    if (notRows.length) return fail(`${plural(notRows.length, "row")} in "history" ${notRows.length === 1 ? "is not a period: row" : "are not periods: rows"} ${notRows.slice(0, 10).join(", ")}.`, HIST);
+    const periods = [];
+    for (let i = 0; i < H.length; i++) {
+      const x = H[i], at = `"history" row ${i + 1}`;
+      const extra = Object.keys(x).filter((k) => !["period", "forecast", "closed"].includes(k));
+      if (extra.length) return fail(`${at} has an unrecognised field ${JSON.stringify(label(extra[0]))}. It takes "period", "forecast" and "closed".`);
+      if (typeof x.period !== "string" || !/[\p{L}\p{N}]/u.test(x.period)) return fail(`${at} needs a "period": a label such as "2026-Q2" or "May 2026".`);
+      const f = asNumber(x.forecast), c = asNumber(x.closed);
+      if (typeof f !== "number" || !Number.isFinite(f) || f < MIN_TARGET || f > MAX_AMOUNT) return fail(`${at}: "forecast" is the call you made, from ${count(MIN_TARGET)} to ${count(MAX_AMOUNT)} (got ${x.forecast === undefined ? "nothing" : JSON.stringify(x.forecast)}).`);
+      if (typeof c !== "number" || !Number.isFinite(c) || c < 0 || c > MAX_AMOUNT) return fail(`${at}: "closed" is what closed won in that period, from 0 to ${count(MAX_AMOUNT)} (got ${x.closed === undefined ? "nothing" : JSON.stringify(x.closed)}).`);
+      periods.push({ period: label(x.period), forecast: cents(f) / 100, closed: cents(c) / 100 });
+    }
+    const seen = new Set();
+    for (const x of periods) {
+      const k = x.period.toLowerCase();
+      if (seen.has(k)) return fail(`"history" has the period ${JSON.stringify(x.period)} twice. Give each past period once.`);
+      seen.add(k);
+    }
+    const of = cfg.historyOf === undefined ? "weighted" : cfg.historyOf;
+    if (!Object.prototype.hasOwnProperty.call(HISTORY_OF, of)) return fail(`"historyOf" is "weighted", "commit" or "called" (got ${JSON.stringify(cfg.historyOf)}).`);
+    if (of === "called" && !(hasDeals && deals.some((d) => d.category))) return fail('"historyOf": "called" sets your past calls against the team\'s call, closed won plus the deals called Commit, and no deal has a "category".', 'Give each deal its CRM forecast category, or compare with "weighted" or "commit".');
+    history = { periods, of };
+  }
   return {
     input: {
-      mode: hasDeals ? "deals" : "stageTotals", target, winRate, winFrom, stageProbabilities, deals, groupBy, previous,
+      mode: hasDeals ? "deals" : "stageTotals", target, winRate, winFrom, stageProbabilities, deals, groupBy, previous, history,
       closedWon, closedGiven, closedWonCount, periodEnd, asOf,
       slipRate: cfg.slipRate === undefined ? null : cfg.slipRate,
       averageDealSize: cfg.averageDealSize === undefined ? null : cents(cfg.averageDealSize) / 100,
@@ -1097,6 +1146,21 @@ function compute(inp) {
     return { rate: inp.slipRate, forecast: f, gap: target - f, short: !covers(f, target) };
   })();
 
+  // Your track record (1.7.0): closed ÷ called in each past period, and today's figure on that record.
+  const track = !inp.history ? null : (() => {
+    const rows = inp.history.periods.map((x) => ({ ...x, ratio: x.closed / x.forecast, miss: x.closed - x.forecast }));
+    const n = rows.length, mean = sum(rows, (x) => x.ratio) / n;
+    const low = Math.min(...rows.map((x) => x.ratio)), high = Math.max(...rows.map((x) => x.ratio));
+    const of = inp.history.of;
+    const today = of === "commit" ? commit : of === "called" ? (categories ? categories.calledCommit : closedWon) : forecast;
+    const at = (k) => today * k;
+    return {
+      of, rows, mean, bias: mean - 1, spread: sum(rows, (x) => Math.abs(x.ratio - 1)) / n, low, high, today,
+      adjusted: at(mean), adjustedLow: at(low), adjustedHigh: at(high),
+      covers: covers(at(mean), target), lowCovers: covers(at(low), target), highCovers: covers(at(high), target),
+    };
+  })();
+
   return {
     mode, target, closedWon, closedGiven: inp.closedGiven, closedWonCount: inp.closedWonCount, leftToClose, closedCovers, onTarget,
     winRate, winFrom: inp.winFrom, openPipeline, openCount: open.length,
@@ -1109,7 +1173,7 @@ function compute(inp) {
     noCloseDate: group(undated),
     pastDue: group(pastDue),
     stale, aged, withoutFlagged, categories, byGroup, changes,
-    byMonth, needed, chance, topDeals, slip, funnel,
+    byMonth, needed, chance, topDeals, slip, funnel, track,
   };
 }
 
@@ -1339,6 +1403,7 @@ function render(r, source) {
     out.push(`If ${pct(r.slip.rate)} of the open forecast slips past the period (your estimate):`);
     out.push("  Forecast " + show.slipForecast(r) + (r.slip.short ? ", " + money(r.slip.gap) + " short of the target." : ", which still covers the target."));
   }
+  if (r.track) trackLines(r).forEach((l) => out.push(l));
   if (r.byMonth) {
     out.push("");
     out.push("By close month:");
@@ -1397,6 +1462,13 @@ function render(r, source) {
     chance: g(r.chance, (x) => ({ low: c4(x.low), high: c4(x.high), exact: x.exact, ...(x.tooWide ? { tooWide: true } : {}) })),
     topDeals: g(r.topDeals, (rows) => rows.map((t) => ({ name: t.name, amount: r2(t.amount), probability: r4(t.probability), weighted: r2(t.weighted), shareOfOpenForecast: r4(t.shareOfOpenForecast), forecastWithout: r2(t.forecastWithout) }))),
     slip: g(r.slip, (x) => ({ rate: x.rate, forecast: r2(x.forecast), gap: r2(x.gap) })),
+    ...(r.track ? { track: {
+      of: r.track.of,
+      periods: r.track.rows.map((x) => ({ period: x.period, forecast: r2(x.forecast), closed: r2(x.closed), ratio: r4(x.ratio), miss: r2(x.miss) })),
+      mean: r4(r.track.mean), bias: r4(r.track.bias), spread: r4(r.track.spread), low: r4(r.track.low), high: r4(r.track.high),
+      today: r2(r.track.today), adjusted: r2(r.track.adjusted), adjustedLow: r2(r.track.adjustedLow), adjustedHigh: r2(r.track.adjustedHigh),
+      covers: r.track.covers, lowCovers: r.track.lowCovers, highCovers: r.track.highCovers,
+    } } : {}),
     funnel: g(r.funnel, (x) => (x.state !== "worked" ? { state: x.state } : {
       state: x.state,
       stages: x.stages.map((s) => ({ stage: s.stage, count: s.count, rate: s.rate ? r4(s.rate.value) : null })),
@@ -1404,6 +1476,26 @@ function render(r, source) {
     })),
   }, null, 2));
   return out.join("\n");
+}
+
+/** Your track record (1.7.0), as printed. */
+function trackLines(r) {
+  const t = r.track, out = [""];
+  const ratio = (x) => pct(x, [0, 100]);
+  const signed = (x) => (cents(x) > 0 ? "+" + money(x) : cents(x) < 0 ? "\u2212" + money(-x) : "$0");
+  out.push(`Your track record: what closed against your ${HISTORY_OF[t.of]} at the time, ${plural(t.rows.length, "period")}:`);
+  const w = Math.max(6, ...t.rows.map((x) => x.period.length));
+  out.push("  " + "Period".padEnd(w) + "Called".padStart(16) + "Closed".padStart(16) + "   Closed ÷ called");
+  for (const x of t.rows) out.push("  " + x.period.padEnd(w) + money(x.forecast).padStart(16) + money(x.closed).padStart(16) + "   " + ratio(x.ratio) + "  (" + signed(x.miss) + ")");
+  const bias = Math.round(t.bias * 1000) / 10;
+  out.push(`  On average you closed ${ratio(t.mean)} of your call` +
+    (bias > 0 ? `: you call low, by ${ratio(t.bias)}` : bias < 0 ? `: you call high, by ${ratio(-t.bias)}` : ": no lean either way") +
+    `. The miss averages ${ratio(t.spread)} of the call` + (ratio(t.low) === ratio(t.high) ? `, and every period closed ${ratio(t.low)}.` : `, from ${ratio(t.low)} to ${ratio(t.high)} closed.`));
+  out.push(`  On that record, the ${t.of === "weighted" ? "weighted forecast" : t.of === "commit" ? "commit" : "team's call"} today, ${money(t.today)}, lands at ${money(t.adjusted)}, from ${money(t.adjustedLow)} to ${money(t.adjustedHigh)}.`);
+  out.push("  Against the " + money(r.target) + " target: " +
+    (t.lowCovers ? "it covers the target even at your lowest." : t.covers ? "it covers the target on your average, not at your lowest." : t.highCovers ? "short on your average; only your best period covers it." : "short even at your best period.") +
+    " The record holds only if each call was made at the same point in its period as today's.");
+  return out;
 }
 
 /** A raw input in, { error: [lines] } or { result, text } out. For callers that load this file as a module. */
@@ -1418,6 +1510,7 @@ module.exports = {
   run, prepare, compute, render, show, count, plural, chanceOfReaching, chanceText, normalCdf, dateOf, atLeast, covers, cents, money, moneyExact, moneyBeside, pct, pair, label,
   COMMIT_PROB, EARLY_PROB, EARLY_SHARE_ADVANCE, TOP_DEALS, FLAG_DEALS, CHANCE_EXACT_DEALS, CHANCE_STEPS, CHANCE_WORK, CHANCE_MAX_SPREAD, BERRY_ESSEEN, NORMAL_ERROR,
   MAX_AMOUNT, MIN_TARGET, MIN_RATE, MAX_COUNT, NAME_MAX, RATIO_TOL, SHARE_MARKS, PROB_MARKS, LEVER_STEP, GROUP_ROWS, CATEGORY_KINDS, CHANGE_STEPS,
+  MIN_HISTORY, MAX_HISTORY, HISTORY_OF, trackLines,
 };
 
 const USAGE = "Usage: node forecast.js [--demo] | --input=pipeline.json | '<json>' | --help";
