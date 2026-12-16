@@ -4,7 +4,7 @@
     "The B2B SaaS stage bands are AAJ's working ranges, not third-party research. Gartner's 7.8% average is mostly companies above $1B revenue.",
     "Runway does not cap the share: the engine does not apply it, and the skill now says to check it yourself. runwayMonths is accepted only for a b2b_saas seed budget, where it spreads the round per month.",
     "Non-SaaS ranges run between two means from The CMO Survey 2026 (sector, and revenue in U.S. dollars). Reading them as a range is AAJ's view; the groups are small (15 to 61 answered). For revenue in another currency, pass revenueGroup.",
-    "The function split is an AAJ default, and the total covers all marketing, not just paid. The plan check takes the plan's cost as spread evenly, and it does not check LTV:CAC."
+    "The function split is an AAJ default and covers all marketing, not just paid. A line's month is its share of the month's plan; the 10% variance flag is AAJ's review trigger, not a benchmark. The plan check spreads a plan's cost evenly."
   ],
   "review": "The founder or finance lead confirms the base (burn, funding or revenue) and the runway, and checks the implied CAC clears LTV:CAC with unit-economics, before the figure becomes a budget."
 }
