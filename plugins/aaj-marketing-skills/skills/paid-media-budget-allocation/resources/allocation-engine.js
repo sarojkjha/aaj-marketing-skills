@@ -118,6 +118,24 @@
  *   The plan says when a channel's weekly spend runs past its highest week, where the curve is
  *   read beyond the weeks it was fitted to.
  *
+ * Spend limits and incrementality (added in 1.6.0, optional, per channel):
+ *   "minSpend": 5000      at least this a month (0 or more)
+ *   "maxSpend": 20000     at most this a month (above 0)
+ *   "fixedSpend": 8000    exactly this a month, such as a committed contract (above 0); not with
+ *                         minSpend or maxSpend. minSpend equal to maxSpend is the same.
+ *   Each channel's spend is its usual one, held inside its limits:
+ *     spend = min(maxSpend, max(minSpend, the spend at which its next customer costs λ))
+ *   and λ is found as before, so the channels the plan is free to move still end at the same
+ *   cost for the next customer. The run stops when the minimums add up to more than the budget,
+ *   or the maximums (on every channel) to less, or the minimums to more than a plan check's
+ *   budget a month. The plan names each channel held at a limit, what its next customer costs
+ *   there, and what the same budget (or target, or goal) would give without the limits.
+ *   "incrementality": 0.6 the share of the channel's attributed customers that are incremental,
+ *                         from your own lift test (above 0, up to 10). Its base CAC is divided by
+ *                         it, so the plan counts incremental customers on that channel:
+ *                           base CAC per incremental customer = base CAC / incrementality
+ *                         AAJ's holdout-test engine sizes and reads such a test.
+ *
  * Output is a per-channel table plus a machine-readable JSON block.
  */
 
@@ -408,37 +426,49 @@ const PRESETS = {
 // Engine (verified — do not "optimize" the math)
 // ---------------------------------------------------------------------------
 function econ(c, DR) {
+  // Spend limits and incrementality (1.6.0): the same on every kind of channel.
+  const limits = c => {
+    const lo = c.fixedSpend != null ? c.fixedSpend : c.minSpend != null ? c.minSpend : 0;
+    const hi = c.fixedSpend != null ? c.fixedSpend : c.maxSpend != null ? c.maxSpend : Infinity;
+    const inc = c.incrementality != null ? c.incrementality : 1;
+    return Object.assign(c, { lo, hi, inc, attributedBaseCAC: c.baseCAC, baseCAC: c.baseCAC / inc });
+  };
   // Weekly history (1.5.0): the channel's own curve, and its own diminishing returns when the weeks show them.
   if (c.weekly) {
     const history = fitWeeks(c.weekly, DR, c.cap);
-    return Object.assign({}, c, { baseCAC: history.baseCAC, cap: history.cap, dr: history.dr, cplValue: null, fitted: false, history });
+    return limits(Object.assign({}, c, { baseCAC: history.baseCAC, cap: history.cap, dr: history.dr, cplValue: null, fitted: false, history }));
   }
   const cpl = c.model === 'cpl' ? c.cpl : c.cpc / (c.cvr / 100);
   // Given as results: the base CAC that makes the curve give those customers at that spend.
   const fitted = c.obsSpend != null;
   const baseCAC = fitted ? (c.cap / (c.obsCustomers * DR)) * Math.log(1 + (DR * c.obsSpend) / c.cap) : cpl / (c.l2c / 100);
-  return Object.assign({}, c, { baseCAC, cplValue: cpl, fitted, dr: DR });
+  return limits(Object.assign({}, c, { baseCAC, cplValue: cpl, fitted, dr: DR }));
 }
+// A channel's spend at λ, held inside its limits (1.6.0). With no limits it is spendForMarginal's.
+const spendAt = (c, lam) => Math.min(c.hi, Math.max(c.lo, spendForMarginal(lam, c.baseCAC, c.cap, c.dr)));
+const floorOf = chs => chs.reduce((a, c) => a + c.lo, 0);
 const custFromSpend  = (S, b, cap, DR) => (S <= 0 ? 0 : (cap / (b * DR)) * Math.log(1 + (DR * S) / cap));
 const spendForMarginal = (lam, b, cap, DR) => (lam <= b ? 0 : (cap / DR) * (lam / b - 1));
 const marginalCAC    = (S, b, cap, DR) => b * (1 + (DR * S) / cap);
 
 function allocateBudget(chs, B, DR) {
   if (!chs.length || B <= 0) return chs.map(() => 0);
+  // Minimums that take the whole budget leave nothing to move (the runner refuses more than that).
+  if (cents(floorOf(chs)) >= cents(B)) return chs.map(c => c.lo);
   let lo = Math.min(...chs.map(c => c.baseCAC));
   let hi = Math.max(...chs.map(c => c.baseCAC)) * 60;
   // Widen the search until the whole budget can be spent (returns diminish but never stop).
-  const spendAt = lam => chs.reduce((s, c) => s + spendForMarginal(lam, c.baseCAC, c.cap, c.dr), 0);
-  for (let k = 0; k < 200 && spendAt(hi) < B; k++) hi *= 2;
+  const totalAt = lam => chs.reduce((s, c) => s + spendAt(c, lam), 0);
+  for (let k = 0; k < 200 && totalAt(hi) < B; k++) hi *= 2;
   for (let i = 0; i < 90; i++) {
     const mid = (lo + hi) / 2;
-    const tot = chs.reduce((s, c) => s + spendForMarginal(mid, c.baseCAC, c.cap, c.dr), 0);
+    const tot = chs.reduce((s, c) => s + spendAt(c, mid), 0);
     if (tot > B) hi = mid; else lo = mid;
   }
   const lam = (lo + hi) / 2;
-  return chs.map(c => spendForMarginal(lam, c.baseCAC, c.cap, c.dr));
+  return chs.map(c => spendAt(c, lam));
 }
-const allocateCAC = (chs, T, DR) => chs.map(c => spendForMarginal(T, c.baseCAC, c.cap, c.dr));
+const allocateCAC = (chs, T, DR) => chs.map(c => spendAt(c, T));
 
 // How far the goal search may go: the last customer at most this many times the dearest base CAC.
 const GOAL_SEARCH_LIMIT = 1e6;
@@ -451,15 +481,15 @@ function allocateGoal(chs, G, DR) {
   // cost GOAL_SEARCH_LIMIT times the dearest channel's base CAC. Past that the goal is out of
   // reach, and the runner says so rather than printing a silent shortfall.
   const limit = Math.max(...chs.map(c => c.baseCAC)) * GOAL_SEARCH_LIMIT;
-  const custAt = lam => chs.reduce((s, c) => s + custFromSpend(spendForMarginal(lam, c.baseCAC, c.cap, c.dr), c.baseCAC, c.cap, c.dr), 0);
+  const custAt = lam => chs.reduce((s, c) => s + custFromSpend(spendAt(c, lam), c.baseCAC, c.cap, c.dr), 0);
   while (hi < limit && custAt(hi) < G) hi = Math.min(limit, hi * 2);
   for (let i = 0; i < 90; i++) {
     const mid = (lo + hi) / 2;
-    const cust = chs.reduce((s, c) => s + custFromSpend(spendForMarginal(mid, c.baseCAC, c.cap, c.dr), c.baseCAC, c.cap, c.dr), 0);
+    const cust = chs.reduce((s, c) => s + custFromSpend(spendAt(c, mid), c.baseCAC, c.cap, c.dr), 0);
     if (cust > G) hi = mid; else lo = mid;
   }
   const lam = (lo + hi) / 2;
-  return chs.map(c => spendForMarginal(lam, c.baseCAC, c.cap, c.dr));
+  return chs.map(c => spendAt(c, lam));
 }
 
 // Can the goal be reached at all? At the search limit, do the channels deliver it?
@@ -469,7 +499,7 @@ function allocateGoal(chs, G, DR) {
 function goalReachable(chs, G, DR) {
   if (!chs.length) return false;
   const limit = Math.max(...chs.map(c => c.baseCAC)) * GOAL_SEARCH_LIMIT;
-  return chs.reduce((s, c) => s + custFromSpend(spendForMarginal(limit, c.baseCAC, c.cap, c.dr), c.baseCAC, c.cap, c.dr), 0) >= G;
+  return chs.reduce((s, c) => s + custFromSpend(spendAt(c, limit), c.baseCAC, c.cap, c.dr), 0) >= G;
 }
 
 // ---------------------------------------------------------------------------
@@ -601,7 +631,13 @@ function validate(c) {
         if (!has(LABEL, o.key)) { errs.push('channels[' + i + '].key "' + o.key + '" is not a known channel. ' + names); return; }
         if (has(listedAt, o.key)) errs.push('channels[' + i + ']: "' + o.key + '" is already listed at channels[' + listedAt[o.key] + ']. List each channel once.');
         else listedAt[o.key] = i;
-        const fields = ['model', 'key', 'cpc', 'cvr', 'l2c', 'cap', 'cpl', 'results', 'weeks'];
+        const fields = ['model', 'key', 'cpc', 'cvr', 'l2c', 'cap', 'cpl', 'results', 'weeks', 'minSpend', 'maxSpend', 'fixedSpend', 'incrementality'];
+        // Spend limits and incrementality (1.6.0).
+        if (o.minSpend !== undefined && !(typeof o.minSpend === 'number' && (o.minSpend === 0 || (o.minSpend >= MIN_FIGURE && o.minSpend <= MAX_FIGURE)))) errs.push(o.key + '.minSpend is a monthly spend: 0, or from ' + MIN_FIGURE + ' to ' + MAX_FIGURE.toLocaleString('en-US') + ' (got ' + shown(o.minSpend) + ').');
+        for (const k of ['maxSpend', 'fixedSpend']) if (o[k] !== undefined) { const fault = figureFault(o[k]); if (fault) errs.push(o.key + '.' + k + ' ' + fault); }
+        if (o.fixedSpend !== undefined && (o.minSpend !== undefined || o.maxSpend !== undefined)) errs.push(o.key + ': give "fixedSpend", or "minSpend" and "maxSpend", not both. A fixed spend is its own minimum and maximum.');
+        if (typeof o.minSpend === 'number' && typeof o.maxSpend === 'number' && o.minSpend > o.maxSpend) errs.push(o.key + ': minSpend (' + money(o.minSpend) + ') is above maxSpend (' + money(o.maxSpend) + ').');
+        if (o.incrementality !== undefined && !(typeof o.incrementality === 'number' && o.incrementality >= MIN_FIGURE && o.incrementality <= 10)) errs.push(o.key + '.incrementality is the share of its attributed customers that your lift test found incremental, from ' + MIN_FIGURE + ' to 10 (got ' + shown(o.incrementality) + '). 0.6 means 60%.');
         const bad = Object.keys(o).filter(k => !fields.includes(k));
         if (bad.length) errs.push(o.key + ': unrecognised field ' + bad.map(k => '"' + k + '"').join(', ') + '. Expected: ' + fields.join(', ') + '.');
         if (badModel(o)) { errs.push(o.key + '.model is "funnel" (paid per click) or "cpl" (paid per lead) (got ' + shown(o.model) + ').'); return; }
@@ -658,6 +694,15 @@ function validate(c) {
   }
   // Sound inputs can still fail to give a cost per customer: results whose spend is so small
   // beside the scale cap that no curve can be fitted through them.
+  // Spend limits (1.6.0): the minimums must fit the budget, and the maximums must be able to spend it.
+  if (!errs.length) {
+    const chs = buildChannels(c, DR_MAP[c.diminishingReturns || 'moderate']).filter(ch => !(ch.history && (ch.history.needsCap || ch.history.flat)));
+    const floor = chs.reduce((a, ch) => a + ch.lo, 0), ceiling = chs.reduce((a, ch) => a + ch.hi, 0);
+    const mode = c.mode || 'budget';
+    if (mode === 'budget' && cents(floor) > cents(c.budget)) errs.push('The minimum and fixed spends add up to ' + money2(floor) + ' a month, above the ' + money2(c.budget) + ' budget. Lower them or raise the budget.');
+    if (mode === 'budget' && ceiling !== Infinity && cents(ceiling) < cents(c.budget)) errs.push('Every channel has a maximum or fixed spend, and together they come to ' + money2(ceiling) + ' a month, below the ' + money2(c.budget) + ' budget. Raise a maximum, add a channel, or lower the budget.');
+    if (c.planCost !== undefined && c.planMonths !== undefined && cents(floor) > cents(c.planCost / c.planMonths)) errs.push('The minimum and fixed spends add up to ' + money2(floor) + ' a month, above the plan\'s ' + money2(c.planCost / c.planMonths) + ' a month. Lower them or check the plan\'s budget.');
+  }
   if (!errs.length) buildChannels(c, DR_MAP[c.diminishingReturns || 'moderate']).forEach(ch => {
     if (ch.history && ch.history.needsCap) {
       errs.push(ch.key + '.weeks: the weeks do not show returns diminishing (F-test against a straight line, p = ' + ch.history.p.toFixed(3) + '), so the curve keeps your diminishing-returns setting and needs the channel\'s scale cap. Add "cap".');
@@ -746,6 +791,14 @@ function rangeJson(x, mode) {
   };
 }
 
+// Which limit holds a channel at its spend (1.6.0): "fixed", "min", "max", or null.
+function heldAt(c, spend) {
+  if (c.lo === c.hi) return 'fixed';
+  if (c.lo > 0 && cents(spend) <= cents(c.lo)) return 'min';
+  if (c.hi !== Infinity && cents(spend) >= cents(c.hi)) return 'max';
+  return null;
+}
+
 function run(cfg) {
   const preset = PRESETS[cfg.model] || PRESETS.saas;
   const DR = DR_MAP[cfg.diminishingReturns || 'moderate'];
@@ -799,14 +852,16 @@ function run(cfg) {
         c.obsRevenue == null ? {} : { monthlyRevenue: Math.round(c.obsRevenue * 100) / 100, roas: Math.round(c.obsRevenue / c.obsSpend * 100) / 100, valuePerCustomer: Math.round(c.obsRevenue / c.obsCustomers) }
       ) : null,
       placeholderInputs: !!c.placeholder,
-      placeholderFields: !c.placeholder ? [] : (c.placeholderFields || (c.model === 'cpl' ? ['cpl', 'l2c', 'cap'] : ['cpc', 'cvr', 'l2c', 'cap']))
+      placeholderFields: !c.placeholder ? [] : (c.placeholderFields || (c.model === 'cpl' ? ['cpl', 'l2c', 'cap'] : ['cpc', 'cvr', 'l2c', 'cap'])),
+      ...(c.lo > 0 || c.hi !== Infinity ? { limits: { min: Math.round(c.lo * 100) / 100, max: c.hi === Infinity ? null : Math.round(c.hi * 100) / 100, fixed: c.lo === c.hi, held: heldAt(c, spend) } } : {}),
+      ...(c.inc !== 1 ? { incrementality: r4(c.inc), attributedBaseCAC: Math.round(c.attributedBaseCAC) } : {})
     };
   });
   const shortOf = (list, found) => (mode === 'goal' && found < cfg.customerGoal * (1 - 1e-6) && !goalReachable(list, cfg.customerGoal, DR) ? cfg.customerGoal - found : 0);
   const goalShortfall = shortOf(chs, totCust);
   if (goalShortfall) {
     const lastCost = rows.filter(r => r.spend > 0).reduce((a, r) => Math.max(a, r.marginalCAC), 0);
-    note = `Goal out of reach with these channels: returns diminish as spend grows, and even at the most this engine will spend they deliver about ${one(totCust)} of the ${one(cfg.customerGoal)} customers, the last ones at ${money(lastCost)} each. Lower the goal, add channels, or raise their caps.`;
+    note = `Goal out of reach with these channels: returns diminish as spend grows, and even at the most this engine will spend they deliver about ${one(totCust)} of the ${one(cfg.customerGoal)} customers, the last ones at ${money(lastCost)} each. Lower the goal, add channels, or raise their caps${chs.some(c => c.hi !== Infinity) ? ' or maximums' : ''}.`;
   }
   const blendedCAC = totCust > 0 ? totSpend / totCust : 0;
   // The cost of the last customer bought: the highest marginal CAC among funded channels.
@@ -889,6 +944,43 @@ function run(cfg) {
     out.push('  A week\'s customers are read against that week\'s spend, with no carryover between weeks.');
     out.push('');
   }
+  const limited = chs.map((c, i) => ({ c, spend: spends[i], i })).filter(x => x.c.lo > 0 || x.c.hi !== Infinity);
+  let free = null;
+  if (limited.length) {
+    // The cost of the next customer on the channels the plan is free to move: they all end at it.
+    const moving = chs.map((c, i) => ({ c, spend: spends[i] })).filter(x => !heldAt(x.c, x.spend) && x.spend > 0);
+    const lam = moving.length ? marginalCAC(moving[0].spend, moving[0].c.baseCAC, moving[0].c.cap, moving[0].c.dr) : null;
+    out.push('Your spend limits (a month):');
+    limited.forEach(({ c, spend }) => {
+      const held = heldAt(c, spend), next = marginalCAC(spend, c.baseCAC, c.cap, c.dr);
+      const what = c.lo === c.hi ? `fixed at ${money(c.lo)}` : [c.lo > 0 ? `at least ${money(c.lo)}` : null, c.hi !== Infinity ? `at most ${money(c.hi)}` : null].filter(Boolean).join(' and ');
+      const at = held === 'fixed' ? 'The plan keeps it there' : held === 'min' ? 'The plan holds it at its minimum' : held === 'max' ? 'The plan holds it at its maximum' : `The plan gives it ${money(spend)}, inside its limits`;
+      const vs = held && lam != null ? `: its next customer costs ${money(next)}, against ${money(lam)} on the channels the plan is free to move.` : '.';
+      out.push(`  ${LABEL[c.key]}: ${what}. ${at}${vs}`);
+    });
+    // The same plan without the limits, so their cost is plain.
+    free = (() => {
+      const loose = chs.map(c => Object.assign({}, c, { lo: 0, hi: Infinity }));
+      const sp = mode === 'cac' ? allocateCAC(loose, cfg.cacTarget, DR) : mode === 'goal' ? allocateGoal(loose, cfg.customerGoal, DR) : allocateBudget(loose, cfg.budget, DR);
+      const S = sp.reduce((a, b) => a + b, 0), C = loose.reduce((a, c, i) => a + custFromSpend(sp[i], c.baseCAC, c.cap, c.dr), 0);
+      return { spend: S, customers: C };
+    })();
+    const dC = free.customers - totCust, dS = free.spend - totSpend;
+    if (mode === 'budget') out.push(`  Without them, the same budget buys ${one(free.customers)} customers${Math.abs(dC) < 0.05 ? ', the same' : `, ${one(Math.abs(dC))} ${dC > 0 ? 'more' : 'fewer'}`}.`);
+    else if (mode === 'goal') out.push(`  Without them, ${one(cfg.customerGoal)} customers need ${money(free.spend)} a month${Math.abs(dS) < 0.5 ? ', the same' : `, ${money(Math.abs(dS))} ${dS < 0 ? 'less' : 'more'}`}.`);
+    else out.push(`  Without them, the ${money(cfg.cacTarget)} target supports ${money(free.spend)} for ${one(free.customers)} customers.`);
+    if (mode === 'goal' && totCust > cfg.customerGoal * (1 + 1e-6) && !goalShortfall) out.push(`  The minimum and fixed spends alone buy ${one(totCust)} customers, more than the goal of ${one(cfg.customerGoal)}.`);
+    out.push('');
+  }
+  const scaled = chs.filter(c => c.inc !== 1);
+  if (scaled.length) {
+    out.push('Incrementality (from your lift tests):');
+    scaled.forEach(c => out.push(`  ${LABEL[c.key]}: x${num(c.inc)}, so each attributed customer counts as ${num(c.inc)} incremental. Base CAC ${money(c.attributedBaseCAC)} attributed is ${money(c.baseCAC)} per incremental customer.`));
+    const rest = chs.filter(c => c.inc === 1).map(c => LABEL[c.key]);
+    const and = xs => (xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1]);
+    if (rest.length) out.push(`  Customers on ${and(scaled.map(c => LABEL[c.key]))} are incremental; on ${and(rest)}, as the platforms attribute them. The blended figures mix the two.`);
+    out.push('');
+  }
   const metrics = [];
   if (ltvcac != null) metrics.push(`LTV:CAC ${one(ltvcac)}:1`);
   if (roas != null) metrics.push(`ROAS ${one(roas)}x`);
@@ -940,6 +1032,7 @@ function run(cfg) {
       return { channels: w.map(c => LABEL[c.key]), monthlySpend: Math.round(S * 100) / 100, monthlyRevenue: Math.round(V * 100) / 100, roas: Math.round(V / S * 100) / 100 };
     })(),
     placeholderChannels: rows.filter(r => r.placeholderInputs).map(r => r.channel),
+    ...(free ? { withoutLimits: { totalSpend: Math.round(free.spend), customers: Math.round(free.customers * 10) / 10 } } : {}),
     ...(plan ? { plan: planJson(plan) } : {}),
     ltvCacReference: { figure: 'LTV:CAC above 3:1', source: 'David Skok, SaaS Metrics 2.0', url: 'https://www.forentrepreneurs.com/saas-metrics-2/' },
     allocation: rows
