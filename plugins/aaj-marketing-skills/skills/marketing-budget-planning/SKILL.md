@@ -20,13 +20,13 @@ metadata:
   card: >-
     Sizes a marketing budget by stage, shows where each figure comes from, and
     splits it by function.
-  version: 1.4.0
+  version: 1.5.0
   sprint: unit-economics-retention
   topic: analytics-budget
   secondary_topics: [paid-media]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
-  inputs: Business model, company stage, the right base for that stage (quarterly burn, funding raised, or annual revenue), growth ambition, and for non-SaaS models who you sell to (B2B or B2C). Optional: the cost of a revenue plan and the months it runs, to check the budget against it; a phasing by quarter or month; and actual spend so far, as monthly totals or by line
-  outputs: A planned marketing budget (share of the base, per period and per month), where the figure comes from, published reference points, a split across functions, and with a plan's cost a verdict on whether the budget and its acquisition line can fund the plan; with phasing, the planned spend each month; with actuals, the variance by month and line, flags, and a reforecast to the end of the period
+  inputs: Business model, company stage, the right base for that stage (quarterly burn, funding raised, or annual revenue), growth ambition, and for non-SaaS models who you sell to (B2B or B2C). Optional: the cost of a revenue plan and the months it runs, to check the budget against it; a phasing by quarter or month; and actual spend so far, as monthly totals or by line; up to 5 versions of the plan to compare
+  outputs: A planned marketing budget (share of the base, per period and per month), where the figure comes from, published reference points, a split across functions, and with a plan's cost a verdict on whether the budget and its acquisition line can fund the plan; with phasing, the planned spend each month; with actuals, the variance by month and line, flags, and a reforecast to the end of the period; with versions, each one side by side with the plan and its change a month
   related_aaj:
     - https://aajconsult.com/tools/marketing-budget-calculator
     - https://aajconsult.com/resources/marketing-budget-planner
@@ -134,6 +134,16 @@ node .agents/skills/marketing-budget-planning/resources/budget-planner.js '{"sta
 
 The months are the year (12), the quarter (3), or the round's runway (`runwayMonths`, up to 60). A line's planned spend in a month is the month's plan times the line's share of the split. The engine prints each month's planned and actual spend and the variance, the total to date, and with actuals by line each line's variance and what is left of its share. The reforecast gives three ends: if the rest goes to plan, at this pace (the months left at the same share of plan as so far), and what the months left get to land on budget.
 
+### Compare versions side by side (1.5.0)
+
+A budget decision is usually a choice between versions: the stage band's midpoint or its high end, an even year or a back-loaded one, the default split or the team's own. Give up to 5 versions, each the plan with the fields it changes:
+
+```bash
+node .agents/skills/marketing-budget-planning/resources/budget-planner.js '{"stage":"series_a","annualRevenue":2000000,"planCost":180000,"planMonths":12,"versions":[{"name":"Stretch","growthTarget":"aggressive"},{"name":"Back-loaded","phasing":{"quarters":[15,20,30,35]}}]}'
+```
+
+Each version keeps the plan's fields unless it sets its own, and `null` takes a field away (for example `"pctOfRevenue": null` to go back to the stage band). Versions inherit the plan's actual spend and plan cost. The engine checks every version as a plan, then sets them side by side: share and budget, a month and each line a month, the plan check, and with actuals the plan and variance to date, the reforecast at this pace and what a month takes to land on budget. It ends with each version against the plan, in all and by line. `name` names the plan itself; without it, the plan is "This plan".
+
 ## Interpret & connect
 
 - Treat the band as **AAJ's working range**, not an industry benchmark, then adjust for runway, payback tolerance, and how much demand actually exists to capture. Always say which basis the engine used.
@@ -144,7 +154,7 @@ The months are the year (12), the quarter (3), or the round's runway (`runwayMon
 
 ## Present the result
 
-With a plan's cost, lead with the verdict and the gap per month, then the budget it would take to fund the plan. With actuals, lead with the variance to date and the reforecast at this pace, then the flagged lines. Otherwise, lead with the headline budget (share of the base, per period, per month) and its basis: the AAJ band, The CMO Survey range, or your own figure. Then give the function split, the affordability check against unit economics, and the handoff to channel allocation.
+With a plan's cost, lead with the verdict and the gap per month, then the budget it would take to fund the plan. With actuals, lead with the variance to date and the reforecast at this pace, then the flagged lines. With versions, lead with the version that funds the plan, or the one closest to it, and its change a month from the plan. Otherwise, lead with the headline budget (share of the base, per period, per month) and its basis: the AAJ band, The CMO Survey range, or your own figure. Then give the function split, the affordability check against unit economics, and the handoff to channel allocation.
 
 **Show where it came from.** Open your answer with "AAJ `marketing-budget-planning` engine result:" and print the engine's output block exactly as it returned it, then add the line `Method: https://skills.aajconsult.com/skills/marketing-budget-planning`. Say the numbers come from the AAJ engine, not from the model. Put your interpretation under that block. Do not retype the figures from memory. If you could not run the engine, say so and label any numbers as your own estimate, not an AAJ result.
 

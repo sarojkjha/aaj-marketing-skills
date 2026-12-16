@@ -104,6 +104,21 @@
  *                         share of their plan, and a month on average
  *   With actuals by line, each line gets its variance to date and what is left of its share of the
  *   budget for the months left.
+ *
+ * Versions (added in 1.5.0, optional): up to 5 versions of the plan, side by side with it.
+ *     "name": "Base case"                     // optional: the plan's own name; without it, "This plan"
+ *     "versions": [
+ *       { "name": "Stretch", "growthTarget": "aggressive" },
+ *       { "name": "Back-loaded", "phasing": { "quarters": [15, 20, 30, 35] } },
+ *       { "name": "Our own split", "split": { "Paid": 50, "Content": 30, "Tooling": 20 } }
+ *     ]
+ *   Each version is the plan with its own fields laid over it; null (or "") takes a field away, for
+ *   example "pctOfRevenue": null to go back to the stage band. Every version is checked like a plan,
+ *   and inherits the plan's actual spend and plan cost unless it sets its own. For each one: the
+ *   share and budget, a month (or the period, when one has no monthly figure), each line, the plan
+ *   check, and with actuals the plan and variance to date, the reforecast at this pace and what a
+ *   month takes to land on budget. Then each version against the plan: the change a month, in all
+ *   and by line. Names are unique, one line, up to 60 characters.
  */
 
 // --- AAJ arg normalisation ---------------------------------------------------
@@ -195,13 +210,18 @@ function moneyNear(n, beside){
 function r1(n){ return Math.round(n * 10) / 10; }
 function groupFor(revenue){ return Object.keys(CMO_SURVEY.revenue).find(k => revenue < CMO_SURVEY.revenue[k].below); }
 
+// Set while a version is checked, so its errors name it.
+let CONTEXT = '';
 function die(msg, hint){
-  console.error('error: ' + msg + (hint ? '\n       ' + hint : '') + '\n\nRun --help for the schema, or --demo for a worked example.');
+  if (CONTEXT) hint = (hint ? hint + '\n       ' : '') + 'A version keeps the plan\'s fields unless it sets its own: set one to null in the version to take it away.';
+  console.error('error: ' + CONTEXT + msg + (hint ? '\n       ' + hint : '') + '\n\nRun --help for the schema, or --demo for a worked example.');
   process.exit(1);
 }
 
 const KNOWN = ['model','stage','annualRevenue','quarterlyBurn','fundingRaised','runwayMonths','growthTarget','audience','revenueGroup','pctOfRevenue','split',
-  'planCost','planMonths','acquisitionBucket','phasing','startMonth','actuals','varianceFlagPct'];
+  'planCost','planMonths','acquisitionBucket','phasing','startMonth','actuals','varianceFlagPct','name','versions'];
+// Versions (1.5.0): up to this many beside the plan, and the plan's name when it has none.
+const MAX_VERSIONS = 5, BASE_NAME = 'This plan', MAX_NAME = 60;
 // Phasing and actuals (1.4.0): the most months a round's runway can be phased over, and AAJ's default review trigger.
 const MAX_PHASE_MONTHS = 60, FLAG_PCT = 10;
 // The months the budget covers: a year, a quarter, or the round's runway (null when the round has none).
@@ -367,6 +387,139 @@ function planCheck(c, model, budget, monthly, pct, baseKey, baseAmount, split){
   };
 }
 
+
+// Versions (1.5.0): each version is the plan with its own fields laid over it; null takes a field away.
+function readVersions(c){
+  if (c.versions === undefined) {
+    if (c.name !== undefined) die('"name" names this plan beside its versions, so it needs "versions".');
+    return null;
+  }
+  const V = c.versions;
+  if (!Array.isArray(V) || !V.length || V.length > MAX_VERSIONS) die(`"versions" is a list of 1 to ${MAX_VERSIONS} versions, each { "name": ..., and the fields it changes } (got ${Array.isArray(V) ? V.length + ' item' + (V.length === 1 ? '' : 's') : JSON.stringify(V)}).`);
+  const nameOk = (n, at) => {
+    if (typeof n !== 'string' || !n.trim()) die(`${at} needs a "name": a short label such as "Stretch".`);
+    if (n.trim().length > MAX_NAME) die(`${at}: "name" is at most ${MAX_NAME} characters (got ${n.trim().length}).`);
+    if (/[\u0000-\u001f\u007f]/.test(n)) die(`${at}: "name" must be one line of text.`);
+    if (!/[\p{L}\p{N}]/u.test(n)) die(`${at}: "name" must contain a letter or a digit (got ${JSON.stringify(n)}).`);
+    return n.trim();
+  };
+  const baseName = c.name !== undefined ? nameOk(c.name, 'This plan') : BASE_NAME;
+  const seen = new Map([[baseName.toLowerCase(), 'the plan']]);
+  const { versions: _v, name: _n, ...base } = c;
+  const list = V.map((v, i) => {
+    const at = `"versions" item ${i + 1}`;
+    if (!v || typeof v !== 'object' || Array.isArray(v)) die(`${at} must be an object { "name": ..., and the fields it changes }.`);
+    if ('versions' in v) die(`${at}: a version holds the fields it changes, not versions of its own.`);
+    const name = nameOk(v.name, at);
+    if (seen.has(name.toLowerCase())) die(`${at}: the name "${name}" is already used by ${seen.get(name.toLowerCase())}. Give each version its own name.`);
+    seen.set(name.toLowerCase(), `item ${seen.size}`);
+    const cfg = Object.assign({}, base);
+    Object.keys(v).filter(k => k !== 'name').forEach(k => { if (v[k] === null) delete cfg[k]; else cfg[k] = v[k]; });
+    return { name, cfg };
+  });
+  return { baseName, list };
+}
+
+// One column a version: the plan first, then each version, from the same arithmetic as the plan.
+function compareVersions(c, versions){
+  const { versions: _v, name: _n, ...base } = c;
+  const cols = [{ name: versions.baseName, f: figures(base), cfgPhasing: base.phasing && base.phasing.quarters }]
+    .concat(versions.list.map(v => ({ name: v.name, f: figures(v.cfg), cfgPhasing: v.cfg.phasing && v.cfg.phasing.quarters })));
+  const buckets = [];
+  cols.forEach(col => col.f.rows.forEach(r => { if (!buckets.includes(r.bucket)) buckets.push(r.bucket); }));
+  const monthlyAll = cols.every(col => col.f.monthly != null);
+  const line = (f, b) => { const r = f.rows.find(x => x.bucket === b); return r ? (monthlyAll ? r.monthly : r.amount) : null; };
+  const first = cols[0].f;
+  cols.forEach((col, i) => {
+    const f = col.f, a = f.phased && f.phased.actuals;
+    col.unitTotal = monthlyAll ? f.monthly : f.budget;
+    col.lines = buckets.map(b => ({ bucket: b, value: line(f, b) }));
+    col.plan = f.plan ? { status: f.plan.status, spare: f.plan.spare, short: f.plan.short } : null;
+    // The busiest month of the plan as phased: the first one at the highest planned spend.
+    if (f.phased) {
+      const top = f.phased.months.reduce((best, mo) => (cents(mo.planned) > cents(best.planned) ? mo : best), f.phased.months[0]);
+      col.phasing = { kind: f.phased.kind, quarters: f.phased.kind === 'quarters' ? col.cfgPhasing : null, peak: top.planned, peakLabel: top.label };
+    } else col.phasing = null;
+    col.actuals = a ? { toDate: a.toDate, reforecast: a.reforecast } : null;
+    col.against = i === 0 ? null : {
+      total: col.unitTotal - cols[0].unitTotal,
+      pct: cents(cols[0].unitTotal) > 0 ? (col.unitTotal - cols[0].unitTotal) / cols[0].unitTotal : null,
+      lines: buckets.map(b => {
+        const mine = line(f, b), theirs = line(first, b);
+        // A line only one side has counts in full: added, or dropped.
+        return { bucket: b, change: (mine == null ? 0 : mine) - (theirs == null ? 0 : theirs), only: mine == null ? 'base' : theirs == null ? 'version' : null };
+      }).filter(l => (l.only || cents(l.change) !== 0) && !(line(f, l.bucket) == null && line(first, l.bucket) == null)),
+    };
+  });
+  return { cols, buckets, monthlyAll };
+}
+
+const phasingText = col => (!col.phasing || col.phasing.kind === 'even' ? 'even' : col.phasing.kind === 'quarters' ? col.phasing.quarters.map(q => r1(q)).join(', ') + ' by quarter' : 'by month');
+function versionLines(cmp){
+  const { cols, buckets, monthlyAll } = cmp;
+  const per = { yr: '/ yr', qtr: '/ quarter', round: 'over the round' }, notes = [];
+  const rowsOut = [
+    ['Share', cols.map(col => `${col.f.pct}% ${col.f.baseLabel}`)],
+    ['Budget', cols.map(col => `${money(col.f.budget)} ${per[col.f.periodLabel]}`)],
+    [monthlyAll ? 'A month' : 'For the period', cols.map(col => money(col.unitTotal))],
+    ...buckets.map((b, j) => ['  ' + b, cols.map(col => (col.lines[j].value == null ? 'not in split' : money(col.lines[j].value)))]),
+  ];
+  if (cols.some(col => col.phasing && col.phasing.kind !== 'even')) {
+    rowsOut.push(['Phasing', cols.map(phasingText)]);
+    rowsOut.push(['Busiest month', cols.map(col => (col.phasing ? `${money(col.phasing.peak)}, ${col.phasing.peakLabel}` : col.f.monthly != null ? `${money(col.f.monthly)}, every month` : 'no monthly figure'))]);
+  }
+  if (cols.some(col => col.plan)) rowsOut.push(['Plan check, a month', cols.map(col => !col.plan ? 'no plan'
+    : col.plan.status === 'fits the acquisition line' ? `fits its line, ${money(col.plan.spare)} spare`
+    : col.plan.status === 'inside the budget' ? `fits the budget, ${money(col.plan.spare)} spare`
+    : `${money(col.plan.short)} short${col.plan.status === 'over the budget' ? ', over budget' : ''}`)]);
+  if (cols.some(col => col.plan && col.plan.status === 'inside the budget') && cols.some(col => col.plan && col.plan.status !== 'inside the budget'))
+    notes.push('A version with no acquisition line named is checked against its whole budget; set "acquisitionBucket" in it to check one line.');
+  if (cols.some(col => col.actuals)) {
+    rowsOut.push(['Planned to date', cols.map(col => (col.actuals ? money(col.actuals.toDate.planned) : 'no actuals'))]);
+    rowsOut.push(['Variance to date', cols.map(col => (col.actuals ? `${signedMoney(col.actuals.toDate.variance)} (${signedPct(col.actuals.toDate.pct)})` : 'no actuals'))]);
+    rowsOut.push(['At this pace', cols.map(col => (!col.actuals ? 'no actuals' : col.actuals.reforecast.atPace == null ? 'no plan to date' : money(col.actuals.reforecast.atPace)))]);
+    rowsOut.push(['To land on budget, a month', cols.map(col => { if (!col.actuals) return 'no actuals'; const r = col.actuals.reforecast; return r.monthsLeft === 0 ? 'period done' : cents(r.left) <= 0 ? `${money(-r.left)} over` : money(r.averageLeft); })]);
+  }
+  const lw = Math.max(...rowsOut.map(r => r[0].length)) + 2;
+  if (cols.some(col => col.f.periodLabel !== cols[0].f.periodLabel) && monthlyAll) notes.push('The budgets cover different periods, so read the month rows across.');
+  const cw = cols.map((col, i) => Math.max(col.name.length, ...rowsOut.map(r => r[1][i].length)) + 2);
+  const out = [`Versions side by side${monthlyAll ? '' : ' (lines for each version\'s period: one has no monthly figure)'}`, '-'.repeat(62)];
+  out.push(''.padEnd(lw) + cols.map((col, i) => col.name.padStart(cw[i])).join(''));
+  rowsOut.forEach(r => out.push(r[0].padEnd(lw) + r[1].map((x, i) => x.padStart(cw[i])).join('')));
+  out.push('');
+  out.push(`Against ${cols[0].name}${monthlyAll ? ', a month' : ', for the period'}:`);
+  cols.slice(1).forEach(col => {
+    const g = col.against;
+    const changes = g.lines.map(l => `${l.bucket} ${signedMoney(l.change)}${l.only === 'base' ? ' (not in its split)' : l.only === 'version' ? ' (new in its split)' : ''}`);
+    const total = cents(g.total) === 0 ? 'the same budget' : `${signedMoney(g.total)}${g.pct == null ? '' : ` (${signedPct(g.pct)})`}`;
+    const phased = phasingText(col) !== phasingText(cols[0]) || (col.phasing && cols[0].phasing && col.phasing.kind === 'months' && cents(col.phasing.peak) !== cents(cols[0].phasing.peak))
+      ? ` Phasing: ${phasingText(col)}.` : '';
+    out.push(`  ${col.name}: ${total}${changes.length ? '. ' + changes.join(', ') : cents(g.total) === 0 ? ' and split' : ', the same split'}.${phased}`);
+  });
+  if (notes.length) out.push('', ...notes);
+  return out;
+}
+
+function versionsJson(cmp){
+  const m = x => (x == null ? null : cents(x) / 100);
+  return cmp.cols.map(col => ({
+    name: col.name, pct: col.f.pct, of: col.f.baseLabel, budget: m(col.f.budget), period: col.f.periodLabel,
+    monthlyBudget: m(col.f.monthly), unit: cmp.monthlyAll ? 'month' : 'period',
+    lines: col.lines.map(l => ({ bucket: l.bucket, amount: m(l.value) })),
+    phasing: col.phasing ? { kind: col.phasing.kind, peak: m(col.phasing.peak), peakLabel: col.phasing.peakLabel } : null,
+    plan: col.plan ? { status: col.plan.status, spare: col.plan.spare, short: col.plan.short } : null,
+    actuals: col.actuals ? {
+      planned: m(col.actuals.toDate.planned), variance: m(col.actuals.toDate.variance), pct: col.actuals.toDate.pct == null ? null : r1(col.actuals.toDate.pct * 100),
+      atPace: m(col.actuals.reforecast.atPace), left: m(col.actuals.reforecast.left), monthsLeft: col.actuals.reforecast.monthsLeft,
+      averageLeft: m(col.actuals.reforecast.averageLeft)
+    } : null,
+    against: col.against ? {
+      change: m(col.against.total), pct: col.against.pct == null ? null : r1(col.against.pct * 100),
+      lines: col.against.lines.map(l => ({ bucket: l.bucket, change: m(l.change), only: l.only }))
+    } : null
+  }));
+}
+
 // Phasing and actuals (1.4.0): the planned spend each month, and actuals set against it.
 function phase(c, budget, split, N){
   const ph = c.phasing && c.phasing !== 'even' ? c.phasing : null;
@@ -408,11 +561,11 @@ function phase(c, budget, split, N){
   return out;
 }
 
-function run(c){
+// The budget's figures for one config, apart from the printing (1.5.0: shared by the plan and its versions).
+function figures(c){
   const model = c.model || 'b2b_saas';
   const stage = c.stage || 'series_a';
   const pos = POSITION[c.growthTarget || 'balanced'];
-  const out = [];
   let pct, lo = null, hi = null, basis, baseKey, baseLabel, periodLabel, basisNote = null, bandSource = null, survey = null, audience = null;
 
   if (c.pctOfRevenue !== undefined) {
@@ -460,6 +613,12 @@ function run(c){
   const rows = Object.entries(split).map(([k, w]) => ({ bucket: k, pct: w, amount: budget * w / 100, monthly: monthly != null ? monthly * w / 100 : null }));
   const plan = c.planCost !== undefined ? planCheck(c, model, budget, monthly, pct, baseKey, baseAmount, split) : null;
   const phased = c.phasing !== undefined || c.actuals !== undefined || c.startMonth !== undefined ? phase(c, budget, split, periodMonths(c, model, stage)) : null;
+  return { model, stage, pos, pct, lo, hi, basis, baseKey, baseLabel, periodLabel, basisNote, bandSource, survey, audience, baseAmount, budget, monthly, split, rows, plan, phased };
+}
+
+function run(c, versions){
+  const out = [];
+  const { model, stage, pos, pct, lo, hi, basis, baseKey, baseLabel, periodLabel, basisNote, bandSource, survey, audience, baseAmount, budget, monthly, split, rows, plan, phased } = figures(c);
 
   const perWord = { yr: '/ yr', qtr: '/ quarter', round: 'over the round' }[periodLabel];
   out.push(`\nAAJ Marketing Budget Plan: ${LABEL[model]}, ${STAGE_LABEL[stage]}`);
@@ -544,6 +703,8 @@ function run(c){
     if (plan.impliedPct !== null) out.push(`The plan alone:     ${r1(plan.impliedPct)}% ${baseLabel} over a year at this pace.`);
     if (plan.overLine) out.push(`Next move (AAJ's view): close the gap from both ends. Raise the budget${plan.fund ? ' toward the figure above' : ''}, or lower the plan's cost: a better conversion rate or a lower cost per stage in the revenue plan.`);
   }
+  const compared = versions ? compareVersions(c, versions) : null;
+  if (compared) out.push('', ...versionLines(compared));
   out.push('');
   out.push('Published reference points (compare, don\'t copy):');
   out.push('• Gartner 2026: marketing budgets averaged 7.8% of company revenue, mostly at companies above $1B revenue.');
@@ -592,6 +753,7 @@ function run(c){
       fund: plan.fund ? { budget: cents(plan.fund.budget) / 100, pct: r1(plan.fund.pct) } : null,
       impliedPct: plan.impliedPct === null ? null : r1(plan.impliedPct)
     } } : {}),
+    ...(compared ? { versions: versionsJson(compared) } : {}),
     references: REFERENCES
   }, null, 2));
   return out.join('\n');
@@ -605,7 +767,15 @@ else { cfg = { model:'b2b_saas', stage:'series_a', annualRevenue:3000000, growth
 strictShapes(cfg, shapeRules());
 strictLimits(cfg, limitRules());
 validate(cfg);
-console.log(run(cfg));
+// Versions (1.5.0): each one is checked as a plan of its own, and its errors carry its name.
+const versions = readVersions(cfg);
+if (versions) versions.list.forEach(v => {
+  CONTEXT = `version "${v.name}": `;
+  strictShapes(v.cfg, shapeRules(), msg => { console.error(msg.replace(/^error: /, 'error: ' + CONTEXT)); process.exit(1); });
+  validate(v.cfg);
+});
+CONTEXT = '';
+console.log(run(cfg, versions));
 
 // Number limits (AAJ engine audit, Dec 12, 2026). No number in the input may be larger than
 // 1,000,000,000,000, or smaller than minus that: past it the arithmetic is not readable. A count
@@ -660,7 +830,9 @@ function shapeRules() {
     ['planMonths', 'number'],
     ['split', 'object'],
     ['startMonth', 'text'],
-    ['varianceFlagPct', 'number']
+    ['varianceFlagPct', 'number'],
+    ['name', 'text'],
+    ['versions', 'list']
   ];
 }
 function strictShapes(cfg, rules, fail) {
