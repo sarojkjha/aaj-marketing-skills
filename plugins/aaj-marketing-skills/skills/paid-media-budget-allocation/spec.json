@@ -4,7 +4,7 @@
     "It stops with an error on unrecognised fields, a missing figure for the chosen mode, unknown or repeated channels, and figures outside its ranges. It can't check your CPC, conversion rates or results against your account.",
     "Any channel you don't supply in full uses AAJ's illustrative CPC, conversion and close rates, which are not benchmarks. Default channels you leave out stay on those placeholders, and so does a plan check.",
     "It reports paid-media CAC only. Fully-loaded CAC is higher. The range moves every channel's cost by the same share, 20% by AAJ's default: a what-if on your inputs, not a forecast band.",
-    "The diminishing-returns curve and each channel's scale cap are modelled, not measured. Results you give fix one point on the curve; the cap still shapes the rest. It can't see attribution lag on deals that close weeks after the click."
+    "The curve and each channel's scale cap are modelled: results fix one point on it, and weeks you give fit it, read without carryover between weeks. It can't see attribution lag on deals that close weeks after the click."
   ],
   "review": "Whoever runs paid media replaces every placeholder channel with account data, and the founder or finance lead confirms the LTV and budget, before the split sets spend. Rebalance monthly and track ROAS to 90 days."
 }
