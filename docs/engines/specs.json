@@ -2381,7 +2381,7 @@
       "id": "paid-media-budget-allocation",
       "slug": "paid-media-budget-allocation",
       "title": "Paid Media Budget Allocation",
-      "version": "1.7.0",
+      "version": "1.7.1",
       "phase": "Design",
       "category": "Paid Media & Budgeting",
       "decision": "How should we split our paid budget across channels to get the most customers under our CAC ceiling?",

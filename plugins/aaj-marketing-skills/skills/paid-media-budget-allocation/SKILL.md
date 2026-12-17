@@ -19,7 +19,7 @@ metadata:
   card: >-
     Splits spend across channels to hit a CAC target, with diminishing returns
     modelled.
-  version: 1.7.0
+  version: 1.7.1
   sprint: unit-economics-retention
   topic: paid-media
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -68,7 +68,7 @@ Saturation (diminishing returns), with cap = scale headroom, DR = aggressiveness
 Allocation by objective:
 - **Budget:** binary-search a single marginal-CAC level λ so the sum of `spendForMarginal(λ)` across channels equals the budget (water-filling).
 - **CAC target T:** set each channel's spend to `spendForMarginal(T)`.
-- **Customer goal G:** binary-search λ so total customers equal G.
+- **Customer goal G:** binary-search λ so total customers equal G. The search stops a channel where its next customer would cost a million times its first (AAJ's limit, each channel on its own base CAC). A goal the channels cannot reach inside that is reported as out of reach, with what they deliver there.
 
 DR presets: **gentle 0.4, moderate 0.8 (default), aggressive 1.5.**
 

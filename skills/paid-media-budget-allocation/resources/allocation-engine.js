@@ -41,6 +41,11 @@
  * (cvr, l2c, margin) runs from 0.0001 to 100. A channel is listed once, is "funnel" or "cpl",
  * and takes the figures of its own kind (cpc and cvr, or cpl). Anything else stops the run
  * and says why; nothing is guessed or dropped.
+ * A channel's cost per customer at low spend is held to the same ceiling: figures that are each
+ * in range but work out to more than 1,000,000,000,000 a customer stop the run (1.7.1).
+ * A customer goal is searched until a channel's next customer would cost a million times its
+ * first (AAJ's limit, each channel on its own base CAC, 1.7.1); a goal the channels cannot reach
+ * inside that is reported as out of reach, with what they deliver there.
  *
  * Channel model:
  *   funnel (default): baseCAC = (cpc / (cvr/100)) / (l2c/100)
@@ -541,6 +546,11 @@ const allocateCAC = (chs, T, DR) => chs.map(c => spendAt(c, T));
 
 // How far the goal search may go: the last customer at most this many times the dearest base CAC.
 const GOAL_SEARCH_LIMIT = 1e6;
+// And no channel is pushed past the point where its own next customer costs that many times its own
+// base CAC. The search limit alone let one very dear channel send a cheap one to a spend no budget
+// holds: a channel at $468,750 a customer beside one at $1.7e23 was planned $5.6e24 a month
+// (AAJ engine fuzz, Dec 16, 2026).
+const goalSpend = (c, lam) => spendAt(c, Math.min(lam, c.baseCAC * GOAL_SEARCH_LIMIT));
 
 function allocateGoal(chs, G, DR) {
   if (!chs.length || G <= 0) return chs.map(() => 0);
@@ -550,15 +560,14 @@ function allocateGoal(chs, G, DR) {
   // cost GOAL_SEARCH_LIMIT times the dearest channel's base CAC. Past that the goal is out of
   // reach, and the runner says so rather than printing a silent shortfall.
   const limit = Math.max(...chs.map(c => c.baseCAC)) * GOAL_SEARCH_LIMIT;
-  const custAt = lam => chs.reduce((s, c) => s + custFromSpend(spendAt(c, lam), c.baseCAC, c.cap, c.dr), 0);
+  const custAt = lam => chs.reduce((s, c) => s + custFromSpend(goalSpend(c, lam), c.baseCAC, c.cap, c.dr), 0);
   while (hi < limit && custAt(hi) < G) hi = Math.min(limit, hi * 2);
   for (let i = 0; i < 90; i++) {
     const mid = (lo + hi) / 2;
-    const cust = chs.reduce((s, c) => s + custFromSpend(spendAt(c, mid), c.baseCAC, c.cap, c.dr), 0);
-    if (cust > G) hi = mid; else lo = mid;
+    if (custAt(mid) > G) hi = mid; else lo = mid;
   }
   const lam = (lo + hi) / 2;
-  return chs.map(c => spendAt(c, lam));
+  return chs.map(c => goalSpend(c, lam));
 }
 
 // Can the goal be reached at all? At the search limit, do the channels deliver it?
@@ -568,7 +577,7 @@ function allocateGoal(chs, G, DR) {
 function goalReachable(chs, G, DR) {
   if (!chs.length) return false;
   const limit = Math.max(...chs.map(c => c.baseCAC)) * GOAL_SEARCH_LIMIT;
-  return chs.reduce((s, c) => s + custFromSpend(spendAt(c, limit), c.baseCAC, c.cap, c.dr), 0) >= G;
+  return chs.reduce((s, c) => s + custFromSpend(goalSpend(c, limit), c.baseCAC, c.cap, c.dr), 0) >= G;
 }
 
 // ---------------------------------------------------------------------------
@@ -791,10 +800,17 @@ function validate(c) {
     if (!ch.fitted || (Number.isFinite(ch.baseCAC) && ch.baseCAC > 0)) return;
     errs.push(ch.key + '.results: ' + (ch.obsSpend >= 0.01 ? money2(ch.obsSpend) : '$' + Number(ch.obsSpend.toPrecision(2))) + ' a month is too small beside the ' + money(ch.cap) + ' scale cap to fit a curve through. Check the spend and the cap.');
   });
+  // A cost per customer can run past the most this engine plans with while every figure behind it is in
+  // range: a $1,000,000,000,000 click at a 0.008% conversion rate is one (AAJ engine fuzz, Dec 16, 2026).
+  if (!errs.length) buildChannels(c, DR_MAP[c.diminishingReturns || 'moderate']).forEach(ch => {
+    if (Number.isFinite(ch.baseCAC) && ch.baseCAC > MAX_FIGURE) errs.push(ch.key + ': its cost per customer at low spend works out to more than ' + money(MAX_FIGURE) + ', the most this engine plans with. Check its cost and conversion figures' + (ch.inc !== 1 ? ' and its incrementality' : '') + '.');
+  });
   return errs;
 }
 
 function money(n) { return '$' + Math.round(n).toLocaleString('en-US'); }
+// R squared to two decimals. A value that rounds to zero from below printed as "-0.00" (AAJ engine fuzz, Dec 16, 2026).
+function rsq(v) { return (Math.abs(v) < 0.005 ? 0 : v).toFixed(2); }
 function one(n) { return (Math.round(n * 10) / 10).toLocaleString('en-US'); }
 // Cents for a click or a lead, and a rate or factor as entered (up to four decimals).
 function money2(n) { return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
@@ -1023,7 +1039,7 @@ function run(cfg) {
     out.push("From weekly history (each curve is fitted to the channel's own weeks of spend and customers):");
     weekly.forEach(({ c, spend }) => {
       const h = c.history, pv = h.p < 0.001 ? 'p < 0.001' : 'p = ' + h.p.toFixed(3);
-      out.push(`  ${LABEL[c.key]}: ${h.weeks} weeks, ${money(h.spendLow)} to ${money(h.spendHigh)} a week, ${two(h.customers)} customers. Base CAC at low spend ${money(c.baseCAC)}. R squared ${h.r2 == null ? 'not defined (every week had the same customers)' : h.r2.toFixed(2)}.`);
+      out.push(`  ${LABEL[c.key]}: ${h.weeks} weeks, ${money(h.spendLow)} to ${money(h.spendHigh)} a week, ${two(h.customers)} customers. Base CAC at low spend ${money(c.baseCAC)}. R squared ${h.r2 == null ? 'not defined (every week had the same customers)' : rsq(h.r2)}.`);
       out.push(h.shown
         ? `    The weeks show returns diminishing (F-test against a straight line, ${pv}): diminishing returns ${num(c.dr)} at a ${money(c.cap)} scale, from the fit.`
         : `    The weeks do not show returns diminishing (F-test against a straight line, ${pv}), so the curve keeps your setting, ${num(c.dr)} at the ${money(c.cap)} cap, fitted through the weeks.`);
