@@ -63,6 +63,22 @@
  *     }
  *   }
  *
+ * Segments (added in 1.3.0). To plan by segment, give "segments" in place of the plan's own fields:
+ *
+ *   {
+ *     "periodMonths": 3, "period": "Q1 2027", "startMonth": "2027-01", "currency": "$",
+ *     "segments": [              // 2 to 6 segments, each a plan of its own with a "name"
+ *       { "name": "SMB", "target": 240000, "dealSize": 12000, "rates": { ... }, "capacity": { ... } },
+ *       { "name": "Mid-market", "target": 360000, "dealSize": 45000, "last": { ... }, "salesCycleDays": 120 }
+ *     ]
+ *   }
+ *
+ *   A segment takes every field of a plan but the four shared ones beside "segments": its own target,
+ *   deal size, rates or counts, expected revenue, sales cycle, current volumes, cost, budget, margin and
+ *   team (with its own ramp). Segments may use different stages. Each is planned on its own, exactly as
+ *   it would be alone, and the engine then adds them up into one plan. Nothing is shared between
+ *   segments: no reps, no budget, no leads.
+ *
  * Stages, top to bottom: leads, mqls, sqls, opps, wins. Use any of them in that
  * order, ending at wins; a team with no MQL stage gives leads, sqls, opps, wins.
  * Rate names join two stages: leadsToMqls, leadsToSqls (no MQL stage), mqlsToSqls,
@@ -124,6 +140,26 @@
  *                         closes in the period (its ramp, attrition and replacement), rounded up;
  *                         a hire before the period is on the team from month 1, with no attrition
  *                         before it
+ *
+ *   Added in 1.3.0, with "segments". Each segment is the plan above, on its own numbers. Then:
+ *   totals              = the segments' targets, expected revenue, revenue still to win, wins and
+ *                         revenue from whole wins, each added up; counts are rounded inside each
+ *                         segment first, so a total is the sum of rounded counts
+ *   share of target     = a segment's target / the total target
+ *   blended deal size   = revenue from whole wins / wins, across the segments
+ *   stage total         = the needed count at a stage, added over the segments that use that stage
+ *   plan cost, budget   = added over the segments that give a cost; the budgets are compared with
+ *                         the plan costs only when every one of those segments gives a budget
+ *   capacity            = what the teams can close, added over the segments that give a team, against
+ *                         those segments' targets; a rep closes in one segment only, so the gap is the
+ *                         short segments' gaps added up, never netted against another team's room
+ *   most supported      = the most each segment's numbers support, added up, when every segment has
+ *                         at least one check; a segment with room does not lend it to another, so the
+ *                         engine also says when the total covers the target while a segment does not
+ *   month by month      = wins, and spend when every segment gives a cost, added by calendar month,
+ *                         when every segment gives a sales cycle
+ *   verdict             = short if any segment is short on a check; plan only if no segment has a
+ *                         check; otherwise within reach, naming any segment with no check
  */
 
 // --- AAJ arg normalisation ---------------------------------------------------
@@ -153,6 +189,10 @@ var STAGES = [
 var STAGE_KEYS = STAGES.map(function (s) { return s.key; });
 var FIELDS = ['target', 'dealSize', 'periodMonths', 'expected', 'rates', 'last', 'current', 'salesCycleDays', 'period', 'currency',
   'startMonth', 'costPer', 'budget', 'grossMargin', 'recurring', 'capacity'];
+// 1.3.0: a plan by segment. Beside "segments" go only the shared fields; everything else is a segment's own.
+var SHARED_FIELDS = ['periodMonths', 'period', 'currency', 'startMonth'];
+var SEGMENT_FIELDS = ['name'].concat(FIELDS.filter(function (k) { return SHARED_FIELDS.indexOf(k) < 0; }));
+var MIN_SEGMENTS = 2, MAX_SEGMENTS = 6, MAX_SEGMENT_NAME = 40;
 var CAPACITY_FIELDS = ['rampedReps', 'rampingReps', 'rampingShare', 'annualQuota', 'attainment',
   'hires', 'rampMonths', 'rampProfile', 'attritionPerYear', 'backfillMonths'];
 var BIG = 1e13;
@@ -532,7 +572,7 @@ function countsFor(chain, rateFrom, wins) {
   return r;
 }
 
-function run(cfg) {
+function runOne(cfg) {
   var s = normalise(cfg);
   var money = function (v) { return s.currency + Math.round(v).toLocaleString('en-US'); };
   var expected = s.expected == null ? 0 : s.expected;
@@ -746,10 +786,190 @@ function run(cfg) {
   if (out.wins > 0 && out.revenueFromRoundedWins > remaining) out.notes.push('Rounded up to whole wins, ' + out.wins + ' wins at the average deal size bring in ' + money(out.revenueFromRoundedWins) + ', more than the ' + money(remaining) + ' still to win.');
   return out;
 }
+
+// 1.3.0: a plan by segment. Each segment is run as a plan of its own, then the segments are added up.
+// A name is printed on one line: control characters and runs of spaces become one space.
+function segmentName(v) { return String(v).replace(/[\u0000-\u001F\u007F\s]+/g, ' ').trim(); }
+function runSegments(cfg) {
+  var errs = [];
+  function err(field, message) { errs.push({ field: field, message: message }); }
+  var beside = SHARED_FIELDS.map(function (k) { return '"' + k + '"'; }).join(', ');
+  Object.keys(cfg).forEach(function (k) {
+    if (k === 'segments' || SHARED_FIELDS.indexOf(k) >= 0) return;
+    if (FIELDS.indexOf(k) >= 0) err(k, 'With "segments", "' + k + '" goes inside each segment, not beside them. Beside "segments" go only ' + beside + '.');
+    else err(k, 'Unknown field "' + k + '". Beside "segments" go only ' + beside + '.');
+  });
+  var list = cfg.segments, names = [];
+  var shape = '"segments" must be a list of ' + MIN_SEGMENTS + ' to ' + MAX_SEGMENTS + ' segments, each a plan of its own with a "name", such as [{"name":"SMB","target":240000,...},{"name":"Enterprise",...}]';
+  if (!Array.isArray(list)) err('segments', shape + ' (got ' + (isObj(list) ? 'an object' : JSON.stringify(list)) + ').');
+  else if (list.length < MIN_SEGMENTS) err('segments', list.length === 1
+    ? '"segments" has 1 segment. Segments are parts of one plan: give ' + MIN_SEGMENTS + ' to ' + MAX_SEGMENTS + ', or plan the one on its own, without "segments".'
+    : '"segments" is empty. Give ' + MIN_SEGMENTS + ' to ' + MAX_SEGMENTS + ' segments, or leave it out to plan without segments.');
+  else if (list.length > MAX_SEGMENTS) err('segments', '"segments" has ' + list.length + ' segments, more than the ' + MAX_SEGMENTS + ' the engine adds up. Group the smallest together.');
+  else {
+    var seen = {};
+    list.forEach(function (sg, i) {
+      var at = 'segments[' + (i + 1) + ']';
+      if (!isObj(sg)) { err(at, 'Segment ' + (i + 1) + ' must be an object with a "name" and its own plan, such as {"name":"SMB","target":240000,"dealSize":12000,"rates":{"oppsToWins":0.25}} (got ' + (Array.isArray(sg) ? 'a list' : JSON.stringify(sg)) + ').'); names.push(null); return; }
+      var nm = null;
+      if (sg.name == null || sg.name === '') err(at + '.name', 'Segment ' + (i + 1) + ' needs a "name", such as "SMB" or "Enterprise".');
+      else if (typeof sg.name !== 'string') err(at + '.name', 'Segment ' + (i + 1) + ': "name" must be text (got ' + JSON.stringify(sg.name) + ').');
+      else if (!segmentName(sg.name)) err(at + '.name', 'Segment ' + (i + 1) + ': "name" is blank. Give a name such as "SMB" or "Enterprise".');
+      else if (segmentName(sg.name).length > MAX_SEGMENT_NAME) err(at + '.name', 'Segment ' + (i + 1) + ': "name" is ' + segmentName(sg.name).length + ' characters long. Keep it to ' + MAX_SEGMENT_NAME + ' or fewer.');
+      else {
+        nm = segmentName(sg.name);
+        var key = nm.toLowerCase();
+        if (seen[key]) { err(at + '.name', 'Two segments are named "' + nm + '" (segments ' + seen[key] + ' and ' + (i + 1) + '). Give each its own name.'); nm = null; }
+        else seen[key] = i + 1;
+      }
+      names.push(nm);
+      var who = nm ? 'Segment "' + nm + '"' : 'Segment ' + (i + 1);
+      Object.keys(sg).forEach(function (k) {
+        if (SHARED_FIELDS.indexOf(k) >= 0) err(at + '.' + k, who + ': "' + k + '" is shared by every segment. Give it once, beside "segments".');
+        else if (k === 'segments') err(at + '.' + k, who + ': a segment cannot hold "segments" of its own.');
+        else if (SEGMENT_FIELDS.indexOf(k) < 0) err(at + '.' + k, who + ': unknown field "' + k + '". Allowed: ' + SEGMENT_FIELDS.join(', ') + '.');
+      });
+    });
+  }
+  if (errs.length) throw inputError(errs);
+  // The start month labels the month-by-month plans, so it needs at least one segment with a sales cycle.
+  // A fault in it is reported with the segments' own, not ahead of them.
+  var startOk = false;
+  if (cfg.startMonth != null) {
+    if (typeof cfg.startMonth !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(cfg.startMonth)) err('startMonth', '"startMonth" must be a year and month such as "2027-01" (got ' + JSON.stringify(cfg.startMonth) + ').');
+    else if (Array.isArray(list) && !list.some(function (sg) { return isObj(sg) && sg.salesCycleDays != null; })) err('startMonth', '"startMonth" labels the month-by-month plan, which needs "salesCycleDays" in at least one segment to place the top of the funnel.');
+    else startOk = true;
+  }
+
+  // Each segment, exactly as it would be planned alone. A fault in a shared field is reported once.
+  var segs = [], sharedSeen = {};
+  list.forEach(function (sg, i) {
+    var one = {};
+    Object.keys(sg).forEach(function (k) { if (k !== 'name') one[k] = sg[k]; });
+    ['periodMonths', 'period', 'currency'].forEach(function (k) { if (cfg[k] != null) one[k] = cfg[k]; });
+    if (startOk && sg.salesCycleDays != null) one.startMonth = cfg.startMonth;
+    try { segs.push({ name: names[i], plan: runOne(one) }); }
+    catch (e) {
+      if (!e.isInputError) throw e;
+      e.errors.forEach(function (x) {
+        if (x.field && SHARED_FIELDS.indexOf(x.field) >= 0) { if (!sharedSeen[x.message]) { sharedSeen[x.message] = true; err(x.field, x.message); } }
+        else err('segments[' + (i + 1) + ']' + (x.field ? '.' + x.field : ''), 'Segment "' + names[i] + '": ' + x.message);
+      });
+    }
+  });
+  if (errs.length) throw inputError(errs);
+
+  var P = segs[0].plan.inputs.periodMonths;
+  var sum = function (rows, f) { return rows.reduce(function (a, x) { return a + f(x.plan); }, 0); };
+  var named = function (rows) { return rows.map(function (x) { return x.name; }); };
+  var without = function (rows) { return named(segs.filter(function (x) { return rows.indexOf(x) < 0; })); };
+  var target = tidy(sum(segs, function (p) { return p.target; })), wins = sum(segs, function (p) { return p.wins; });
+  var fromWins = tidy(sum(segs, function (p) { return p.revenueFromRoundedWins; }));
+  var roll = {
+    target: target,
+    expected: segs.some(function (x) { return x.plan.expected != null; }) ? tidy(sum(segs, function (p) { return p.expected == null ? 0 : p.expected; })) : null,
+    remaining: tidy(sum(segs, function (p) { return p.remaining; })),
+    wins: wins, revenueFromRoundedWins: fromWins,
+    blendedDealSize: wins > 0 ? tidy(fromWins / wins) : null
+  };
+
+  // Each stage, added over the segments that use it. Segments may use different stages.
+  roll.stages = STAGES.filter(function (st) { return segs.some(function (x) { return x.plan.inputs.chain.indexOf(st.key) >= 0; }); }).map(function (st) {
+    var parts = [];
+    segs.forEach(function (x) {
+      var row = x.plan.stages.filter(function (r) { return r.stage === st.key; })[0];
+      if (row) parts.push({ name: x.name, needed: row.needed });
+    });
+    var needed = parts.reduce(function (a, q) { return a + q.needed; }, 0);
+    return { stage: st.key, label: st.label, needed: needed, perMonth: tidy(needed / P), parts: parts,
+      missing: named(segs).filter(function (nm) { return !parts.some(function (q) { return q.name === nm; }); }) };
+  });
+
+  // Cost and budget, over the segments that give a cost.
+  var withCost = segs.filter(function (x) { return x.plan.cost; });
+  if (withCost.length) {
+    var pc = tidy(sum(withCost, function (p) { return p.cost.planCost; }));
+    roll.cost = { planCost: pc, perMonth: tidy(pc / P), segments: named(withCost), missing: without(withCost) };
+    if (!roll.cost.missing.length && wins > 0) roll.cost.costPerWin = tidy(pc / wins);
+    var withBudget = withCost.filter(function (x) { return x.plan.cost.budget != null; });
+    if (withBudget.length === withCost.length) {
+      var bd = tidy(sum(withCost, function (p) { return p.cost.budget; }));
+      roll.cost.budget = bd; roll.cost.gap = tidy(pc - bd); roll.cost.cover = pc > 0 ? tidy(bd / pc) : null;
+      roll.cost.status = bd >= pc ? 'covered' : 'short';
+      // The budgets together cover the plans together, yet a segment's own budget falls short: the split is the issue.
+      roll.cost.shortSegments = withCost.filter(function (x) { return x.plan.cost.status === 'short'; }).map(function (x) { return { name: x.name, gap: x.plan.cost.gap }; });
+      roll.cost.resplit = roll.cost.status === 'covered' && roll.cost.shortSegments.length > 0;
+    } else if (withBudget.length) roll.cost.budgetMissing = named(withCost.filter(function (x) { return withBudget.indexOf(x) < 0; }));
+  }
+
+  // Sales capacity, over the segments that give a team, against those segments' targets.
+  var withCap = segs.filter(function (x) { return x.plan.capacity; });
+  if (withCap.length) {
+    var cr = tidy(sum(withCap, function (p) { return p.capacity.revenue; })), ag = tidy(sum(withCap, function (p) { return p.target; }));
+    // A rep closes in one segment only, so room in one team does not cover another's gap: the gaps are added, not netted.
+    var capShort = withCap.filter(function (x) { return x.plan.capacity.status === 'short'; }).map(function (x) { return { name: x.name, gap: x.plan.capacity.gap }; });
+    roll.capacity = { revenue: cr, against: ag, status: capShort.length ? 'short' : 'covered', shortSegments: capShort,
+      gap: tidy(capShort.reduce(function (a, q) { return a + q.gap; }, 0)), segments: named(withCap), missing: without(withCap) };
+  }
+
+  // The most the numbers support: each segment's own figure, added up, when every segment has one.
+  var withSup = segs.filter(function (x) { return x.plan.supports; });
+  if (withSup.length === segs.length) {
+    var sr = tidy(sum(segs, function (p) { return p.supports.revenue; }));
+    var parts = segs.map(function (x) { return { name: x.name, revenue: x.plan.supports.revenue, target: x.plan.target, room: tidy(x.plan.supports.revenue - x.plan.target) }; });
+    roll.supports = { revenue: sr, share: tidy(sr / target), coversTarget: sr >= target, parts: parts,
+      resplit: sr >= target && parts.some(function (q) { return q.room < 0; }) };
+  } else if (withSup.length) roll.supportsMissing = without(withSup);
+
+  // Month by month: wins, and spend when every segment gives a cost, by calendar month.
+  if (segs.every(function (x) { return x.plan.schedule; })) {
+    var first = Math.min.apply(null, segs.map(function (x) { return x.plan.schedule.months[0].month; }));
+    var allCost = withCost.length === segs.length, months = [], before = 0;
+    for (var m = first; m <= P; m++) {
+      var row = { month: m, label: monthLabel(startOk ? cfg.startMonth : null, m), inPeriod: m >= 1, wins: 0 };
+      if (allCost) row.spend = 0;
+      segs.forEach(function (x) {
+        var mm = x.plan.schedule.months.filter(function (q) { return q.month === m; })[0];
+        if (!mm) return;
+        row.wins += mm.wins;
+        if (allCost) row.spend += mm.spend;
+      });
+      if (allCost) { row.spend = tidy(row.spend); if (!row.inPeriod) before += row.spend; }
+      months.push(row);
+    }
+    roll.byMonth = { months: months };
+    if (allCost) roll.byMonth.spendBefore = tidy(before);
+  }
+
+  // Verdict: short if any segment is short; plan only if none has a check; otherwise within reach.
+  var shortSegs = segs.filter(function (x) { return x.plan.verdict.status === 'short'; });
+  var unchecked = segs.filter(function (x) { return x.plan.verdict.status === 'plan only'; });
+  roll.verdict = {
+    status: shortSegs.length ? 'short' : unchecked.length === segs.length ? 'plan only' : 'within reach',
+    segments: segs.length,
+    short: shortSegs.map(function (x) {
+      var bad = x.plan.verdict.checks.filter(function (c) { return !c.ok; });
+      return { name: x.name, checks: bad.map(function (c) { return c.key; }), labels: bad.map(function (c) { return c.label; }) };
+    }),
+    unchecked: named(unchecked)
+  };
+
+  return {
+    segmented: true,
+    inputs: { periodMonths: P, period: segs[0].plan.inputs.period, currency: segs[0].plan.inputs.currency, startMonth: startOk ? cfg.startMonth : null },
+    segments: segs.map(function (x) { return { name: x.name, share: tidy(x.plan.target / target), plan: x.plan }; }),
+    rollup: roll
+  };
+}
+
+function run(cfg) {
+  return isObj(cfg) && cfg.segments != null ? runSegments(cfg) : runOne(cfg);
+}
 /* aaj:core:end */
 
 /* ─────────────────────────── render ─────────────────────────── */
 function render(r) {
+  if (r.segmented) return renderSegments(r);
   const s = r.inputs, cur = s.currency;
   const money = (v) => cur + Math.round(v).toLocaleString('en-US');
   const count = (v) => Math.round(v).toLocaleString('en-US');
@@ -759,7 +979,9 @@ function render(r) {
   const pct2 = (v) => (Math.round(v * 10000) / 100).toFixed(2) + '%';
   const pad = (t, w) => (t + ' '.repeat(w)).slice(0, Math.max(w, t.length));
   const kv = (label, text) => wrap(text, 50).forEach((x, i) => L.push((i ? ' '.repeat(25) : pad('  ' + label, 25)) + x));
-  const lpad = (t, w) => (' '.repeat(w) + t).slice(-Math.max(w, t.length));
+  // A figure as wide as its column or wider keeps one space before it, so it never runs into the column on
+  // its left: a "-" placeholder followed by a wide amount read as a negative (AAJ engine fuzz, Dec 16, 2026).
+  const lpad = (t, w) => (' '.repeat(w) + t).slice(-Math.max(w, t.length + 1));
   const L = [];
   L.push('Revenue-to-pipeline plan');
   L.push('═'.repeat(58));
@@ -921,6 +1143,120 @@ function render(r) {
   }
   return L.join('\n');
 }
+// 1.3.0: the plan by segment. The roll-up first, then each segment's own plan in full.
+function renderSegments(r) {
+  const s = r.inputs, k = r.rollup, cur = s.currency, segs = r.segments, n = segs.length;
+  const money = (v) => cur + Math.round(v).toLocaleString('en-US');
+  const count = (v) => Math.round(v).toLocaleString('en-US');
+  const one = (v) => (Math.round(v * 10) / 10).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const pct = (v) => (Math.round(v * 1000) / 10).toFixed(1) + '%';
+  const pad = (t, w) => (t + ' '.repeat(w)).slice(0, Math.max(w, t.length));
+  const lpad = (t, w) => (' '.repeat(w) + t).slice(-Math.max(w, t.length + 1));
+  const and = (xs) => (xs.length < 3 ? xs.join(' and ') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1]);
+  const para = (t, indent) => wrap(t, 70 - (indent || 2)).forEach((x) => L.push(' '.repeat(indent || 2) + x));
+  const L = [];
+  L.push('Revenue-to-pipeline plan by segment');
+  L.push('═'.repeat(58));
+  L.push(`Period                       ${s.period ? s.period + ', ' : ''}${s.periodMonths} month${s.periodMonths === 1 ? '' : 's'}`);
+  wrap(`${n}: ${segs.map((x) => x.name).join(', ')}`, 40).forEach((x, i) => L.push((i ? ' '.repeat(29) : 'Segments                     ') + x));
+  L.push(`Revenue target               ${money(k.target)} (the segments' targets added up)`);
+  if (k.expected != null) L.push(`Expected from open pipeline  ${money(k.expected)} (your figures)`);
+  L.push(`New revenue still to win     ${money(k.remaining)}`);
+  L.push(`Wins needed                  ${count(k.wins)}` + (k.blendedDealSize != null ? ` (${money(k.blendedDealSize)} a win across the segments)` : ''));
+  L.push('');
+  L.push('Verdict');
+  const v = k.verdict, lower = (t) => t.charAt(0).toLowerCase() + t.slice(1);
+  if (v.status === 'plan only') para('Plan only: no segment has a check. Add to a segment what each stage produces per month now, a cost per stage with a budget, or its sales team, and its plan is tested against them.');
+  else if (v.status === 'short') L.push(`  Short in ${v.short.length} of ${n} segments.`);
+  else para('Within reach on these numbers: ' + (v.unchecked.length ? `every segment with a check passes it. ${and(v.unchecked)} ${v.unchecked.length === 1 ? 'has' : 'have'} no check.` : 'every segment passes its checks.'));
+  if (v.status !== 'plan only') {
+    segs.forEach((x) => {
+      const pv = x.plan.verdict, c = pv.checks.length;
+      const t = pv.status === 'plan only' ? 'plan only, no check has its inputs.'
+        : pv.status === 'within reach' ? `within reach, ${c === 1 ? 'the one check passes' : `all ${c} checks pass`}.`
+          : `short on ${pv.short} of ${c} check${c === 1 ? '' : 's'}: ${and(pv.checks.filter((ch) => !ch.ok).map((ch) => lower(ch.label)))}.`;
+      wrap(`${x.name}: ${t}`, 66).forEach((y, i) => L.push((i ? '    ' : '  - ') + y));
+    });
+  }
+  if (k.supports) {
+    const su = k.supports;
+    para(su.coversTarget
+      ? `Most these numbers support: about ${money(su.revenue)} across the segments, at or above the ${money(k.target)} total.`
+      : `Most these numbers support: about ${money(su.revenue)} across the segments, ${pct(su.share)} of the ${money(k.target)} total.`);
+    if (su.resplit) {
+      const under = su.parts.filter((q) => q.room < 0), over = su.parts.filter((q) => q.room > 0);
+      para(`The total is covered, but not segment by segment: ${and(under.map((q) => `${q.name} supports ${money(-q.room)} less than its target`))}` +
+        (over.length ? `, while ${and(over.map((q) => `${q.name} supports ${money(q.room)} more`))}` : '') +
+        '. The split of the target between segments is yours; a segment with room does not lend it to another.', 4);
+    }
+  } else if (k.supportsMissing) para(`Most these numbers support: not added up, because ${and(k.supportsMissing)} ${k.supportsMissing.length === 1 ? 'has' : 'have'} no check. Each other segment's figure is in its own plan below.`);
+  L.push('');
+
+  // By segment: the plan's size, then cost and capacity for the segments that give them.
+  const w0 = Math.max(9, ...segs.map((x) => x.name.length)) + 2;
+  L.push('By segment');
+  L.push('  ' + pad('Segment', w0) + lpad('Target', 14) + lpad('Share', 8) + lpad('Still to win', 14) + lpad('Deal size', 12) + lpad('Wins', 7));
+  segs.forEach((x) => L.push('  ' + pad(x.name, w0) + lpad(money(x.plan.target), 14) + lpad(pct(x.share), 8) + lpad(money(x.plan.remaining), 14) + lpad(money(x.plan.inputs.dealSize), 12) + lpad(count(x.plan.wins), 7)));
+  L.push('  ' + pad('Total', w0) + lpad(money(k.target), 14) + lpad(pct(1), 8) + lpad(money(k.remaining), 14) + lpad(k.blendedDealSize != null ? money(k.blendedDealSize) : '-', 12) + lpad(count(k.wins), 7));
+  para('Each segment is planned on its own numbers, as it would be alone, and its counts round up inside it. The totals add the rounded counts. The total deal size is revenue from whole wins / wins.');
+  if (k.cost || k.capacity) {
+    const hasBudget = segs.some((x) => x.plan.cost && x.plan.cost.budget != null), hasSup = segs.some((x) => x.plan.supports);
+    L.push('');
+    L.push('  ' + pad('Segment', w0) + (k.cost ? lpad('Plan cost', 14) : '') + (hasBudget ? lpad('Budget', 14) : '') + (k.capacity ? lpad('Can close', 14) : '') + (hasSup ? lpad('Supports', 14) : ''));
+    segs.forEach((x) => {
+      const p = x.plan;
+      L.push('  ' + pad(x.name, w0) + (k.cost ? lpad(p.cost ? money(p.cost.planCost) : '-', 14) : '') + (hasBudget ? lpad(p.cost && p.cost.budget != null ? money(p.cost.budget) : '-', 14) : '') +
+        (k.capacity ? lpad(p.capacity ? money(p.capacity.revenue) : '-', 14) : '') + (hasSup ? lpad(p.supports ? money(p.supports.revenue) : '-', 14) : ''));
+    });
+    L.push('  ' + pad('Total', w0) + (k.cost ? lpad(money(k.cost.planCost), 14) : '') + (hasBudget ? lpad(k.cost.budget != null ? money(k.cost.budget) : '-', 14) : '') +
+      (k.capacity ? lpad(money(k.capacity.revenue), 14) : '') + (hasSup ? lpad(k.supports ? money(k.supports.revenue) : '-', 14) : ''));
+    if (k.cost) {
+      const c = k.cost;
+      let t = `Plan cost: ${money(c.planCost)}` + (c.missing.length ? ` for ${and(c.segments)}; ${and(c.missing)} ${c.missing.length === 1 ? 'gives' : 'give'} no cost` : `, ${money(c.perMonth)} a month`) + (c.costPerWin != null ? `, ${money(c.costPerWin)} a win across the segments` : '') + '.';
+      if (c.status) t += ` The budgets add up to ${money(c.budget)}: ` + (c.status === 'covered' ? 'they cover the plan costs together.' : `${money(c.gap)} short of the plan costs together, ${pct(c.cover)} of them.`);
+      else if (c.budgetMissing) t += ` The budgets are not added up, because ${and(c.budgetMissing)} ${c.budgetMissing.length === 1 ? 'gives' : 'give'} a cost and no budget.`;
+      para(t);
+      if (c.resplit) para(`The budgets cover the plans together, but not segment by segment: ${and(c.shortSegments.map((q) => `${q.name} is ${money(q.gap)} short`))}. The split of the budget is yours; moving budget between segments would cover every plan on these numbers.`, 4);
+    }
+    if (k.capacity) {
+      const c = k.capacity;
+      const many = c.segments.length > 1;
+      para(`Sales capacity: the team${many ? 's' : ''}${c.missing.length ? ` in ${and(c.segments)}` : ''} can close about ${money(c.revenue)} against ${c.missing.length ? (many ? 'those segments\' targets of ' : 'that segment\'s target of ') : 'the '}${money(c.against)}${c.missing.length ? '' : ' total'}.` +
+        (c.status === 'covered' ? (many ? ' Each team covers its own segment.' : ' The team covers its segment.')
+          : ` ${and(c.shortSegments.map((q) => `${q.name} is ${money(q.gap)} short`))}` + (c.shortSegments.length > 1 ? `, ${money(c.gap)} in all` : '') + '. A rep closes in one segment only, so room in one team does not cover another\'s gap; the hires each gap takes are in that segment\'s plan.') +
+        (c.missing.length ? ` ${and(c.missing)} ${c.missing.length === 1 ? 'gives' : 'give'} no team.` : ''));
+    }
+  }
+
+  L.push('');
+  L.push('Stages, all segments');
+  const sw = Math.max(15, ...k.stages.map((st) => st.label.length + 2));
+  L.push('  ' + pad('Stage', sw) + lpad('Needed', 10) + lpad('Per month', 11) + '  By segment');
+  k.stages.forEach((st) => {
+    const by = wrap(st.parts.map((q) => `${q.name} ${count(q.needed)}`).join(', '), Math.max(24, 66 - sw - 23));
+    by.forEach((y, i) => L.push(i ? ' '.repeat(sw + 25) + y : '  ' + pad(st.label, sw) + lpad(count(st.needed), 10) + lpad(one(st.perMonth), 11) + '  ' + y));
+  });
+  para('A stage counts only the segments that use it' + (k.stages.some((st) => st.missing.length) ? ', so a stage some segments skip is not the whole funnel\'s volume at that stage' : '') + '. Per month is the count spread evenly over the period.');
+
+  if (k.byMonth) {
+    const bm = k.byMonth, sp = bm.spendBefore != null;
+    const w1 = Math.max(18, ...bm.months.map((mm) => mm.label.length + 2));
+    L.push('');
+    L.push('Month by month, all segments');
+    L.push('  ' + pad('Month', w1) + lpad('Wins to close', 15) + (sp ? lpad('Spend', 14) : ''));
+    bm.months.forEach((mm) => L.push('  ' + pad(mm.label, w1) + lpad(mm.inPeriod ? count(mm.wins) : '-', 15) + (sp ? lpad(money(mm.spend), 14) : '')));
+    para('Each segment places its wins and its spend by its own sales cycle; this adds them by month.' + (sp && bm.spendBefore > 0 ? ` ${money(bm.spendBefore)} of the ${money(k.cost.planCost)} is spent before the period starts.` : '') + ' What each segment has to create, and when, is in its own plan.');
+  }
+
+  segs.forEach((x, i) => {
+    L.push('');
+    L.push('─'.repeat(58));
+    L.push(`Segment ${i + 1} of ${n}: ${x.name}`);
+    L.push('');
+    L.push(render(x.plan));
+  });
+  return L.join('\n');
+}
 function wrap(text, w) {
   const out = []; let line = '';
   text.split(' ').forEach((word) => {
@@ -977,6 +1313,12 @@ function main() {
 function shapeRules() {
   return [
     ['period', 'text'],
+    ['segments', 'list'],
+    ['segments[].name', 'text'],
+    ['segments[].capacity.hires', 'list'],
+    ['segments[].capacity.hires[]', 'number'],
+    ['segments[].capacity.rampProfile', 'list'],
+    ['segments[].capacity.rampProfile[]', 'number'],
     ['capacity.hires', 'list'],
     ['capacity.hires[]', 'number'],
     ['capacity.rampProfile', 'list'],
@@ -1030,4 +1372,4 @@ function strictShapes(cfg, rules, fail) {
 
 if (require.main === module) main();
 
-module.exports = { run, render, normalise, rampText, whenText, STAGES, RATE_KEYS };
+module.exports = { run, render, normalise, rampText, whenText, STAGES, RATE_KEYS, MIN_SEGMENTS, MAX_SEGMENTS, MAX_SEGMENT_NAME };
