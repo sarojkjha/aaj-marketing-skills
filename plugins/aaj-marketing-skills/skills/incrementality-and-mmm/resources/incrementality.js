@@ -739,11 +739,12 @@ function reportReadout(o, r) {
 }
 
 const HELP = `
-AAJ incrementality: design a holdout test, then read it honestly.
+AAJ incrementality: design a holdout or geo test, then read it honestly.
 
-Two modes. Supply --treat-conv and it reads out; otherwise it designs.
+A holdout has two modes. Supply --treat-conv and it reads out; otherwise it
+designs. A geo test takes one JSON object with "geo": see further down.
 
-This engine designs and reads out holdout tests. It does not build a
+This engine designs and reads out holdout and geo tests. It does not build a
 marketing mix model (MMM); that method is guidance in the skill only.
 Unknown or misspelled options stop the run with an error. A single JSON
 object with the same names (camelCase: controlN, treatConv) also works.
