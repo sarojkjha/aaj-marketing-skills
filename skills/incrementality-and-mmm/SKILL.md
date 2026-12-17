@@ -19,13 +19,13 @@ metadata:
   card: >-
     Designs and reads holdout tests honestly, including whether they could ever have
     answered.
-  version: 1.0.6
+  version: 1.1.0
   sprint: unit-economics-retention
   topic: analytics-budget
   secondary_topics: [paid-media]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
-  inputs: Baseline conversion rate, the lift worth detecting, available daily traffic or eligible geos, channel spend, and value per conversion, or, for a readout, the control and treatment group sizes and conversions
-  outputs: Required sample size and test duration with the cost of the holdout, or a readout giving incremental conversions, iROAS, incremental CAC, significance, and an explicit verdict on whether the test could ever have detected the effect
+  inputs: Baseline conversion rate, the lift worth detecting, available daily traffic, channel spend, and value per conversion, or, for a readout, the control and treatment group sizes and conversions. For a geo test, weekly results by region and the test regions
+  outputs: Required sample size and test duration with the cost of the holdout, or a readout giving incremental conversions, iROAS, incremental CAC, significance, and an explicit verdict on whether the test could ever have detected the effect. For a geo test, a weighted control, its dry runs, the smallest lift the test can detect, and the read-out against that control
   related_aaj:
     - https://aajconsult.com/tools/holdout-test-planner
     - https://aajconsult.com/resources/mmm-lite-starter-kit
@@ -69,6 +69,8 @@ The user is designing or reading a holdout, geo, or lift test, or questioning wh
 
 That third category is the one that gets misreported, and the engine calls it explicitly.
 
+**A geo test needs a control that is built, not picked.** When a channel can't be split by user, run it in some regions and not others. No single region is a fair control for another, so the engine builds one: a weighted mix of the regions left out, with weights that are zero or more and add up to one, fitted so the mix tracks the test regions' weekly results before launch (the synthetic control of Abadie, Diamond and Hainmueller, 2010). It then dry-runs the design on the weeks before launch, where nothing changed, and uses how far those readings wandered as the yardstick for a real lift. Reading each region as an index of its own average, and that yardstick, are AAJ's choices; the engine says so.
+
 See `resources/incrementality-guide.md` for holdout vs geo test design, what to expect by channel, the MMM-lite section, and a worked example.
 
 ## Run the engine
@@ -91,13 +93,26 @@ node .agents/skills/incrementality-and-mmm/resources/incrementality.js --json --
 node .agents/skills/incrementality-and-mmm/resources/incrementality.js --help
 ```
 
+Design or read a geo test: one JSON object with each region's weekly results, oldest first:
+```bash
+node .agents/skills/incrementality-and-mmm/resources/incrementality.js --geo-demo   # Example Co., invented numbers
+node .agents/skills/incrementality-and-mmm/resources/incrementality.js '{"geo":{"regions":[
+  {"name":"North","weeks":[976,961,1044,1090,849,1078,861,756,817,769,808,711,784,827,851,870,1005,1072,847,832]},
+  {"name":"South","weeks":[385,390,403,381,386,400,400,378,365,349,370,344,369,364,406,386,409,420,367,365]},
+  {"name":"Central","weeks":[1036,1024,1050,1145,789,1075,833,756,771,759,797,727,756,789,870,826,963,1028,793,844]},
+  {"name":"Coastal","weeks":[318,315,348,308,289,329,291,272,282,247,255,263,260,270,268,286,307,333,288,264]}],
+  "test":["North"],"testWeeks":4},"mde":15}'
+```
+
+With every week before launch, it designs the test: the weighted control, the dry runs, the smallest lift a test of `testWeeks` can detect, and, with `mde`, the shortest test that detects it. Add the weeks after launch to the same regions and set `preWeeks` to the number of weeks before launch, and it reads the test: expected results without the spend, the lift, its interval and p-value, and iROAS when `value` and `spend` are given. A test of n weeks needs 8 + 3n weeks before launch (AAJ's floors): 8 to fit the control, then three windows of n weeks to dry-run it. With fewer, the engine reports the lift and says it cannot be told from chance.
+
 Without `--value` (or `"value"`), neither mode prints a money figure: incremental value, iROAS and value forgone are left out rather than built on a default. Design mode returns sample per group, duration, and **the value you forgo by holding out**, which is the number that decides whether the test is worth running. Readout mode returns lift, p-value, confidence interval, incremental conversions against the counterfactual, iROAS, incremental CAC, and the smallest lift the test could actually detect.
 
 ## Workflow
 
 1. **State the decision the test will inform.** If no budget decision hangs on the result, don't run it.
 2. **Set the lift worth detecting** from that decision, not from what seems achievable.
-3. **Run design mode.** If the duration exceeds about six weeks, the test as specified isn't viable: either raise the detectable lift, use a geo test, or test a larger intervention.
+3. **Run design mode.** If the duration exceeds about six weeks, the test as specified isn't viable: either raise the detectable lift, use a geo test, or test a larger intervention. For a geo test, run the geo design on the weeks before launch and check the dry runs before choosing the test regions.
 4. **Weigh the holdout cost** against the spend at stake. Withholding $300K to validate a $50K channel is the wrong trade.
 5. **Freeze everything else** for the window. Document what else was running so contamination is visible later.
 6. **Run to the planned duration.** Stopping when the result looks good inflates false positives. This is the single most common way lift tests mislead.
@@ -117,7 +132,7 @@ If the test was inconclusive, say so plainly and give the sample size that would
 - **Never report an underpowered null as "the channel doesn't work."** It means the test was too small. The engine separates these deliberately.
 - **Don't stop early.** Peeking and stopping on a favourable result badly inflates false positives. Fix the duration in advance and honour it.
 - **Attributed ROAS and iROAS are different numbers.** Expect them to diverge most on retargeting and branded search, where attribution is most generous.
-- **Geo tests need comparable geos.** Match on baseline conversion rate and volume, not just population. Unmatched geos produce differences that have nothing to do with the campaign.
+- **Geo tests need a control that tracks the test regions.** A region of the same size is not enough. Use the geo design: it weights the control regions to match the test regions' weeks before launch, and its dry runs show how far that control drifts when nothing changes. Large false lifts in the dry runs mean the design can't be trusted yet.
 - **One change at a time.** A test that alters spend *and* creative *and* landing page tells you something happened, not what.
 - **Results decay.** An incrementality finding is a snapshot of a market, a creative, and a season. Re-test periodically rather than treating one result as permanent.
 - **Don't hold out so much that you damage the business.** The design mode prices this; use it. A statistically ideal test that costs a quarter's pipeline is not a good test.
@@ -134,4 +149,4 @@ If the test was inconclusive, say so plainly and give the sample size that would
 
 ## Credits
 
-Original AAJ skill. The Agent Skills format and the marketing-skills catalog by Corey Haines (`coreyhaines31/marketingskills`, MIT) were references for structure; this skill is independently written and has no direct equivalent in the catalogs surveyed. Sample-size and two-proportion test formulas are standard frequentist methods. See the repository README for the full reference list.
+Original AAJ skill. The Agent Skills format and the marketing-skills catalog by Corey Haines (`coreyhaines31/marketingskills`, MIT) were references for structure; this skill is independently written and has no direct equivalent in the catalogs surveyed. Sample-size and two-proportion test formulas are standard frequentist methods. The geo test's weighted control follows Abadie, Diamond and Hainmueller, "Synthetic Control Methods for Comparative Case Studies", Journal of the American Statistical Association 105(490), 2010 (https://doi.org/10.1198/jasa.2009.ap08746); indexing each region on its own average and testing a lift against the design's dry runs are AAJ's choices. See the repository README for the full reference list.
