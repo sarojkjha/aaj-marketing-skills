@@ -962,6 +962,61 @@ function runSegments(cfg) {
   };
 }
 
+// 1.3.0, shared with the AAJ tool so both say it the same way: the roll-up's sentences. A sentence that
+// does not apply is null.
+function segmentText(r) {
+  var k = r.rollup, segs = r.segments, n = segs.length, cur = r.inputs.currency;
+  var money = function (v) { return cur + Math.round(v).toLocaleString('en-US'); };
+  var pct = function (v) { return (Math.round(v * 1000) / 10).toFixed(1) + '%'; };
+  var and = function (xs) { return xs.length < 3 ? xs.join(' and ') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1]; };
+  var lower = function (x) { return x.charAt(0).toLowerCase() + x.slice(1); };
+  var v = k.verdict, t = { supports: null, resplit: null, cost: null, budgetResplit: null, capacity: null, byMonth: null };
+  t.head = v.status === 'plan only' ? 'Plan only: no segment has a check. Add to a segment what each stage produces per month now, a cost per stage with a budget, or its sales team, and its plan is tested against them.'
+    : v.status === 'short' ? 'Short in ' + v.short.length + ' of ' + n + ' segments.'
+      : 'Within reach on these numbers: ' + (v.unchecked.length ? 'every segment with a check passes it. ' + and(v.unchecked) + ' ' + (v.unchecked.length === 1 ? 'has' : 'have') + ' no check.' : 'every segment passes its checks.');
+  t.segments = segs.map(function (x) {
+    var pv = x.plan.verdict, c = pv.checks.length;
+    return { name: x.name, status: pv.status, text: pv.status === 'plan only' ? 'plan only, no check has its inputs.'
+      : pv.status === 'within reach' ? 'within reach, ' + (c === 1 ? 'the one check passes' : 'all ' + c + ' checks pass') + '.'
+        : 'short on ' + pv.short + ' of ' + c + ' check' + (c === 1 ? '' : 's') + ': ' + and(pv.checks.filter(function (ch) { return !ch.ok; }).map(function (ch) { return lower(ch.label); })) + '.' };
+  });
+  if (k.supports) {
+    var su = k.supports;
+    t.supports = su.coversTarget
+      ? 'Most these numbers support: about ' + money(su.revenue) + ' across the segments, at or above the ' + money(k.target) + ' total.'
+      : 'Most these numbers support: about ' + money(su.revenue) + ' across the segments, ' + pct(su.share) + ' of the ' + money(k.target) + ' total.';
+    if (su.resplit) {
+      var under = su.parts.filter(function (q) { return q.room < 0; }), over = su.parts.filter(function (q) { return q.room > 0; });
+      t.resplit = 'The total is covered, but not segment by segment: ' + and(under.map(function (q) { return q.name + ' supports ' + money(-q.room) + ' less than its target'; })) +
+        (over.length ? ', while ' + and(over.map(function (q) { return q.name + ' supports ' + money(q.room) + ' more'; })) : '') +
+        '. The split of the target between segments is yours; a segment with room does not lend it to another.';
+    }
+  } else if (k.supportsMissing) t.supports = 'Most these numbers support: not added up, because ' + and(k.supportsMissing) + ' ' + (k.supportsMissing.length === 1 ? 'has' : 'have') + ' no check. Each other segment\'s figure is in its own plan below.';
+  if (k.cost) {
+    var c = k.cost;
+    t.cost = 'Plan cost: ' + money(c.planCost) + (c.missing.length ? ' for ' + and(c.segments) + '; ' + and(c.missing) + ' ' + (c.missing.length === 1 ? 'gives' : 'give') + ' no cost' : ', ' + money(c.perMonth) + ' a month') +
+      (c.costPerWin != null ? ', ' + money(c.costPerWin) + ' a win across the segments' : '') + '.';
+    if (c.status) t.cost += ' The budgets add up to ' + money(c.budget) + ': ' + (c.status === 'covered' ? 'they cover the plan costs together.' : money(c.gap) + ' short of the plan costs together, ' + pct(c.cover) + ' of them.');
+    else if (c.budgetMissing) t.cost += ' The budgets are not added up, because ' + and(c.budgetMissing) + ' ' + (c.budgetMissing.length === 1 ? 'gives' : 'give') + ' a cost and no budget.';
+    if (c.resplit) t.budgetResplit = 'The budgets cover the plans together, but not segment by segment: ' + and(c.shortSegments.map(function (q) { return q.name + ' is ' + money(q.gap) + ' short'; })) +
+      '. The split of the budget is yours; moving budget between segments would cover every plan on these numbers.';
+  }
+  if (k.capacity) {
+    var cp = k.capacity, many = cp.segments.length > 1, part = cp.missing.length > 0;
+    t.capacity = 'Sales capacity: the team' + (many ? 's' : '') + (part ? ' in ' + and(cp.segments) : '') + ' can close about ' + money(cp.revenue) + ' against ' +
+      (part ? (many ? 'those segments\' targets of ' : 'that segment\'s target of ') : 'the ') + money(cp.against) + (part ? '' : ' total') + '.' +
+      (cp.status === 'covered' ? (many ? ' Each team covers its own segment.' : ' The team covers its segment.')
+        : ' ' + and(cp.shortSegments.map(function (q) { return q.name + ' is ' + money(q.gap) + ' short'; })) + (cp.shortSegments.length > 1 ? ', ' + money(cp.gap) + ' in all' : '') +
+          '. A rep closes in one segment only, so room in one team does not cover another\'s gap; the hires each gap takes are in that segment\'s plan.') +
+      (part ? ' ' + and(cp.missing) + ' ' + (cp.missing.length === 1 ? 'gives' : 'give') + ' no team.' : '');
+  }
+  t.totals = 'Each segment is planned on its own numbers, as it would be alone, and its counts round up inside it. The totals add the rounded counts. The total deal size is revenue from whole wins / wins.';
+  t.stages = 'A stage counts only the segments that use it' + (k.stages.some(function (st) { return st.missing.length; }) ? ', so a stage some segments skip is not the whole funnel\'s volume at that stage' : '') + '. Per month is the count spread evenly over the period.';
+  if (k.byMonth) t.byMonth = 'Each segment places its wins and its spend by its own sales cycle; this adds them by month.' +
+    (k.byMonth.spendBefore > 0 ? ' ' + money(k.byMonth.spendBefore) + ' of the ' + money(k.cost.planCost) + ' is spent before the period starts.' : '') + ' What each segment has to create, and when, is in its own plan.';
+  return t;
+}
+
 function run(cfg) {
   return isObj(cfg) && cfg.segments != null ? runSegments(cfg) : runOne(cfg);
 }
@@ -1152,7 +1207,6 @@ function renderSegments(r) {
   const pct = (v) => (Math.round(v * 1000) / 10).toFixed(1) + '%';
   const pad = (t, w) => (t + ' '.repeat(w)).slice(0, Math.max(w, t.length));
   const lpad = (t, w) => (' '.repeat(w) + t).slice(-Math.max(w, t.length + 1));
-  const and = (xs) => (xs.length < 3 ? xs.join(' and ') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1]);
   const para = (t, indent) => wrap(t, 70 - (indent || 2)).forEach((x) => L.push(' '.repeat(indent || 2) + x));
   const L = [];
   L.push('Revenue-to-pipeline plan by segment');
@@ -1164,32 +1218,12 @@ function renderSegments(r) {
   L.push(`New revenue still to win     ${money(k.remaining)}`);
   L.push(`Wins needed                  ${count(k.wins)}` + (k.blendedDealSize != null ? ` (${money(k.blendedDealSize)} a win across the segments)` : ''));
   L.push('');
+  const T = segmentText(r);
   L.push('Verdict');
-  const v = k.verdict, lower = (t) => t.charAt(0).toLowerCase() + t.slice(1);
-  if (v.status === 'plan only') para('Plan only: no segment has a check. Add to a segment what each stage produces per month now, a cost per stage with a budget, or its sales team, and its plan is tested against them.');
-  else if (v.status === 'short') L.push(`  Short in ${v.short.length} of ${n} segments.`);
-  else para('Within reach on these numbers: ' + (v.unchecked.length ? `every segment with a check passes it. ${and(v.unchecked)} ${v.unchecked.length === 1 ? 'has' : 'have'} no check.` : 'every segment passes its checks.'));
-  if (v.status !== 'plan only') {
-    segs.forEach((x) => {
-      const pv = x.plan.verdict, c = pv.checks.length;
-      const t = pv.status === 'plan only' ? 'plan only, no check has its inputs.'
-        : pv.status === 'within reach' ? `within reach, ${c === 1 ? 'the one check passes' : `all ${c} checks pass`}.`
-          : `short on ${pv.short} of ${c} check${c === 1 ? '' : 's'}: ${and(pv.checks.filter((ch) => !ch.ok).map((ch) => lower(ch.label)))}.`;
-      wrap(`${x.name}: ${t}`, 66).forEach((y, i) => L.push((i ? '    ' : '  - ') + y));
-    });
-  }
-  if (k.supports) {
-    const su = k.supports;
-    para(su.coversTarget
-      ? `Most these numbers support: about ${money(su.revenue)} across the segments, at or above the ${money(k.target)} total.`
-      : `Most these numbers support: about ${money(su.revenue)} across the segments, ${pct(su.share)} of the ${money(k.target)} total.`);
-    if (su.resplit) {
-      const under = su.parts.filter((q) => q.room < 0), over = su.parts.filter((q) => q.room > 0);
-      para(`The total is covered, but not segment by segment: ${and(under.map((q) => `${q.name} supports ${money(-q.room)} less than its target`))}` +
-        (over.length ? `, while ${and(over.map((q) => `${q.name} supports ${money(q.room)} more`))}` : '') +
-        '. The split of the target between segments is yours; a segment with room does not lend it to another.', 4);
-    }
-  } else if (k.supportsMissing) para(`Most these numbers support: not added up, because ${and(k.supportsMissing)} ${k.supportsMissing.length === 1 ? 'has' : 'have'} no check. Each other segment's figure is in its own plan below.`);
+  para(T.head);
+  if (k.verdict.status !== 'plan only') T.segments.forEach((x) => wrap(`${x.name}: ${x.text}`, 66).forEach((y, i) => L.push((i ? '    ' : '  - ') + y)));
+  if (T.supports) para(T.supports);
+  if (T.resplit) para(T.resplit, 4);
   L.push('');
 
   // By segment: the plan's size, then cost and capacity for the segments that give them.
@@ -1198,7 +1232,7 @@ function renderSegments(r) {
   L.push('  ' + pad('Segment', w0) + lpad('Target', 14) + lpad('Share', 8) + lpad('Still to win', 14) + lpad('Deal size', 12) + lpad('Wins', 7));
   segs.forEach((x) => L.push('  ' + pad(x.name, w0) + lpad(money(x.plan.target), 14) + lpad(pct(x.share), 8) + lpad(money(x.plan.remaining), 14) + lpad(money(x.plan.inputs.dealSize), 12) + lpad(count(x.plan.wins), 7)));
   L.push('  ' + pad('Total', w0) + lpad(money(k.target), 14) + lpad(pct(1), 8) + lpad(money(k.remaining), 14) + lpad(k.blendedDealSize != null ? money(k.blendedDealSize) : '-', 12) + lpad(count(k.wins), 7));
-  para('Each segment is planned on its own numbers, as it would be alone, and its counts round up inside it. The totals add the rounded counts. The total deal size is revenue from whole wins / wins.');
+  para(T.totals);
   if (k.cost || k.capacity) {
     const hasBudget = segs.some((x) => x.plan.cost && x.plan.cost.budget != null), hasSup = segs.some((x) => x.plan.supports);
     L.push('');
@@ -1210,22 +1244,9 @@ function renderSegments(r) {
     });
     L.push('  ' + pad('Total', w0) + (k.cost ? lpad(money(k.cost.planCost), 14) : '') + (hasBudget ? lpad(k.cost.budget != null ? money(k.cost.budget) : '-', 14) : '') +
       (k.capacity ? lpad(money(k.capacity.revenue), 14) : '') + (hasSup ? lpad(k.supports ? money(k.supports.revenue) : '-', 14) : ''));
-    if (k.cost) {
-      const c = k.cost;
-      let t = `Plan cost: ${money(c.planCost)}` + (c.missing.length ? ` for ${and(c.segments)}; ${and(c.missing)} ${c.missing.length === 1 ? 'gives' : 'give'} no cost` : `, ${money(c.perMonth)} a month`) + (c.costPerWin != null ? `, ${money(c.costPerWin)} a win across the segments` : '') + '.';
-      if (c.status) t += ` The budgets add up to ${money(c.budget)}: ` + (c.status === 'covered' ? 'they cover the plan costs together.' : `${money(c.gap)} short of the plan costs together, ${pct(c.cover)} of them.`);
-      else if (c.budgetMissing) t += ` The budgets are not added up, because ${and(c.budgetMissing)} ${c.budgetMissing.length === 1 ? 'gives' : 'give'} a cost and no budget.`;
-      para(t);
-      if (c.resplit) para(`The budgets cover the plans together, but not segment by segment: ${and(c.shortSegments.map((q) => `${q.name} is ${money(q.gap)} short`))}. The split of the budget is yours; moving budget between segments would cover every plan on these numbers.`, 4);
-    }
-    if (k.capacity) {
-      const c = k.capacity;
-      const many = c.segments.length > 1;
-      para(`Sales capacity: the team${many ? 's' : ''}${c.missing.length ? ` in ${and(c.segments)}` : ''} can close about ${money(c.revenue)} against ${c.missing.length ? (many ? 'those segments\' targets of ' : 'that segment\'s target of ') : 'the '}${money(c.against)}${c.missing.length ? '' : ' total'}.` +
-        (c.status === 'covered' ? (many ? ' Each team covers its own segment.' : ' The team covers its segment.')
-          : ` ${and(c.shortSegments.map((q) => `${q.name} is ${money(q.gap)} short`))}` + (c.shortSegments.length > 1 ? `, ${money(c.gap)} in all` : '') + '. A rep closes in one segment only, so room in one team does not cover another\'s gap; the hires each gap takes are in that segment\'s plan.') +
-        (c.missing.length ? ` ${and(c.missing)} ${c.missing.length === 1 ? 'gives' : 'give'} no team.` : ''));
-    }
+    if (T.cost) para(T.cost);
+    if (T.budgetResplit) para(T.budgetResplit, 4);
+    if (T.capacity) para(T.capacity);
   }
 
   L.push('');
@@ -1236,7 +1257,7 @@ function renderSegments(r) {
     const by = wrap(st.parts.map((q) => `${q.name} ${count(q.needed)}`).join(', '), Math.max(24, 66 - sw - 23));
     by.forEach((y, i) => L.push(i ? ' '.repeat(sw + 25) + y : '  ' + pad(st.label, sw) + lpad(count(st.needed), 10) + lpad(one(st.perMonth), 11) + '  ' + y));
   });
-  para('A stage counts only the segments that use it' + (k.stages.some((st) => st.missing.length) ? ', so a stage some segments skip is not the whole funnel\'s volume at that stage' : '') + '. Per month is the count spread evenly over the period.');
+  para(T.stages);
 
   if (k.byMonth) {
     const bm = k.byMonth, sp = bm.spendBefore != null;
@@ -1245,7 +1266,7 @@ function renderSegments(r) {
     L.push('Month by month, all segments');
     L.push('  ' + pad('Month', w1) + lpad('Wins to close', 15) + (sp ? lpad('Spend', 14) : ''));
     bm.months.forEach((mm) => L.push('  ' + pad(mm.label, w1) + lpad(mm.inPeriod ? count(mm.wins) : '-', 15) + (sp ? lpad(money(mm.spend), 14) : '')));
-    para('Each segment places its wins and its spend by its own sales cycle; this adds them by month.' + (sp && bm.spendBefore > 0 ? ` ${money(bm.spendBefore)} of the ${money(k.cost.planCost)} is spent before the period starts.` : '') + ' What each segment has to create, and when, is in its own plan.');
+    para(T.byMonth);
   }
 
   segs.forEach((x, i) => {
@@ -1372,4 +1393,4 @@ function strictShapes(cfg, rules, fail) {
 
 if (require.main === module) main();
 
-module.exports = { run, render, normalise, rampText, whenText, STAGES, RATE_KEYS, MIN_SEGMENTS, MAX_SEGMENTS, MAX_SEGMENT_NAME };
+module.exports = { run, render, normalise, rampText, whenText, segmentText, STAGES, RATE_KEYS, MIN_SEGMENTS, MAX_SEGMENTS, MAX_SEGMENT_NAME };
