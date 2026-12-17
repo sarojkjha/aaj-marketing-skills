@@ -114,9 +114,33 @@
  *   (cap is the channel's "cap" if given, else its highest week as a month, x 30.4 / 7; it only
  *   sets the scale). When they do not, the curve keeps your diminishing-returns setting and the
  *   channel's "cap", and only a is fitted through the weeks; without a "cap" the run stops.
- *   A week's customers are read against that week's spend: no carryover from one week to the next.
+ *   A week's customers are read against that week's spend: no carryover from one week to the next,
+ *   unless the channel asks for it (below).
  *   The plan says when a channel's weekly spend runs past its highest week, where the curve is
  *   read beyond the weeks it was fitted to.
+ *
+ * Carryover (added in 1.7.0, optional, per channel with "weeks"): spend that keeps working.
+ *   { "key": "google", "carryover": true, "weeks": [ ... ] }
+ *   The weeks must be consecutive and oldest first, and at least 12 (AAJ's floor: nine weeks over
+ *   the three numbers fitted). Carryover is geometric:
+ *     carried spend this week = (1 − r) x this week's spend + r x last week's carried spend
+ *   r is the share of a week's effect still working the week after. A week s weeks back counts
+ *   r to the power s, with the weights scaled to add up to one: the weights of the default decay
+ *   in Google's Meridian, which stops at a set number of weeks back where this engine does not
+ *   (developers.google.com/meridian/docs/advanced-modeling/set-adstock-decay-spec-parameter).
+ *   The weeks before the first are taken to have spent what the first week did. The (1 − r) keeps the scale: spend held
+ *   steady carries exactly itself, so the monthly plan, which holds spend steady, reads the
+ *   same curve at its own spend. The curve is fitted to carried spend for every r from 0.00 to
+ *   0.95 in steps of 0.01, and the r with the smallest squared misses is kept (the lowest r on a
+ *   tie), so the same weeks always give the same r. Then:
+ *     carryover shown = an F-test of the curve with carryover against the curve without:
+ *                       F = (SSE without − SSE with) / (SSE with / (weeks − 3)), p from the F
+ *                       distribution with 1 and weeks − 3 degrees of freedom. Shown when p < 0.05.
+ *     half-life       = ln 0.5 / ln r weeks: how long until half of a week's effect is spent
+ *   When the weeks show it, the channel's curve is the one fitted to carried spend, and the plan
+ *   says what the same weeks read without it. When they do not, the channel is fitted as before.
+ *   After a change in spend, customers move toward the plan's figure over weeks, half the change
+ *   within the half-life; the plan's month is the steady figure.
  *
  * Spend limits and incrementality (added in 1.6.0, optional, per channel):
  *   "minSpend": 5000      at least this a month (0 or more)
@@ -234,9 +258,10 @@ const fTail = (F, df) => (F === Infinity ? 0 : !(F > 0) ? 1 : 1 - betaInc(0.5, d
  * The curve customers = (a / k) ln(1 + k spend) fitted to weeks of { spend, customers }.
  * For each k, a = Σ c f / Σ f² is the exact least-squares a; k runs on a grid of x = k x the
  * highest week from 1e-6 to 1e4 (4,001 points, evenly spaced in log), then golden-section
- * search between the best point's neighbours. `fixedK`, when given, fits a alone.
+ * search between the best point's neighbours. `fixedK`, when given, fits a alone. `grid` is the
+ * number of grid steps when not 4,000: the carryover search uses fewer to choose its rate.
  */
-function fitCurve(weeks, fixedK) {
+function fitCurve(weeks, fixedK, grid) {
   const top = Math.max(...weeks.map(w => w.spend));
   const f = (k, s) => (k > 0 ? Math.log1p(k * s) / k : s);
   const fitAt = k => {
@@ -248,7 +273,7 @@ function fitCurve(weeks, fixedK) {
     return { k, a, sse };
   };
   if (fixedK != null) return fitAt(fixedK);
-  const GRID = 4000, LO = -6, HI = 4;
+  const GRID = grid || 4000, LO = -6, HI = 4;
   const at = i => Math.pow(10, LO + (HI - LO) * i / GRID) / top;
   let best = 0, bestFit = fitAt(at(0));
   for (let i = 1; i <= GRID; i++) { const t = fitAt(at(i)); if (t.sse < bestFit.sse) { best = i; bestFit = t; } }
@@ -265,8 +290,40 @@ function fitCurve(weeks, fixedK) {
   return out;
 }
 
+// Carryover (1.7.0): AAJ's floor on the weeks, and the grid of rates tried.
+const MIN_CARRY_WEEKS = 12, CARRY_STEPS = 95, CARRY_STEP = 0.01;
+/** The weeks with spend carried over at rate r. The weeks before the first are taken to have spent what the first did. */
+function carriedWeeks(weeks, r) {
+  let prev = weeks[0].spend;
+  return weeks.map(w => { prev = (1 - r) * w.spend + r * prev; return { spend: prev, customers: w.customers }; });
+}
+/**
+ * The carryover rate the weeks fit best, and whether they show it: the curve fitted to carried
+ * spend for r = 0.00, 0.01, ..., 0.95 (a coarser grid of k to choose r, the full fit to test it),
+ * then an F-test of the best against r = 0 with 1 and weeks − 3 degrees of freedom.
+ */
+function fitCarryover(weeks) {
+  const n = weeks.length;
+  let rate = 0, low = fitCurve(weeks, null, 400).sse;
+  for (let i = 1; i <= CARRY_STEPS; i++) {
+    const r = Math.round(i * CARRY_STEP * 100) / 100, sse = fitCurve(carriedWeeks(weeks, r), null, 400).sse;
+    if (sse < low) { low = sse; rate = r; }
+  }
+  const without = fitCurve(weeks), withIt = rate > 0 ? fitCurve(carriedWeeks(weeks, rate)) : without;
+  const gain = Math.max(0, without.sse - withIt.sse);
+  const F = withIt.sse > 0 ? gain / (withIt.sse / (n - 3)) : gain > 0 ? Infinity : 0;
+  const p = rate > 0 ? fTail(F, n - 3) : 1;
+  const shown = rate > 0 && p < CURVE_P;
+  return { rate, p, F, shown, halfLife: rate > 0 ? Math.log(0.5) / Math.log(rate) : null };
+}
+
 /** A channel's weeks, fitted: the curve, how well it fits, and whether the weeks show it bending. */
-function fitWeeks(weeks, DR, cap) {
+function fitWeeks(given, DR, cap, carry) {
+  // Carryover (1.7.0): when asked for and shown, the curve is fitted to carried spend.
+  const carryover = carry ? fitCarryover(given) : null;
+  const weeks = carryover && carryover.shown ? carriedWeeks(given, carryover.rate) : given;
+  // What the same weeks read without it, for the plan to set beside the carried fit. Null when no curve fits them that way.
+  if (carryover) { const plain = fitWeeks(given, DR, cap, false); carryover.without = plain.needsCap || plain.flat ? null : { baseCAC: plain.baseCAC, cap: plain.cap, dr: plain.dr }; }
   const n = weeks.length;
   const spends = weeks.map(w => w.spend), total = weeks.reduce((a, w) => a + w.customers, 0);
   const mean = total / n;
@@ -290,12 +347,24 @@ function fitWeeks(weeks, DR, cap) {
     dr = DR;
     used = cap != null ? fitCurve(weeks, DR / cap * WEEKS_PER_MONTH) : null;
   }
+  const givenSpends = given.map(w => w.spend);
   return {
-    weeks: n, spendLow: Math.min(...spends), spendHigh: Math.max(...spends), customers: total,
+    // spendLow and spendHigh are the weeks as given; fitLow and fitHigh are what the curve was fitted to
+    // (the carried spend when carryover is shown, the same weeks otherwise).
+    weeks: n, spendLow: Math.min(...givenSpends), spendHigh: Math.max(...givenSpends), customers: total,
+    fitLow: Math.min(...spends), fitHigh: Math.max(...spends), carryover,
     r2: used && sst > 0 ? 1 - used.sse / sst : null, p, shown, F,
     baseCAC: used ? 1 / used.a : null, dr, cap: capUsed, kWeek: used ? used.k : null, needsCap: !used,
     flat: !!(shown && curve.edge),
   };
+}
+// The same weeks are fitted once: a plan builds its channels several times (the checks, the plan, the range).
+// The result depends only on the arguments, so remembering it changes no figure.
+const FITS = new Map();
+function fitOnce(weeks, DR, cap, carry) {
+  const key = JSON.stringify([weeks.map(w => [w.spend, w.customers]), DR, cap == null ? null : cap, !!carry]);
+  if (!FITS.has(key)) { if (FITS.size >= 64) FITS.clear(); FITS.set(key, fitWeeks(weeks, DR, cap, carry)); }
+  return FITS.get(key);
 }
 const ABOVE_ZERO = 'must be a number above 0.';
 // What is wrong with a figure that must be above 0, in words, or '' when it is fine.
@@ -335,8 +404,8 @@ function withRates(o, model) {
   if (o.weeks) {
     // Weekly history (1.5.0): each week as { spend, customers }; leads become customers at the channel's l2c.
     const weekly = o.weeks.map(w => ({ spend: w.spend, customers: w.customers != null ? w.customers : w.leads * o.l2c / 100 }));
-    const eff = Object.assign({}, o, { weekly, fromWeeks: true });
-    delete eff.weeks;
+    const eff = Object.assign({}, o, { weekly, fromWeeks: true, carry: o.carryover === true });
+    delete eff.weeks; delete eff.carryover;
     return eff;
   }
   if (!o.results) return o;
@@ -435,7 +504,7 @@ function econ(c, DR) {
   };
   // Weekly history (1.5.0): the channel's own curve, and its own diminishing returns when the weeks show them.
   if (c.weekly) {
-    const history = fitWeeks(c.weekly, DR, c.cap);
+    const history = fitOnce(c.weekly, DR, c.cap, c.carry);
     return limits(Object.assign({}, c, { baseCAC: history.baseCAC, cap: history.cap, dr: history.dr, cplValue: null, fitted: false, history }));
   }
   const cpl = c.model === 'cpl' ? c.cpl : c.cpc / (c.cvr / 100);
@@ -631,7 +700,7 @@ function validate(c) {
         if (!has(LABEL, o.key)) { errs.push('channels[' + i + '].key "' + o.key + '" is not a known channel. ' + names); return; }
         if (has(listedAt, o.key)) errs.push('channels[' + i + ']: "' + o.key + '" is already listed at channels[' + listedAt[o.key] + ']. List each channel once.');
         else listedAt[o.key] = i;
-        const fields = ['model', 'key', 'cpc', 'cvr', 'l2c', 'cap', 'cpl', 'results', 'weeks', 'minSpend', 'maxSpend', 'fixedSpend', 'incrementality'];
+        const fields = ['model', 'key', 'cpc', 'cvr', 'l2c', 'cap', 'cpl', 'results', 'weeks', 'carryover', 'minSpend', 'maxSpend', 'fixedSpend', 'incrementality'];
         // Spend limits and incrementality (1.6.0).
         if (o.minSpend !== undefined && !(typeof o.minSpend === 'number' && (o.minSpend === 0 || (o.minSpend >= MIN_FIGURE && o.minSpend <= MAX_FIGURE)))) errs.push(o.key + '.minSpend is a monthly spend: 0, or from ' + MIN_FIGURE + ' to ' + MAX_FIGURE.toLocaleString('en-US') + ' (got ' + shown(o.minSpend) + ').');
         for (const k of ['maxSpend', 'fixedSpend']) if (o[k] !== undefined) { const fault = figureFault(o[k]); if (fault) errs.push(o.key + '.' + k + ' ' + fault); }
@@ -671,6 +740,12 @@ function validate(c) {
               }
             }
           }
+        }
+        // Carryover (1.7.0): asked for with true, on a channel with at least 12 weeks.
+        if (o.carryover !== undefined) {
+          if (typeof o.carryover !== 'boolean') errs.push(o.key + '.carryover is true to fit carryover from the weeks, or false (got ' + shown(o.carryover) + '). The engine finds the rate; it does not take one.');
+          else if (o.carryover && o.weeks === undefined) errs.push(o.key + '.carryover is fitted from weekly history, and this channel gives no "weeks". Add its weeks, oldest first, or leave "carryover" out.');
+          else if (o.carryover && Array.isArray(o.weeks) && o.weeks.length >= MIN_WEEKS && o.weeks.length < MIN_CARRY_WEEKS) errs.push(o.key + '.carryover needs at least ' + MIN_CARRY_WEEKS + ' weeks, and this channel gives ' + o.weeks.length + '. ' + MIN_CARRY_WEEKS + ' is AAJ\'s floor: nine weeks over the three numbers fitted. Give more weeks, or leave "carryover" out.');
         }
         // A figure of the other kind of channel used to be dropped without a word.
         if (o.results === undefined && o.weeks === undefined) {
@@ -732,9 +807,10 @@ function mathLines(label, c, spend) {
   const DR = c.dr;
   const customers = custFromSpend(spend, c.baseCAC, c.cap, c.dr);
   if (c.history) {
-    const h = c.history, kw = h.kWeek;
+    const h = c.history, kw = h.kWeek, carried = !!(h.carryover && h.carryover.shown);
     return [label].concat([
-      ['Curve', `fitted to ${h.weeks} weeks: customers a week = (a \u00f7 k) \u00d7 ln(1 + k \u00d7 spend), a = 1 \u00f7 ${money(h.baseCAC)}, k = 1 \u00f7 ${money(1 / kw)}`],
+      ['Curve', `fitted to ${h.weeks} weeks${carried ? ' of carried spend' : ''}: customers a week = (a \u00f7 k) \u00d7 ln(1 + k \u00d7 spend), a = 1 \u00f7 ${money(h.baseCAC)}, k = 1 \u00f7 ${money(1 / kw)}`],
+      ...(carried ? [['Carryover', `carried spend = (1 \u2212 ${h.carryover.rate.toFixed(2)}) \u00d7 the week's spend + ${h.carryover.rate.toFixed(2)} \u00d7 last week's carried spend; spend held steady carries itself, so the plan reads the curve at its own spend`]] : []),
       ['Base CAC', `1 \u00f7 a = ${money(c.baseCAC)}, the cost of the first customer`],
       h.shown
         ? ['A month', `k \u00f7 ${WEEKS_PER_MONTH.toFixed(4)} weeks a month \u00d7 ${money(c.cap)} scale = diminishing returns ${num(DR)}`]
@@ -756,6 +832,13 @@ function mathLines(label, c, spend) {
     ['Per day', `${money(spend)} \u00f7 ${DAYS_PER_MONTH} days = ${money(spend / DAYS_PER_MONTH)}`]
   ];
   return [label].concat(rows.map(r => '  ' + r[0].padEnd(15) + r[1]));
+}
+
+// Carryover (1.7.0): the customers a month the same weeks give at this spend when read without carryover,
+// or null when no curve fits them that way. Incrementality applies to both readings alike.
+function withoutCarryover(c, spend) {
+  const w = c.history && c.history.carryover && c.history.carryover.without;
+  return w ? custFromSpend(spend, w.baseCAC / c.inc, w.cap, w.dr) : null;
 }
 
 // The range in words, for the mode it was run in.
@@ -840,11 +923,17 @@ function run(cfg) {
       baseCAC: Math.round(c.baseCAC),
       clicks: c.weekly || c.model === 'cpl' ? null : Math.round(spend / c.cpc),
       leads: leads == null ? null : Math.round(leads),
-      inputs: c.weekly ? { weeks: c.weekly.length, cap: Math.round(c.cap * 100) / 100 } : c.model === 'cpl' ? { cpl: c.cpl, l2c: c.l2c, cap: c.cap } : { cpc: c.cpc, cvr: c.cvr, l2c: c.l2c, cap: c.cap },
+      inputs: c.weekly ? { weeks: c.weekly.length, cap: Math.round(c.cap * 100) / 100, ...(c.carry ? { carryover: true } : {}) } : c.model === 'cpl' ? { cpl: c.cpl, l2c: c.l2c, cap: c.cap } : { cpc: c.cpc, cvr: c.cvr, l2c: c.l2c, cap: c.cap },
       ...(c.history ? { history: (h => ({
         weeks: h.weeks, spendLow: Math.round(h.spendLow * 100) / 100, spendHigh: Math.round(h.spendHigh * 100) / 100,
         r2: h.r2 == null ? null : r4(h.r2), p: r4(h.p), curveShown: h.shown, diminishingReturns: r4(h.dr), cap: Math.round(h.cap * 100) / 100,
-        planWeekly: Math.round(pace.weekly * 100) / 100, beyondWeeks: cents(pace.weekly) > cents(h.spendHigh),
+        planWeekly: Math.round(pace.weekly * 100) / 100, beyondWeeks: cents(pace.weekly) > cents(h.fitHigh),
+        ...(h.carryover ? { carryover: {
+          shown: h.carryover.shown, rate: h.carryover.rate, p: r4(h.carryover.p),
+          halfLifeWeeks: h.carryover.halfLife == null ? null : r4(h.carryover.halfLife),
+          fittedLow: Math.round(h.fitLow * 100) / 100, fittedHigh: Math.round(h.fitHigh * 100) / 100,
+          customersWithout: h.carryover.shown && withoutCarryover(c, spend) != null ? Math.round(withoutCarryover(c, spend) * 10) / 10 : null,
+        } } : {}),
       }))(c.history) } : {}),
       fromResults: !!c.fromResults,
       observed: c.fitted ? Object.assign(
@@ -938,10 +1027,31 @@ function run(cfg) {
       out.push(h.shown
         ? `    The weeks show returns diminishing (F-test against a straight line, ${pv}): diminishing returns ${num(c.dr)} at a ${money(c.cap)} scale, from the fit.`
         : `    The weeks do not show returns diminishing (F-test against a straight line, ${pv}), so the curve keeps your setting, ${num(c.dr)} at the ${money(c.cap)} cap, fitted through the weeks.`);
+      const co = h.carryover;
+      if (co) {
+        const cp = co.p < 0.001 ? 'p < 0.001' : 'p = ' + co.p.toFixed(3);
+        if (co.shown) {
+          out.push(`    The weeks show carryover (F-test against none, ${cp}): ${co.rate.toFixed(2)} of a week's effect is still working the week after, a half-life of ${one(co.halfLife)} week${one(co.halfLife) === '1' ? '' : 's'}.`);
+          const plainCustomers = withoutCarryover(c, spend);
+          out.push(`    The curve is fitted to carried spend, ${money(h.fitLow)} to ${money(h.fitHigh)} a week.` + (plainCustomers == null ? ' Read without carryover, no curve fits the same weeks.'
+            : spend > 0 ? ` Read without carryover, the same weeks give ${two(plainCustomers)} customers a month at this spend, against ${two(custFromSpend(spend, c.baseCAC, c.cap, c.dr))} with it.` : ''));
+        } else {
+          out.push(`    The weeks do not show carryover (F-test against none, ${co.rate > 0 ? cp + ', best fit ' + co.rate.toFixed(2) + ' a week' : 'no rate fits better than none'}), so each week's customers are read against that week's spend.`);
+        }
+      }
       const week = pacing(spend).weekly;
-      if (cents(week) > cents(h.spendHigh)) out.push(`\u26a0 ${LABEL[c.key]}'s plan runs ${money(week)} a week, ${two(week / h.spendHigh)}x its highest week (${money(h.spendHigh)}): past the weeks the curve was fitted to, so it is read beyond your data.`);
+      if (cents(week) > cents(h.fitHigh)) out.push(`\u26a0 ${LABEL[c.key]}'s plan runs ${money(week)} a week, ${two(week / h.fitHigh)}x its highest ${co && co.shown ? 'carried ' : ''}week (${money(h.fitHigh)}): past the weeks the curve was fitted to, so it is read beyond your data.`);
     });
-    out.push('  A week\'s customers are read against that week\'s spend, with no carryover between weeks.');
+    const carriedOver = weekly.filter(x => x.c.history.carryover && x.c.history.carryover.shown), plainWeeks = weekly.filter(x => !(x.c.history.carryover && x.c.history.carryover.shown));
+    if (!carriedOver.length) out.push('  A week\'s customers are read against that week\'s spend, with no carryover between weeks.');
+    else {
+      out.push('  Carryover is geometric: each week carries a fixed share of the week before. The weeks are read as consecutive,');
+      out.push('  oldest first, and the weeks before the first are taken to have spent what the first did. The plan holds spend');
+      out.push('  steady, so its month is the steady figure: after a change in spend, customers move toward it over weeks, half');
+      out.push('  the change within the half-life.');
+      const names = plainWeeks.map(x => LABEL[x.c.key]);
+      if (names.length) out.push(`  For ${names.length < 3 ? names.join(' and ') : names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1]}, a week's customers are read against that week's spend, with no carryover between weeks.`);
+    }
     out.push('');
   }
   const limited = chs.map((c, i) => ({ c, spend: spends[i], i })).filter(x => x.c.lo > 0 || x.c.hi !== Infinity);

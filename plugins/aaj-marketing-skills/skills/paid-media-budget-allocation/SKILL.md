@@ -19,12 +19,12 @@ metadata:
   card: >-
     Splits spend across channels to hit a CAC target, with diminishing returns
     modelled.
-  version: 1.6.0
+  version: 1.7.0
   sprint: unit-economics-retention
   topic: paid-media
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
-  inputs: Business model, monthly budget OR CAC target OR customer goal, LTV, and per channel either CPC / click-to-lead % / lead-to-customer % (cost-per-lead for directories) or a past period's spend, clicks, leads and customers, or weeks of spend and customers to fit the channel's own curve. Optional: a minimum, maximum or fixed spend per channel, an incrementality factor from a lift test, and a revenue plan's customers, months and cost, to check the plan against these channels
-  outputs: A per-channel budget split with projected customers, CAC and ROAS per channel, blended CAC, LTV:CAC, ROAS, payback, weekly and daily pacing, a what-if range on costs, each fitted channel's curve with its R squared and whether its weeks show returns diminishing, the channels held at a spend limit and what the limits cost, and with a revenue plan whether its budget buys the customers it needs
+  inputs: Business model, monthly budget OR CAC target OR customer goal, LTV, and per channel either CPC / click-to-lead % / lead-to-customer % (cost-per-lead for directories) or a past period's spend, clicks, leads and customers, or weeks of spend and customers to fit the channel's own curve, with carryover from week to week when asked. Optional: a minimum, maximum or fixed spend per channel, an incrementality factor from a lift test, and a revenue plan's customers, months and cost, to check the plan against these channels
+  outputs: A per-channel budget split with projected customers, CAC and ROAS per channel, blended CAC, LTV:CAC, ROAS, payback, weekly and daily pacing, a what-if range on costs, each fitted channel's curve with its R squared and whether its weeks show returns diminishing, its carryover rate and half-life when the weeks show one, the channels held at a spend limit and what the limits cost, and with a revenue plan whether its budget buys the customers it needs
   related_aaj:
     - https://aajconsult.com/tools/paid-media-budget-allocator
     - https://aajconsult.com/playbooks/paid-media-budget-allocation-playbook
@@ -92,7 +92,20 @@ customers a week = (a ÷ k) × ln(1 + k × spend a week)      Base CAC = 1 ÷ a
 k a month        = k a week ÷ (30.4 ÷ 7)
 ```
 
-For each k, the best a is worked out exactly (least squares); k comes from a fixed grid of 4,001 values refined by golden-section search, so the same weeks always give the same curve. The engine reports R squared, and tests the curve against a straight line through zero with an F-test (1 and weeks − 2 degrees of freedom). When p < 0.05 the weeks show returns diminishing, and the channel keeps its own fitted curvature in place of the `diminishingReturns` setting. When they don't, the curve keeps your setting and the channel's `cap`, and only Base CAC is fitted through the weeks; the engine stops if that channel has no `cap`. A week's customers are read against that week's spend, with no carryover from one week to the next. When the plan puts more on a channel in a week than its highest week, the engine says the curve is read beyond your data.
+For each k, the best a is worked out exactly (least squares); k comes from a fixed grid of 4,001 values refined by golden-section search, so the same weeks always give the same curve. The engine reports R squared, and tests the curve against a straight line through zero with an F-test (1 and weeks − 2 degrees of freedom). When p < 0.05 the weeks show returns diminishing, and the channel keeps its own fitted curvature in place of the `diminishingReturns` setting. When they don't, the curve keeps your setting and the channel's `cap`, and only Base CAC is fitted through the weeks; the engine stops if that channel has no `cap`. A week's customers are read against that week's spend, with no carryover from one week to the next, unless you ask for it (below). When the plan puts more on a channel in a week than its highest week, the engine says the curve is read beyond your data.
+
+### Carryover (1.7.0)
+
+Some spend keeps working after its week: a search ad converts within days, a video or a sponsorship over weeks. Add `"carryover": true` to a channel with `weeks`, and the engine fits how much of a week's effect is still working the week after. The weeks must be consecutive and oldest first, and at least 12 (AAJ's floor: nine weeks over the three numbers fitted).
+
+```
+carried spend this week = (1 − r) × this week's spend + r × last week's carried spend
+half-life               = ln 0.5 ÷ ln r weeks
+```
+
+This is geometric carryover. Google's Meridian uses the same weights as its default decay: a week s weeks back counts r to the power s, with the weights scaled to add up to one ([Meridian: adstock decay](https://developers.google.com/meridian/docs/advanced-modeling/set-adstock-decay-spec-parameter)). Meridian stops at a set number of weeks back; this engine does not cut off. The weeks before the first are taken to have spent what the first did. The (1 − r) keeps the scale, so spend held steady carries exactly itself: the monthly plan, which holds spend steady, reads the same curve at its own spend. The engine fits the curve to carried spend for every r from 0.00 to 0.95 in steps of 0.01 and keeps the r with the smallest squared misses, so the same weeks always give the same r. It then tests the curve with carryover against the curve without, by an F-test with 1 and weeks − 3 degrees of freedom. When p < 0.05 the weeks show carryover: the channel's curve is the one fitted to carried spend, and the plan says what the same weeks give when read without it. When they don't, the channel is fitted as before and the plan says so.
+
+The plan's month is the steady figure. After a change in spend, customers move toward it over weeks, half the change within the half-life. The engine does not take a carryover rate you give it; it finds the rate in the weeks.
 
 ### Spend limits and incrementality (1.6.0)
 
@@ -176,7 +189,7 @@ Use the format in `resources/output-format.md`: the split (channel, $, %, per da
 - **Right-size the channel count.** Three to five channels funded above their learning minimums beat many channels starved of budget. If two or more channels would get under about 1,500 USD a month, recommend consolidating (the engine flags this; 1,500 USD is this engine's rule of thumb, not a platform minimum).
 - **Mind attribution and lag.** In B2B, deals close weeks after the click: track ROAS to 90 days and year one, not month one.
 - **Rebalance monthly, not daily.** Large budget swings reset platform learning; give a change two to four weeks.
-- **A fitted curve is only as good as its weeks.** Report its R squared and whether the weeks show returns diminishing, as printed. Weeks run at one or two spend levels can't show the curve; varied spend can. Where the plan runs past a channel's highest week, say that part is read beyond the data. Attributed customers include ones that would have bought anyway; an incrementality test is the check on that.
+- **A fitted curve is only as good as its weeks.** Report its R squared and whether the weeks show returns diminishing, as printed. Weeks run at one or two spend levels can't show the curve; varied spend can. Where the plan runs past a channel's highest week, say that part is read beyond the data. Attributed customers include ones that would have bought anyway; an incrementality test is the check on that. Ask for carryover only when the weeks are consecutive and in order; report the rate, the half-life and whether the weeks show it, as printed, and say that the month is the steady figure a change in spend takes weeks to reach.
 - **A limit is a business decision, not a forecast.** Report what it costs as printed ("without them, the same budget buys ..."), and let the user decide whether a committed contract or a channel floor is worth it.
 - **Keep incremental and attributed customers apart.** When only some channels carry a lift-test factor, the blended figures mix incremental and attributed customers; say so, as the engine does.
 - **A plan check is only as good as the channel inputs.** On placeholder channels it tells you nothing about your account: say so, and ask for the channels' own rates or results before relying on a covered or short verdict.
