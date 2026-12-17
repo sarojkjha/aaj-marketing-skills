@@ -494,9 +494,26 @@ function geoDryLines(r) {
   return L;
 }
 
+// The verdict, as the report's first line and for a tool to show: { kind, label, text }.
+function geoVerdict(g, r, o) {
+  if (r.design) {
+    const n = r.testWeeks + '-week test';
+    if (!r.readable) return { kind: 'not-ready', label: 'Not ready', text: 'a test of this design could not be told from chance yet.' };
+    if (g.mde == null) return { kind: 'sized', label: 'Sized', text: 'a ' + n + ' can detect a lift of ' + geoPct(r.detectable) + ' or more.' };
+    if (r.detectable <= g.mde) return { kind: 'ready', label: 'Ready', text: 'a ' + n + ' can detect the ' + geoPct(g.mde) + ' lift you would act on.' };
+    return { kind: 'too-weak', label: 'Too weak', text: 'a ' + n + ' detects ' + geoPct(r.detectable) + ' or more, and you would act on ' + geoPct(g.mde) + '.' };
+  }
+  const d = r.read, sig = r.readable && d.pValue < o.alpha;
+  if (!r.readable) return { kind: 'no-read', label: 'No read', text: 'the lift below cannot be told from chance drift.' };
+  if (g.mde != null && d.detectable > g.mde && !sig) return { kind: 'inconclusive', label: 'Inconclusive', text: 'the test was never able to detect the lift you would act on.' };
+  if (sig && d.incremental > 0) return { kind: 'incremental', label: 'Incremental', text: 'the test regions beat their weighted control at the chosen confidence level.' };
+  if (sig) return { kind: 'negative', label: 'Negative', text: 'the test regions fell behind their weighted control, significantly.' };
+  return { kind: 'not-significant', label: 'Not significant', text: 'the gap is within what this design reads by chance.' };
+}
+
 function geoReport(g, r, o) {
   const L = [], rule = '─'.repeat(64), fit = r.fit, dry = r.dry, conf = (1 - o.alpha) * 100 + '%';
-  const testNames = g.test.join(', ');
+  const testNames = g.test.join(', '), verdict = geoVerdict(g, r, o);
   const json = { mode: r.design ? 'geo-design' : 'geo-readout', testRegions: g.test, preWeeks: r.preWeeks };
   const tail = () => {
     json.weights = r.controls.map(c => ({ region: c.name, weight: +c.weight.toFixed(4) }));
@@ -504,11 +521,14 @@ function geoReport(g, r, o) {
     json.dryRuns = !dry.count ? null : { windows: dry.count, weeksEach: dry.n, typicalFalseLiftPct: +(dry.spread * 100).toFixed(2),
       largestFalseLiftPct: +(dry.worst * 100).toFixed(2), degreesOfFreedom: dry.df };
     json.readable = r.readable;
+    json.verdict = verdict.kind;
   };
   L.push('');
   if (r.design) {
     L.push('AAJ geo test design: a weighted control');
     L.push(rule);
+    geoWrap('  ', verdict.label + ': ' + verdict.text, 2).forEach(x => L.push(x));
+    L.push('');
     geoWrap('  Test regions            ', testNames + '  (' + g.test.length + ' of ' + g.regions.length + ' regions)').forEach(x => L.push(x));
     L.push('  Weeks before launch     ' + r.preWeeks);
     L.push('  Results a week          ' + geoFig(fit.level) + ' in the test regions, on average');
@@ -538,14 +558,10 @@ function geoReport(g, r, o) {
     if (r.readable) geoWrap('  ', 'Launch in the test regions only, change nothing else in any region, and run the full ' + geoWeeks(r.testWeeks) + '. Then add the weeks after launch to the same data and set "preWeeks" to ' + r.preWeeks + ' to read the test.', 2).forEach(x => L.push(x));
   } else {
     const d = r.read, sig = r.readable && d.pValue < o.alpha;
-    const under = r.readable && g.mde != null && d.detectable > g.mde && !sig;
+    const under = verdict.kind === 'inconclusive';
     L.push('AAJ geo test readout: a weighted control');
     L.push(rule);
-    if (!r.readable) L.push('  No read: the lift below cannot be told from chance drift.');
-    else if (under) L.push('  Inconclusive: the test was never able to detect the lift you would act on.');
-    else if (sig && d.incremental > 0) geoWrap('  ', 'Incremental: the test regions beat their weighted control at the chosen confidence level.', 2).forEach(x => L.push(x));
-    else if (sig) L.push('  Negative: the test regions fell behind their weighted control, significantly.');
-    else L.push('  Not significant: the gap is within what this design reads by chance.');
+    geoWrap('  ', verdict.label + ': ' + verdict.text, 2).forEach(x => L.push(x));
     L.push('');
     geoWrap('  Test regions            ', testNames + '  (' + g.test.length + ' of ' + g.regions.length + ' regions)').forEach(x => L.push(x));
     L.push('  Weeks before launch     ' + r.preWeeks);
@@ -963,4 +979,4 @@ function strictLimits(cfg, rules, fail) {
 }
 
 if (require.main === module) main();
-module.exports = { design, readout, normalCdf, Z_ALPHA, Z_POWER, geoCheck, geoTest, geoReport, geoWeights, geoFit, geoDryRuns, tTail, tQuantile };
+module.exports = { design, readout, normalCdf, Z_ALPHA, Z_POWER, geoCheck, geoTest, geoReport, geoVerdict, geoWeights, geoFit, geoDryRuns, tTail, tQuantile };
