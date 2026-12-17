@@ -90,6 +90,12 @@
  *                    region, a product. "groupBy": "Deal owner" names it in the output.
  *                    Each group shows its open deals, amount, weighted forecast and commit
  *                    (and called commit, with categories), largest weighted first.
+ *   Optional (added in 1.8.0), a second level under each group:
+ *     Each deal can carry "subgroup", a label under its "group": the owner under a region,
+ *                    the rep under a manager. "subgroupBy": "Deal owner" names it. Each
+ *                    group's row is then the subtotal of the rows under it, largest weighted
+ *                    first, up to 10 a group with the rest added up on one line. A subgroup
+ *                    is read inside its group, so the same owner in two regions is two rows.
  *   Optional (added in 1.6.0), what changed since an earlier export. Needs "deals",
  *   "asOf" and "periodEnd":
  *     "previous": { "asOf": "2026-11-15", "deals": [ { "id", "name", "amount", "closeDate" }, ... ] }
@@ -226,6 +232,8 @@ const CHANGE_STEPS = [
 ];
 /** The roll-up by group shows this many groups, largest weighted first; the rest are added up on one line. */
 const GROUP_ROWS = 15;
+/** Under each group (1.8.0), this many subgroups, largest weighted first; the rest on one line. */
+const SUBGROUP_ROWS = 10;
 /** CRM forecast categories the engine knows by name (case and spaces set aside). Any other name is listed as given. */
 const CATEGORY_KINDS = [
   { kind: "commit", test: /^commit(ted)?$/ },
@@ -443,7 +451,7 @@ function chanceOfReaching(items, needed) {
 
 const KNOWN = ["target", "winRate", "wonDeals", "lostDeals", "stageProbabilities", "deals", "stageTotals",
   "closedWon", "closedWonDeals", "periodEnd", "asOf", "slipRate", "averageDealSize", "funnel",
-  "staleAfterDays", "agedAfterDays", "groupBy", "previous", "closedDeals", "history", "historyOf"];
+  "staleAfterDays", "agedAfterDays", "groupBy", "subgroupBy", "previous", "closedDeals", "history", "historyOf"];
 /** A track record (1.7.0): at least two past periods, at most two years of months. */
 const MIN_HISTORY = 2, MAX_HISTORY = 24;
 /** Which of today's figures the past calls are set against. */
@@ -700,18 +708,33 @@ function prepare(cfg) {
   }
   // The team's call and a roll-up (1.5.0): text labels on each deal, only when given.
   const anyText = (k) => hasDeals && deals.some((d) => !blank(d[k]));
-  for (const k of ["category", "group"]) {
+  const TEXT_HINT = {
+    category: 'A "category" is the forecast category your CRM holds, such as "Commit" or "Best case".',
+    group: 'A "group" is a label such as an owner\'s name or a region.',
+    subgroup: 'A "subgroup" is a label under the deal\'s "group", such as the owner under a region.',
+  };
+  for (const k of ["category", "group", "subgroup"]) {
     if (!hasDeals) continue;
     const bad = deals.filter((d) => !blank(d[k]) && typeof d[k] !== "string" && !(typeof d[k] === "number" && Number.isFinite(d[k])));
-    if (bad.length) return fail(`${have(bad.length, "deal")} a "${k}" that is not text: ${names(bad)}.`, k === "category" ? 'A "category" is the forecast category your CRM holds, such as "Commit" or "Best case".' : 'A "group" is a label such as an owner\'s name or a region.');
+    if (bad.length) return fail(`${have(bad.length, "deal")} a "${k}" that is not text: ${names(bad)}.`, TEXT_HINT[k]);
     for (const d of deals) d[k] = blank(d[k]) || String(d[k]).trim() === "" ? null : label(String(d[k]));
   }
+  // A second level (1.8.0) sits under a first: subgroups with no group anywhere are a roll-up of one level, misnamed.
+  if (anyText("subgroup") && !anyText("group")) return fail('A "subgroup" sits under the deal\'s "group", and no deal has a "group". Put the top level, such as the region, in "group", or roll up one level with "group" alone.');
   if (!hasDeals && (cfg.groupBy !== undefined)) return fail('"groupBy" names the "group" each deal carries, and stage totals have no deals. Give "deals".');
+  if (!hasDeals && (cfg.subgroupBy !== undefined)) return fail('"subgroupBy" names the "subgroup" each deal carries, and stage totals have no deals. Give "deals".');
   let groupBy = null;
   if (cfg.groupBy !== undefined) {
     if (typeof cfg.groupBy !== "string" || !/[\p{L}\p{N}]/u.test(cfg.groupBy)) return fail('"groupBy" is the name of what each deal\'s "group" holds, such as "Deal owner" or "Region".');
     if (!anyText("group")) return fail('"groupBy" names each deal\'s "group", and no deal has one. Add a "group" to the deals, or leave "groupBy" out.');
     groupBy = label(cfg.groupBy);
+  }
+  let subgroupBy = null;
+  if (cfg.subgroupBy !== undefined) {
+    if (typeof cfg.subgroupBy !== "string" || !/[\p{L}\p{N}]/u.test(cfg.subgroupBy)) return fail('"subgroupBy" is the name of what each deal\'s "subgroup" holds, such as "Deal owner" under a region.');
+    if (!anyText("subgroup")) return fail('"subgroupBy" names each deal\'s "subgroup", and no deal has one. Add a "subgroup" to the deals, or leave "subgroupBy" out.');
+    subgroupBy = label(cfg.subgroupBy);
+    if (groupBy !== null && groupBy.toLowerCase() === subgroupBy.toLowerCase()) return fail(`"groupBy" and "subgroupBy" are both "${groupBy}". The second level is a different label under the first, such as "Deal owner" under "Region".`);
   }
   // What changed since an earlier export (1.6.0).
   let previous = null;
@@ -836,7 +859,7 @@ function prepare(cfg) {
   }
   return {
     input: {
-      mode: hasDeals ? "deals" : "stageTotals", target, winRate, winFrom, stageProbabilities, deals, groupBy, previous, history,
+      mode: hasDeals ? "deals" : "stageTotals", target, winRate, winFrom, stageProbabilities, deals, groupBy, subgroupBy, previous, history,
       closedWon, closedGiven, closedWonCount, periodEnd, asOf,
       slipRate: cfg.slipRate === undefined ? null : cfg.slipRate,
       averageDealSize: cfg.averageDealSize === undefined ? null : cents(cfg.averageDealSize) / 100,
@@ -1008,27 +1031,52 @@ function compute(inp) {
   // A roll-up by group (1.5.0): an owner, a region, a product. Largest weighted first.
   let byGroup = null;
   if (byDeal && open.some((d) => d.group)) {
-    const rows = new Map();
-    for (const d of open) {
-      const key = d.group === null ? "\u0000none" : d.group.toLowerCase();
-      if (!rows.has(key)) rows.set(key, { group: d.group, deals: 0, amount: 0, weighted: 0, commit: 0, called: 0, at: rows.size });
-      const r = rows.get(key), p = prob(d);
-      r.deals++; r.amount += d.amount; r.weighted += d.amount * p;
-      if (p >= COMMIT_PROB) r.commit += d.amount;
-      if (categories && kindOf(d.category) === "commit") r.called += d.amount;
-    }
-    const all = [...rows.values()].sort((a, b) => (a.group === null) - (b.group === null) || cents(b.weighted) - cents(a.weighted) || a.at - b.at);
-    const named = all.filter((r) => r.group !== null), none = all.find((r) => r.group === null) || null;
-    const shown = named.slice(0, GROUP_ROWS), rest = named.slice(GROUP_ROWS);
-    const pick = (r) => ({ group: r.group, deals: r.deals, amount: r.amount, weighted: r.weighted, commit: r.commit, ...(categories ? { calledCommit: r.called } : {}) });
-    const add = (list) => list.reduce((a, r) => ({ groups: a.groups + 1, deals: a.deals + r.deals, amount: a.amount + r.amount, weighted: a.weighted + r.weighted, commit: a.commit + r.commit, called: a.called + r.called }), { groups: 0, deals: 0, amount: 0, weighted: 0, commit: 0, called: 0 });
-    const more = rest.length ? add(rest) : null;
-    byGroup = {
-      by: inp.groupBy || "Group", groups: named.length,
-      rows: shown.map(pick),
-      more: more ? { groups: more.groups, deals: more.deals, amount: more.amount, weighted: more.weighted, commit: more.commit, ...(categories ? { calledCommit: more.called } : {}) } : null,
-      none: none ? pick(none) : null,
+    // One level of rows from a list of deals, keyed by `on` ("group" or "subgroup"), largest weighted first.
+    const level = (list, on, cap) => {
+      const rows = new Map();
+      for (const d of list) {
+        const key = d[on] === null ? "\u0000none" : d[on].toLowerCase();
+        if (!rows.has(key)) rows.set(key, { name: d[on], deals: 0, amount: 0, weighted: 0, commit: 0, called: 0, at: rows.size, list: [] });
+        const r = rows.get(key), p = prob(d);
+        r.deals++; r.amount += d.amount; r.weighted += d.amount * p; r.list.push(d);
+        if (p >= COMMIT_PROB) r.commit += d.amount;
+        if (categories && kindOf(d.category) === "commit") r.called += d.amount;
+      }
+      const all = [...rows.values()].sort((a, b) => (a.name === null) - (b.name === null) || cents(b.weighted) - cents(a.weighted) || a.at - b.at);
+      const named = all.filter((r) => r.name !== null), none = all.find((r) => r.name === null) || null;
+      return { named, shown: named.slice(0, cap), rest: named.slice(cap), none };
     };
+    const totals = (r) => ({ deals: r.deals, amount: r.amount, weighted: r.weighted, commit: r.commit, ...(categories ? { calledCommit: r.called } : {}) });
+    const add = (list) => list.reduce((a, r) => ({ n: a.n + 1, deals: a.deals + r.deals, amount: a.amount + r.amount, weighted: a.weighted + r.weighted, commit: a.commit + r.commit, called: a.called + r.called }), { n: 0, deals: 0, amount: 0, weighted: 0, commit: 0, called: 0 });
+    const subs = open.some((d) => d.subgroup !== null && d.subgroup !== undefined);
+    // The second level (1.8.0): each group's deals split again, so the group's row is their subtotal.
+    const under = (r) => {
+      if (!subs) return {};
+      const L = level(r.list, "subgroup", SUBGROUP_ROWS), more = L.rest.length ? add(L.rest) : null;
+      return { subgroups: {
+        count: L.named.length,
+        rows: L.shown.map((x) => ({ subgroup: x.name, ...totals(x) })),
+        more: more ? { subgroups: more.n, ...totals(more) } : null,
+        none: L.none ? totals(L.none) : null,
+      } };
+    };
+    const G = level(open, "group", GROUP_ROWS), more = G.rest.length ? add(G.rest) : null;
+    byGroup = {
+      by: inp.groupBy || "Group", groups: G.named.length,
+      ...(subs ? { subBy: inp.subgroupBy || "Subgroup" } : {}),
+      rows: G.shown.map((x) => ({ group: x.name, ...totals(x), ...under(x) })),
+      more: more ? { groups: more.n, ...totals(more) } : null,
+      none: G.none ? { group: null, ...totals(G.none), ...under(G.none) } : null,
+    };
+    // Each row is printed rounded on its own (to the dollar, or to the cent under $1), so a group's
+    // printed figure can differ from the sum of the printed rows under it. Say so only when it does.
+    if (subs) {
+      const printed = (v) => { const c = cents(v); return Math.abs(c) < 100 ? c : Math.round(c / 100) * 100; };
+      const parts = (x) => [...x.subgroups.rows, ...(x.subgroups.more ? [x.subgroups.more] : []), ...(x.subgroups.none ? [x.subgroups.none] : [])];
+      const cols = ["amount", "weighted", "commit", ...(categories ? ["calledCommit"] : [])];
+      byGroup.roundedApart = [...byGroup.rows, ...(byGroup.none ? [byGroup.none] : [])]
+        .some((x) => cols.some((k) => printed(x[k]) !== parts(x).reduce((a, y) => a + printed(y[k]), 0)));
+    }
   }
 
   // What changed since the earlier export (1.6.0): the period's open pipeline then and now, step by step, in whole cents.
@@ -1307,15 +1355,24 @@ function render(r, source) {
   }
   if (r.byGroup) {
     const b = r.byGroup, called = r.categories !== null, word = show.groupWord(b.by);
-    const rows = b.rows.map((x) => [x.group, x])
+    const subWord = b.subBy ? show.groupWord(b.subBy) : null;
+    // Under each group (1.8.0): its subgroups, indented, then the ones past the cap and the ones with none.
+    const under = (x) => (!x.subgroups ? [] : x.subgroups.rows.map((y) => ["  " + y.subgroup, y])
+      .concat(x.subgroups.more ? [["  " + plural(x.subgroups.more.subgroups, "more " + subWord), x.subgroups.more]] : [])
+      .concat(x.subgroups.none ? [["  No " + subWord, x.subgroups.none]] : []));
+    const rows = b.rows.flatMap((x) => [[x.group, x], ...under(x)])
       .concat(b.more ? [[plural(b.more.groups, "more group"), b.more]] : [])
-      .concat(b.none ? [["No " + word, b.none]] : []);
+      .concat(b.none ? [["No " + word, b.none], ...under(b.none)] : []);
     const w = Math.max(b.by.length, ...rows.map((x) => x[0].length));
     out.push("");
-    out.push("By " + word + " (open deals in the period, largest weighted first):");
+    out.push("By " + word + (subWord ? ", then " + subWord : "") + " (open deals in the period, largest weighted first):");
     out.push("  " + b.by.padEnd(w) + "  " + "Deals".padStart(5) + "Amount".padStart(14) + "Weighted".padStart(14) + "Commit".padStart(14) + (called ? "Called commit".padStart(16) : ""));
     for (const [name, x] of rows) {
       out.push("  " + name.padEnd(w) + "  " + count(x.deals).padStart(5) + money(x.amount).padStart(14) + money(x.weighted).padStart(14) + money(x.commit).padStart(14) + (called ? money(x.calledCommit).padStart(16) : ""));
+    }
+    if (subWord) {
+      out.push("  Each " + word + "'s row is the total of the " + subWord + " rows under it" + (b.more ? "; the " + plural(b.more.groups, "more group") + " line is not split." : ".") +
+        (b.roundedApart ? " Each row is rounded on its own, so a total here can differ from the sum of the rows under it by rounding." : ""));
     }
     out.push("  Commit is the deals at 75% or more" + (called ? "; called commit is the deals your CRM puts in Commit." : "."));
   }
@@ -1442,12 +1499,22 @@ function render(r, source) {
       highNotCalled: g(r.categories.highNotCalled, (x) => ({ deals: x.deals, amount: r2(x.amount), list: x.list.map((d) => ({ name: d.name, amount: r2(d.amount), probability: r4(d.probability), category: d.category })), more: x.more })),
       uncategorised: r.categories.uncategorised,
     } } : {}),
-    ...(r.byGroup ? { byGroup: {
-      by: r.byGroup.by, groups: r.byGroup.groups,
-      rows: r.byGroup.rows.map((x) => ({ group: x.group, deals: x.deals, amount: r2(x.amount), weighted: r2(x.weighted), commit: r2(x.commit), ...(x.calledCommit !== undefined ? { calledCommit: r2(x.calledCommit) } : {}) })),
-      more: g(r.byGroup.more, (x) => ({ groups: x.groups, deals: x.deals, amount: r2(x.amount), weighted: r2(x.weighted), commit: r2(x.commit), ...(x.calledCommit !== undefined ? { calledCommit: r2(x.calledCommit) } : {}) })),
-      none: g(r.byGroup.none, (x) => ({ deals: x.deals, amount: r2(x.amount), weighted: r2(x.weighted), commit: r2(x.commit), ...(x.calledCommit !== undefined ? { calledCommit: r2(x.calledCommit) } : {}) })),
-    } } : {}),
+    ...(r.byGroup ? { byGroup: (() => {
+      const sums = (x) => ({ deals: x.deals, amount: r2(x.amount), weighted: r2(x.weighted), commit: r2(x.commit), ...(x.calledCommit !== undefined ? { calledCommit: r2(x.calledCommit) } : {}) });
+      const subs = (x) => (!x.subgroups ? {} : { subgroups: {
+        count: x.subgroups.count,
+        rows: x.subgroups.rows.map((y) => ({ subgroup: y.subgroup, ...sums(y) })),
+        more: g(x.subgroups.more, (y) => ({ subgroups: y.subgroups, ...sums(y) })),
+        none: g(x.subgroups.none, sums),
+      } });
+      return {
+        by: r.byGroup.by, groups: r.byGroup.groups,
+        ...(r.byGroup.subBy ? { subBy: r.byGroup.subBy, roundedApart: r.byGroup.roundedApart } : {}),
+        rows: r.byGroup.rows.map((x) => ({ group: x.group, ...sums(x), ...subs(x) })),
+        more: g(r.byGroup.more, (x) => ({ groups: x.groups, ...sums(x) })),
+        none: g(r.byGroup.none, (x) => ({ ...sums(x), ...subs(x) })),
+      };
+    })() } : {}),
     ...(r.changes ? { changes: {
       from: r.changes.from, to: r.changes.to, periodEnd: r.changes.periodEnd, matchedBy: r.changes.matchedBy,
       start: { deals: r.changes.start.deals, amount: r2(r.changes.start.amount) },
@@ -1509,7 +1576,7 @@ function run(cfg, source) {
 module.exports = {
   run, prepare, compute, render, show, count, plural, chanceOfReaching, chanceText, normalCdf, dateOf, atLeast, covers, cents, money, moneyExact, moneyBeside, pct, pair, label,
   COMMIT_PROB, EARLY_PROB, EARLY_SHARE_ADVANCE, TOP_DEALS, FLAG_DEALS, CHANCE_EXACT_DEALS, CHANCE_STEPS, CHANCE_WORK, CHANCE_MAX_SPREAD, BERRY_ESSEEN, NORMAL_ERROR,
-  MAX_AMOUNT, MIN_TARGET, MIN_RATE, MAX_COUNT, NAME_MAX, RATIO_TOL, SHARE_MARKS, PROB_MARKS, LEVER_STEP, GROUP_ROWS, CATEGORY_KINDS, CHANGE_STEPS,
+  MAX_AMOUNT, MIN_TARGET, MIN_RATE, MAX_COUNT, NAME_MAX, RATIO_TOL, SHARE_MARKS, PROB_MARKS, LEVER_STEP, GROUP_ROWS, SUBGROUP_ROWS, CATEGORY_KINDS, CHANGE_STEPS,
   MIN_HISTORY, MAX_HISTORY, HISTORY_OF, trackLines,
 };
 
