@@ -460,16 +460,15 @@ function geoWrap(first, text, indent) {
   lines.push(line);
   return lines;
 }
-function geoControlLines(g, r) {
-  const L = [], fit = r.fit, used = r.controls.filter(c => c.weight > 0).sort((a, b) => b.weight - a.weight);
+// The weighted control as rows: [label, value]. Regions with weight first, largest first.
+function geoControlRows(r) {
+  const fit = r.fit, used = r.controls.filter(c => c.weight > 0).sort((a, b) => b.weight - a.weight);
   const unused = r.controls.filter(c => !(c.weight > 0)).map(c => c.name);
-  const width = Math.max(24, used.reduce((m, c) => Math.max(m, c.name.length + 2), 0));
-  L.push('Weighted control');
-  used.forEach(c => L.push('  ' + c.name.padEnd(width) + (c.weight < 0.0005 ? 'under 0.1%' : geoPct(c.weight))));
-  if (unused.length) geoWrap('  No weight               ', unused.join(', ')).forEach(x => L.push(x));
-  L.push('  Fit before launch       ' + (fit.miss <= GEO_EXACT * fit.level ? 'exact: the control matches every week'
-    : 'within ±' + geoPct(fit.miss / fit.level) + ' of a week, typically (' + geoFig(fit.miss) + ' results)'));
-  return L;
+  const rows = used.map(c => [c.name, c.weight < 0.0005 ? 'under 0.1%' : geoPct(c.weight)]);
+  if (unused.length) rows.push(['No weight', unused.join(', ')]);
+  rows.push(['Fit before launch', fit.miss <= GEO_EXACT * fit.level ? 'exact: the control matches every week'
+    : 'within ±' + geoPct(fit.miss / fit.level) + ' of a week, typically (' + geoFig(fit.miss) + ' results)']);
+  return { head: 'Weighted control', width: Math.max(24, used.reduce((m, c) => Math.max(m, c.name.length + 2), 0)), rows };
 }
 const geoWeeks = n => n + ' week' + (n === 1 ? '' : 's');
 // The longest test these weeks before launch can dry-run GEO_MIN_DF times end to end.
@@ -483,15 +482,12 @@ function geoWhyNot(r) {
     ' to dry-run it (AAJ\'s floors). These regions have ' + r.preWeeks + '. Give more weeks before launch' +
     (longest >= 1 ? ', or ' + (r.design ? 'plan' : 'read') + ' a test of ' + (longest === 1 ? '1 week' : longest + ' weeks or less') + '.' : '.');
 }
-function geoDryLines(r) {
-  const L = [], d = r.dry;
-  if (!d.count) return L;
-  geoWrap('  ', 'The same design, read on ' + (d.count === 1 ? 'the one window' : 'each of the ' + d.count + ' windows') + ' of ' + geoWeeks(d.n) + ' before launch that ' + (d.count === 1 ? 'has' : 'have') + ' ' + GEO_MIN_PRE +
-    ' or more weeks ahead of ' + (d.count === 1 ? 'it' : 'them') + ', fitted only to the weeks ahead, when nothing changed:', 2).forEach(x => L.push(x));
-  L.push('  Typical false lift      ' + (d.exact ? 'none' : '±' + geoPct(d.spread)));
-  L.push('  Largest                 ' + (d.exact ? 'none' : geoSigned(d.worst)));
-  L.push('  Windows end to end      ' + d.df + '  (the degrees of freedom)');
-  return L;
+function geoDrySection(r) {
+  const d = r.dry;
+  return { head: 'Dry runs before launch', width: 24,
+    lead: ['The same design, read on ' + (d.count === 1 ? 'the one window' : 'each of the ' + d.count + ' windows') + ' of ' + geoWeeks(d.n) + ' before launch that ' + (d.count === 1 ? 'has' : 'have') + ' ' + GEO_MIN_PRE +
+      ' or more weeks ahead of ' + (d.count === 1 ? 'it' : 'them') + ', fitted only to the weeks ahead, when nothing changed:'],
+    rows: [['Typical false lift', d.exact ? 'none' : '±' + geoPct(d.spread)], ['Largest', d.exact ? 'none' : geoSigned(d.worst)], ['Windows end to end', d.df + '  (the degrees of freedom)']] };
 }
 
 // The verdict, as the report's first line and for a tool to show: { kind, label, text }.
@@ -511,9 +507,10 @@ function geoVerdict(g, r, o) {
   return { kind: 'not-significant', label: 'Not significant', text: 'the gap is within what this design reads by chance.' };
 }
 
-function geoReport(g, r, o) {
-  const L = [], rule = '─'.repeat(64), fit = r.fit, dry = r.dry, conf = (1 - o.alpha) * 100 + '%';
-  const testNames = g.test.join(', '), verdict = geoVerdict(g, r, o);
+// The whole result as sections, so the report below and a tool's page print the same words.
+// A section is { head, lead: [paragraphs], width, rows: [[label, value]], table, paras: [paragraphs] }.
+function geoSections(g, r, o) {
+  const S = [], fit = r.fit, dry = r.dry, conf = (1 - o.alpha) * 100 + '%', verdict = geoVerdict(g, r, o);
   const json = { mode: r.design ? 'geo-design' : 'geo-readout', testRegions: g.test, preWeeks: r.preWeeks };
   const tail = () => {
     json.weights = r.controls.map(c => ({ region: c.name, weight: +c.weight.toFixed(4) }));
@@ -523,92 +520,73 @@ function geoReport(g, r, o) {
     json.readable = r.readable;
     json.verdict = verdict.kind;
   };
-  L.push('');
+  const top = [['Test regions', g.test.join(', ') + '  (' + g.test.length + ' of ' + g.regions.length + ' regions)'], ['Weeks before launch', String(r.preWeeks)]];
+  S.push({ paras: [verdict.label + ': ' + verdict.text] });
   if (r.design) {
-    L.push('AAJ geo test design: a weighted control');
-    L.push(rule);
-    geoWrap('  ', verdict.label + ': ' + verdict.text, 2).forEach(x => L.push(x));
-    L.push('');
-    geoWrap('  Test regions            ', testNames + '  (' + g.test.length + ' of ' + g.regions.length + ' regions)').forEach(x => L.push(x));
-    L.push('  Weeks before launch     ' + r.preWeeks);
-    L.push('  Results a week          ' + geoFig(fit.level) + ' in the test regions, on average');
-    L.push('');
-    geoControlLines(g, r).forEach(x => L.push(x));
+    top.push(['Results a week', geoFig(fit.level) + ' in the test regions, on average']);
+    S.push({ width: 24, rows: top });
+    S.push(geoControlRows(r));
     json.testWeeks = r.testWeeks;
     tail();
-    if (dry.count) { L.push(''); L.push('Dry runs before launch'); geoDryLines(r).forEach(x => L.push(x)); }
-    L.push('');
-    L.push('What a ' + r.testWeeks + '-week test can see');
-    if (!r.readable) {
-      geoWrap('  ', 'Nothing yet. ' + geoWhyNot(r), 2).forEach(x => L.push(x));
-      json.detectableLiftPct = null;
-    } else {
-      L.push('  Smallest lift it can detect   ' + geoPct(r.detectable) + '  (about ' + geoFig(r.detectable * fit.level * r.testWeeks) + ' results over ' + geoWeeks(r.testWeeks) + ')');
-      L.push('  Confidence / power            ' + conf + ' / ' + o.power * 100 + '%');
+    if (dry.count) S.push(geoDrySection(r));
+    const see = { head: 'What a ' + r.testWeeks + '-week test can see', width: 30, rows: [], paras: [] };
+    if (!r.readable) { see.paras.push('Nothing yet. ' + geoWhyNot(r)); json.detectableLiftPct = null; }
+    else {
+      see.rows.push(['Smallest lift it can detect', geoPct(r.detectable) + '  (about ' + geoFig(r.detectable * fit.level * r.testWeeks) + ' results over ' + geoWeeks(r.testWeeks) + ')']);
+      see.rows.push(['Confidence / power', conf + ' / ' + o.power * 100 + '%']);
       json.detectableLiftPct = +(r.detectable * 100).toFixed(2);
     }
     if (g.mde != null) {
       const longest = geoLongest(r.preWeeks);
-      if (r.weeksForMde != null) L.push('  A lift of ' + geoPct(g.mde) + ' needs' + ' '.repeat(Math.max(1, 14 - geoPct(g.mde).length)) + geoWeeks(r.weeksForMde) +
-        (r.weeksForMde < r.testWeeks ? '  (a shorter test counts only the lift that shows inside it)' : ''));
-      else if (longest >= 1) geoWrap('  ', 'A lift of ' + geoPct(g.mde) + ' is not reached by any test length these weeks can dry-run (' + (longest === 1 ? '1 week' : '1 to ' + longest + ' weeks') + '). Steadier regions, more of them, or a bigger change would be needed.', 2).forEach(x => L.push(x));
+      if (r.weeksForMde != null) {
+        see.rows.push(['A lift of ' + geoPct(g.mde) + ' needs', geoWeeks(r.weeksForMde)]);
+        if (r.weeksForMde < r.testWeeks) see.paras.push('A shorter test counts only the lift that shows up inside it. Keep the longer one if the spend takes weeks to work.');
+      }
+      else if (longest >= 1) see.paras.push('A lift of ' + geoPct(g.mde) + ' is not reached by any test length these weeks can dry-run (' + (longest === 1 ? '1 week' : '1 to ' + longest + ' weeks') + '). Steadier regions, more of them, or a bigger change would be needed.');
       json.weeksForMde = r.weeksForMde;
     }
-    if (r.readable) L.push('');
-    if (r.readable) geoWrap('  ', 'Launch in the test regions only, change nothing else in any region, and run the full ' + geoWeeks(r.testWeeks) + '. Then add the weeks after launch to the same data and set "preWeeks" to ' + r.preWeeks + ' to read the test.', 2).forEach(x => L.push(x));
+    S.push(see);
+    if (r.readable) S.push({ paras: ['Launch in the test regions only, change nothing else in any region, and run the full ' + geoWeeks(r.testWeeks) + '. Then add the weeks after launch to the same data and set "preWeeks" to ' + r.preWeeks + ' to read the test.'] });
   } else {
-    const d = r.read, sig = r.readable && d.pValue < o.alpha;
-    const under = verdict.kind === 'inconclusive';
-    L.push('AAJ geo test readout: a weighted control');
-    L.push(rule);
-    geoWrap('  ', verdict.label + ': ' + verdict.text, 2).forEach(x => L.push(x));
-    L.push('');
-    geoWrap('  Test regions            ', testNames + '  (' + g.test.length + ' of ' + g.regions.length + ' regions)').forEach(x => L.push(x));
-    L.push('  Weeks before launch     ' + r.preWeeks);
-    L.push('  Weeks after launch      ' + r.afterWeeks);
-    L.push('');
-    geoControlLines(g, r).forEach(x => L.push(x));
-    L.push('');
-    L.push('Lift over the ' + geoWeeks(r.afterWeeks) + ' after launch');
-    L.push('  Expected without the spend  ' + geoFig(d.expected) + '  (the weighted control)');
-    L.push('  Actually observed           ' + geoFig(d.observed));
-    L.push('  Incremental                 ' + geoFig(d.incremental));
-    L.push('  Lift                        ' + (d.lift == null ? 'not defined: the control expects no results' : geoPct(d.lift)));
-    if (r.readable) L.push('  ' + conf + ' CI on incremental' + ' '.repeat(Math.max(1, 10 - conf.length)) + geoFig(d.ciLow) + ' to ' + geoFig(d.ciHigh));
-    if (dry.count) { L.push(''); L.push('Dry runs before launch'); geoDryLines(r).forEach(x => L.push(x)); }
-    L.push('');
-    L.push('Significance');
-    if (!r.readable) geoWrap('  ', 'Not tested. ' + geoWhyNot(r), 2).forEach(x => L.push(x));
+    const d = r.read, sig = r.readable && d.pValue < o.alpha, under = verdict.kind === 'inconclusive';
+    top.push(['Weeks after launch', String(r.afterWeeks)]);
+    S.push({ width: 24, rows: top });
+    S.push(geoControlRows(r));
+    const lift = { head: 'Lift over the ' + geoWeeks(r.afterWeeks) + ' after launch', width: 28, rows: [
+      ['Expected without the spend', geoFig(d.expected) + '  (the weighted control)'], ['Actually observed', geoFig(d.observed)], ['Incremental', geoFig(d.incremental)],
+      ['Lift', d.lift == null ? 'not defined: the control expects no results' : geoPct(d.lift)]] };
+    if (r.readable) lift.rows.push([conf + ' CI on incremental', geoFig(d.ciLow) + ' to ' + geoFig(d.ciHigh)]);
+    S.push(lift);
+    if (dry.count) S.push(geoDrySection(r));
+    const signif = { head: 'Significance', width: 24, rows: [], paras: [] };
+    if (!r.readable) signif.paras.push('Not tested. ' + geoWhyNot(r));
     else {
-      L.push('  t                       ' + (d.t < 0 ? '−' : '') + Math.abs(d.t).toFixed(2) + ' on ' + dry.df + ' degrees of freedom  (lift / typical false lift)');
-      L.push('  p-value                 ' + geoP(d.pValue) + '   ' + (sig ? 'significant' : 'not significant'));
-      L.push('  Smallest lift this test could detect: ' + geoPct(d.detectable));
+      signif.rows.push(['t (lift / false lift)', (d.t < 0 ? '−' : '') + Math.abs(d.t).toFixed(2) + ' on ' + dry.df + ' degrees of freedom']);
+      signif.rows.push(['p-value', geoP(d.pValue) + '   ' + (sig ? 'significant' : 'not significant')]);
+      signif.paras.push('Smallest lift this test could detect: ' + geoPct(d.detectable));
     }
+    S.push(signif);
     const value = o.value != null ? d.incremental * o.value : null;
     const iRoas = value != null && o.spend != null && o.spend > 0 ? value / o.spend : null;
     const iCac = o.spend != null && o.spend > 0 && d.incremental > 0 ? o.spend / d.incremental : null;
-    L.push('');
-    L.push('Incrementality');
-    L.push('  Incremental value       ' + (value == null ? 'not shown: no value per result was given ("value")' : geoMoney(value)));
-    if (iRoas != null) L.push('  iROAS                   ' + (iRoas < 0 ? '−' : '') + Math.abs(iRoas).toFixed(2) + 'x   (spend ' + geoMoney(o.spend) + ')');
-    if (o.spend != null && o.spend > 0) L.push('  Incremental CAC         ' + (iCac != null ? geoMoney(iCac) : 'n/a'));
-    if (!r.readable && (value != null || iCac != null)) L.push('  Untested: these rest on a lift that cannot be told from chance.');
-    else if (!sig && (value != null || iCac != null)) L.push('  Not significant: these rest on a gap this design reads by chance.');
-    L.push('');
-    L.push('Week by week after launch');
-    const rows = [];
+    const money = { head: 'Incrementality', width: 24, rows: [['Incremental value', value == null ? 'not shown: no value per result was given ("value")' : geoMoney(value)]], paras: [] };
+    if (iRoas != null) money.rows.push(['iROAS', (iRoas < 0 ? '−' : '') + Math.abs(iRoas).toFixed(2) + 'x   (spend ' + geoMoney(o.spend) + ')']);
+    if (o.spend != null && o.spend > 0) money.rows.push(['Incremental CAC', iCac != null ? geoMoney(iCac) : 'n/a']);
+    if (!r.readable && (value != null || iCac != null)) money.paras.push('Untested: these rest on a lift that cannot be told from chance.');
+    else if (!sig && (value != null || iCac != null)) money.paras.push('Not significant: these rest on a gap this design reads by chance.');
+    S.push(money);
+    const table = [];
     for (let t = r.preWeeks; t < r.preWeeks + r.afterWeeks; t++) {
       const gapText = geoFig(r.test[t] - fit.expected[t]);
-      rows.push({ week: String(t + 1), observed: geoFig(r.test[t]), expected: geoFig(fit.expected[t]), gap: (gapText.charAt(0) === '−' ? '' : '+') + gapText });
+      table.push({ week: String(t + 1), observed: geoFig(r.test[t]), expected: geoFig(fit.expected[t]), gap: (gapText.charAt(0) === '−' ? '' : '+') + gapText });
     }
-    const wide = k => rows.reduce((m, x) => Math.max(m, x[k].length), 0);
-    const ww = wide('week'), wo = wide('observed'), we = wide('expected'), wg = wide('gap');
-    rows.forEach(x => L.push('  Week ' + x.week.padStart(ww) + '   observed ' + x.observed.padStart(wo) + '   expected ' + x.expected.padStart(we) + '   gap ' + x.gap.padStart(wg)));
-    L.push('');
-    if (under) geoWrap('  ', 'Read this carefully: this test could only detect a lift of ' + geoPct(d.detectable) + ' or more, and you said you would act on ' + geoPct(g.mde) + ' ("mde"). "Not significant" here means the test was too short or the regions too unsteady, not that the channel does not work.', 2).forEach(x => L.push(x));
-    else if (r.readable && g.mde == null) geoWrap('  ', 'No "mde" was given, so no verdict is made on whether the test was big enough. It could detect a lift of ' + geoPct(d.detectable) + ' or more; give "mde" with the lift you would act on.', 2).forEach(x => L.push(x));
-    else if (r.readable && !sig) geoWrap('  ', 'The test could detect a lift of ' + geoPct(d.detectable) + ' and found nothing at that level. That is a real result, not a failed test: treat this channel\'s attributed results as suspect until proven otherwise.', 2).forEach(x => L.push(x));
-    geoWrap('  ', 'The read assumes the regions differed only by the spend: no price change, promotion or outage in some regions and not others, and no buyers crossing from one region to another.', 2).forEach(x => L.push(x));
+    S.push({ head: 'Week by week after launch', table });
+    const notes = [];
+    if (under) notes.push('Read this carefully: this test could only detect a lift of ' + geoPct(d.detectable) + ' or more, and you said you would act on ' + geoPct(g.mde) + ' ("mde"). "Not significant" here means the test was too short or the regions too unsteady, not that the channel does not work.');
+    else if (r.readable && g.mde == null) notes.push('No "mde" was given, so no verdict is made on whether the test was big enough. It could detect a lift of ' + geoPct(d.detectable) + ' or more; give "mde" with the lift you would act on.');
+    else if (r.readable && !sig) notes.push('The test could detect a lift of ' + geoPct(d.detectable) + ' and found nothing at that level. That is a real result, not a failed test: treat this channel\'s attributed results as suspect until proven otherwise.');
+    notes.push('The read assumes the regions differed only by the spend: no price change, promotion or outage in some regions and not others, and no buyers crossing from one region to another.');
+    S.push({ paras: notes });
     json.afterWeeks = r.afterWeeks;
     tail();
     Object.assign(json, { expected: +d.expected.toFixed(2), observed: +d.observed.toFixed(2), incremental: +d.incremental.toFixed(2),
@@ -620,10 +598,28 @@ function geoReport(g, r, o) {
       incrementalValue: value == null ? null : Math.round(value), iRoas: iRoas != null ? +iRoas.toFixed(3) : null,
       incrementalCac: iCac != null ? Math.round(iCac) : null });
   }
+  return { title: r.design ? 'AAJ geo test design: a weighted control' : 'AAJ geo test readout: a weighted control', verdict, sections: S, json };
+}
+
+// The sections as lines of text. withJson false leaves the JSON block off, for a tool's "copy as text".
+function geoReport(g, r, o, withJson) {
+  const s = geoSections(g, r, o), rule = '─'.repeat(64), L = ['', s.title, rule];
+  s.sections.forEach((sec, i) => {
+    if (i) L.push('');
+    if (sec.head) L.push(sec.head);
+    (sec.lead || []).forEach(p => geoWrap('  ', p, 2).forEach(x => L.push(x)));
+    (sec.rows || []).forEach(row => geoWrap('  ' + (row[0].length < sec.width ? row[0].padEnd(sec.width) : row[0] + '  '), row[1]).forEach(x => L.push(x)));
+    if (sec.table) {
+      const wide = k => sec.table.reduce((m, x) => Math.max(m, x[k].length), 0), ww = wide('week'), wo = wide('observed'), we = wide('expected'), wg = wide('gap');
+      sec.table.forEach(x => L.push('  Week ' + x.week.padStart(ww) + '   observed ' + x.observed.padStart(wo) + '   expected ' + x.expected.padStart(we) + '   gap ' + x.gap.padStart(wg)));
+    }
+    (sec.paras || []).forEach(p => geoWrap('  ', p, 2).forEach(x => L.push(x)));
+  });
   L.push('');
+  if (withJson === false) return L;
   L.push(rule);
   L.push('JSON');
-  JSON.stringify(json, null, 2).split('\n').forEach(x => L.push(x));
+  JSON.stringify(s.json, null, 2).split('\n').forEach(x => L.push(x));
   L.push('');
   return L;
 }
@@ -979,4 +975,4 @@ function strictLimits(cfg, rules, fail) {
 }
 
 if (require.main === module) main();
-module.exports = { design, readout, normalCdf, Z_ALPHA, Z_POWER, geoCheck, geoTest, geoReport, geoVerdict, geoWeights, geoFit, geoDryRuns, tTail, tQuantile };
+module.exports = { design, readout, normalCdf, Z_ALPHA, Z_POWER, geoCheck, geoTest, geoReport, geoSections, geoVerdict, geoWeights, geoFit, geoDryRuns, tTail, tQuantile };
