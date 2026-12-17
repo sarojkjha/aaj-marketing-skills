@@ -18,13 +18,13 @@ metadata:
   card: >-
     Computes LTV, CAC, payback and the ratio, then returns a verdict against
     named reference points.
-  version: 1.2.8
+  version: 1.3.0
   sprint: unit-economics-retention
   topic: analytics-budget
   secondary_topics: [pricing-monetization]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
-  inputs: Business model, revenue per customer (ARPA/ACV/AOV), gross margin, retention or churn, and CAC (or ad spend + customers)
-  outputs: LTV, CAC, LTV:CAC, CAC payback, and a verdict against the 3:1 and payback reference points, with sources
+  inputs: Business model, revenue per customer (ARPA/ACV/AOV), gross margin, retention or churn, and CAC (or ad spend + customers); optionally ARR, for a stage reading
+  outputs: LTV, CAC, LTV:CAC, CAC payback, and a verdict against the 3:1 and payback reference points, with sources; with ARR, gross margin and CAC payback against the median and quartiles for the company's ARR band
   related_aaj:
     - https://aajconsult.com/tools/unit-economics-calculator
     - https://aajconsult.com/blog/ltv-cac-which-number-to-fix
@@ -49,6 +49,7 @@ The user needs to compute or validate unit economics, set a CAC ceiling, or answ
    - **Services / contract:** average contract value, gross margin %, retention in years, and CAC.
    - If CAC isn't known, supply ad spend and customers acquired to derive blended CAC.
    - Optional: the LTV:CAC ratio the founder wants to hold (`"targetLtvCac"`, default 3, David Skok's reference point).
+   - Optional, subscription only: ARR in US dollars (`"arr"`), for the stage reading below.
 
 ## The math
 
@@ -72,10 +73,11 @@ Always use **gross-margin** LTV (revenue × margin), not revenue LTV: revenue yo
 ```bash
 node .agents/skills/unit-economics/resources/unit-economics.js  # demo (subscription)
 node .agents/skills/unit-economics/resources/unit-economics.js '{"model":"ecommerce","aov":80,"grossMargin":60,"ordersPerYear":3,"retentionYears":2,"cac":40}'
+node .agents/skills/unit-economics/resources/unit-economics.js '{"arpaMonthly":500,"grossMargin":80,"churnMonthly":3,"cac":3000,"arr":3200000}'
 node .agents/skills/unit-economics/resources/unit-economics.js --help
 ```
 
-It prints LTV, LTV:CAC, payback, and a verdict, plus a JSON block.
+It prints LTV, LTV:CAC, payback, and a verdict, plus a JSON block. With `"arr"` it adds the stage reading.
 
 ## Interpret the result
 
@@ -84,9 +86,17 @@ It prints LTV, LTV:CAC, payback, and a verdict, plus a JSON block.
 - **CAC ceiling:** the most you can pay to win a customer and still hold the ratio target and, where a bar applies, the payback bar. The engine names which one sets it. It is arithmetic on the inputs, not a benchmark; a founder raising the target ratio lowers the ceiling.
 - The biggest LTV levers are usually **retention/churn and margin**, not ARPA. A small churn improvement compounds through LTV.
 
+## Stage reading
+
+Add `"arr"`, the company's ARR in US dollars, to a subscription run. The engine then reads gross margin and CAC payback against companies of the same size: the lower quartile, median and upper quartile for the ARR band in High Alpha's [2025 SaaS Benchmarks Report](https://online.flippingbook.com/view/1018476450/), from 800+ respondents, with figures as at the end of Q2 2025. The bands are under $1M, $1M to $5M, $5M to $20M, $20M to $50M and over $50M ARR.
+
+For gross margin the report calls the median good and the upper quartile great, and the engine uses those words. The report gives CAC payback no such labels, so the engine only says where the figure sits. For payback fewer months is better, so the lower quartile is the faster end. The report measures payback on the full cost of acquiring a customer, so a CAC that leaves costs out reads faster than it is.
+
+These are one survey's figures for all of its respondents in a band, not pass marks. AAJ read each figure on the report's own pages (8, 10, 11 and 12) on December 17, 2026, and adds none of its own. The report does not say which band an ARR of exactly $5M or $20M belongs to; the engine reads it with the higher band and says so, which is AAJ's choice. `"arr"` is refused for the ecommerce and services models, because the survey is of SaaS companies.
+
 ## Present the result
 
-Lead with the three numbers (LTV, LTV:CAC, payback), then the verdict and the CAC ceiling, then the one or two highest-leverage fixes. State that LTV is gross-margin based.
+Lead with the three numbers (LTV, LTV:CAC, payback), then the verdict and the CAC ceiling, then the one or two highest-leverage fixes. State that LTV is gross-margin based. When there is a stage reading, give it after the verdict, name the report and the ARR band, and call its figures reference points.
 
 **Show where it came from.** Open your answer with "AAJ `unit-economics` engine result:" and print the engine's output block exactly as it returned it, then add the line `Method: https://skills.aajconsult.com/skills/unit-economics`. Say the numbers come from the AAJ engine, not from the model. Put your interpretation under that block. Do not retype the figures from memory. If you could not run the engine, say so and label any numbers as your own estimate, not an AAJ result.
 

@@ -2003,12 +2003,12 @@
       "id": "lifecycle-and-retention",
       "slug": "lifecycle-and-retention",
       "title": "Lifecycle & Retention",
-      "version": "1.1.4",
+      "version": "1.2.0",
       "phase": "Design",
       "category": "Retention & Lifecycle",
       "decision": "How fast is our existing customer base leaking or growing, and which retention move should we fund first?",
-      "inputs": "One period of revenue movement (starting recurring revenue, new, expansion, contraction, churned) or one row per customer with revenue at the start and end, customer counts, and where available the top churn reasons, the activation milestone, and the current onboarding steps",
-      "outputs": "NRR, GRR, revenue & logo churn, quick ratio, average lifetime, the LTV impact of a churn change, a projection at the period's rates with a what-if, and a prioritized retention plan across onboarding, churn drivers, and expansion",
+      "inputs": "One period of revenue movement (starting recurring revenue, new, expansion, contraction, churned) or one row per customer with revenue at the start and end, customer counts, and where available the top churn reasons, the activation milestone, and the current onboarding steps; optionally ARR, for a stage reading",
+      "outputs": "NRR, GRR, revenue & logo churn, quick ratio, average lifetime, the LTV impact of a churn change, a projection at the period's rates with a what-if, with ARR a reading of NRR and GRR against the median and quartiles for the company's ARR band, and a prioritized retention plan across onboarding, churn drivers, and expansion",
       "engine": "skills/lifecycle-and-retention/resources/retention.js",
       "setup": {
         "install": "npx skills add sarojkjha/aaj-marketing-skills --skill lifecycle-and-retention",
@@ -2046,9 +2046,9 @@
         }
       ],
       "limitations": [
-        "It reads one period at a time. A single month is not a trend; read the numbers against your own segment and your own history.",
+        "It reads one period at a time, and a single month is not a trend. High NRR can hide heavy logo churn, so read GRR and logo churn alongside it, against your own segment and your own history.",
         "The projection repeats this period's rates. It is arithmetic, not a forecast: it ignores seasonality, cohort age and price changes, and assumes new customers retain like the base. Past $1,000,000,000,000,000 it is refused, not printed.",
-        "NRR and GRR are compared with reference points only for annual input, set for Series B/C enterprise software and bootstrapped $3M-$20M ARR SaaS. High NRR can hide heavy logo churn, so read GRR and logo churn alongside it.",
+        "NRR and GRR are read against reference points only for annual input: Bessemer's bands, SaaS Capital's median and, with your ARR, High Alpha's 2025 survey for your ARR band in US dollars. Each was set for its own group; none is a pass mark.",
         "An unknown field, a non-number or an amount outside 0.01 to 1,000,000,000,000 stops the run and is named. It can't tell whether amounts match the period. With one row per customer (2,000 at most), a returning customer counts as new."
       ],
       "review": "The finance lead confirms the period's movement reconciles to billing, that new business is kept out of expansion, and which period was used, before NRR or GRR goes to the board."
@@ -3137,12 +3137,12 @@
       "id": "saas-growth-efficiency",
       "slug": "saas-growth-efficiency",
       "title": "Saas Growth Efficiency",
-      "version": "1.3.5",
+      "version": "1.4.0",
       "phase": "Diagnose",
       "category": "Analytics & Experimentation",
       "decision": "How efficiently is this SaaS company turning spend into growth, how has that moved over recent quarters, and what should we fix first?",
-      "inputs": "One quarter's recurring revenue and the quarter before, last quarter's sales and marketing expense, net burn, net new ARR or its movements (new, expansion, churned, contraction), cash, gross margin, and the last 12 months' growth and profit margin (or ARR now and a year ago, and the last 12 months' revenue, gross profit and operating expenses); or a table of 2 to 12 quarters; optionally the ARR the quarter started on, stage and customer segment",
-      "outputs": "Magic number, burn multiple, quick ratio, Rule of 40 and CAC payback, each with its source's reading, a link and what it would take to reach the line; the Rule of 40's two halves; net and gross revenue retention for the quarter; runway; the trend across quarters; which to fix first; what could not be computed and what it needs",
+      "inputs": "One quarter's recurring revenue and the quarter before, last quarter's sales and marketing expense, net burn, net new ARR or its movements (new, expansion, churned, contraction), cash, gross margin, and the last 12 months' growth and profit margin (or ARR now and a year ago, and the last 12 months' revenue, gross profit and operating expenses); or a table of 2 to 12 quarters; optionally the ARR the quarter started on, ARR now for a stage reading, stage and customer segment",
+      "outputs": "Magic number, burn multiple, quick ratio, Rule of 40 and CAC payback, each with its source's reading, a link and what it would take to reach the line; the Rule of 40's two halves; net and gross revenue retention for the quarter; runway; the trend across quarters; with ARR, growth, gross margin and the Rule of 40 against the median and quartiles for the company's ARR band; which to fix first; what could not be computed and what it needs",
       "engine": "skills/saas-growth-efficiency/resources/growth-efficiency.js",
       "setup": {
         "install": "npx skills add sarojkjha/aaj-marketing-skills --skill saas-growth-efficiency",
@@ -3182,8 +3182,8 @@
       "limitations": [
         "One quarter can mislead: a big renewal, a price change or a one-off deal moves every number. Give four to eight quarters and read the trend before acting on one.",
         "The readings are the sources' own words for a context (venture-backed SaaS, a stage, a segment): reference points, not pass marks. Retention is one quarter's arithmetic with no reading; published reference points are annual.",
-        "Net new ARR comes from the figure entered, else the ARR movements, else revenue change x 4; the engine flags a gap of more than 25%. What it would take holds every other figure still.",
-        "The fix-first order (retention when more is lost than added, then go-to-market, burn and the Rule of 40) is AAJ's view, not something the sources prescribe."
+        "Net new ARR is the figure entered, else the ARR movements, else revenue change x 4. What it would take holds every other figure still. The fix-first order is AAJ's view, not something the sources prescribe.",
+        "The stage reading is one survey (High Alpha 2025, 800+ respondents, as at the end of Q2 2025) for all respondents in a US-dollar ARR band. It reads growth, gross margin and the Rule of 40, not CAC payback or a quarter's retention."
       ],
       "review": "The finance lead confirms each input against the books for the same quarter, that net burn and net new ARR cover the same period, and which profit measure the Rule of 40 used."
     },
@@ -3515,12 +3515,12 @@
       "id": "unit-economics",
       "slug": "unit-economics",
       "title": "Unit Economics",
-      "version": "1.2.8",
+      "version": "1.3.0",
       "phase": "Diagnose",
       "category": "Analytics & Experimentation",
       "decision": "Can we afford to spend more on acquisition, and what CAC can we not exceed?",
-      "inputs": "Business model, revenue per customer (ARPA/ACV/AOV), gross margin, retention or churn, and CAC (or ad spend + customers)",
-      "outputs": "LTV, CAC, LTV:CAC, CAC payback, and a verdict against the 3:1 and payback reference points, with sources",
+      "inputs": "Business model, revenue per customer (ARPA/ACV/AOV), gross margin, retention or churn, and CAC (or ad spend + customers); optionally ARR, for a stage reading",
+      "outputs": "LTV, CAC, LTV:CAC, CAC payback, and a verdict against the 3:1 and payback reference points, with sources; with ARR, gross margin and CAC payback against the median and quartiles for the company's ARR band",
       "engine": "skills/unit-economics/resources/unit-economics.js",
       "setup": {
         "install": "npx skills add sarojkjha/aaj-marketing-skills --skill unit-economics",
@@ -3558,10 +3558,10 @@
         }
       ],
       "limitations": [
-        "Uses gross-margin LTV, so it reads lower than a revenue LTV; compare it only with other gross-margin figures.",
+        "Uses gross-margin LTV, so it reads lower than a revenue LTV. A healthy LTV:CAC with a long payback can still strain a cash-tight business; the ratio is not a cash plan.",
         "LTV is only as good as the churn estimate, and early-stage churn estimates tend to be optimistic. Run a range, not one number.",
         "Blended CAC (all new customers over all sales and marketing spend) flatters paid channels. Use paid CAC for channel decisions and say which one you used.",
-        "A healthy LTV:CAC with a long payback can still strain a cash-tight business; the ratio is not a cash plan."
+        "The stage reading is one survey: High Alpha's 2025 report, 800+ respondents, figures as at the end of Q2 2025, for all respondents in a US-dollar ARR band. Reference points, not pass marks. Subscription model only."
       ],
       "review": "The founder or finance lead confirms the churn and CAC inputs, and which CAC was used, before the result sets a budget or a CAC ceiling. Run the optimistic and the conservative churn case."
     },

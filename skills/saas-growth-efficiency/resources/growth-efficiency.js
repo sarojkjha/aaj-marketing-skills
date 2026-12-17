@@ -10,7 +10,9 @@
  * quarter started on, it adds net and gross revenue retention for the quarter.
  * The Rule of 40 can be given as two rates or worked out from amounts, and is
  * split into its two halves. Give one quarter, or a table of 2 to 12 quarters
- * for the trend. AAJ adds no thresholds of its
+ * for the trend. With your ARR it adds a stage reading: growth, gross margin and
+ * the Rule of 40 against the median and quartiles for your ARR band in High Alpha's
+ * 2025 SaaS Benchmarks Report. AAJ adds no thresholds of its
  * own; where the popular version of a rule differs from the original (the 0.75
  * magic number, the five-band burn multiple table), the engine uses the
  * original's text.
@@ -19,7 +21,7 @@
  *   node growth-efficiency.js                    # demo: one quarter (Example Co., invented numbers)
  *   node growth-efficiency.js --example-quarters # demo: eight quarters (Example Co., invented numbers)
  *   node growth-efficiency.js '<json-config>'    # your own quarter, or your quarters (see below)
- *   node growth-efficiency.js --input=quarters.csv [--stage=series-a] [--segment=smb] [--basis=ebitda] [--currency=$]
+ *   node growth-efficiency.js --input=quarters.csv [--stage=series-a] [--segment=smb] [--basis=ebitda] [--currency=$] [--arr=4800000]
  *   node growth-efficiency.js --help
  *   One input a run: a demo, a file or one JSON argument.
  *
@@ -57,12 +59,21 @@
  *     "operatingExpensesLtm": 2310000           //   (sales and marketing, research and development, general and administrative)
  *   A margin worked out this way is an operating margin, so marginBasis is "operating".
  *
+ *   The stage reading: give "arr", your ARR now in US dollars (with or without "arrYearAgo").
+ *     "arr": 4800000
+ *   It reads growth, gross margin and the Rule of 40, whichever were given, against the lower
+ *   quartile, median and upper quartile for your ARR band in High Alpha's 2025 SaaS Benchmarks
+ *   Report (800+ respondents, figures as at the end of Q2 2025). The bands are under $1M, $1M to
+ *   $5M, $5M to $20M, $20M to $50M and over $50M ARR, in US dollars, so the reading is left out
+ *   for another currency. Reference points from one survey, not pass marks.
+ *
  * Several quarters (JSON), oldest first. Each quarter's magic number and CAC
  * payback use the quarter before's revenue and sales and marketing spend.
  *
  *   { "quarters": [ { "quarter": "2026-Q1", "revenue": 1050000, "sm": 700000, "netBurn": 850000, ... }, ... ],
  *     "stage": "series-a", "segment": "smb", "marginBasis": "ebitda", "currency": "$" }
  *   { "table": "Quarter,Recurring revenue,Sales and marketing,Net burn\n2026-Q1,1050000,700000,850000\n..." }
+ *   Beside "quarters" or "table", "arr" (your ARR now, in US dollars) adds the stage reading to the last quarter.
  *
  *   Quarter fields: quarter, revenue, sm, netBurn, netNewArr, newArr, expansionArr, churnedArr,
  *   contractionArr, startingArr, cash, grossMargin, growthYoY, profitMargin. Without growthYoY, a quarter
@@ -103,6 +114,7 @@
  *   Rule of 40     Brad Feld, "The Rule of 40% For a Healthy SaaS Company", Feb 3, 2015
  *                  (Feld popularised it; he credits an unnamed late-stage investor)
  *   CAC payback    Bessemer Venture Partners, "10 Laws of Cloud", Jun 19, 2019
+ *   Stage reading  High Alpha, "2025 SaaS Benchmarks Report", 2025 (pages 8, 10, 11 and 12)
  */
 
 // --- AAJ arg normalisation ---------------------------------------------------
@@ -142,6 +154,7 @@ var QUICK_GOOD = 4;
 var RULE_OF_40 = 40;
 // Bessemer: SMB about 6-18 months; enterprise as long as 24-36; beyond 36 hard to fund.
 var PAYBACK = { smb: [6, 18], enterprise: [24, 36] }, PAYBACK_MAX = 36;
+var STAGE_CURRENCIES = ['$', 'US$', 'USD'];   // the stage reading's ARR bands are in US dollars
 var ARR_MISMATCH = 0.25;   // AAJ's rule: flag when the ARR you gave and revenue change x 4 differ by more than 25%
 var MAX_QUARTERS = 12;
 var MIN_AMOUNT = 0.01;     // the smallest amount read: a hundredth of a currency unit
@@ -235,6 +248,111 @@ function pct1(v) { var r = Math.round(v * 10) / 10; return (r === 0 ? 0 : r) + '
 function pctUp(v) { var r = Math.ceil(tidy(v * 10)) / 10; return (r === 0 ? 0 : r) + '%'; }
 function basisName(b) { return b === 'fcf' ? 'free cash flow' : b === 'operating' ? 'operating' : 'EBITDA'; }
 
+/* aaj:stage:begin: the same text in every AAJ engine that reads a figure against a company's ARR band */
+// Stage reading. Source: High Alpha, 2025 SaaS Benchmarks Report, https://online.flippingbook.com/view/1018476450/
+//   Page 11, "Financial & Operating Metrics by ARR for All Respondents": the lower quartile, median and upper
+//   quartile of each metric in five ARR bands. Page 12 calls the median "good" and the upper quartile "great" for
+//   the metrics marked named below. Page 10 defines each metric and dates the figures to the end of Q2 2025.
+//   Page 8: 800+ respondents. AAJ read every figure below on the report's own pages on December 17, 2026.
+// These are one survey's figures for all of its respondents in a band: reference points, not pass marks. AAJ adds
+// no figure of its own. How a reading is worded, and where an ARR on a band's edge is read, are AAJ's choices.
+var STAGE_SOURCE = { who: 'High Alpha', title: '2025 SaaS Benchmarks Report', date: '2025', pages: 'pages 8, 10, 11 and 12',
+  sample: '800+ respondents', asOf: 'the end of Q2 2025', url: 'https://online.flippingbook.com/view/1018476450/' };
+var STAGE_BANDS = [
+  { id: 'under-1m', label: 'under $1M ARR' }, { id: '1m-5m', label: '$1M to $5M ARR' }, { id: '5m-20m', label: '$5M to $20M ARR' },
+  { id: '20m-50m', label: '$20M to $50M ARR' }, { id: 'over-50m', label: 'over $50M ARR' }
+];
+// For each metric: [lower quartile, median, upper quartile] in the order of STAGE_BANDS. "means" is AAJ's paraphrase
+// of the report's definition on page 10.
+var STAGE_METRICS = {
+  growth: { name: 'Year-on-year growth', unit: '%', better: 'higher', named: true,
+    means: 'year-on-year growth is ARR at the end of Q2 2025 against a year earlier',
+    bands: [[29, 100, 300], [24, 50, 100], [15, 31, 72], [16, 30, 41], [10, 16, 29]] },
+  grossMargin: { name: 'Gross margin', unit: '%', better: 'higher', named: true,
+    means: 'software gross margin is subscription revenue less cost of goods sold, over subscription revenue',
+    bands: [[60, 74, 80], [60, 77, 85], [70, 80, 86], [71, 78, 84], [70, 79, 83]] },
+  cacPayback: { name: 'CAC payback', unit: 'months', better: 'lower', named: false,
+    means: 'CAC payback is the months of subscription gross margin it takes to win back the full cost of acquiring a customer',
+    bands: [[2, 5, 8], [5, 8, 14], [8, 14, 22], [11, 20, 27], [13, 17, 22]] },
+  grr: { name: 'Gross revenue retention', unit: '%', better: 'higher', named: true,
+    means: 'gross revenue retention is annual, measured on cohorts, after churn and without upsell or expansion',
+    bands: [[80, 92, 100], [83, 92, 95], [82, 88, 95], [85, 90, 95], [84, 88, 90]] },
+  nrr: { name: 'Net revenue retention', unit: '%', better: 'higher', named: true,
+    means: 'net revenue retention is annual, measured on cohorts, after churn and with upsell and expansion',
+    bands: [[78, 100, 116], [91, 104, 110], [95, 103, 115], [98, 103, 110], [97, 101, 108]] },
+  ruleOf40: { name: 'Rule of 40', unit: '', better: 'higher', named: false,
+    means: 'the Rule of 40 is year-on-year ARR growth plus the free cash flow or EBITDA margin of the last twelve months',
+    bands: [[25, 46, 98], [10, 33, 80], [-3, 20, 35], [11, 24, 41], [15, 30, 38]] }
+};
+var STAGE_MAX_SHOWN = 1000000;   // a figure at or past this prints as "over 1,000,000"
+// The band an ARR in US dollars falls in. "Less than $1M" and "greater than $50M" are the report's words, so $1M is
+// read in the second band and $50M in the fourth. The report does not say where exactly $5M or $20M belongs: AAJ
+// reads each with the higher band, and the reading says so.
+function stageBand(arr) { return arr < 1e6 ? 0 : arr < 5e6 ? 1 : arr < 20e6 ? 2 : arr <= 50e6 ? 3 : 4; }
+function stageOnEdge(arr) { return arr === 5e6 || arr === 20e6; }
+// A figure for print: the fewest decimals, from one, that leave it on the side of each quartile its reading puts it
+// on, so a payback of 8.04 months is never printed as "8" beside "longer than the median of 8". A reading is "at or
+// above" a quartile when more is better and "at or under" it when less is, and the print keeps to the same rule.
+// Zeros after the last decimal go.
+function stageFig(v, marks, better) {
+  if (!(Math.abs(v) < STAGE_MAX_SHOWN)) return (v < 0 ? 'under -' : 'over ') + STAGE_MAX_SHOWN.toLocaleString('en-US');
+  var t = '', d, i, x, ok;
+  for (d = 1; d <= 9; d++) {
+    t = v.toFixed(d); x = +t; ok = true;
+    for (i = 0; i < marks.length; i++) if (better === 'lower' ? (v <= marks[i]) !== (x <= marks[i]) : (v >= marks[i]) !== (x >= marks[i])) ok = false;
+    if (ok) break;
+  }
+  if (t.indexOf('.') >= 0) t = t.replace(/0+$/, '').replace(/\.$/, '');
+  if (t === '-0') t = '0';
+  var parts = t.split('.');
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return parts.join('.');
+}
+function stageUnit(x, unit) { return unit === '%' ? x + '%' : unit ? x + ' ' + unit : String(x); }
+// One figure against its band. standing is best-quarter, median-or-better, under-median or worst-quarter; for CAC
+// payback fewer months is better, so the lower quartile is the better end.
+function stageRead(key, value, band) {
+  var m = STAGE_METRICS[key], q = m.bands[band], lo = q[0], mid = q[1], hi = q[2];
+  var v = Math.abs(value) < STAGE_MAX_SHOWN ? Math.round(value * 1e9) / 1e9 : value;
+  var f = function (x) { return stageUnit(x, m.unit); };
+  var range = 'The middle half of respondents in this band sits between ' + (m.unit === '%' ? f(lo) : lo) + ' and ' + f(hi) + '.';
+  var good = m.named ? ', which the report calls good' : '', great = m.named ? ', which the report calls great' : '';
+  // value is the figure as printed, so it sits on the same side of each quartile as the reading says.
+  var fig = stageFig(v, q, m.better), big = !(Math.abs(v) < STAGE_MAX_SHOWN);
+  var r = { metric: key, name: m.name, value: big ? (v < 0 ? -STAGE_MAX_SHOWN : STAGE_MAX_SHOWN) : +fig.replace(/,/g, ''), shown: f(fig), lowerQuartile: lo, median: mid, upperQuartile: hi, better: m.better };
+  if (m.better === 'higher') {
+    if (v >= hi) { r.standing = 'best-quarter'; r.text = 'at or above the upper quartile of ' + f(hi) + great + '. The median is ' + f(mid) + '.'; }
+    else if (v >= mid) { r.standing = 'median-or-better'; r.text = 'at or above the median of ' + f(mid) + good + ', and below the upper quartile of ' + f(hi) + (m.named ? ', which it calls great' : '') + '.'; }
+    else if (v >= lo) { r.standing = 'under-median'; r.text = 'below the median of ' + f(mid) + good + '. ' + range; }
+    else { r.standing = 'worst-quarter'; r.text = 'below the lower quartile of ' + f(lo) + ', so in the lowest quarter of respondents in this band. The median is ' + f(mid) + '.'; }
+  } else {
+    if (v <= lo) { r.standing = 'best-quarter'; r.text = 'at or under the lower quartile of ' + f(lo) + ', so among the fastest quarter of respondents in this band. The median is ' + f(mid) + '.'; }
+    else if (v <= mid) { r.standing = 'median-or-better'; r.text = 'at or under the median of ' + f(mid) + ', and longer than the lower quartile of ' + f(lo) + '.'; }
+    else if (v <= hi) { r.standing = 'under-median'; r.text = 'longer than the median of ' + f(mid) + '. ' + range; }
+    else { r.standing = 'worst-quarter'; r.text = 'longer than the upper quartile of ' + f(hi) + ', so among the slowest quarter of respondents in this band. The median is ' + f(mid) + '.'; }
+  }
+  return r;
+}
+// The whole reading for one company: items is a list of [metric, value]; notes are lines the engine adds about how
+// its own figure differs from the report's definition, or why a figure was left out.
+function stageReading(arr, items, notes) {
+  var band = stageBand(arr), b = STAGE_BANDS[band], ns = (notes || []).slice();
+  if (stageOnEdge(arr)) ns.unshift('The report does not say which band an ARR of exactly ' + (arr === 5e6 ? '$5M' : '$20M') + ' belongs to. AAJ reads it with the higher band.');
+  return { arr: arr, band: b.id, bandLabel: b.label, bandIndex: band,
+    readings: items.map(function (it) { return stageRead(it[0], it[1], band); }), notes: ns, source: STAGE_SOURCE };
+}
+// The reading as printed lines: the band, each figure, the engine's notes, the source and the definitions.
+function stageLines(st) {
+  var s = st.source, L = ['Stage reading: ' + st.bandLabel];
+  st.readings.forEach(function (r) { L.push('  ' + r.name + ' ' + r.shown + ': ' + r.text); });
+  st.notes.forEach(function (n) { L.push('  ' + n); });
+  L.push('  Source: ' + s.who + ', ' + s.title + ', ' + s.pages + ': ' + s.sample + ', figures as at ' + s.asOf + '. ' + s.url);
+  if (st.readings.length) L.push('  As the report defines them: ' + st.readings.map(function (r) { return STAGE_METRICS[r.metric].means; }).join('; ') + '.');
+  L.push('  These are one survey\'s figures for all of its respondents in this ARR band: reference points, not pass marks.');
+  return L;
+}
+/* aaj:stage:end */
+
 function normalise(cfg) {
   if (!cfg || typeof cfg !== 'object' || Array.isArray(cfg)) throw inputError('The config must be a JSON object.');
   Object.keys(cfg).forEach(function (k) {
@@ -280,8 +398,10 @@ function normalise(cfg) {
   }
 
   // Rule of 40 from amounts. Growth and margin are each given once: as a rate, or as the amounts behind it.
-  if ((s.arr === null) !== (s.arrYearAgo === null)) throw inputError('"arr" and "arrYearAgo" go together: growth is one against the other (missing "' + (s.arr === null ? 'arr' : 'arrYearAgo') + '").');
-  if (s.arr !== null) {
+  // "arr" alone sets the ARR band for the stage reading; with "arrYearAgo" it also gives growth.
+  if (s.arr === null && s.arrYearAgo !== null) throw inputError('"arr" and "arrYearAgo" go together: growth is one against the other (missing "arr").');
+  if (s.arr === 0 && s.arrYearAgo === null) throw inputError('"arr" must be above 0: by itself it sets the ARR band for the stage reading.', 'Leave it out to skip that reading.');
+  if (s.arr !== null && s.arrYearAgo !== null) {
     if (s.growthYoY !== null) throw inputError('Give growth once: "growthYoY", or "arr" with "arrYearAgo".');
     if (s.arrYearAgo === 0) throw inputError('"arrYearAgo" must be above 0: growth divides by it.');
     var grown = tidy(s.arr / s.arrYearAgo - 1);
@@ -483,6 +603,28 @@ function run(cfg) {
     }
   }
 
+  // Stage reading: growth, gross margin and the Rule of 40 against the report's figures for the ARR band.
+  // The bands are in US dollars, so another currency gets no reading, and a note says why.
+  if (s.arr !== null && s.arr > 0) {
+    if (STAGE_CURRENCIES.indexOf(s.currency) < 0) {
+      out.notes.push('No stage reading: High Alpha\'s ARR bands are in US dollars, and this run is in ' + s.currency + '. Give the figures in US dollars to read your stage.');
+    } else {
+      var items = [], snotes = [];
+      if (s.growthYoY !== null) items.push(['growth', tidy(s.growthYoY * 100)]);
+      if (s.grossMargin !== null) items.push(['grossMargin', tidy(s.grossMargin * 100)]);
+      if (out.metrics.ruleOf40) {
+        items.push(['ruleOf40', out.metrics.ruleOf40.value]);
+        if (s.marginBasis === 'operating') snotes.push('The report\'s Rule of 40 uses a free cash flow or EBITDA margin; yours uses an operating margin.');
+      }
+      if (out.metrics.cacPayback) snotes.push('CAC payback is not read here: the report measures it per customer, and this figure is built from a quarter\'s totals. AAJ\'s unit economics engine reads it.');
+      if (s.revenue !== null && s.revenue > 0 && Math.abs(s.arr - s.revenue * 4) / (s.revenue * 4) > ARR_MISMATCH) {
+        snotes.push('The ARR you gave (' + money(s.arr) + ') differs from this quarter\'s recurring revenue x 4 (' + money(s.revenue * 4) + ') by more than ' + Math.round(ARR_MISMATCH * 100) + '%. The band uses the ARR you gave. Check which is right.');
+      }
+      if (!items.length) snotes.push('Nothing to read yet: add growthYoY (or arrYearAgo), grossMargin, or profitMargin with growth for the Rule of 40.');
+      out.stage = stageReading(s.arr, items, snotes);
+    }
+  }
+
   if (!Object.keys(out.metrics).length) throw inputError('Not enough to compute any metric.', 'Give revenue, revenuePrior and smPrior for the magic number, or growthYoY and profitMargin for the Rule of 40. See --help.');
 
   // The figure as printed, worked out once here so the read-out, the trend and any page show the same one.
@@ -533,6 +675,10 @@ function runQuarters(input, opts) {
   if (input.length > MAX_QUARTERS) throw inputError('Give at most ' + MAX_QUARTERS + ' quarters (got ' + input.length + ').', 'AAJ suggests the last four to eight.');
   var base = {};
   OPTION_FIELDS.forEach(function (k) { if (opts[k] != null) base[k] = opts[k]; });
+  // ARR now, for the stage reading: it is read with the last quarter given.
+  var arrNow = num(opts, 'arr', 0, 1e13);
+  if (arrNow === 0) throw inputError('"arr" must be above 0: it sets the ARR band for the stage reading.', 'Leave it out to skip that reading.');
+  if (arrNow !== null && arrNow < MIN_AMOUNT) throw inputError('"arr" is under ' + MIN_AMOUNT + ', the smallest amount this engine reads (got ' + got(arrNow) + ').', 'Check the units: amounts are in whole currency, not millions.');
   var rows = input.map(function (row, i) {
     if (!row || typeof row !== 'object' || Array.isArray(row)) throw inputError('Quarter ' + (i + 1) + ' must be an object.');
     Object.keys(row).forEach(function (k) {
@@ -548,7 +694,7 @@ function runQuarters(input, opts) {
   rows.forEach(function (r) { if (seen[r.label]) throw inputError('Two quarters are both called "' + r.label + '".'); seen[r.label] = true; });
 
   var out = { quarters: [], notes: [], sources: SOURCES, options: base };
-  var yoyUsed = false;
+  var yoyUsed = false, stageOnly = true;   // stageOnly: growth was worked out only for the stage reading, never for a Rule of 40
   rows.forEach(function (row, i) {
     var cfg = {};
     Object.keys(base).forEach(function (k) { cfg[k] = base[k]; });
@@ -560,9 +706,11 @@ function runQuarters(input, opts) {
     ['netBurn', 'netNewArr', 'newArr', 'expansionArr', 'churnedArr', 'contractionArr', 'cash', 'grossMargin', 'growthYoY', 'profitMargin'].forEach(function (k) {
       if (row[k] !== null) cfg[k] = row[k];
     });
-    var yoy = false;
-    if (cfg.growthYoY == null && cfg.profitMargin != null && i >= 4 && row.revenue !== null && rows[i - 4].revenue) {
+    var yoy = false, isLast = i === rows.length - 1;
+    if (arrNow !== null && isLast) cfg.arr = arrNow;
+    if (cfg.growthYoY == null && (cfg.profitMargin != null || cfg.arr != null) && i >= 4 && row.revenue !== null && rows[i - 4].revenue) {
       cfg.growthYoY = tidy(row.revenue / rows[i - 4].revenue - 1); yoy = true; yoyUsed = true;
+      if (cfg.profitMargin != null) stageOnly = false;
     }
     var q = { label: row.label, yoyDerived: yoy };
     try { q.result = run(cfg); }
@@ -596,7 +744,8 @@ function runQuarters(input, opts) {
     var a = pts[0], b = pts[pts.length - 1], d = b.shownValue - a.shownValue;
     out.trend[kv[0]] = { points: pts, first: a, last: b, direction: d === 0 ? 'unchanged' : d > 0 ? 'better' : 'worse' };
   });
-  if (yoyUsed) out.notes.push('Where no growth figure was given, Rule of 40 growth is the quarter\'s recurring revenue against the same quarter a year before.');
+  if (arrNow !== null && latest !== out.quarters[out.quarters.length - 1]) out.notes.push('No stage reading: "arr" is read with the last quarter given, and that quarter could not be read.');
+  if (yoyUsed) out.notes.push('Where no growth figure was given, ' + (stageOnly ? 'growth' : 'Rule of 40 growth') + ' is the quarter\'s recurring revenue against the same quarter a year before.');
   if (done.length < 4) out.notes.push('Only ' + done.length + ' quarter' + (done.length === 1 ? '' : 's') + ' could be read. AAJ suggests four to eight before calling anything a trend.');
   return out;
 }
@@ -747,6 +896,7 @@ function runTable(text, opts) {
   var p = parseQuarters(text);
   var o = {};
   OPTION_FIELDS.forEach(function (k) { if (opts && opts[k] != null) o[k] = opts[k]; });
+  if (opts && opts.arr != null) o.arr = opts.arr;
   if (o.marginBasis == null && p.basis) o.marginBasis = p.basis;
   var r = runQuarters(p.rows, o);
   r.table = { columns: p.columns, transposed: p.transposed, revenueUnit: p.revenueUnit };
@@ -863,6 +1013,7 @@ function render(r) {
     L.push('  ' + rt.yearText);
   }
   if (r.runway) L.push('Runway: ' + r.runway.text);
+  if (r.stage) { L.push(''); stageLines(r.stage).forEach(function (l) { L.push(l); }); }
   L.push('');
   L.push('What to fix first (' + r.fixFirst.view + ')');
   L.push('  ' + r.fixFirst.text);
@@ -917,13 +1068,13 @@ function renderTrend(t) {
 // Example Co. is fictional; every number here is invented for the demo.
 const DEMO = {
   revenue: 1200000, revenuePrior: 1050000, smPrior: 700000, netBurn: 900000, grossMargin: 0.75,
-  growthYoY: 0.6, profitMargin: -0.3, stage: 'series-a', segment: 'smb',
+  growthYoY: 0.6, profitMargin: -0.3, stage: 'series-a', segment: 'smb', arr: 4800000,
 };
 
 function runConfig(cfg) {
   if (cfg && typeof cfg === 'object' && !Array.isArray(cfg) && (cfg.quarters != null || cfg.table != null)) {
     Object.keys(cfg).forEach((k) => {
-      if (k !== 'quarters' && k !== 'table' && OPTION_FIELDS.indexOf(k) < 0) throw inputError('Unknown field "' + k + '" beside "' + (cfg.quarters != null ? 'quarters' : 'table') + '".', 'Allowed: ' + OPTION_FIELDS.join(', ') + '.');
+      if (k !== 'quarters' && k !== 'table' && k !== 'arr' && OPTION_FIELDS.indexOf(k) < 0) throw inputError('Unknown field "' + k + '" beside "' + (cfg.quarters != null ? 'quarters' : 'table') + '".', 'Allowed: ' + OPTION_FIELDS.join(', ') + ', arr.');
     });
     if (cfg.quarters != null && cfg.table != null) throw inputError('Give "quarters" or "table", not both.');
     return renderTrend(cfg.table != null ? runTable(cfg.table, cfg) : runQuarters(cfg.quarters, cfg));
@@ -938,7 +1089,7 @@ function main() {
     return;
   }
   const flags = {}, rest = [];
-  argv.forEach((a) => { const m = /^--(input|stage|segment|basis|currency)=(.*)$/s.exec(a); if (m) flags[m[1]] = m[2]; else rest.push(a); });
+  argv.forEach((a) => { const m = /^--(input|stage|segment|basis|currency|arr)=(.*)$/s.exec(a); if (m) flags[m[1]] = m[2]; else rest.push(a); });
   try {
     let text;
     // One input a run. A second one used to be dropped without a word.
@@ -958,6 +1109,11 @@ function main() {
         console.log('(demo: Example Co., a fictional company, with eight quarters of invented numbers)\n');
       }
       const opts = { stage: flags.stage, segment: flags.segment, marginBasis: flags.basis, currency: flags.currency };
+      if (flags.arr != null) {
+        // --arr takes plain digits, with or without commas: 4800000 or 4,800,000.
+        if (!/^\s*\d[\d,]*(\.\d+)?\s*$/.test(flags.arr)) throw inputError('--arr must be a number, your ARR in US dollars (got ' + got(clean(flags.arr, 40)) + ').');
+        opts.arr = Number(flags.arr.replace(/,/g, ''));
+      }
       console.log(renderTrend(runTable(text, opts)));
       return;
     }
@@ -982,4 +1138,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { clean, got, fit, present, halvesOf, rateShown, trim0, pctUp, moneyFn, FIELDS, AMOUNTS, GROWTH_RANGE, MARGIN_RANGE, MIN_AMOUNT, MIN_MARGIN, SHOW_MAX, LABEL_MAX, run, runQuarters, runTable, parseQuarters, render, renderTrend, sampleQuarters, normalise, readMoney, readRate, headKey, SOURCES, QFIELDS, MAX_QUARTERS };
+module.exports = { STAGE_SOURCE, STAGE_BANDS, STAGE_METRICS, STAGE_CURRENCIES, stageBand, stageRead, stageReading, stageLines, clean, got, fit, present, halvesOf, rateShown, trim0, pctUp, moneyFn, FIELDS, AMOUNTS, GROWTH_RANGE, MARGIN_RANGE, MIN_AMOUNT, MIN_MARGIN, SHOW_MAX, LABEL_MAX, run, runQuarters, runTable, parseQuarters, render, renderTrend, sampleQuarters, normalise, readMoney, readRate, headKey, SOURCES, QFIELDS, MAX_QUARTERS };

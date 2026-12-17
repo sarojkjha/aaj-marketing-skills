@@ -11,6 +11,9 @@
  *     Bessemer Venture Partners, "Scaling to $100 Million" (2021).
  * There is no sourced payback guideline here for ecommerce or services, so the
  * engine compares those to your own paybackTargetMonths, if you give one.
+ * With your ARR (subscription only) it adds a stage reading: gross margin and
+ * CAC payback against the median and quartiles for your ARR band in High Alpha's
+ * 2025 SaaS Benchmarks Report (800+ respondents, figures as at the end of Q2 2025).
  *
  * Usage
  *   node unit-economics.js                  # demo (subscription)
@@ -38,6 +41,8 @@
  *                                   (uses Bessemer's 12 / 18 / 24-month bar)
  *     "targetLtvCac": 4             the LTV:CAC you want to hold (default 3,
  *                                   David Skok's reference point; at least 1)
+ *     "arr": 3200000                subscription only: your ARR in US dollars, at
+ *                                   least 1. Adds the stage reading for your ARR band.
  *
  * CAC ceiling: the most you can pay to win a customer and still hold:
  *   your LTV:CAC target:   LTV / target
@@ -45,6 +50,11 @@
  *                          (only when a payback bar applies)
  * The lower of the two is the ceiling. Both are arithmetic on your inputs;
  * the 3:1 and payback bars are the sourced reference points above.
+ *
+ * Stage reading: the report's bands are under $1M, $1M to $5M, $5M to $20M,
+ * $20M to $50M and over $50M ARR. Each figure is placed against the band's lower
+ * quartile, median and upper quartile. These are one survey's figures for all of
+ * its respondents in a band: reference points, not pass marks.
  */
 
 // --- AAJ arg normalisation ---------------------------------------------------
@@ -120,6 +130,111 @@ function compute(c){
   return { ltv, cac, ltvCac, paybackMonths, monthlyGP, lifetimeLabel, gm };
 }
 
+/* aaj:stage:begin: the same text in every AAJ engine that reads a figure against a company's ARR band */
+// Stage reading. Source: High Alpha, 2025 SaaS Benchmarks Report, https://online.flippingbook.com/view/1018476450/
+//   Page 11, "Financial & Operating Metrics by ARR for All Respondents": the lower quartile, median and upper
+//   quartile of each metric in five ARR bands. Page 12 calls the median "good" and the upper quartile "great" for
+//   the metrics marked named below. Page 10 defines each metric and dates the figures to the end of Q2 2025.
+//   Page 8: 800+ respondents. AAJ read every figure below on the report's own pages on December 17, 2026.
+// These are one survey's figures for all of its respondents in a band: reference points, not pass marks. AAJ adds
+// no figure of its own. How a reading is worded, and where an ARR on a band's edge is read, are AAJ's choices.
+var STAGE_SOURCE = { who: 'High Alpha', title: '2025 SaaS Benchmarks Report', date: '2025', pages: 'pages 8, 10, 11 and 12',
+  sample: '800+ respondents', asOf: 'the end of Q2 2025', url: 'https://online.flippingbook.com/view/1018476450/' };
+var STAGE_BANDS = [
+  { id: 'under-1m', label: 'under $1M ARR' }, { id: '1m-5m', label: '$1M to $5M ARR' }, { id: '5m-20m', label: '$5M to $20M ARR' },
+  { id: '20m-50m', label: '$20M to $50M ARR' }, { id: 'over-50m', label: 'over $50M ARR' }
+];
+// For each metric: [lower quartile, median, upper quartile] in the order of STAGE_BANDS. "means" is AAJ's paraphrase
+// of the report's definition on page 10.
+var STAGE_METRICS = {
+  growth: { name: 'Year-on-year growth', unit: '%', better: 'higher', named: true,
+    means: 'year-on-year growth is ARR at the end of Q2 2025 against a year earlier',
+    bands: [[29, 100, 300], [24, 50, 100], [15, 31, 72], [16, 30, 41], [10, 16, 29]] },
+  grossMargin: { name: 'Gross margin', unit: '%', better: 'higher', named: true,
+    means: 'software gross margin is subscription revenue less cost of goods sold, over subscription revenue',
+    bands: [[60, 74, 80], [60, 77, 85], [70, 80, 86], [71, 78, 84], [70, 79, 83]] },
+  cacPayback: { name: 'CAC payback', unit: 'months', better: 'lower', named: false,
+    means: 'CAC payback is the months of subscription gross margin it takes to win back the full cost of acquiring a customer',
+    bands: [[2, 5, 8], [5, 8, 14], [8, 14, 22], [11, 20, 27], [13, 17, 22]] },
+  grr: { name: 'Gross revenue retention', unit: '%', better: 'higher', named: true,
+    means: 'gross revenue retention is annual, measured on cohorts, after churn and without upsell or expansion',
+    bands: [[80, 92, 100], [83, 92, 95], [82, 88, 95], [85, 90, 95], [84, 88, 90]] },
+  nrr: { name: 'Net revenue retention', unit: '%', better: 'higher', named: true,
+    means: 'net revenue retention is annual, measured on cohorts, after churn and with upsell and expansion',
+    bands: [[78, 100, 116], [91, 104, 110], [95, 103, 115], [98, 103, 110], [97, 101, 108]] },
+  ruleOf40: { name: 'Rule of 40', unit: '', better: 'higher', named: false,
+    means: 'the Rule of 40 is year-on-year ARR growth plus the free cash flow or EBITDA margin of the last twelve months',
+    bands: [[25, 46, 98], [10, 33, 80], [-3, 20, 35], [11, 24, 41], [15, 30, 38]] }
+};
+var STAGE_MAX_SHOWN = 1000000;   // a figure at or past this prints as "over 1,000,000"
+// The band an ARR in US dollars falls in. "Less than $1M" and "greater than $50M" are the report's words, so $1M is
+// read in the second band and $50M in the fourth. The report does not say where exactly $5M or $20M belongs: AAJ
+// reads each with the higher band, and the reading says so.
+function stageBand(arr) { return arr < 1e6 ? 0 : arr < 5e6 ? 1 : arr < 20e6 ? 2 : arr <= 50e6 ? 3 : 4; }
+function stageOnEdge(arr) { return arr === 5e6 || arr === 20e6; }
+// A figure for print: the fewest decimals, from one, that leave it on the side of each quartile its reading puts it
+// on, so a payback of 8.04 months is never printed as "8" beside "longer than the median of 8". A reading is "at or
+// above" a quartile when more is better and "at or under" it when less is, and the print keeps to the same rule.
+// Zeros after the last decimal go.
+function stageFig(v, marks, better) {
+  if (!(Math.abs(v) < STAGE_MAX_SHOWN)) return (v < 0 ? 'under -' : 'over ') + STAGE_MAX_SHOWN.toLocaleString('en-US');
+  var t = '', d, i, x, ok;
+  for (d = 1; d <= 9; d++) {
+    t = v.toFixed(d); x = +t; ok = true;
+    for (i = 0; i < marks.length; i++) if (better === 'lower' ? (v <= marks[i]) !== (x <= marks[i]) : (v >= marks[i]) !== (x >= marks[i])) ok = false;
+    if (ok) break;
+  }
+  if (t.indexOf('.') >= 0) t = t.replace(/0+$/, '').replace(/\.$/, '');
+  if (t === '-0') t = '0';
+  var parts = t.split('.');
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return parts.join('.');
+}
+function stageUnit(x, unit) { return unit === '%' ? x + '%' : unit ? x + ' ' + unit : String(x); }
+// One figure against its band. standing is best-quarter, median-or-better, under-median or worst-quarter; for CAC
+// payback fewer months is better, so the lower quartile is the better end.
+function stageRead(key, value, band) {
+  var m = STAGE_METRICS[key], q = m.bands[band], lo = q[0], mid = q[1], hi = q[2];
+  var v = Math.abs(value) < STAGE_MAX_SHOWN ? Math.round(value * 1e9) / 1e9 : value;
+  var f = function (x) { return stageUnit(x, m.unit); };
+  var range = 'The middle half of respondents in this band sits between ' + (m.unit === '%' ? f(lo) : lo) + ' and ' + f(hi) + '.';
+  var good = m.named ? ', which the report calls good' : '', great = m.named ? ', which the report calls great' : '';
+  // value is the figure as printed, so it sits on the same side of each quartile as the reading says.
+  var fig = stageFig(v, q, m.better), big = !(Math.abs(v) < STAGE_MAX_SHOWN);
+  var r = { metric: key, name: m.name, value: big ? (v < 0 ? -STAGE_MAX_SHOWN : STAGE_MAX_SHOWN) : +fig.replace(/,/g, ''), shown: f(fig), lowerQuartile: lo, median: mid, upperQuartile: hi, better: m.better };
+  if (m.better === 'higher') {
+    if (v >= hi) { r.standing = 'best-quarter'; r.text = 'at or above the upper quartile of ' + f(hi) + great + '. The median is ' + f(mid) + '.'; }
+    else if (v >= mid) { r.standing = 'median-or-better'; r.text = 'at or above the median of ' + f(mid) + good + ', and below the upper quartile of ' + f(hi) + (m.named ? ', which it calls great' : '') + '.'; }
+    else if (v >= lo) { r.standing = 'under-median'; r.text = 'below the median of ' + f(mid) + good + '. ' + range; }
+    else { r.standing = 'worst-quarter'; r.text = 'below the lower quartile of ' + f(lo) + ', so in the lowest quarter of respondents in this band. The median is ' + f(mid) + '.'; }
+  } else {
+    if (v <= lo) { r.standing = 'best-quarter'; r.text = 'at or under the lower quartile of ' + f(lo) + ', so among the fastest quarter of respondents in this band. The median is ' + f(mid) + '.'; }
+    else if (v <= mid) { r.standing = 'median-or-better'; r.text = 'at or under the median of ' + f(mid) + ', and longer than the lower quartile of ' + f(lo) + '.'; }
+    else if (v <= hi) { r.standing = 'under-median'; r.text = 'longer than the median of ' + f(mid) + '. ' + range; }
+    else { r.standing = 'worst-quarter'; r.text = 'longer than the upper quartile of ' + f(hi) + ', so among the slowest quarter of respondents in this band. The median is ' + f(mid) + '.'; }
+  }
+  return r;
+}
+// The whole reading for one company: items is a list of [metric, value]; notes are lines the engine adds about how
+// its own figure differs from the report's definition, or why a figure was left out.
+function stageReading(arr, items, notes) {
+  var band = stageBand(arr), b = STAGE_BANDS[band], ns = (notes || []).slice();
+  if (stageOnEdge(arr)) ns.unshift('The report does not say which band an ARR of exactly ' + (arr === 5e6 ? '$5M' : '$20M') + ' belongs to. AAJ reads it with the higher band.');
+  return { arr: arr, band: b.id, bandLabel: b.label, bandIndex: band,
+    readings: items.map(function (it) { return stageRead(it[0], it[1], band); }), notes: ns, source: STAGE_SOURCE };
+}
+// The reading as printed lines: the band, each figure, the engine's notes, the source and the definitions.
+function stageLines(st) {
+  var s = st.source, L = ['Stage reading: ' + st.bandLabel];
+  st.readings.forEach(function (r) { L.push('  ' + r.name + ' ' + r.shown + ': ' + r.text); });
+  st.notes.forEach(function (n) { L.push('  ' + n); });
+  L.push('  Source: ' + s.who + ', ' + s.title + ', ' + s.pages + ': ' + s.sample + ', figures as at ' + s.asOf + '. ' + s.url);
+  if (st.readings.length) L.push('  As the report defines them: ' + st.readings.map(function (r) { return STAGE_METRICS[r.metric].means; }).join('; ') + '.');
+  L.push('  These are one survey\'s figures for all of its respondents in this ARR band: reference points, not pass marks.');
+  return L;
+}
+/* aaj:stage:end */
+
 const BESSEMER_PAYBACK = { smb: 12, midmarket: 18, enterprise: 24 };
 const SEGMENT_LABEL = { smb: 'SMB', midmarket: 'mid-market', enterprise: 'enterprise' };
 
@@ -140,6 +255,16 @@ function cacCeiling(r, c, model){
   const withinPayback = bar && r.monthlyGP > 0 ? { months: bar.months, source: bar.source, cac: r.monthlyGP * bar.months } : null;
   const ceiling = withinPayback ? Math.min(atRatio.cac, withinPayback.cac) : atRatio.cac;
   return { atRatio, withinPayback, ceiling };
+}
+
+// The stage reading, when ARR is given: gross margin as entered and the CAC payback worked out above,
+// each against the report's figures for the ARR band.
+function stageOf(r, c){
+  if (c.arr == null) return null;
+  const items = [['grossMargin', c.grossMargin]], notes = [];
+  if (r.paybackMonths != null) items.push(['cacPayback', r.paybackMonths]);
+  else notes.push('CAC payback is left out: it could not be worked out from these inputs.');
+  return stageReading(c.arr, items, notes);
 }
 
 function verdict(r, c, model){
@@ -187,6 +312,8 @@ function render(c){
   out.push('');
   verdict(r, c, c.model || 'subscription').forEach(l => out.push(l));
   out.push('');
+  const st = stageOf(r, c);
+  if (st) { stageLines(st).forEach(l => out.push(l)); out.push(''); }
   out.push('Reference points: ' + REFERENCES.map(x => `${x.source} (${x.url})`).join('; '));
   out.push('');
   out.push('--- JSON ---');
@@ -203,6 +330,7 @@ function render(c){
       withinPayback: ce2.withinPayback ? { months: ce2.withinPayback.months, source: ce2.withinPayback.source, cac: Math.round(ce2.withinPayback.cac) } : null
     }))(cacCeiling(r, c, c.model || 'subscription')),
     paybackBar: (b => b ? { months: b.months, source: b.source } : null)(paybackBar(c, c.model || 'subscription')),
+    stage: st || undefined,
     references: REFERENCES
   }, null, 2));
   return out.join('\n');
@@ -214,7 +342,7 @@ function render(c){
 const SCHEMA = {
   subscription: { required: ['grossMargin'],
                   oneOf: [['arpaMonthly', 'mrr'], ['churnMonthly', 'lifetimeMonths']],
-                  optional: ['arpaMonthly', 'mrr', 'activeCustomers', 'churnMonthly', 'lifetimeMonths'] },
+                  optional: ['arpaMonthly', 'mrr', 'activeCustomers', 'churnMonthly', 'lifetimeMonths', 'arr'] },
   ecommerce:    { required: ['aov', 'grossMargin', 'ordersPerYear', 'retentionYears'],
                   oneOf: [], optional: [] },
   services:     { required: ['acv', 'grossMargin', 'retentionYears'],
@@ -236,6 +364,9 @@ function validate(c) {
   const s = SCHEMA[model];
   if (!s) udie(`unknown model "${model}".`, 'Use: subscription, ecommerce, or services.');
 
+  if (c.arr !== undefined && model !== 'subscription') {
+    udie('"arr" applies to the subscription model only.', 'The stage reading it adds comes from a survey of SaaS companies.');
+  }
   const allowed = new Set([...COMMON, ...s.required, ...s.optional]);
   const unknown = Object.keys(c).filter(k => !allowed.has(k));
   if (unknown.length) {
@@ -300,6 +431,9 @@ function validate(c) {
   if (c.activeCustomers !== undefined && (!Number.isInteger(c.activeCustomers) || c.activeCustomers < 1)) {
     udie(`"activeCustomers" must be a whole number of at least 1 (got ${c.activeCustomers}).`);
   }
+  if (c.arr !== undefined && c.arr < 1) {
+    udie(`"arr" must be at least 1, in US dollars (got ${plain(c.arr)}).`, 'It sets the ARR band for the stage reading. Leave it out to skip that reading.');
+  }
   if (c.targetLtvCac !== undefined && c.targetLtvCac < 1) {
     udie(`"targetLtvCac" must be at least 1 (got ${c.targetLtvCac}): below 1:1 every customer loses money.`);
   }
@@ -313,7 +447,7 @@ const arg = process.argv[2] === '--demo' ? undefined : process.argv[2];
 if (arg === '--help' || arg === '-h'){ console.log(require('fs').readFileSync(__filename,'utf8').split('*/')[0].replace(/^\/\*/,'')); process.exit(0); }
 let cfg;
 if (arg){ try { cfg = JSON.parse(arg); } catch(e){ console.error('Invalid JSON. Run --help for the schema.\n'+e.message); process.exit(1);} }
-else { cfg = { model:'subscription', arpaMonthly:500, grossMargin:80, churnMonthly:3, cac:3000 }; console.log('(no config, demo: subscription, $500 ARPA, 80% margin, 3% monthly churn, $3,000 CAC)'); }
+else { cfg = { model:'subscription', arpaMonthly:500, grossMargin:80, churnMonthly:3, cac:3000, arr:3200000 }; console.log('(no config, demo: subscription, $500 ARPA, 80% margin, 3% monthly churn, $3,000 CAC, $3.2M ARR)'); }
 strictShapes(cfg, shapeRules());
 strictLimits(cfg, limitRules());
 validate(cfg);

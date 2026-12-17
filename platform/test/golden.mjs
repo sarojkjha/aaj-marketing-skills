@@ -38,6 +38,10 @@
  * a recorded output start a line with an all-caps label ("FINDINGS", "NOT VIABLE:",
  * "AAJ PRODUCT LAUNCH"): labels are in sentence case, and acronyms stay as they are.
  * Text the engine repeats from its own input is not checked: the reader's words are theirs.
+ *
+ * Stage block (Dec 2026): engines that read a figure against a company's ARR band carry one
+ * shared block of figures and wording, between "aaj:stage:begin" and "aaj:stage:end". The
+ * block must be the same text in every engine that has it.
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, writeFileSync, mkdirSync } from "node:fs";
@@ -138,6 +142,21 @@ if (only.length && selected.length !== only.length) {
   process.exit(1);
 }
 
+// The stage block: the figures an engine reads a company's ARR band against, between "aaj:stage:begin" and
+// "aaj:stage:end". Every engine that carries it must carry the same text, so a figure is corrected in one place
+// and cannot drift between engines. The first engine found with a block is the one the others are compared with.
+function stageBlock(src) {
+  const m = /\/\* aaj:stage:begin[\s\S]*?\/\* aaj:stage:end \*\//.exec(src);
+  return m ? m[0] : null;
+}
+const STAGE_BLOCK = (() => {
+  for (const e of engines) {
+    const text = stageBlock(readFileSync(e.file, "utf8"));
+    if (text !== null) return { text, from: relative(ROOT, e.file) };
+  }
+  return { text: null, from: "" };
+})();
+
 for (const engine of selected) {
   const path = join(FIXTURES, fixtureName(engine.id));
   const rel = relative(ROOT, path);
@@ -203,6 +222,11 @@ for (const engine of selected) {
     src.forEach((l, i) => {
       if (NO_LOCALE.test(l.replace(/\/\/.*$/, ""))) msgs.push(`  ${relative(ROOT, engine.file)}:${i + 1} formats or sorts without naming a locale: pass "en-US" (or "en" to localeCompare)\n      ${show(l.trim())}`);
     });
+  }
+  {
+    // The stage block (see the header): the same text in every engine that carries it.
+    const block = stageBlock(readFileSync(engine.file, "utf8"));
+    if (block !== null && block !== STAGE_BLOCK.text) msgs.push(`  ${relative(ROOT, engine.file)} carries a stage block that differs from the one in ${STAGE_BLOCK.from}. The block between "aaj:stage:begin" and "aaj:stage:end" is one text: change it in every engine that has it.`);
   }
   {
     const help = run(engine, ["--help"]);
