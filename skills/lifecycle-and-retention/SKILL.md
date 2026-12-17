@@ -18,12 +18,12 @@ metadata:
   difficulty: Intermediate
   card: >-
     Computes churn, NRR, GRR and quick ratio, then diagnoses which one to fix.
-  version: 1.1.4
+  version: 1.2.0
   sprint: unit-economics-retention
   topic: retention-expansion
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
-  inputs: One period of revenue movement (starting recurring revenue, new, expansion, contraction, churned) or one row per customer with revenue at the start and end, customer counts, and where available the top churn reasons, the activation milestone, and the current onboarding steps
-  outputs: NRR, GRR, revenue & logo churn, quick ratio, average lifetime, the LTV impact of a churn change, a projection at the period's rates with a what-if, and a prioritized retention plan across onboarding, churn drivers, and expansion
+  inputs: One period of revenue movement (starting recurring revenue, new, expansion, contraction, churned) or one row per customer with revenue at the start and end, customer counts, and where available the top churn reasons, the activation milestone, and the current onboarding steps; optionally ARR, for a stage reading
+  outputs: NRR, GRR, revenue & logo churn, quick ratio, average lifetime, the LTV impact of a churn change, a projection at the period's rates with a what-if, with ARR a reading of NRR and GRR against the median and quartiles for the company's ARR band, and a prioritized retention plan across onboarding, churn drivers, and expansion
   related_aaj:
     - https://aajconsult.com/tools/churn-nrr-calculator
     - https://aajconsult.com/resources/retention-nrr-workbook
@@ -47,6 +47,7 @@ The user needs to cut churn, lift net revenue retention, design onboarding/activ
    - **Movement for one period** (monthly for month-to-month or usage products; annual for annual contracts): starting recurring revenue, and the period's **new**, **expansion**, **contraction**, and **churned** revenue.
    - **Customer counts** at start and lost in the period (for logo churn and lifetime).
    - **Or one row per customer**: each customer's recurring revenue at the start and at the end of the period. The engine works the movement and the counts out. Leave names and emails out; an `id` is optional and is not used.
+   - Optional: **ARR in US dollars** (`"arr"`), for the stage reading below.
    - Where available: the **top churn reasons**, the product's **activation milestone** ("aha" / first value), and the current **onboarding steps**. These turn the numbers into a plan.
 
 ## The math
@@ -78,6 +79,7 @@ Measure NRR and GRR on the **existing base only**: exclude new business (it belo
 node .agents/skills/lifecycle-and-retention/resources/retention.js  # demo
 node .agents/skills/lifecycle-and-retention/resources/retention.js '{"period":"monthly","startMRR":100000,"newMRR":12000,"expansionMRR":8000,"contractionMRR":3000,"churnedMRR":6000,"startCustomers":200,"churnedCustomers":9}'
 node .agents/skills/lifecycle-and-retention/resources/retention.js '{"period":"annual","startMRR":1000000,"expansionMRR":50000,"contractionMRR":120000,"churnedMRR":180000}'
+node .agents/skills/lifecycle-and-retention/resources/retention.js '{"period":"annual","startMRR":3000000,"expansionMRR":390000,"contractionMRR":90000,"churnedMRR":210000,"arr":3200000}'
 node .agents/skills/lifecycle-and-retention/resources/retention.js '{"period":"monthly","customers":[{"start":500,"end":650},{"start":300,"end":0},{"start":0,"end":200}]}'
 node .agents/skills/lifecycle-and-retention/resources/retention.js '{"startMRR":100000,"expansionMRR":8000,"contractionMRR":3000,"churnedMRR":6000,"targetChurnPct":4,"projectPeriods":24}'
 node .agents/skills/lifecycle-and-retention/resources/retention.js --help
@@ -85,7 +87,7 @@ node .agents/skills/lifecycle-and-retention/resources/retention.js --help
 
 It prints NRR, GRR, revenue & logo churn, quick ratio, average lifetime, and the LTV impact of a churn change. It then carries the period's rates forward (12 months, or 3 years for annual input; set `projectPeriods` for another length) and, with a churn target, shows what the lower rate would keep. A JSON block follows, with the projection period by period.
 
-**What it reads.** Amounts are 0, or from 0.01 to 1,000,000,000,000, and the starting base is at least 1. Customer counts are whole numbers up to 100,000,000, and customers lost needs starting customers. `targetChurnPct` is a percentage from 0.01 to 100. Anything else stops the run with a message that names the field. So does a projection that passes $1,000,000,000,000,000: lower `projectPeriods` or check the expansion figure. A target that is not below the period's churn, and starting customers given without customers lost, are each said in a line of the result. Numbers print in one format on every machine.
+**What it reads.** Amounts are 0, or from 0.01 to 1,000,000,000,000, and the starting base is at least 1. Customer counts are whole numbers up to 100,000,000, and customers lost needs starting customers. `targetChurnPct` is a percentage from 0.01 to 100. `arr` is from 1 to 1,000,000,000,000. Anything else stops the run with a message that names the field. So does a projection that passes $1,000,000,000,000,000: lower `projectPeriods` or check the expansion figure. A target that is not below the period's churn, and starting customers given without customers lost, are each said in a line of the result. Numbers print in one format on every machine.
 
 ## Interpret the result
 
@@ -98,11 +100,15 @@ Read every number against your **own segment** and your own trend. The reference
 
 The engine compares NRR and GRR with these reference points only when `period` is `"annual"`. For monthly inputs it annualizes GRR for you and leaves the comparison to the annual figure. A figure that sits right next to a mark it is compared with keeps its digits, so an NRR of 99.99% is not printed as 100% beside "under 100%".
 
+**The stage reading.** Add `"arr"`, the company's ARR in US dollars, to a year's figures (`"period":"annual"`). The engine then reads NRR and GRR against companies of the same size: the lower quartile, median and upper quartile for the ARR band in High Alpha's [2025 SaaS Benchmarks Report](https://online.flippingbook.com/view/1018476450/), from 800+ respondents, with figures as at the end of Q2 2025. The bands are under $1M, $1M to $5M, $5M to $20M, $20M to $50M and over $50M ARR. The report calls the median good and the upper quartile great, and the engine uses those words.
+
+The report's retention figures are annual and measured on cohorts. So a monthly period is not read against them: the engine prints the band's two medians and says why. These are one survey's figures for all of its respondents in a band, not pass marks. AAJ read each figure on the report's own pages (8, 10, 11 and 12) on December 17, 2026, and adds none of its own. The report does not say which band an ARR of exactly $5M or $20M belongs to; the engine reads it with the higher band and says so, which is AAJ's choice.
+
 **Read the projection as arithmetic, not a forecast.** It repeats one period's rates, so it ignores seasonality, the age of your cohorts and price changes, and with new business it assumes new customers retain like the base. Use it to size what the current rates cost and what a churn target is worth, not to set a revenue plan. The what-if scales the revenue lost with the churn it is measured on and changes nothing else.
 
 Watch a trap: **high NRR can hide heavy logo churn** masked by a few big expansions. Always read GRR and logo churn alongside NRR.
 
-Sources: Bessemer Venture Partners, [State of the Cloud 2023](https://www.bvp.com/atlas/state-of-the-cloud-2023); SaaS Capital, [Benchmarking Metrics for Bootstrapped SaaS Companies](https://www.saas-capital.com/blog-posts/benchmarking-metrics-for-bootstrapped-saas-companies/) (2026). Cite the current year's figures when presenting to a client.
+Sources: Bessemer Venture Partners, [State of the Cloud 2023](https://www.bvp.com/atlas/state-of-the-cloud-2023); SaaS Capital, [Benchmarking Metrics for Bootstrapped SaaS Companies](https://www.saas-capital.com/blog-posts/benchmarking-metrics-for-bootstrapped-saas-companies/) (2026); High Alpha, [2025 SaaS Benchmarks Report](https://online.flippingbook.com/view/1018476450/) (2025). Cite the current year's figures when presenting to a client.
 
 ## Design the fixes
 
