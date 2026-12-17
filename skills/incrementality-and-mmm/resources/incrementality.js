@@ -11,6 +11,16 @@
  *   node resources/incrementality.js --control-n 50000 --control-conv 1200 \
  *        --treat-n 50000 --treat-conv 1380 --spend 15000 --value 400
  *   node resources/incrementality.js --help
+ *
+ * Geo test with a weighted control (1.1.0): the spend runs in some regions and not in others.
+ * Give each region's weekly results, oldest first, and name the test regions.
+ *   node resources/incrementality.js --geo-demo      # Example Co., invented numbers
+ *   node resources/incrementality.js '{ "geo": { "regions": [ { "name": "North", "weeks": [976, 961, ...] }, ... ],
+ *                                               "test": ["North"], "testWeeks": 4 }, "mde": 15 }'
+ * With every week before launch it designs the test: the weighted control, its dry runs, and the
+ * smallest lift a test of "testWeeks" can detect. Add the weeks after launch and "preWeeks" (the
+ * number of weeks before launch) and it reads the test: the lift, its interval and p-value, and,
+ * with "value" and "spend", iROAS. The method and AAJ's choices are stated at the geo functions below.
  */
 
 // --- AAJ arg normalisation ---------------------------------------------------
@@ -134,6 +144,474 @@ function readout(o) {
     detectableRel, careAbout, underpowered
   };
 }
+
+/* aaj:geo:begin: copied verbatim into any AAJ tool that runs the geo test */
+// ── GEO TEST WITH A WEIGHTED CONTROL (1.1.0) ────────────────────────────
+// A geo test runs the spend in some regions and not in others. No single region is a fair
+// control for another, so the control is a weighted mix of the regions left out: the weights are
+// zero or more, add up to one, and are chosen so the mix tracks the test regions' weekly results
+// before launch as closely as possible. That is the synthetic control of Abadie, Diamond and
+// Hainmueller (Journal of the American Statistical Association 105(490), 2010,
+// doi.org/10.1198/jasa.2009.ap08746). Two things here are AAJ's own choices, not theirs:
+//   1. Each region is read as an index of its own average before launch (week / average), so a
+//      large test region can be matched by smaller ones. The control tracks how the test regions
+//      move, and is scaled to their level.
+//   2. The yardstick for a lift is the design's own dry runs before launch (geoDryRuns, below):
+//      a t-test of the lift against how far the same design's reading wandered when nothing
+//      changed. The fit's own weeks are not used for it: a control fitted to them flatters itself.
+const GEO_MIN_PRE = 8;          // weeks before launch: AAJ's floor
+const GEO_MAX_WEEKS = 260;      // five years of weeks before launch
+const GEO_MAX_TEST_WEEKS = 52;
+const GEO_MIN_REGIONS = 3;      // one test region and two controls
+const GEO_MAX_REGIONS = 30;
+const GEO_MIN_DF = 3;           // dry-run windows that fit end to end before launch: AAJ's floor
+const GEO_DEFAULT_TEST_WEEKS = 4;
+const GEO_NAME_MAX = 40;
+const GEO_RIDGE = 1e-9;         // breaks ties only: of weights that fit equally well, the most evenly spread are kept
+const GEO_EXACT = 1e-9;         // dry runs off by under a billionth of the expected results: an exact match
+
+// ln of the gamma function, Lanczos (g = 7, 9 terms), for the incomplete beta below.
+function lnGamma(z) {
+  const g = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059,
+    12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+  if (z < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * z)) - lnGamma(1 - z);
+  z -= 1;
+  let x = g[0];
+  for (let i = 1; i < 9; i++) x += g[i] / (z + i);
+  const t = z + 7.5;
+  return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);
+}
+// The regularized incomplete beta function I_x(a, b), by its continued fraction (modified Lentz).
+function betaInc(a, b, x) {
+  if (x <= 0) return 0;
+  if (x >= 1) return 1;
+  const front = Math.exp(lnGamma(a + b) - lnGamma(a) - lnGamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+  const cf = (a, b, x) => {
+    const tiny = 1e-300;
+    let c = 1, d = 1 - (a + b) * x / (a + 1);
+    if (Math.abs(d) < tiny) d = tiny;
+    d = 1 / d;
+    let h = d;
+    for (let m = 1; m <= 300; m++) {
+      const m2 = 2 * m;
+      let aa = m * (b - m) * x / ((a - 1 + m2) * (a + m2));
+      d = 1 + aa * d; if (Math.abs(d) < tiny) d = tiny;
+      c = 1 + aa / c; if (Math.abs(c) < tiny) c = tiny;
+      d = 1 / d; h *= d * c;
+      aa = -(a + m) * (a + b + m) * x / ((a + m2) * (a + 1 + m2));
+      d = 1 + aa * d; if (Math.abs(d) < tiny) d = tiny;
+      c = 1 + aa / c; if (Math.abs(c) < tiny) c = tiny;
+      d = 1 / d;
+      const del = d * c;
+      h *= del;
+      if (Math.abs(del - 1) < 1e-15) break;
+    }
+    return h;
+  };
+  return x < (a + 1) / (a + b + 2) ? front * cf(a, b, x) / a : 1 - front * cf(b, a, 1 - x) / b;
+}
+// The chance of a t at least this far from zero, either side, on df degrees of freedom.
+const tTail = (t, df) => (Math.abs(t) === Infinity ? 0 : !(Math.abs(t) > 0) ? 1 : betaInc(df / 2, 0.5, df / (df + t * t)));
+// The t whose two-sided tail is p: 200 halvings of 0 to 1,000,000, so the same p and df always give the same t.
+function tQuantile(p, df) {
+  let lo = 0, hi = 1e6;
+  for (let i = 0; i < 200; i++) { const mid = (lo + hi) / 2; if (tTail(mid, df) > p) lo = mid; else hi = mid; }
+  return (lo + hi) / 2;
+}
+
+// Solves A x = b by Gaussian elimination with partial pivoting.
+function geoSolve(A, b) {
+  const n = b.length, M = A.map((row, i) => row.concat([b[i]]));
+  for (let col = 0; col < n; col++) {
+    let piv = col;
+    for (let r = col + 1; r < n; r++) if (Math.abs(M[r][col]) > Math.abs(M[piv][col])) piv = r;
+    if (piv !== col) { const tmp = M[piv]; M[piv] = M[col]; M[col] = tmp; }
+    const d = M[col][col];
+    for (let r = col + 1; r < n; r++) {
+      const f = M[r][col] / d;
+      if (f !== 0) for (let k = col; k <= n; k++) M[r][k] -= f * M[col][k];
+    }
+  }
+  const x = new Array(n).fill(0);
+  for (let r = n - 1; r >= 0; r--) {
+    let v = M[r][n];
+    for (let k = r + 1; k < n; k++) v -= M[r][k] * x[k];
+    x[r] = v / M[r][r];
+  }
+  return x;
+}
+
+// The weights, zero or more and adding to one, with the smallest sum over weeks of
+// (y − X w)². X is weeks by regions. An active-set search: it solves the regions carrying
+// weight exactly, drops one whose weight would go below zero, adds the one that would help most,
+// and stops when neither is left. No random start and no step size, so the same weeks always
+// give the same weights.
+function geoWeights(X, y) {
+  const T = y.length, J = X[0].length, G = [], c = new Array(J).fill(0);
+  for (let i = 0; i < J; i++) G.push(new Array(J).fill(0));
+  for (let t = 0; t < T; t++) for (let i = 0; i < J; i++) {
+    c[i] += X[t][i] * y[t];
+    for (let j = i; j < J; j++) G[i][j] += X[t][i] * X[t][j];
+  }
+  let trace = 0;
+  for (let i = 0; i < J; i++) { trace += G[i][i]; for (let j = 0; j < i; j++) G[i][j] = G[j][i]; }
+  const ridge = GEO_RIDGE * trace / J + 1e-12;
+  for (let i = 0; i < J; i++) G[i][i] += ridge;
+  const tol = 1e-10 * (trace / J + 1e-12);
+  let start = 0;
+  for (let j = 1; j < J; j++) if (0.5 * G[j][j] - c[j] < 0.5 * G[start][start] - c[start]) start = j;
+  let free = [start];
+  const w = new Array(J).fill(0);
+  w[start] = 1;
+  for (let it = 0; it < 200 * J + 200; it++) {
+    const m = free.length, A = [], b = [];
+    for (let a = 0; a < m; a++) { A.push(free.map(f => G[free[a]][f]).concat([1])); b.push(c[free[a]]); }
+    A.push(new Array(m).fill(1).concat([0])); b.push(1);
+    const sol = geoSolve(A, b), mu = sol[m];
+    let alpha = 1, out = -1;
+    for (let a = 0; a < m; a++) {
+      const z = sol[a], cur = w[free[a]];
+      if (z < 0 && cur - z > 0) { const step = cur / (cur - z); if (step < alpha) { alpha = step; out = a; } }
+    }
+    for (let a = 0; a < m; a++) w[free[a]] += alpha * (sol[a] - w[free[a]]);
+    if (out >= 0) { w[free[out]] = 0; free.splice(out, 1); continue; }
+    let worst = -tol, add = -1;
+    for (let i = 0; i < J; i++) {
+      if (free.indexOf(i) >= 0) continue;
+      let g = mu - c[i];
+      for (let a = 0; a < free.length; a++) g += G[i][free[a]] * w[free[a]];
+      if (g < worst) { worst = g; add = i; }
+    }
+    if (add < 0) break;
+    free.push(add);
+    free.sort((p, q) => p - q);
+  }
+  for (let i = 0; i < J; i++) if (!(w[i] > 1e-12)) w[i] = 0;
+  return w;
+}
+
+// Fits the weighted control on weeks [0, fitWeeks) of the test regions' total and the controls.
+// Returns null when a region has no results in those weeks, so it has no average to index on.
+function geoFit(test, controls, fitWeeks) {
+  const mean = s => { let v = 0; for (let t = 0; t < fitWeeks; t++) v += s[t]; return v / fitWeeks; };
+  const level = mean(test), levels = controls.map(mean);
+  if (!(level > 0) || !levels.every(v => v > 0)) return null;
+  const X = [], y = [];
+  for (let t = 0; t < fitWeeks; t++) { X.push(controls.map((s, j) => s[t] / levels[j] - 1)); y.push(test[t] / level - 1); }
+  const weights = geoWeights(X, y);
+  const expected = test.map((_, t) => { let v = 0; for (let j = 0; j < controls.length; j++) if (weights[j] > 0) v += weights[j] * controls[j][t] / levels[j]; return level * v; });
+  let sse = 0;
+  for (let t = 0; t < fitWeeks; t++) sse += Math.pow(test[t] - expected[t], 2);
+  return { level, weights, expected, fitWeeks, miss: Math.sqrt(sse / fitWeeks) };   // miss: the typical weekly gap before launch, in results
+}
+
+// Dry runs: the same design read where nothing changed. For every window of n weeks before launch
+// with at least GEO_MIN_PRE weeks ahead of it, the control is fitted to the weeks ahead of the
+// window only, and the window is read as if it were the test. The lifts it "finds" are how far
+// this design's reading wanders by chance: weeks that move together, regions that drift apart,
+// and a control fitted too closely to its own weeks all show up in them, which they would not in
+// the fit's own weeks. Their spread is the yardstick for a real lift (root mean square, about
+// zero, the true lift in every one). Windows overlap, so the degrees of freedom are the windows
+// that fit end to end, not the count. fits caches a fit by its number of weeks.
+function geoDryRuns(test, controls, pre, n, fits) {
+  const lifts = [];
+  for (let c = GEO_MIN_PRE; c + n <= pre; c++) {
+    if (fits[c] === undefined) fits[c] = geoFit(test, controls, c);
+    const fit = fits[c];
+    if (!fit) continue;
+    let observed = 0, expected = 0;
+    for (let t = c; t < c + n; t++) { observed += test[t]; expected += fit.expected[t]; }
+    if (expected > 0) lifts.push(observed / expected - 1);
+  }
+  const out = { n, count: lifts.length, df: Math.min(lifts.length, Math.floor((pre - GEO_MIN_PRE) / n)) };
+  if (!lifts.length) return out;
+  let ss = 0, worst = 0;
+  lifts.forEach(v => { ss += v * v; if (Math.abs(v) > Math.abs(worst)) worst = v; });
+  out.spread = Math.sqrt(ss / lifts.length);
+  out.worst = worst;
+  out.exact = out.spread <= GEO_EXACT;
+  return out;
+}
+// Can a test be read against these dry runs, and if not, why not.
+const geoReadable = dry => (dry.df < GEO_MIN_DF ? 'weeks' : dry.exact ? 'exact' : null);
+
+// The whole geo test: g is a checked input (see geoCheck). alpha is the two-sided chance of a false
+// alarm, power the chance of seeing a lift that is there.
+function geoTest(g, alpha, power) {
+  const isTest = g.regions.map(r => g.test.indexOf(r.name) >= 0);
+  const weeks = g.regions[0].weeks.length, pre = g.preWeeks, after = weeks - pre;
+  const test = [];
+  for (let t = 0; t < weeks; t++) { let v = 0; g.regions.forEach((r, i) => { if (isTest[i]) v += r.weeks[t]; }); test.push(v); }
+  const controlRegions = g.regions.filter((_, i) => !isTest[i]), controls = controlRegions.map(r => r.weeks);
+  const fits = {}, fit = geoFit(test, controls, pre), n = after > 0 ? after : g.testWeeks;
+  const dry = geoDryRuns(test, controls, pre, n, fits), why = geoReadable(dry);
+  const out = { design: after === 0, preWeeks: pre, afterWeeks: after, testWeeks: n, test, fit, dry, readable: !why, why,
+    controls: controlRegions.map((r, j) => ({ name: r.name, weight: fit.weights[j] })) };
+  const tCrit = !why ? tQuantile(alpha, dry.df) : null, tPower = !why ? tQuantile(2 * (1 - power), dry.df) : null;
+  if (after > 0) {
+    // After launch: the gap between the test regions and their weighted control.
+    let observed = 0, expected = 0;
+    for (let t = pre; t < weeks; t++) { observed += test[t]; expected += fit.expected[t]; }
+    const d = out.read = { observed, expected, incremental: observed - expected, lift: expected > 0 ? observed / expected - 1 : null };
+    if (!why && d.lift != null) {
+      d.t = d.lift / dry.spread;
+      d.pValue = tTail(d.t, dry.df);
+      d.ciLow = d.incremental - tCrit * dry.spread * expected;
+      d.ciHigh = d.incremental + tCrit * dry.spread * expected;
+      d.detectable = (tCrit + tPower) * dry.spread;
+    } else if (!why) { out.readable = false; out.why = 'empty'; }
+    return out;
+  }
+  // Before launch: what a test of the planned length could see, and the shortest that sees "mde".
+  if (!why) out.detectable = (tCrit + tPower) * dry.spread;
+  if (g.mde != null) {
+    out.weeksForMde = null;
+    for (let k = 1; k <= GEO_MAX_TEST_WEEKS && GEO_MIN_PRE + k <= pre; k++) {
+      const d = k === n ? dry : geoDryRuns(test, controls, pre, k, fits);
+      if (geoReadable(d)) continue;
+      if ((tQuantile(alpha, d.df) + tQuantile(2 * (1 - power), d.df)) * d.spread <= g.mde) { out.weeksForMde = k; break; }
+    }
+  }
+  return out;
+}
+
+// Checks a geo input and returns it cleaned, or throws an Error whose message says what to fix.
+function geoCheck(g, top) {
+  const bad = m => { throw new Error(m); };
+  const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
+  const whole = v => typeof v === 'number' && Number.isFinite(v) && v === Math.floor(v);
+  if (!isObj(g)) bad('"geo" must be an object with "regions" and "test".');
+  const extra = Object.keys(g).filter(k => ['regions', 'test', 'preWeeks', 'testWeeks'].indexOf(k) < 0);
+  if (extra.length) bad('Unrecognised field' + (extra.length > 1 ? 's' : '') + ' in "geo": ' + extra.map(k => '"' + k + '"').join(', ') + '. Expected: regions, test, preWeeks, testWeeks.');
+  if (!Array.isArray(g.regions) || g.regions.length < GEO_MIN_REGIONS || g.regions.length > GEO_MAX_REGIONS) bad('"geo.regions" must list ' + GEO_MIN_REGIONS + ' to ' + GEO_MAX_REGIONS + ' regions: at least one test region and two controls.');
+  const names = [];
+  let weeks = null;
+  const regions = g.regions.map((r, i) => {
+    const at = '"geo.regions[' + (i + 1) + ']"';
+    if (!isObj(r)) bad(at + ' must be an object with "name" and "weeks".');
+    const more = Object.keys(r).filter(k => k !== 'name' && k !== 'weeks');
+    if (more.length) bad('Unrecognised field' + (more.length > 1 ? 's' : '') + ' in ' + at + ': ' + more.map(k => '"' + k + '"').join(', ') + '. Expected: name, weeks.');
+    if (typeof r.name !== 'string' || !r.name.trim() || r.name.trim().length > GEO_NAME_MAX) bad(at + ' needs a "name" of 1 to ' + GEO_NAME_MAX + ' characters.');
+    const name = r.name.trim();
+    if (names.indexOf(name) >= 0) bad('The region "' + name + '" is listed twice.');
+    names.push(name);
+    if (!Array.isArray(r.weeks) || !r.weeks.length) bad('"' + name + '" needs "weeks": its result for each week, oldest first.');
+    r.weeks.forEach((v, t) => { if (typeof v !== 'number' || !Number.isFinite(v) || v < 0) bad('"' + name + '" week ' + (t + 1) + ' must be a number, 0 or more (got ' + JSON.stringify(v) + ').'); });
+    if (weeks == null) weeks = r.weeks.length;
+    else if (r.weeks.length !== weeks) bad('Every region needs the same number of weeks: "' + names[0] + '" has ' + weeks + ' and "' + name + '" has ' + r.weeks.length + '.');
+    return { name, weeks: r.weeks.slice() };
+  });
+  if (!Array.isArray(g.test) || !g.test.length) bad('"geo.test" must list the test regions by name, at least one.');
+  const test = g.test.map(n => {
+    if (typeof n !== 'string' || names.indexOf(n.trim()) < 0) bad('The test region ' + JSON.stringify(n) + ' is not in "geo.regions".');
+    return n.trim();
+  });
+  test.forEach((n, i) => { if (test.indexOf(n) !== i) bad('The test region "' + n + '" is listed twice.'); });
+  if (names.length - test.length < 2) bad('The test regions leave ' + (names.length - test.length) + ' control region' + (names.length - test.length === 1 ? '' : 's') + '. A weighted control needs at least two.');
+  let pre = weeks;
+  if (g.preWeeks !== undefined) {
+    if (!whole(g.preWeeks)) bad('"geo.preWeeks" must be a whole number of weeks (got ' + JSON.stringify(g.preWeeks) + ').');
+    pre = g.preWeeks;
+  }
+  if (pre > weeks) bad('"geo.preWeeks" is ' + pre + ', but the regions have ' + weeks + ' weeks.');
+  if (pre < GEO_MIN_PRE) bad('A geo test needs at least ' + GEO_MIN_PRE + ' weeks before launch (AAJ\'s floor); ' + (g.preWeeks !== undefined ? '"geo.preWeeks" is ' + pre : 'the regions have ' + weeks) + '.');
+  if (pre > GEO_MAX_WEEKS) bad('At most ' + GEO_MAX_WEEKS + ' weeks before launch are read (got ' + pre + ').');
+  if (weeks - pre > GEO_MAX_TEST_WEEKS) bad('At most ' + GEO_MAX_TEST_WEEKS + ' weeks after launch are read (got ' + (weeks - pre) + ').');
+  let testWeeks = null;
+  if (weeks === pre) {
+    testWeeks = GEO_DEFAULT_TEST_WEEKS;
+    if (g.testWeeks !== undefined) {
+      if (!whole(g.testWeeks) || g.testWeeks < 1 || g.testWeeks > GEO_MAX_TEST_WEEKS) bad('"geo.testWeeks" must be a whole number from 1 to ' + GEO_MAX_TEST_WEEKS + ' (got ' + JSON.stringify(g.testWeeks) + ').');
+      testWeeks = g.testWeeks;
+    }
+    if (top.spend != null) bad('"spend" belongs to a read-out: give the weeks after launch as well, and "geo.preWeeks".');
+  } else if (g.testWeeks !== undefined) bad('"geo.testWeeks" plans a test before launch. With weeks after launch in the data, leave it out: they are counted from "geo.preWeeks".');
+  const sum = s => { let v = 0; for (let t = 0; t < pre; t++) v += s[t]; return v; };
+  regions.forEach(r => { if (test.indexOf(r.name) < 0 && !(sum(r.weeks) > 0)) bad('"' + r.name + '" has no results before launch, so it cannot be part of a control. Leave it out.'); });
+  if (!(regions.filter(r => test.indexOf(r.name) >= 0).reduce((v, r) => v + sum(r.weeks), 0) > 0)) bad('The test regions have no results before launch, so there is nothing to match.');
+  if (top.mde != null && !(top.mde > 0)) bad('"mde" must be greater than zero.');
+  if (top.value != null && top.value < 0) bad('"value" cannot be negative.');
+  if (top.spend != null && top.spend < 0) bad('"spend" cannot be negative.');
+  return { regions, test, preWeeks: pre, testWeeks, mde: top.mde != null ? top.mde / 100 : null };
+}
+// ── The geo test in words. Lines only, so a tool prints exactly what the engine prints.
+function geoFig(v) {
+  const a = Math.abs(v), whole = Math.abs(a - Math.round(a)) < 5e-7;
+  // Whole numbers in full, others to one decimal; under 1, to three significant figures, so a small result is not printed as 0.0.
+  const body = whole ? Math.round(a).toLocaleString('en-US') : a < 0.95 ? a.toLocaleString('en-US', { maximumSignificantDigits: 3 })
+    : a.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  return (v < 0 && body !== '0' && body !== '0.0' ? '−' : '') + body;
+}
+function geoPct(v) {
+  const body = (Math.abs(v) * 100).toFixed(1);
+  return (v < 0 && Number(body) !== 0 ? '−' : '') + body + '%';
+}
+const geoSigned = v => (geoPct(v).charAt(0) === '−' ? '' : '+') + geoPct(v);
+const geoMoney = n => (Math.round(n) < 0 ? '−$' : '$') + Math.abs(Math.round(n)).toLocaleString('en-US');
+const geoP = p => (p < 0.0001 ? '<0.0001' : p.toFixed(4));
+// Wraps words to 76 characters; lines after the first are indented under the first one's text.
+function geoWrap(first, text, indent) {
+  const lines = [], pad = ' '.repeat(indent == null ? first.length : indent);
+  let line = first;
+  text.split(' ').forEach(word => {
+    if (line.length + word.length + 1 > 76 && line.trim().length && line !== first) { lines.push(line); line = pad + word; }
+    else line += (line === first || line === pad ? '' : ' ') + word;
+  });
+  lines.push(line);
+  return lines;
+}
+function geoControlLines(g, r) {
+  const L = [], fit = r.fit, used = r.controls.filter(c => c.weight > 0).sort((a, b) => b.weight - a.weight);
+  const unused = r.controls.filter(c => !(c.weight > 0)).map(c => c.name);
+  const width = Math.max(24, used.reduce((m, c) => Math.max(m, c.name.length + 2), 0));
+  L.push('Weighted control');
+  used.forEach(c => L.push('  ' + c.name.padEnd(width) + (c.weight < 0.0005 ? 'under 0.1%' : geoPct(c.weight))));
+  if (unused.length) geoWrap('  No weight               ', unused.join(', ')).forEach(x => L.push(x));
+  L.push('  Fit before launch       ' + (fit.miss <= GEO_EXACT * fit.level ? 'exact: the control matches every week'
+    : 'within ±' + geoPct(fit.miss / fit.level) + ' of a week, typically (' + geoFig(fit.miss) + ' results)'));
+  return L;
+}
+const geoWeeks = n => n + ' week' + (n === 1 ? '' : 's');
+// The longest test these weeks before launch can dry-run GEO_MIN_DF times end to end.
+const geoLongest = pre => Math.min(GEO_MAX_TEST_WEEKS, Math.floor((pre - GEO_MIN_PRE) / GEO_MIN_DF));
+function geoWhyNot(r) {
+  const n = r.testWeeks, longest = geoLongest(r.preWeeks);
+  if (r.why === 'exact') return 'In every dry run the weighted control matched the test regions exactly, so there is no chance drift to set a lift against. Real regions never match exactly: check that the same figures are not listed under two names, and that the weeks are not all alike.';
+  if (r.why === 'empty') return 'The weighted control expects no results in the weeks after launch, so a lift has no base.';
+  if (Math.floor((r.preWeeks - GEO_MIN_PRE) / n) >= GEO_MIN_DF) return 'Only ' + r.dry.count + ' of the windows of ' + geoWeeks(n) + ' before launch can be dry-run, and AAJ\'s floor is ' + GEO_MIN_DF + '. In the others a region has no results in the weeks ahead to index on, or the control expects none. Leave out regions with long runs of zero.';
+  return 'A test of ' + geoWeeks(n) + ' needs ' + (GEO_MIN_PRE + GEO_MIN_DF * n) + ' weeks before launch: the first ' + GEO_MIN_PRE + ' to fit the control, then ' + GEO_MIN_DF + ' windows of ' + geoWeeks(n) +
+    ' to dry-run it (AAJ\'s floors). These regions have ' + r.preWeeks + '. Give more weeks before launch' +
+    (longest >= 1 ? ', or ' + (r.design ? 'plan' : 'read') + ' a test of ' + (longest === 1 ? '1 week' : longest + ' weeks or less') + '.' : '.');
+}
+function geoDryLines(r) {
+  const L = [], d = r.dry;
+  if (!d.count) return L;
+  geoWrap('  ', 'The same design, read on ' + (d.count === 1 ? 'the one window' : 'each of the ' + d.count + ' windows') + ' of ' + geoWeeks(d.n) + ' before launch that ' + (d.count === 1 ? 'has' : 'have') + ' ' + GEO_MIN_PRE +
+    ' or more weeks ahead of ' + (d.count === 1 ? 'it' : 'them') + ', fitted only to the weeks ahead, when nothing changed:', 2).forEach(x => L.push(x));
+  L.push('  Typical false lift      ' + (d.exact ? 'none' : '±' + geoPct(d.spread)));
+  L.push('  Largest                 ' + (d.exact ? 'none' : geoSigned(d.worst)));
+  L.push('  Windows end to end      ' + d.df + '  (the degrees of freedom)');
+  return L;
+}
+
+function geoReport(g, r, o) {
+  const L = [], rule = '─'.repeat(64), fit = r.fit, dry = r.dry, conf = (1 - o.alpha) * 100 + '%';
+  const testNames = g.test.join(', ');
+  const json = { mode: r.design ? 'geo-design' : 'geo-readout', testRegions: g.test, preWeeks: r.preWeeks };
+  const tail = () => {
+    json.weights = r.controls.map(c => ({ region: c.name, weight: +c.weight.toFixed(4) }));
+    json.fitMissPct = +(fit.miss / fit.level * 100).toFixed(2);
+    json.dryRuns = !dry.count ? null : { windows: dry.count, weeksEach: dry.n, typicalFalseLiftPct: +(dry.spread * 100).toFixed(2),
+      largestFalseLiftPct: +(dry.worst * 100).toFixed(2), degreesOfFreedom: dry.df };
+    json.readable = r.readable;
+  };
+  L.push('');
+  if (r.design) {
+    L.push('AAJ geo test design: a weighted control');
+    L.push(rule);
+    geoWrap('  Test regions            ', testNames + '  (' + g.test.length + ' of ' + g.regions.length + ' regions)').forEach(x => L.push(x));
+    L.push('  Weeks before launch     ' + r.preWeeks);
+    L.push('  Results a week          ' + geoFig(fit.level) + ' in the test regions, on average');
+    L.push('');
+    geoControlLines(g, r).forEach(x => L.push(x));
+    json.testWeeks = r.testWeeks;
+    tail();
+    if (dry.count) { L.push(''); L.push('Dry runs before launch'); geoDryLines(r).forEach(x => L.push(x)); }
+    L.push('');
+    L.push('What a ' + r.testWeeks + '-week test can see');
+    if (!r.readable) {
+      geoWrap('  ', 'Nothing yet. ' + geoWhyNot(r), 2).forEach(x => L.push(x));
+      json.detectableLiftPct = null;
+    } else {
+      L.push('  Smallest lift it can detect   ' + geoPct(r.detectable) + '  (about ' + geoFig(r.detectable * fit.level * r.testWeeks) + ' results over ' + geoWeeks(r.testWeeks) + ')');
+      L.push('  Confidence / power            ' + conf + ' / ' + o.power * 100 + '%');
+      json.detectableLiftPct = +(r.detectable * 100).toFixed(2);
+    }
+    if (g.mde != null) {
+      const longest = geoLongest(r.preWeeks);
+      if (r.weeksForMde != null) L.push('  A lift of ' + geoPct(g.mde) + ' needs' + ' '.repeat(Math.max(1, 14 - geoPct(g.mde).length)) + geoWeeks(r.weeksForMde) +
+        (r.weeksForMde < r.testWeeks ? '  (a shorter test counts only the lift that shows inside it)' : ''));
+      else if (longest >= 1) geoWrap('  ', 'A lift of ' + geoPct(g.mde) + ' is not reached by any test length these weeks can dry-run (' + (longest === 1 ? '1 week' : '1 to ' + longest + ' weeks') + '). Steadier regions, more of them, or a bigger change would be needed.', 2).forEach(x => L.push(x));
+      json.weeksForMde = r.weeksForMde;
+    }
+    if (r.readable) L.push('');
+    if (r.readable) geoWrap('  ', 'Launch in the test regions only, change nothing else in any region, and run the full ' + geoWeeks(r.testWeeks) + '. Then add the weeks after launch to the same data and set "preWeeks" to ' + r.preWeeks + ' to read the test.', 2).forEach(x => L.push(x));
+  } else {
+    const d = r.read, sig = r.readable && d.pValue < o.alpha;
+    const under = r.readable && g.mde != null && d.detectable > g.mde && !sig;
+    L.push('AAJ geo test readout: a weighted control');
+    L.push(rule);
+    if (!r.readable) L.push('  No read: the lift below cannot be told from chance drift.');
+    else if (under) L.push('  Inconclusive: the test was never able to detect the lift you would act on.');
+    else if (sig && d.incremental > 0) geoWrap('  ', 'Incremental: the test regions beat their weighted control at the chosen confidence level.', 2).forEach(x => L.push(x));
+    else if (sig) L.push('  Negative: the test regions fell behind their weighted control, significantly.');
+    else L.push('  Not significant: the gap is within what this design reads by chance.');
+    L.push('');
+    geoWrap('  Test regions            ', testNames + '  (' + g.test.length + ' of ' + g.regions.length + ' regions)').forEach(x => L.push(x));
+    L.push('  Weeks before launch     ' + r.preWeeks);
+    L.push('  Weeks after launch      ' + r.afterWeeks);
+    L.push('');
+    geoControlLines(g, r).forEach(x => L.push(x));
+    L.push('');
+    L.push('Lift over the ' + geoWeeks(r.afterWeeks) + ' after launch');
+    L.push('  Expected without the spend  ' + geoFig(d.expected) + '  (the weighted control)');
+    L.push('  Actually observed           ' + geoFig(d.observed));
+    L.push('  Incremental                 ' + geoFig(d.incremental));
+    L.push('  Lift                        ' + (d.lift == null ? 'not defined: the control expects no results' : geoPct(d.lift)));
+    if (r.readable) L.push('  ' + conf + ' CI on incremental' + ' '.repeat(Math.max(1, 10 - conf.length)) + geoFig(d.ciLow) + ' to ' + geoFig(d.ciHigh));
+    if (dry.count) { L.push(''); L.push('Dry runs before launch'); geoDryLines(r).forEach(x => L.push(x)); }
+    L.push('');
+    L.push('Significance');
+    if (!r.readable) geoWrap('  ', 'Not tested. ' + geoWhyNot(r), 2).forEach(x => L.push(x));
+    else {
+      L.push('  t                       ' + (d.t < 0 ? '−' : '') + Math.abs(d.t).toFixed(2) + ' on ' + dry.df + ' degrees of freedom  (lift / typical false lift)');
+      L.push('  p-value                 ' + geoP(d.pValue) + '   ' + (sig ? 'significant' : 'not significant'));
+      L.push('  Smallest lift this test could detect: ' + geoPct(d.detectable));
+    }
+    const value = o.value != null ? d.incremental * o.value : null;
+    const iRoas = value != null && o.spend != null && o.spend > 0 ? value / o.spend : null;
+    const iCac = o.spend != null && o.spend > 0 && d.incremental > 0 ? o.spend / d.incremental : null;
+    L.push('');
+    L.push('Incrementality');
+    L.push('  Incremental value       ' + (value == null ? 'not shown: no value per result was given ("value")' : geoMoney(value)));
+    if (iRoas != null) L.push('  iROAS                   ' + (iRoas < 0 ? '−' : '') + Math.abs(iRoas).toFixed(2) + 'x   (spend ' + geoMoney(o.spend) + ')');
+    if (o.spend != null && o.spend > 0) L.push('  Incremental CAC         ' + (iCac != null ? geoMoney(iCac) : 'n/a'));
+    if (!r.readable && (value != null || iCac != null)) L.push('  Untested: these rest on a lift that cannot be told from chance.');
+    else if (!sig && (value != null || iCac != null)) L.push('  Not significant: these rest on a gap this design reads by chance.');
+    L.push('');
+    L.push('Week by week after launch');
+    const rows = [];
+    for (let t = r.preWeeks; t < r.preWeeks + r.afterWeeks; t++) {
+      const gapText = geoFig(r.test[t] - fit.expected[t]);
+      rows.push({ week: String(t + 1), observed: geoFig(r.test[t]), expected: geoFig(fit.expected[t]), gap: (gapText.charAt(0) === '−' ? '' : '+') + gapText });
+    }
+    const wide = k => rows.reduce((m, x) => Math.max(m, x[k].length), 0);
+    const ww = wide('week'), wo = wide('observed'), we = wide('expected'), wg = wide('gap');
+    rows.forEach(x => L.push('  Week ' + x.week.padStart(ww) + '   observed ' + x.observed.padStart(wo) + '   expected ' + x.expected.padStart(we) + '   gap ' + x.gap.padStart(wg)));
+    L.push('');
+    if (under) geoWrap('  ', 'Read this carefully: this test could only detect a lift of ' + geoPct(d.detectable) + ' or more, and you said you would act on ' + geoPct(g.mde) + ' ("mde"). "Not significant" here means the test was too short or the regions too unsteady, not that the channel does not work.', 2).forEach(x => L.push(x));
+    else if (r.readable && g.mde == null) geoWrap('  ', 'No "mde" was given, so no verdict is made on whether the test was big enough. It could detect a lift of ' + geoPct(d.detectable) + ' or more; give "mde" with the lift you would act on.', 2).forEach(x => L.push(x));
+    else if (r.readable && !sig) geoWrap('  ', 'The test could detect a lift of ' + geoPct(d.detectable) + ' and found nothing at that level. That is a real result, not a failed test: treat this channel\'s attributed results as suspect until proven otherwise.', 2).forEach(x => L.push(x));
+    geoWrap('  ', 'The read assumes the regions differed only by the spend: no price change, promotion or outage in some regions and not others, and no buyers crossing from one region to another.', 2).forEach(x => L.push(x));
+    json.afterWeeks = r.afterWeeks;
+    tail();
+    Object.assign(json, { expected: +d.expected.toFixed(2), observed: +d.observed.toFixed(2), incremental: +d.incremental.toFixed(2),
+      liftPct: d.lift == null ? null : +(d.lift * 100).toFixed(2),
+      ciLow: r.readable ? +d.ciLow.toFixed(2) : null, ciHigh: r.readable ? +d.ciHigh.toFixed(2) : null,
+      t: r.readable ? +d.t.toFixed(4) : null, pValue: r.readable ? +d.pValue.toFixed(5) : null,
+      significant: r.readable ? sig : null, underpowered: under,
+      smallestDetectableLiftPct: r.readable ? +(d.detectable * 100).toFixed(2) : null,
+      incrementalValue: value == null ? null : Math.round(value), iRoas: iRoas != null ? +iRoas.toFixed(3) : null,
+      incrementalCac: iCac != null ? Math.round(iCac) : null });
+  }
+  L.push('');
+  L.push(rule);
+  L.push('JSON');
+  JSON.stringify(json, null, 2).split('\n').forEach(x => L.push(x));
+  L.push('');
+  return L;
+}
+/* aaj:geo:end */
 
 const pct = (n, d = 2) => (n * 100).toFixed(d) + "%";
 // Days print in full with thousands separators, never in e-notation (a tiny --mde needs astronomically many).
@@ -287,6 +765,29 @@ Readout
   --spend               Channel spend over the window, $  (enables iROAS)
   --value       400     Value per conversion, $
 
+Geo test with a weighted control (one JSON object; numbers as numbers)
+  When the spend runs in some regions and not in others. No single region is
+  a fair control, so the control is a weighted mix of the regions left out,
+  fitted to track the test regions' weekly results before launch.
+  {
+    "geo": {
+      "regions": [                       3 to 30, each with the same weeks
+        { "name": "North", "weeks": [976, 961, 1044] }
+      ],                                 results a week, oldest first, 0 or more
+      "test": ["North"],                 the test regions; at least two others
+      "preWeeks": 20,                    weeks before launch (8 to 260). Leave it
+                                         out when every week is before launch.
+      "testWeeks": 4                     before launch only: the planned length,
+    },                                   1 to 52 (default 4)
+    "mde": 15,                           optional: the lift you would act on, %
+    "value": 400, "spend": 30000,        optional; spend needs weeks after launch
+    "alpha": 0.05, "power": 0.80
+  }
+  Before launch it gives the weights, the dry runs and the smallest lift the
+  test can detect. With weeks after launch it reads the lift against the
+  weighted control. A test of n weeks needs 8 + 3n weeks before launch.
+  --geo-demo runs Example Co.'s read-out (invented numbers).
+
 Why this and not attribution
   Attribution tells you which touchpoint preceded a conversion. It cannot
   tell you whether the conversion would have happened anyway. Only a holdout
@@ -324,6 +825,7 @@ function parseArgs(argv) {
     try { j = JSON.parse(first); } catch (e) { fail("Invalid JSON: " + e.message); }
     if (!j || typeof j !== "object" || Array.isArray(j)) fail("The input must be a JSON object.");
     strictLimits(j, limitRules());
+    if (Object.prototype.hasOwnProperty.call(j, "geo")) return { _geo: j };
     const bad = Object.keys(j).filter(k => !FIELD_NAMES.includes(k));
     if (bad.length) fail(`Unrecognised field${bad.length > 1 ? "s" : ""}: ${bad.map(k => '"' + k + '"').join(", ")}. Expected: ${FIELD_NAMES.join(", ")}.`);
     for (const k of Object.keys(j)) set(k, j[k]);
@@ -341,12 +843,44 @@ function parseArgs(argv) {
   return o;
 }
 
+// Example Co. (invented numbers): 20 weeks before launch and 4 after, the spend in North only.
+const GEO_DEMO = {
+  geo: {
+    regions: [
+      { name: "North", weeks: [976, 961, 1044, 1090, 849, 1078, 861, 756, 817, 769, 808, 711, 784, 827, 851, 870, 1005, 1072, 847, 832, 967, 986, 1008, 1152] },
+      { name: "South", weeks: [385, 390, 403, 381, 386, 400, 400, 378, 365, 349, 370, 344, 369, 364, 406, 386, 409, 420, 367, 365, 392, 383, 362, 378] },
+      { name: "East", weeks: [352, 364, 356, 372, 305, 380, 314, 301, 315, 304, 304, 294, 310, 307, 314, 321, 358, 355, 299, 333, 323, 288, 303, 316] },
+      { name: "West", weeks: [506, 515, 554, 552, 423, 532, 436, 416, 442, 442, 428, 428, 437, 454, 466, 474, 473, 482, 436, 443, 462, 451, 430, 472] },
+      { name: "Central", weeks: [1036, 1024, 1050, 1145, 789, 1075, 833, 756, 771, 759, 797, 727, 756, 789, 870, 826, 963, 1028, 793, 844, 833, 806, 821, 937] },
+      { name: "Coastal", weeks: [318, 315, 348, 308, 289, 329, 291, 272, 282, 247, 255, 263, 260, 270, 268, 286, 307, 333, 288, 264, 289, 287, 282, 321] }
+    ],
+    test: ["North"], preWeeks: 20
+  },
+  mde: 15, value: 120, spend: 30000
+};
+
+// A geo test (1.1.0): one JSON object with "geo". Strict like the rest: numbers are numbers.
+const GEO_TOP = ["geo", "alpha", "power", "mde", "value", "spend"];
+function runGeo(j) {
+  const bad = Object.keys(j).filter(k => !GEO_TOP.includes(k));
+  if (bad.length) fail(`Unrecognised field${bad.length > 1 ? "s" : ""} beside "geo": ${bad.map(k => '"' + k + '"').join(", ")}. A geo test takes: ${GEO_TOP.join(", ")}.`);
+  for (const k of GEO_TOP.slice(1)) if (j[k] !== undefined && (typeof j[k] !== "number" || !Number.isFinite(j[k]))) fail(`"${k}" must be a number (got ${JSON.stringify(j[k])}).`);
+  const alpha = j.alpha === undefined ? DEFAULTS.alpha : j.alpha, power = j.power === undefined ? DEFAULTS.power : j.power;
+  if (!Z_ALPHA[alpha]) fail(`"alpha" must be one of: ${Object.keys(Z_ALPHA).join(", ")}`);
+  if (!Z_POWER[power]) fail(`"power" must be one of: ${Object.keys(Z_POWER).join(", ")}`);
+  let g;
+  try { g = geoCheck(j.geo, j); } catch (e) { fail(e.message); }
+  console.log(geoReport(g, geoTest(g, alpha, power), { alpha, power, value: j.value, spend: j.spend }).join("\n"));
+}
+
 function main() {
   const argv = process.argv.slice(2);
   if (argv.includes("--help") || argv.includes("-h")) { console.log(HELP); return; }
 
+  if (argv.length === 1 && argv[0] === "--geo-demo") { console.log("\n(geo demo: Example Co., invented numbers)"); return runGeo(GEO_DEMO); }
   const demo = argv.length === 0 || (argv.length === 1 && argv[0] === "--demo");
   const o = demo ? { ...DEFAULTS, _given: new Set() } : parseArgs(argv);
+  if (o._geo) return runGeo(o._geo);
   const g = o._given;
   const has = k => g.has(k);
   const isReadout = ["controlN", "controlConv", "treatN", "treatConv"].some(has);
@@ -428,4 +962,4 @@ function strictLimits(cfg, rules, fail) {
 }
 
 if (require.main === module) main();
-module.exports = { design, readout, normalCdf, Z_ALPHA, Z_POWER };
+module.exports = { design, readout, normalCdf, Z_ALPHA, Z_POWER, geoCheck, geoTest, geoReport, geoWeights, geoFit, geoDryRuns, tTail, tQuantile };

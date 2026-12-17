@@ -32,10 +32,12 @@ This isn't a flaw in any particular model. It's the limit of what observational 
 
 **Geo test (market-level split)**: run the campaign in some markets, not others.
 - *Best for:* channels that can't be split by user: TV, radio, out-of-home, broad-reach video
-- *Needs:* comparable markets matched on baseline rate and volume, not just size
+- *Needs:* weekly results by market for the weeks before launch, and control markets that move with the test markets
 - *Fails when:* markets differ structurally, or spillover crosses boundaries
 
-**Matching geos properly matters more than the number of them.** Match on historical conversion rate, volume, and trend. Two markets with equal population and different baseline rates are not a valid pair.
+**The control matters more than the number of markets.** Two markets of equal population rarely move alike, so a single matched market is a weak control. The engine's geo test builds the control instead: a weighted mix of the markets left out, with weights that are zero or more and add up to one, fitted to track the test markets' weekly results before launch (a synthetic control: Abadie, Diamond and Hainmueller, 2010, https://doi.org/10.1198/jasa.2009.ap08746). Each market is read as an index of its own average, so a large test market can be matched by smaller ones. That indexing is AAJ's choice.
+
+**Dry-run the design before you launch.** The engine reads the same design on every window of the test's length before launch, each time fitted only to the weeks ahead of the window. Nothing changed in those weeks, so any lift it reads is false. The typical false lift is the yardstick: a real lift has to stand clear of it. A test of n weeks needs 8 + 3n weeks before launch (AAJ's floors), and the engine reports the smallest lift the test can detect. If that is larger than the lift you would act on, use more or steadier markets, or a longer history, before spending.
 
 **PSA test**: a variant where the control group sees a public-service ad rather than nothing, holding ad exposure constant and isolating the message. Cleaner, and available on some platforms as a managed product.
 
@@ -146,7 +148,7 @@ A 10% lift was observed and is invisible to a test this size. Reporting that as 
 - [ ] Minimum detectable lift set from that decision, before the test
 - [ ] Sample size and duration computed, not guessed
 - [ ] Holdout cost priced and accepted
-- [ ] Groups genuinely comparable (matched geos, or clean random split)
+- [ ] Groups genuinely comparable (a weighted control with small false lifts in its dry runs, or a clean random split)
 - [ ] Everything else frozen for the window; concurrent activity documented
 - [ ] Duration fixed in advance: no early stopping
 - [ ] At least one full weekly cycle covered
