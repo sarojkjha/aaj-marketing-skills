@@ -546,7 +546,8 @@ function geoSections(g, r, o) {
       json.weeksForMde = r.weeksForMde;
     }
     S.push(see);
-    if (r.readable) S.push({ paras: ['Launch in the test regions only, change nothing else in any region, and run the full ' + geoWeeks(r.testWeeks) + '. Then add the weeks after launch to the same data and set "preWeeks" to ' + r.preWeeks + ' to read the test.'] });
+    // The next step is given only for a design worth launching: not one too weak for the lift to act on.
+    if (verdict.kind === 'ready' || verdict.kind === 'sized') S.push({ paras: ['Launch in the test regions only, change nothing else in any region, and run the full ' + geoWeeks(r.testWeeks) + '. Then add the weeks after launch to the same data and set "preWeeks" to ' + r.preWeeks + ' to read the test.'] });
   } else {
     const d = r.read, sig = r.readable && d.pValue < o.alpha, under = verdict.kind === 'inconclusive';
     top.push(['Weeks after launch', String(r.afterWeeks)]);
