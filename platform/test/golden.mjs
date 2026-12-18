@@ -201,6 +201,35 @@ function checkupParity() {
   return out;
 }
 
+// The checkup carries in two other engines' results (a market sizing and a cohort curve). This holds the hand-off
+// to those engines: every verdict level the sizing can give has the sizing's own words in the checkup, and the
+// checkup words a cohort result as the cohort engine's headline does.
+function handoffParity() {
+  const byId = Object.fromEntries(engines.map((e) => [e.id, e]));
+  const gone = [CHECKUP, "market-sizing", "cohort-retention-curves"].filter((id) => !byId[id]);
+  if (gone.length) return [`hand-off parity: engine not found: ${gone.join(", ")}`];
+  const out = [];
+  const mine = readFileSync(byId[CHECKUP].file, "utf8");
+  const table = /var MARKET_VERDICTS = \{([^}]*)\}/.exec(mine);
+  const words = Object.fromEntries([...(table ? table[1] : "").matchAll(/(\w+): '([^']+)'/g)].map((m) => [m[1], m[2]]));
+  const sizing = [...readFileSync(byId["market-sizing"].file, "utf8").matchAll(/verdict = \{ level: '([^']+)', headline: '([^']+)'/g)];
+  if (!sizing.length) out.push("hand-off parity: no verdict levels found in the market-sizing engine");
+  for (const [, level, headline] of sizing) {
+    if (words[level] !== headline.toLowerCase()) out.push(`hand-off parity: market-sizing's verdict "${level}" reads "${headline}" there and ${JSON.stringify(words[level])} in the checkup`);
+  }
+  for (const level of Object.keys(words)) if (!sizing.some((m) => m[1] === level)) out.push(`hand-off parity: the checkup accepts a market verdict "${level}" that market-sizing never gives`);
+  // The cohort engine's demo headline, and the same result carried into the checkup.
+  const demo = run(byId["cohort-retention-curves"], ["--demo"]).stdout;
+  const head = demo.find((l) => l.startsWith("Result: "));
+  const m = head && /^Result: Retention (levels off at about (\d+)% from (month|week|quarter) (\d+))$/.exec(head);
+  if (!m) out.push(`hand-off parity: the cohort engine's demo headline is not the sentence the checkup carries in: ${JSON.stringify(head)}`);
+  else {
+    const r = run(byId[CHECKUP], [JSON.stringify({ arr: 4800000, arrYearAgo: 3000000, grossMarginPct: 75, cohortRetentionPct: Number(m[2]), cohortPeriod: Number(m[4]), cohortLevelsOff: true, cohortUnit: m[3] })]);
+    if (!r.stdout.includes("  Customer retention " + m[1] + ".")) out.push(`hand-off parity: the checkup does not print the cohort engine's sentence "${m[1]}"`);
+  }
+  return out;
+}
+
 for (const engine of selected) {
   const path = join(FIXTURES, fixtureName(engine.id));
   const rel = relative(ROOT, path);
@@ -275,6 +304,7 @@ for (const engine of selected) {
   if (engine.id === CHECKUP) {
     // The checkup's figures against the engines that own them (see the header).
     for (const m of checkupParity()) msgs.push(`  ${m}`);
+    for (const m of handoffParity()) msgs.push(`  ${m}`);
   }
   {
     const help = run(engine, ["--help"]);

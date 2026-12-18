@@ -111,7 +111,7 @@ This skill bundles no data files and no engine of its own. Numbers can reach the
 
 Source quoted above:
 
-- Sequoia Capital, "Writing a Business Plan", 15 March 2019: https://sequoiacap.com/article/writing-a-business-plan
+- Sequoia Capital, "Writing a Business Plan" (the page carries no date; read December 17, 2026): https://sequoiacap.com/article/writing-a-business-plan
 
 ## Present the result
 
