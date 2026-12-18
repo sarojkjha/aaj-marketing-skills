@@ -1,0 +1,10 @@
+{
+  "decision": "What range of prices will buyers accept, which price on our ladder earns the most, and how sure can we be of either?",
+  "limitations": [
+    "Both methods measure what people say about a price, not what they pay. Read the range and the shape of the demand curve. The share who say they would buy is not a sales forecast.",
+    "It reads the answers you give it. It does not field the survey or supply respondents, and answers from people who do not hold the budget describe a different product.",
+    "It does not run conjoint analysis, and it cannot choose your value metric or your tiers. A range or a best price is an input to the pricing decision, not the decision.",
+    "Intervals come from resampling your respondents, so they show sampling noise only, not a biased sample or a product described two ways. The 10-answer floor is AAJ's rule."
+  ],
+  "review": "Whoever owns pricing confirms who was asked, that every respondent saw the same product description and unit, and that the ladder reached above and below today's price, before a price from this result goes on the pricing page."
+}

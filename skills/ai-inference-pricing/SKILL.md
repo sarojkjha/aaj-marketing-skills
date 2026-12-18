@@ -162,7 +162,7 @@ This skill bundles no price data, on purpose. Every model price comes from the u
 
 ## Related skills
 
-`pricing-and-packaging`, `unit-economics`, `pricing-page-teardown`, `brand-product-context`
+`pricing-and-packaging`, `unit-economics`, `pricing-page-teardown`, `willingness-to-pay` (the ceiling buyers set, beside the floor cost sets), `brand-product-context`
 
 ## Credits
 

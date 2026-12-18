@@ -3728,6 +3728,60 @@
       "review": "Whoever owns the page confirms each check against the live page on desktop and mobile and against its one conversion goal, and confirms conversion tracking works before any fix is credited with a lift."
     },
     {
+      "id": "willingness-to-pay",
+      "slug": "willingness-to-pay",
+      "title": "Willingness to Pay",
+      "version": "1.0.0",
+      "phase": "Diagnose",
+      "category": "Strategy & Positioning",
+      "decision": "What range of prices will buyers accept, which price on our ladder earns the most, and how sure can we be of either?",
+      "inputs": "Van Westendorp answers (four prices per respondent, as rows or as pasted text), or a Gabor-Granger price ladder with each respondent's highest accepted price or the count who would buy at each price, or both; optionally the product, the unit one price buys, the currency, today's price and the cost to serve one unit",
+      "outputs": "The acceptable price range and Van Westendorp's four points, each with a 90% interval; the answers left out and why; the share who would buy at each ladder price with a 90% interval, revenue and profit per 100 asked, elasticity between prices, and the price that earns the most with how often it wins across resamples; where today's price sits; whether the best ladder price falls inside the acceptable range; a verdict, labelled as AAJ's view",
+      "engine": "skills/willingness-to-pay/resources/willingness-to-pay.js",
+      "setup": {
+        "install": "npx skills add sarojkjha/aaj-marketing-skills --skill willingness-to-pay",
+        "hosted_mcp": "https://mcp.aajconsult.com/mcp",
+        "local_mcp": "node platform/mcp/server.mjs (Node 18 or newer)",
+        "runtime": "Node 18 or newer for local runs; none for the hosted server",
+        "agents_listed": [
+          "Claude Code",
+          "Cursor",
+          "OpenAI Codex",
+          "Windsurf",
+          "Cline"
+        ],
+        "agents_tested": [
+          "Claude Code",
+          "OpenAI Codex (Windows, ab-test-significance only)"
+        ]
+      },
+      "acts": {
+        "analyzes_only": true,
+        "network_calls": false,
+        "writes_files": false,
+        "starts_processes": false,
+        "reads_a_file_you_name": false,
+        "agent_writes": null
+      },
+      "data_flow": [
+        {
+          "path": "Skill installed in your agent, or the local MCP server",
+          "where": "The engine runs on your machine and AAJ receives nothing. Your AI agent still sends what you give it to its model provider (Anthropic, OpenAI and so on), under your own account's terms."
+        },
+        {
+          "path": "Hosted MCP server",
+          "where": "Your agent's model provider, as above, plus AAJ's server on Cloudflare, which receives the engine inputs over HTTPS, runs them in memory and keeps no copy. Cloudflare keeps error logs (no inputs) for up to 7 days."
+        }
+      ],
+      "limitations": [
+        "Both methods measure what people say about a price, not what they pay. Read the range and the shape of the demand curve. The share who say they would buy is not a sales forecast.",
+        "It reads the answers you give it. It does not field the survey or supply respondents, and answers from people who do not hold the budget describe a different product.",
+        "It does not run conjoint analysis, and it cannot choose your value metric or your tiers. A range or a best price is an input to the pricing decision, not the decision.",
+        "Intervals come from resampling your respondents, so they show sampling noise only, not a biased sample or a product described two ways. The 10-answer floor is AAJ's rule."
+      ],
+      "review": "Whoever owns pricing confirms who was asked, that every respondent saw the same product description and unit, and that the ladder reached above and below today's price, before a price from this result goes on the pricing page."
+    },
+    {
       "id": "win-loss-analysis",
       "slug": "win-loss-analysis",
       "title": "Win Loss Analysis",

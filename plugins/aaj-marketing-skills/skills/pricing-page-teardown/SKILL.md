@@ -51,8 +51,8 @@ The user is reviewing their pricing page, comparing it with competitors, conside
 change, or has a price test running and wants to read it.
 
 Do not use it to design the tiers or the value metric; `pricing-and-packaging` does that. Do not
-use it to estimate willingness to pay; the `Price Sensitivity Analyzer` asks the four price
-questions and gives the acceptable range.
+use it to estimate willingness to pay; `willingness-to-pay` reads a pricing survey into the
+acceptable range and the price that earns the most.
 
 ## Before you start
 
