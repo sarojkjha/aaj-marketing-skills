@@ -23,7 +23,8 @@
  *   {
  *     "product": "Example Co. Team plan",   // optional label, one line
  *     "unit": "seat a month",               // optional: what one price buys
- *     "currency": "$",                      // optional: a symbol or a code such as EUR (default $)
+ *     "currency": "$",                      // optional: a symbol or a code such as EUR, up to 4 characters;
+ *                                           //   "" prints amounts with no symbol (default $)
  *     "currentPrice": 49,                   // optional: your price today, placed against the answers
  *     "unitCost": 12,                       // optional, with gaborGranger: your cost to serve one unit
  *
@@ -528,14 +529,17 @@ function ggRead(prices, levels, opts) {
   var current = null;
   if (typeof opts.currentPrice === "number" && isFinite(opts.currentPrice) && opts.currentPrice > 0) {
     var cp = opts.currentPrice, on = prices.indexOf(cp);
-    if (on >= 0) current = { price: cp, onLadder: true, share: rows[on].share, shareLow: rows[on].low, shareHigh: rows[on].high };
+    if (on >= 0) current = { price: cp, onLadder: true, share: rows[on].share, shareLow: rows[on].low, shareHigh: rows[on].high,
+      text: "At your price of " + money(cp) + ", " + pct(rows[on].share) + " would buy (" + pct(rows[on].low) + " to " + pct(rows[on].high) + ")." };
     else {
       var below = -1; for (var t = 0; t < k; t++) if (prices[t] < cp) below = t;
       current = { price: cp, onLadder: false, atMost: below >= 0 ? rows[below].share : 1, atLeast: below + 1 < k ? rows[below + 1].share : 0,
         lower: below >= 0 ? prices[below] : null, upper: below + 1 < k ? prices[below + 1] : null };
+      current.text = "Your price of " + money(cp) + " is not on the ladder: between " + pct(current.atLeast) + " and " + pct(current.atMost) + " would buy, from the ladder prices either side.";
     }
   }
-  return { n: n, none: levels[0], unitCost: cost, rows: rows, revenue: rev, profit: pro, current: current, findings: findings };
+  var note = "Revenue" + (cost !== null ? " and profit are" : " is") + " per 100 respondents asked" + (cost !== null ? ", at a cost of " + money(cost) + " a unit" : "") + ". \"Most revenue in\" is the share of " + B + " resamples in which that price earned the most.";
+  return { n: n, none: levels[0], unitCost: cost, rows: rows, revenue: rev, profit: pro, current: current, note: note, findings: findings };
 }
 
 /* ---------------- strict input ---------------- */
@@ -608,7 +612,7 @@ function normalise(cfg) {
   onlyFields(cfg, FIELDS, "");
   var out = { product: label(cfg, "product"), unit: label(cfg, "unit"), currency: "$", currentPrice: null, unitCost: null, vw: null, gg: null };
   if (cfg.currency !== undefined && cfg.currency !== null) {
-    if (typeof cfg.currency !== "string" || !/^(?:[A-Za-z]{2,4}|[^\sA-Za-z0-9<>&"'\\\u0000-\u001f\u007f]{1,2})$/.test(cfg.currency)) throw inputError('"currency" must be a symbol such as $ or a code such as EUR (got ' + quote(cfg.currency) + ").");
+    if (typeof cfg.currency !== "string" || !/^[^\s0-9<>&"'\\\u0000-\u001f\u007f]{0,4}$/.test(cfg.currency)) throw inputError('"currency" must be a symbol such as $ or a code such as EUR: up to 4 characters, with no digits, spaces or markup (got ' + quote(cfg.currency) + ").", 'Give "" to print amounts with no symbol.');
     out.currency = cfg.currency;
   }
   if (cfg.currentPrice !== undefined && cfg.currentPrice !== null) out.currentPrice = price(cfg.currentPrice, '"currentPrice"', "Your price today, in the survey's currency and for the same unit.");
@@ -706,6 +710,24 @@ function normalise(cfg) {
 var POINTS = [["pmc", "Marginal cheapness (bottom of the range)"], ["opp", "Optimal price point"], ["ipp", "Indifference price point"], ["pme", "Marginal expensiveness (top of the range)"]];
 var LEVELS = { clear: "Usable", check: "Usable, with cautions", fix: "Not usable yet" };
 
+// The two surveys together: is the price that earns the most one that buyers call acceptable? "vw" needs
+// hasRange and range, "gg" the ladder reading; money prints a ladder price and est a price read off a curve.
+function together(vw, gg, money, est) {
+  if (!vw || !gg || !gg.revenue) return null;
+  var t = { revenue: null, profit: null, text: [] };
+  var place = function (p) { return !vw.hasRange ? "no-range" : p < vw.range.low ? "below" : p > vw.range.high ? "above" : "inside"; };
+  var say = function (what, p, pos) {
+    if (pos === "no-range") return "The Van Westendorp answers give no acceptable range to set " + money(p) + " against.";
+    var range = "the acceptable range of " + est(vw.range.low) + " to " + est(vw.range.high);
+    return "The price that earns the most " + what + ", " + money(p) + ", sits " + (pos === "inside" ? "inside " + range + "." : pos === "below" ? "below " + range + ". Below the range, more respondents call a price too cheap to trust than say it is not cheap." : "above " + range + ". Above the range, more respondents call a price too expensive than say it is not expensive.");
+  };
+  t.revenue = place(gg.revenue.price); t.text.push(say("revenue", gg.revenue.price, t.revenue));
+  if (gg.profit && gg.profit.price !== gg.revenue.price) { t.profit = place(gg.profit.price); if (vw.hasRange) t.text.push(say("profit", gg.profit.price, t.profit)); }
+  else if (gg.profit) t.profit = t.revenue;
+  t.text.push("This holds only if both surveys described the same product at the same unit.");
+  return t;
+}
+
 function run(cfg) {
   var s = normalise(cfg);
   var money = moneyIn(s.currency), est = money;   // est: a price read off a curve, set once the curves are read
@@ -723,22 +745,8 @@ function run(cfg) {
     res.gaborGranger = ggRead(s.gg.prices, s.gg.levels, { unitCost: s.unitCost === null ? undefined : s.unitCost, currentPrice: s.currentPrice === null ? undefined : s.currentPrice, money: money });
   }
 
-  // The two surveys together: is the price that earns the most one that buyers call acceptable?
   var vw = res.vanWestendorp, gg = res.gaborGranger;
-  if (vw && gg && gg.revenue) {
-    var t = { revenue: null, profit: null, text: [] };
-    var place = function (p) { return !vw.hasRange ? "no-range" : p < vw.range.low ? "below" : p > vw.range.high ? "above" : "inside"; };
-    var say = function (what, p, pos) {
-      if (pos === "no-range") return "The Van Westendorp answers give no acceptable range to set " + money(p) + " against.";
-      var range = "the acceptable range of " + est(vw.range.low) + " to " + est(vw.range.high);
-      return "The price that earns the most " + what + ", " + money(p) + ", sits " + (pos === "inside" ? "inside " + range + "." : pos === "below" ? "below " + range + ". Below the range, more respondents call a price too cheap to trust than say it is not cheap." : "above " + range + ". Above the range, more respondents call a price too expensive than say it is not expensive.");
-    };
-    t.revenue = place(gg.revenue.price); t.text.push(say("revenue", gg.revenue.price, t.revenue));
-    if (gg.profit && gg.profit.price !== gg.revenue.price) { t.profit = place(gg.profit.price); if (vw.hasRange) t.text.push(say("profit", gg.profit.price, t.profit)); }
-    else if (gg.profit) t.profit = t.revenue;
-    t.text.push("This holds only if both surveys described the same product at the same unit.");
-    res.together = t;
-  }
+  res.together = together(vw, gg, money, est);
 
   // Verdict: AAJ's reading of whether the answers can carry a pricing decision.
   var all = (vw ? vw.findings : []).concat(gg ? gg.findings : []);
@@ -813,12 +821,8 @@ function render(r) {
       row.push(x.elasticityToNext === null ? "" : signed(x.elasticityToNext));
       return row;
     })));
-    out = out.concat(lines("Revenue" + (cost ? " and profit are" : " is") + " per 100 respondents asked" + (cost ? ", at a cost of " + money(gg.unitCost) + " a unit" : "") + ". \"Most revenue in\" is the share of " + DRAWS + " resamples in which that price earned the most.", "  "));
-    if (gg.current) {
-      var g = gg.current;
-      out.push(g.onLadder ? "  At your price of " + money(g.price) + ", " + pct(g.share) + " would buy (" + pct(g.shareLow) + " to " + pct(g.shareHigh) + ")."
-        : "  Your price of " + money(g.price) + " is not on the ladder: between " + pct(g.atLeast) + " and " + pct(g.atMost) + " would buy, from the ladder prices either side.");
-    }
+    out = out.concat(lines(gg.note, "  "));
+    if (gg.current) out = out.concat(lines(gg.current.text, "  "));
     gg.findings.forEach(function (f) { out = out.concat(wrap(f.text, "  ")); });
   }
 
@@ -900,6 +904,6 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { run, render, normalise, demo, parse, cleanRows, curvesFor, cross, points, bootstrap, analyse, vwRead, ggRead, ggBest, ggBuyers, wilson,
+module.exports = { run, render, normalise, demo, together, estimateIn, parse, cleanRows, curvesFor, cross, points, bootstrap, analyse, vwRead, ggRead, ggBest, ggBuyers, wilson,
   sampleCsv, mulberry32, quantile, number, moneyIn, fixedFor, MIN_RESPONSES, WIDE_INTERVAL, CLEAR_SHARE, DRAWS, VW_SEED, GG_SEED, Z90, MAX_ROWS, MAX_ASKED, MAX_PRICES, MAX_PRICE,
   LABEL, FIELDS, VW_FIELDS, GG_FIELDS, SAMPLE_LADDER, MIN_PRICE };

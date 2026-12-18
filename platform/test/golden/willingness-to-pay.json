@@ -252,8 +252,10 @@
         "      \"onLadder\": true,",
         "      \"share\": 0.695,",
         "      \"shareLow\": 0.639143,",
-        "      \"shareHigh\": 0.745652",
+        "      \"shareHigh\": 0.745652,",
+        "      \"text\": \"At your price of $49, 70% would buy (64% to 75%).\"",
         "    },",
+        "    \"note\": \"Revenue and profit are per 100 respondents asked, at a cost of $12 a unit. \\\"Most revenue in\\\" is the share of 500 resamples in which that price earned the most.\",",
         "    \"findings\": [",
         "      {",
         "        \"level\": \"warn\",",
@@ -392,7 +394,8 @@
         "  $79           17%      6% to 40%         $1,316.67                3%",
         "  Revenue is per 100 respondents asked. \"Most revenue in\" is the share of 500 resamples in",
         "  which that price earned the most.",
-        "  Your price of $39 is not on the ladder: between 58% and 83% would buy, from the ladder prices either side.",
+        "  Your price of $39 is not on the ladder: between 58% and 83% would buy, from the ladder",
+        "  prices either side.",
         "  - $49 earns the most revenue in these answers, but only in 78% of resamples. The best price",
         "    could plausibly be anywhere from $29 to $49: more responses would settle it.",
         "  - The share who would buy is what respondents said, not what they did. Read the shape of the",
@@ -1073,7 +1076,8 @@
         "  $30           30%     23% to 38%              $900                1%",
         "  Revenue is per 100 respondents asked. \"Most revenue in\" is the share of 500 resamples in",
         "  which that price earned the most.",
-        "  Your price of $10 is not on the ladder: between 60% and 100% would buy, from the ladder prices either side.",
+        "  Your price of $10 is not on the ladder: between 60% and 100% would buy, from the ladder",
+        "  prices either side.",
         "  - The lowest price you asked earns the most. Ask about prices below $20: the best price may",
         "    sit under the ladder.",
         "  - The share who would buy is what respondents said, not what they did. Read the shape of the",
@@ -1111,7 +1115,8 @@
         "  $30           30%     23% to 38%              $900                1%",
         "  Revenue is per 100 respondents asked. \"Most revenue in\" is the share of 500 resamples in",
         "  which that price earned the most.",
-        "  Your price of $45 is not on the ladder: between 0% and 30% would buy, from the ladder prices either side.",
+        "  Your price of $45 is not on the ladder: between 0% and 30% would buy, from the ladder prices",
+        "  either side.",
         "  - The lowest price you asked earns the most. Ask about prices below $20: the best price may",
         "    sit under the ladder.",
         "  - The share who would buy is what respondents said, not what they did. Read the shape of the",
@@ -1670,6 +1675,81 @@
         "  Marginal expensiveness (top of the range)   $60.00   $60.00 to $60.00",
         "  - 1 of 13 responses was left out: 1 with a price under 0.001, the smallest this engine reads.",
         "    By row: 7 (a price under 0.001).",
+        "",
+        "Limits",
+        "  - Both methods measure what people say about a price, not what they pay.",
+        "  - The answers describe one product, as you described it, for the people you asked. In B2B, ask",
+        "    the person who signs.",
+        "  - A range or a best price is an input to the pricing decision. What you charge per, and how",
+        "    you package it, is a separate question.",
+        "",
+        "Methods: P. van Westendorp, ESOMAR Congress, 1976; A. Gabor and C. W. J. Granger, Economica, 1966."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "no currency symbol, and a mixed one",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"currency\":\"\",\"gaborGranger\":{\"prices\":[10,20,30],\"buyers\":[80,50,20],\"asked\":100},\"unitCost\":8,\"currentPrice\":20}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ willingness to pay",
+        "------------------------------------------------------------------",
+        "  Usable: 20 earns the most revenue on the ladder (Gabor-Granger, 100 asked).",
+        "  (AAJ's view of whether these answers can carry a pricing decision. The range and the prices",
+        "  are the methods' own.)",
+        "",
+        "Gabor-Granger: 20 earns the most revenue (100 asked, 20 accepted no price)",
+        "  Price   Would buy   90% interval   Revenue per 100   Most revenue in   Profit per 100   Most profit in   Elasticity to next",
+        "  -----   ---------   ------------   ---------------   ---------------   --------------   --------------   ------------------",
+        "  10            80%     73% to 86%               800                2%              160               0%                −0.69",
+        "  20            50%     42% to 58%             1,000               98%              600              98%                −2.14",
+        "  30            20%     14% to 27%               600                0%              440               2%",
+        "  Revenue and profit are per 100 respondents asked, at a cost of 8 a unit. \"Most revenue in\"",
+        "  is the share of 500 resamples in which that price earned the most.",
+        "  At your price of 20, 50% would buy (42% to 58%).",
+        "  - The share who would buy is what respondents said, not what they did. Read the shape of the",
+        "    curve and where it peaks, not the share as a sales forecast.",
+        "",
+        "Limits",
+        "  - Both methods measure what people say about a price, not what they pay.",
+        "  - The answers describe one product, as you described it, for the people you asked. In B2B, ask",
+        "    the person who signs.",
+        "  - A range or a best price is an input to the pricing decision. What you charge per, and how",
+        "    you package it, is a separate question.",
+        "",
+        "Methods: P. van Westendorp, ESOMAR Congress, 1976; A. Gabor and C. W. J. Granger, Economica, 1966."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "a currency of letters and a symbol",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"currency\":\"US$\",\"gaborGranger\":{\"prices\":[10,20,30],\"buyers\":[80,50,20],\"asked\":100},\"currentPrice\":25}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ willingness to pay",
+        "------------------------------------------------------------------",
+        "  Usable: US$20 earns the most revenue on the ladder (Gabor-Granger, 100 asked).",
+        "  (AAJ's view of whether these answers can carry a pricing decision. The range and the prices",
+        "  are the methods' own.)",
+        "",
+        "Gabor-Granger: US$20 earns the most revenue (100 asked, 20 accepted no price)",
+        "  Price   Would buy   90% interval   Revenue per 100   Most revenue in   Elasticity to next",
+        "  -----   ---------   ------------   ---------------   ---------------   ------------------",
+        "  US$10         80%     73% to 86%            US$800                2%                −0.69",
+        "  US$20         50%     42% to 58%          US$1,000               98%                −2.14",
+        "  US$30         20%     14% to 27%            US$600                0%",
+        "  Revenue is per 100 respondents asked. \"Most revenue in\" is the share of 500 resamples in",
+        "  which that price earned the most.",
+        "  Your price of US$25 is not on the ladder: between 20% and 50% would buy, from the ladder",
+        "  prices either side.",
+        "  - The share who would buy is what respondents said, not what they did. Read the shape of the",
+        "    curve and where it peaks, not the share as a sales forecast.",
         "",
         "Limits",
         "  - Both methods measure what people say about a price, not what they pay.",
@@ -2262,7 +2342,8 @@
       "exitCode": 1,
       "stdout": [],
       "stderr": [
-        "error: \"currency\" must be a symbol such as $ or a code such as EUR (got \"<b>\").",
+        "error: \"currency\" must be a symbol such as $ or a code such as EUR: up to 4 characters, with no digits, spaces or markup (got \"<b>\").",
+        "       Give \"\" to print amounts with no symbol.",
         "",
         "Run --help for the config, or --demo for a worked example."
       ]
@@ -2276,7 +2357,23 @@
       "exitCode": 1,
       "stdout": [],
       "stderr": [
-        "error: \"currency\" must be a symbol such as $ or a code such as EUR (got \"U5\").",
+        "error: \"currency\" must be a symbol such as $ or a code such as EUR: up to 4 characters, with no digits, spaces or markup (got \"U5\").",
+        "       Give \"\" to print amounts with no symbol.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: currency of five characters",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"gaborGranger\":{\"prices\":[10,20],\"buyers\":[5,4],\"asked\":20},\"currency\":\"euros\"}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"currency\" must be a symbol such as $ or a code such as EUR: up to 4 characters, with no digits, spaces or markup (got \"euros\").",
+        "       Give \"\" to print amounts with no symbol.",
         "",
         "Run --help for the config, or --demo for a worked example."
       ]
