@@ -9,7 +9,9 @@
  * models, included usage and overage, the free tier, and other variable costs.
  * It returns the all-in gross margin at normal usage and under a usage spike,
  * the break-even price, the usage level where an account stops paying, and the
- * levers that move margin most. It contains no model prices of its own.
+ * levers that move margin most. Given a list of real accounts, it applies the same
+ * prices and costs to each one and shows which lose money. It contains no model
+ * prices of its own.
  *
  * Usage
  *   node inference-pricing.js                    # demo (example prices, not quotes)
@@ -52,8 +54,27 @@
  *     },
  *     "targetMargin": 0.7,                    // YOUR target all-in gross margin. Required; not a benchmark.
  *     "spikeMultiplier": 2.5,                 // stress test: paid usage x this (default 2)
- *     "freeTierLimit": { ... }                // optional: see FREE-TIER LIMIT below
+ *     "freeTierLimit": { ... },               // optional: see FREE-TIER LIMIT below
+ *     "accounts": [ ... ]                     // optional: see "Your accounts" below
  *   }
+ *
+ * Your accounts: the same prices and costs applied to each real paid account, one row per
+ * account for one month, up to 5,000 rows:
+ *
+ *   "accounts": [
+ *     { "name": "Acme",                       // optional label, one line
+ *       "seats": 12,                          // seats the account pays for (needed on a seat plan, unless "revenue" is given)
+ *       "tasks": 4200,                        // tasks the account ran in the month
+ *       "inferenceCost": 61.4,                // optional: what the account cost you, if you measure it; replaces tasks x cost
+ *       "revenue": 240 }                      // optional: what the account paid in the month; replaces plan price + overage
+ *   ]
+ *   Each account needs "tasks" or "inferenceCost". For each one the engine works out
+ *     revenue   = plan price (x seats on a seat plan) + tasks over the included amount x the overage price
+ *     inference = tasks x the average cost of a task from the model above
+ *     all-in    = revenue - inference - hosting - fees on revenue - the free tier carried per paid account
+ *   and returns the margin across all of them, how many lose money and on what, how many miss your
+ *   target, the margin of the lowest, middle and highest account, and what the heaviest tenth of
+ *   accounts (by inference cost, at least one) run and pay. The tenth is AAJ's choice, not a benchmark.
  *
  * Free-tier limit: the most usage a free tier can afford, from your own conversion
  * and the months of margin you allow it. Give it with the full config above (cost per
@@ -97,6 +118,9 @@
  *     held at its normal usage. Model a free-tier surge by raising its inputs.
  *   - Usage beyond the included tasks is billed at the overage price; with no
  *     overage price it is treated as unbilled.
+ *   - With "accounts", an account "loses on usage" when it would make money with no usage at all,
+ *     and "before any usage" when hosting and the free tier alone cost more than it pays. The verdict
+ *     stays the typical account's; the accounts are reported beside it and add their own checks.
  *   - Levers are fixed what-if moves: price +10%, 20 points of task share to the
  *     cheapest model, -20% tokens per task, -20% included tasks, -20% free usage.
  *     Ranked by the change in all-in margin per paid account.
@@ -432,6 +456,124 @@ function freeTierLimit(raw, model) {
   return out;
 }
 
+// ---- your accounts, one by one: the same prices and costs, applied to each real account instead of a typical one
+const ACC_FIELDS = ['name', 'seats', 'tasks', 'inferenceCost', 'revenue'];
+const ACC_MAX = 5000;        // accounts in one run
+const ACC_TOP = 0.10;        // AAJ's choice: "the heaviest accounts" are the top tenth by inference cost, at least one
+const ACC_BIG = 1e12;        // no figure for one account may be larger than this
+const ACC_SHOWN = 10;        // accounts printed, worst first; the result carries all of them
+
+function accountsRead(n, normal, raw) {
+  if (!Array.isArray(raw)) die('"accounts" must be a list of your paid accounts.', 'One row per account: { "name": "Acme", "seats": 12, "tasks": 4200 }.');
+  if (!raw.length) die('"accounts" is empty.', 'Give at least one account, or leave "accounts" out.');
+  if (raw.length > ACC_MAX) die(`"accounts" has ${raw.length.toLocaleString('en-US')} rows; this engine reads up to ${ACC_MAX.toLocaleString('en-US')}.`, 'Give a random sample of your accounts.');
+  const seat = n.plan.basis === 'seat', q = n.other.supportPct + n.other.paymentPct;
+  const billsOverage = n.plan.included !== null && n.plan.overage > 0;
+  const figure = (a, k, at, o) => {
+    const v = a[k];
+    if (v === undefined || v === null) return null;
+    if (typeof v !== 'number' || !Number.isFinite(v)) die(`"${at}.${k}" must be a number (got ${JSON.stringify(v)}).`);
+    if (v < 0 || (o.positive && v === 0)) die(`"${at}.${k}" must be ${o.positive ? 'more than 0' : '0 or more'} (got ${JSON.stringify(v)}).`);
+    if (v > ACC_BIG) die(`"${at}.${k}" is larger than this engine takes: at most 1,000,000,000,000 (got ${JSON.stringify(v)}).`);
+    if (o.whole && v !== Math.floor(v)) die(`"${at}.${k}" must be a whole number (got ${JSON.stringify(v)}).`);
+    return v;
+  };
+  const rows = raw.map((a, i) => {
+    const at = `accounts[${i + 1}]`;
+    if (!a || typeof a !== 'object' || Array.isArray(a)) die(`"${at}" must be an object with the account's figures.`, 'For example { "name": "Acme", "seats": 12, "tasks": 4200 }.');
+    Object.keys(a).forEach((k) => { if (ACC_FIELDS.indexOf(k) < 0) die(`Unknown field "${at}.${k}".`, 'Allowed: ' + ACC_FIELDS.join(', ') + '.'); });
+    if (a.name !== undefined && a.name !== null && (typeof a.name !== 'string' || /[\r\n\u0000-\u001f\u007f]/.test(a.name) || a.name.trim().length > 80)) die(`"${at}.name" must be one line of up to 80 characters.`);
+    const name = has(a.name) ? str(a.name) : `Account ${i + 1}`;
+    const seats = figure(a, 'seats', at, { positive: true, whole: true });
+    const tasks = figure(a, 'tasks', at, {});
+    const given = figure(a, 'inferenceCost', at, {});
+    const paid = figure(a, 'revenue', at, {});
+    if (tasks === null && given === null) die(`"${at}" needs "tasks" or "inferenceCost".`, 'tasks: what the account ran in a month. inferenceCost: what it cost you, if you measure that per account.');
+    if (paid === null && seat && seats === null) die(`"${at}" needs "seats": the plan is priced per seat.`, 'Or give "revenue", what the account paid in the month.');
+    if (paid === null && billsOverage && tasks === null) die(`"${at}" needs "tasks": the plan bills usage beyond ${Math.round(n.plan.included).toLocaleString('en-US')} tasks.`, 'Or give "revenue", what the account paid in the month.');
+    const base = paid !== null ? null : seat ? n.plan.price * seats : n.plan.price;
+    const overageTasks = paid !== null || n.plan.included === null || tasks === null ? 0 : Math.max(0, tasks - n.plan.included);
+    const overage = paid !== null ? null : overageTasks * n.plan.overage;
+    const revenue = paid !== null ? paid : base + overage;
+    const inference = given !== null ? given : tasks * normal.avgCostPerTask;
+    const other = n.other.hostingPerAccount + revenue * q;
+    const allIn = revenue - inference - other - normal.freeCarry;
+    const margin = revenue > 0 ? allIn / revenue : null;
+    // What the account would keep with no usage at all: below zero, it loses money before it runs a task.
+    const idle = (paid !== null ? paid : base) * (1 - q) - n.other.hostingPerAccount - normal.freeCarry;
+    return { name, seats, tasks, revenue, revenueGiven: paid !== null, base, overage, overageTasks, inference, inferenceGiven: given !== null, other, freeCarry: normal.freeCarry, allIn, margin,
+      status: allIn < 0 ? 'loses' : margin !== null && margin >= n.targetMargin - 1e-9 ? 'meets' : 'under',
+      losesOn: allIn >= 0 ? null : idle < 0 ? 'fixed costs' : 'usage',
+      label: allIn >= 0 ? (margin !== null && margin >= n.targetMargin - 1e-9 ? 'Meets your target' : 'Under your target') : idle < 0 ? 'Loses money before any usage' : 'Loses money on usage' };
+  });
+  const N = rows.length, sum = (f) => rows.reduce((s, r) => s + f(r), 0);
+  const totals = { revenue: sum((r) => r.revenue), inference: sum((r) => r.inference), other: sum((r) => r.other), freeCarry: sum((r) => r.freeCarry), allIn: sum((r) => r.allIn) };
+  const count = (st) => rows.filter((r) => r.status === st).length;
+  const losing = rows.filter((r) => r.status === 'loses');
+  const margins = rows.map((r) => r.margin).filter((m) => m !== null).sort((a, b) => a - b);
+  const median = !margins.length ? null : margins.length % 2 ? margins[(margins.length - 1) / 2] : (margins[margins.length / 2 - 1] + margins[margins.length / 2]) / 2;
+  // The heaviest accounts: the top tenth by inference cost, at least one. Ties keep the order given.
+  const k = Math.max(1, Math.ceil(N * ACC_TOP - 1e-9));
+  const byCost = rows.map((r, i) => i).sort((a, b) => rows[b].inference - rows[a].inference || a - b).slice(0, k);
+  const top = { count: k, inference: byCost.reduce((s, i) => s + rows[i].inference, 0), revenue: byCost.reduce((s, i) => s + rows[i].revenue, 0), allIn: byCost.reduce((s, i) => s + rows[i].allIn, 0) };
+  top.inferenceShare = totals.inference > 0 ? top.inference / totals.inference : null;
+  top.revenueShare = totals.revenue > 0 ? top.revenue / totals.revenue : null;
+  const withTasks = rows.filter((r) => r.tasks !== null);
+  const worst = rows.map((r, i) => i).sort((a, b) => rows[a].allIn - rows[b].allIn || a - b);
+  const out = {
+    count: N, rows, worst, totals,
+    blendedMargin: totals.revenue > 0 ? totals.allIn / totals.revenue : null,
+    losing: { count: losing.length, share: losing.length / N, loss: losing.reduce((s, r) => s - r.allIn, 0),
+      onFixedCosts: losing.filter((r) => r.losesOn === 'fixed costs').length, onUsage: losing.filter((r) => r.losesOn === 'usage').length },
+    under: { count: count('under'), share: count('under') / N },
+    meets: { count: count('meets'), share: count('meets') / N },
+    margin: { lowest: margins.length ? margins[0] : null, median, highest: margins.length ? margins[margins.length - 1] : null },
+    heaviest: top,
+    tasks: { typical: normal.tasks, mean: withTasks.length ? withTasks.reduce((s, r) => s + r.tasks, 0) / withTasks.length : null, accounts: withTasks.length },
+    typicalMargin: normal.allInMargin,
+    costPerTask: withTasks.some((r) => !r.inferenceGiven) ? normal.avgCostPerTask : null,
+    rules: { ACC_TOP, ACC_MAX },
+  };
+  const findings = [], acc = (x) => x.toLocaleString('en-US') + ' account' + (x === 1 ? '' : 's');
+  if (out.losing.count) findings.push({ level: 'warn', id: 'accounts-losing', text: `${out.losing.count.toLocaleString('en-US')} of ${acc(N)} (${pct(out.losing.share)}) ${out.losing.count === 1 ? 'loses' : 'lose'} money at these prices: ${money(out.losing.loss)} a month${out.losing.count === 1 ? '' : ' between them'}.` });
+  if (out.blendedMargin !== null && out.blendedMargin < n.targetMargin - 1e-9 && normal.allInMargin >= n.targetMargin - 1e-9) {
+    findings.push({ level: 'warn', id: 'accounts-blend-under', text: `Across your accounts the all-in margin is ${pct(out.blendedMargin)}, below your ${pct(n.targetMargin)} target, though the typical account built from averages shows ${pct(normal.allInMargin)}. The averages hide what the heavier accounts cost.` });
+  }
+  if (N >= 2 && top.inferenceShare !== null && top.revenueShare !== null) findings.push({ level: 'note', id: 'accounts-heaviest', text: `The heaviest ${k === 1 ? 'account runs' : k.toLocaleString('en-US') + ' accounts run'} ${pct(top.inferenceShare)} of the inference cost and ${k === 1 ? 'pays' : 'pay'} ${pct(top.revenueShare)} of the revenue.` });
+  out.findings = findings;
+  // The reading in sentences, so every surface that shows it says the same thing.
+  const m = (v) => (v === null ? 'none' : pct(v)), c = (x) => x.toLocaleString('en-US');
+  const lines = [
+    `All-in margin across them: ${m(out.blendedMargin)} (${money(totals.allIn)} a month on ${money(totals.revenue)} revenue). The typical account above: ${pct(normal.allInMargin)}.`,
+    `Losing money: ${c(out.losing.count)}${out.losing.count ? ' (' + money(out.losing.loss) + ' a month)' : ''}. Making money under your ${pct(n.targetMargin)} target: ${c(out.under.count)}. At or above it: ${c(out.meets.count)}.`,
+  ];
+  if (out.losing.count) {
+    const fixed = normal.free ? 'hosting and the free tier cost' : 'hosting costs';
+    lines.push(`Of the losing: ${c(out.losing.onUsage)} on usage, ${c(out.losing.onFixedCosts)} before any usage${out.losing.onFixedCosts ? ` (${fixed} more than the account pays)` : ''}.`);
+  }
+  lines.push(`Margin by account: lowest ${m(out.margin.lowest)}, median ${m(out.margin.median)}, highest ${m(out.margin.highest)}.`);
+  if (N >= 2 && top.inferenceShare !== null && top.revenueShare !== null) lines.push(`The heaviest ${k === 1 ? 'account runs' : c(k) + ' accounts run'} ${pct(top.inferenceShare)} of the inference cost and ${k === 1 ? 'pays' : 'pay'} ${pct(top.revenueShare)} of the revenue.`);
+  if (out.tasks.mean !== null) lines.push(`Tasks per account a month: ${c(Math.round(out.tasks.typical))} in the typical account above, ${c(Math.round(out.tasks.mean))} on average across ${out.tasks.accounts === N ? 'these' : 'the ' + c(out.tasks.accounts) + ' with a task count'}.`);
+  const notes = [];
+  if (out.costPerTask !== null) notes.push(`Inference here = an account's tasks x ${money(out.costPerTask)}, the average cost of a task above. An account that mostly runs the costlier task types costs more than shown.`);
+  notes.push(`${normal.free ? 'The free tier and hosting are' : 'Hosting is'} charged to each account as above. The same prices apply to all; give "revenue" for an account on a discount.`);
+  out.lines = lines; out.notes = notes;
+  return out;
+}
+
+// Invented accounts for trying the tool: most are light, a few are heavy. Not real customers.
+function sampleAccounts(count, seed) {
+  let a = (seed || 11) | 0;
+  const rnd = () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const out = [];
+  for (let i = 0; i < (count || 40); i++) {
+    const seats = 1 + Math.floor(Math.pow(rnd(), 2.2) * 24);
+    const heavy = rnd() < 0.12 ? 3 + rnd() * 5 : 0.25 + rnd() * 1.3;       // about one account in eight is a heavy user
+    out.push({ name: 'Example account ' + (i + 1), seats, tasks: Math.round(seats * 0.75 * 240 * heavy / 10) * 10 });
+  }
+  return out;
+}
+
 function build(cfg) {
   if (cfg && typeof cfg === 'object' && !Array.isArray(cfg) && cfg.freeTierLimit !== undefined && cfg.plan === undefined) {
     const others = Object.keys(cfg).filter((k) => k !== 'freeTierLimit' && k !== 'today');
@@ -526,6 +668,10 @@ function build(cfg) {
     rules: { STALE_DAYS, DEFAULT_SPIKE, LEVER },
   };
   if (cfg.freeTierLimit !== undefined) model.freeTierLimit = freeTierLimit(cfg.freeTierLimit, Object.assign({}, model, { free: n.free }));
+  if (cfg.accounts !== undefined && cfg.accounts !== null) {
+    model.accounts = accountsRead(n, normal, cfg.accounts);
+    model.accounts.findings.forEach((f) => findings.push(f));
+  }
   return model;
 }
 /* aaj:core:end */
@@ -581,6 +727,19 @@ function renderLimit(t, L) {
   if (t.seatPlan && t.source.margin !== 'entered') L.push('  Seat plan: if a converted free user brings a whole account, enter marginPerConversion for the account instead.');
 }
 
+function renderAccounts(r, L) {
+  const a = r.accounts, n = (x) => x.toLocaleString('en-US');
+  const m = (v) => (v === null ? 'none' : pct(v));
+  L.push(`Your accounts, one by one (${n(a.count)} account${a.count === 1 ? '' : 's'})`);
+  a.lines.forEach((x) => L.push('  ' + x));
+  const shown = a.worst.slice(0, ACC_SHOWN).map((i) => a.rows[i]);
+  const w = Math.min(34, Math.max(22, ...shown.map((x) => x.name.length)));
+  const cut = (s) => (s.length > w ? s.slice(0, w - 3) + '...' : s);
+  L.push(`  ${(a.count > ACC_SHOWN ? 'Worst ' + ACC_SHOWN + ' of ' + n(a.count) : 'By account, worst first').padEnd(w)} ${'seats'.padStart(6)} ${'tasks'.padStart(10)} ${'revenue'.padStart(12)} ${'inference'.padStart(12)} ${'all-in'.padStart(12)} ${'margin'.padStart(8)}`);
+  shown.forEach((x) => L.push(`  ${cut(x.name).padEnd(w)} ${(x.seats === null ? '' : n(x.seats)).padStart(6)} ${(x.tasks === null ? '' : n(Math.round(x.tasks))).padStart(10)} ${money(x.revenue).padStart(12)} ${money(x.inference).padStart(12)} ${money(x.allIn).padStart(12)} ${m(x.margin).padStart(8)}`));
+  a.notes.forEach((x) => L.push('  ' + x));
+}
+
 function render(r) {
   if (r.mode === 'free-tier-limit') {
     const L = ['', 'AAJ AI free-tier cost limit', '-'.repeat(66)];
@@ -620,6 +779,7 @@ function render(r) {
     L.push('Biggest levers (all-in margin per account, per month)');
     r.levers.forEach((l, i) => L.push(`  ${i + 1}. ${l.label}: ${l.move} -> +${money(l.gain)} (${pct(l.marginAfter)} margin). ${l.caveat}`));
   }
+  if (r.accounts) { L.push(''); renderAccounts(r, L); }
   if (r.freeTierLimit) { L.push(''); renderLimit(r.freeTierLimit, L); }
   if (r.findings.length) {
     L.push('');
@@ -724,4 +884,4 @@ function sentenceCase(s) {
 }
 if (require.main === module) main();
 
-module.exports = { build, scenario, normalise, usageBreakEven, priceFor, freeTierLimit, pctUp, STALE_DAYS, DEFAULT_SPIKE, LEVER };
+module.exports = { build, render, scenario, normalise, usageBreakEven, priceFor, freeTierLimit, accountsRead, sampleAccounts, pctUp, DEMO, STALE_DAYS, DEFAULT_SPIKE, LEVER, ACC_TOP, ACC_MAX, ACC_FIELDS };
