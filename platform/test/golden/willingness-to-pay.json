@@ -1,0 +1,2370 @@
+{
+  "engine": "willingness-to-pay",
+  "file": "skills/willingness-to-pay/resources/willingness-to-pay.js",
+  "cases": [
+    {
+      "name": "built-in worked example",
+      "source": "the engine's own --demo",
+      "args": [
+        "--demo"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "(demo: Example Co., a fictional company, with invented answers)",
+        "",
+        "AAJ willingness to pay",
+        "------------------------------------------------------------------",
+        "  Example Co. Team plan (one seat a month)",
+        "  Usable, with cautions: Buyers accept $35.63 to $81.47 a seat a month (Van Westendorp, 115",
+        "  answers). $59 a seat a month earns the most revenue on the ladder, though not by a settled",
+        "  margin (Gabor-Granger, 200 asked).",
+        "  (AAJ's view of whether these answers can carry a pricing decision. The range and the prices",
+        "  are the methods' own.)",
+        "",
+        "Van Westendorp: the acceptable range is $35.63 to $81.47 (115 of 120 answers used)",
+        "  Point                                        Price       90% interval",
+        "  -----------------------------------------   ------   ----------------",
+        "  Marginal cheapness (bottom of the range)    $35.63   $33.75 to $37.59",
+        "  Optimal price point                         $53.33   $47.50 to $60.00",
+        "  Indifference price point                    $53.23   $50.79 to $55.50",
+        "  Marginal expensiveness (top of the range)   $81.47   $75.67 to $85.45",
+        "  Your price of $49 sits inside the range: 3% call it too cheap to trust, 2% too expensive to",
+        "  consider.",
+        "  - 5 of 120 responses were left out: 5 with prices out of order (too cheap should be the",
+        "    lowest, too expensive the highest). By line: 7 (cheap is above expensive), 30 (cheap is",
+        "    above expensive), 53 (cheap is above expensive), 76 (cheap is above expensive), 99 (cheap is",
+        "    above expensive).",
+        "",
+        "Gabor-Granger: $59 earns the most revenue (200 asked, 24 accepted no price)",
+        "  Price   Would buy   90% interval   Revenue per 100   Most revenue in   Profit per 100   Most profit in   Elasticity to next",
+        "  -----   ---------   ------------   ---------------   ---------------   --------------   --------------   ------------------",
+        "  $29           88%     84% to 91%         $2,552.00                0%        $1,496.00               0%                −0.46",
+        "  $49           70%     64% to 75%         $3,405.50               25%        $2,571.50               2%                −0.88",
+        "  $59           59%     53% to 65%         $3,481.00               75%        $2,773.00              97%                −1.72",
+        "  $79           36%     30% to 41%         $2,804.50                0%        $2,378.50               1%                −2.69",
+        "  $99           19%     15% to 24%         $1,881.00                0%        $1,653.00               0%",
+        "  Revenue and profit are per 100 respondents asked, at a cost of $12 a unit. \"Most revenue in\"",
+        "  is the share of 500 resamples in which that price earned the most.",
+        "  At your price of $49, 70% would buy (64% to 75%).",
+        "  - $59 earns the most revenue in these answers, but only in 75% of resamples. The best price",
+        "    could plausibly be anywhere from $49 to $59: more responses would settle it.",
+        "  - With your cost of $12 a unit counted, $59 is settled: it earns the most profit in 97% of",
+        "    resamples.",
+        "  - The share who would buy is what respondents said, not what they did. Read the shape of the",
+        "    curve and where it peaks, not the share as a sales forecast.",
+        "",
+        "Together",
+        "  - The price that earns the most revenue, $59, sits inside the acceptable range of $35.63 to",
+        "    $81.47.",
+        "  - This holds only if both surveys described the same product at the same unit.",
+        "",
+        "Limits",
+        "  - Both methods measure what people say about a price, not what they pay.",
+        "  - The answers describe one product, as you described it, for the people you asked. In B2B, ask",
+        "    the person who signs.",
+        "  - A range or a best price is an input to the pricing decision. What you charge per, and how",
+        "    you package it, is a separate question.",
+        "",
+        "Methods: P. van Westendorp, ESOMAR Congress, 1976; A. Gabor and C. W. J. Granger, Economica, 1966."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "built-in worked example as JSON",
+      "source": "the engine's own --demo",
+      "args": [
+        "--json",
+        "--demo"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "{",
+        "  \"product\": \"Example Co. Team plan\",",
+        "  \"unit\": \"seat a month\",",
+        "  \"currency\": \"$\",",
+        "  \"currentPrice\": 49,",
+        "  \"vanWestendorp\": {",
+        "    \"n\": 115,",
+        "    \"given\": 120,",
+        "    \"removed\": {",
+        "      \"inconsistent\": 5,",
+        "      \"nonPositive\": 0",
+        "    },",
+        "    \"dropped\": [",
+        "      {",
+        "        \"reason\": \"cheap is above expensive\",",
+        "        \"line\": 7",
+        "      },",
+        "      {",
+        "        \"reason\": \"cheap is above expensive\",",
+        "        \"line\": 30",
+        "      },",
+        "      {",
+        "        \"reason\": \"cheap is above expensive\",",
+        "        \"line\": 53",
+        "      },",
+        "      {",
+        "        \"reason\": \"cheap is above expensive\",",
+        "        \"line\": 76",
+        "      },",
+        "      {",
+        "        \"reason\": \"cheap is above expensive\",",
+        "        \"line\": 99",
+        "      }",
+        "    ],",
+        "    \"points\": {",
+        "      \"pmc\": 35.625,",
+        "      \"opp\": 53.333333333333336,",
+        "      \"ipp\": 53.225806451612904,",
+        "      \"pme\": 81.47058823529412",
+        "    },",
+        "    \"intervals\": {",
+        "      \"pmc\": {",
+        "        \"lo\": 33.75,",
+        "        \"hi\": 37.58620689655172,",
+        "        \"draws\": 500",
+        "      },",
+        "      \"opp\": {",
+        "        \"lo\": 47.5,",
+        "        \"hi\": 60,",
+        "        \"draws\": 500",
+        "      },",
+        "      \"ipp\": {",
+        "        \"lo\": 50.78947368421053,",
+        "        \"hi\": 55.5,",
+        "        \"draws\": 500",
+        "      },",
+        "      \"pme\": {",
+        "        \"lo\": 75.66666666666667,",
+        "        \"hi\": 85.45454545454545,",
+        "        \"draws\": 500",
+        "      }",
+        "    },",
+        "    \"hasRange\": true,",
+        "    \"range\": {",
+        "      \"low\": 35.625,",
+        "      \"high\": 81.47058823529412",
+        "    },",
+        "    \"current\": {",
+        "      \"price\": 49,",
+        "      \"position\": \"inside\",",
+        "      \"tooCheapShare\": 0.034782608695652174,",
+        "      \"tooExpensiveShare\": 0.017391304347826087",
+        "    },",
+        "    \"findings\": [",
+        "      {",
+        "        \"level\": \"info\",",
+        "        \"id\": \"removed\",",
+        "        \"text\": \"5 of 120 responses were left out: 5 with prices out of order (too cheap should be the lowest, too expensive the highest). By line: 7 (cheap is above expensive), 30 (cheap is above expensive), 53 (cheap is above expensive), 76 (cheap is above expensive), 99 (cheap is above expensive).\"",
+        "      }",
+        "    ]",
+        "  },",
+        "  \"gaborGranger\": {",
+        "    \"n\": 200,",
+        "    \"none\": 24,",
+        "    \"unitCost\": 12,",
+        "    \"rows\": [",
+        "      {",
+        "        \"price\": 29,",
+        "        \"buyers\": 176,",
+        "        \"share\": 0.88,",
+        "        \"low\": 0.837044,",
+        "        \"high\": 0.912812,",
+        "        \"revenuePer100\": 2552,",
+        "        \"profitPer100\": 1496,",
+        "        \"elasticityToNext\": -0.4580952380952383,",
+        "        \"revenueWins\": 0,",
+        "        \"profitWins\": 0",
+        "      },",
+        "      {",
+        "        \"price\": 49,",
+        "        \"buyers\": 139,",
+        "        \"share\": 0.695,",
+        "        \"low\": 0.639143,",
+        "        \"high\": 0.745652,",
+        "        \"revenuePer100\": 3405.5,",
+        "        \"profitPer100\": 2571.5,",
+        "        \"elasticityToNext\": -0.8824902723735407,",
+        "        \"revenueWins\": 125,",
+        "        \"profitWins\": 10",
+        "      },",
+        "      {",
+        "        \"price\": 59,",
+        "        \"buyers\": 118,",
+        "        \"share\": 0.59,",
+        "        \"low\": 0.531965,",
+        "        \"high\": 0.645633,",
+        "        \"revenuePer100\": 3481,",
+        "        \"profitPer100\": 2773,",
+        "        \"elasticityToNext\": -1.7158730158730158,",
+        "        \"revenueWins\": 375,",
+        "        \"profitWins\": 485",
+        "      },",
+        "      {",
+        "        \"price\": 79,",
+        "        \"buyers\": 71,",
+        "        \"share\": 0.355,",
+        "        \"low\": 0.301619,",
+        "        \"high\": 0.412252,",
+        "        \"revenuePer100\": 2804.5,",
+        "        \"profitPer100\": 2378.5,",
+        "        \"elasticityToNext\": -2.694495412844037,",
+        "        \"revenueWins\": 0,",
+        "        \"profitWins\": 5",
+        "      },",
+        "      {",
+        "        \"price\": 99,",
+        "        \"buyers\": 38,",
+        "        \"share\": 0.19,",
+        "        \"low\": 0.148627,",
+        "        \"high\": 0.239649,",
+        "        \"revenuePer100\": 1881,",
+        "        \"profitPer100\": 1653,",
+        "        \"elasticityToNext\": null,",
+        "        \"revenueWins\": 0,",
+        "        \"profitWins\": 0",
+        "      }",
+        "    ],",
+        "    \"revenue\": {",
+        "      \"price\": 59,",
+        "      \"per100\": 3481,",
+        "      \"share\": 0.59,",
+        "      \"winShare\": 0.75,",
+        "      \"settled\": false,",
+        "      \"low\": 49,",
+        "      \"high\": 59,",
+        "      \"atTop\": false,",
+        "      \"atBottom\": false",
+        "    },",
+        "    \"profit\": {",
+        "      \"price\": 59,",
+        "      \"per100\": 2773,",
+        "      \"share\": 0.59,",
+        "      \"winShare\": 0.97,",
+        "      \"settled\": true,",
+        "      \"low\": 59,",
+        "      \"high\": 59,",
+        "      \"atTop\": false,",
+        "      \"atBottom\": false",
+        "    },",
+        "    \"current\": {",
+        "      \"price\": 49,",
+        "      \"onLadder\": true,",
+        "      \"share\": 0.695,",
+        "      \"shareLow\": 0.639143,",
+        "      \"shareHigh\": 0.745652",
+        "    },",
+        "    \"findings\": [",
+        "      {",
+        "        \"level\": \"warn\",",
+        "        \"id\": \"not-settled\",",
+        "        \"text\": \"$59 earns the most revenue in these answers, but only in 75% of resamples. The best price could plausibly be anywhere from $49 to $59: more responses would settle it.\"",
+        "      },",
+        "      {",
+        "        \"level\": \"info\",",
+        "        \"id\": \"profit-settles\",",
+        "        \"text\": \"With your cost of $12 a unit counted, $59 is settled: it earns the most profit in 97% of resamples.\"",
+        "      },",
+        "      {",
+        "        \"level\": \"info\",",
+        "        \"id\": \"stated-intent\",",
+        "        \"text\": \"The share who would buy is what respondents said, not what they did. Read the shape of the curve and where it peaks, not the share as a sales forecast.\"",
+        "      }",
+        "    ]",
+        "  },",
+        "  \"together\": {",
+        "    \"revenue\": \"inside\",",
+        "    \"profit\": \"inside\",",
+        "    \"text\": [",
+        "      \"The price that earns the most revenue, $59, sits inside the acceptable range of $35.63 to $81.47.\",",
+        "      \"This holds only if both surveys described the same product at the same unit.\"",
+        "    ]",
+        "  },",
+        "  \"verdict\": {",
+        "    \"level\": \"check\",",
+        "    \"label\": \"Usable, with cautions\",",
+        "    \"text\": \"Buyers accept $35.63 to $81.47 a seat a month (Van Westendorp, 115 answers). $59 a seat a month earns the most revenue on the ladder, though not by a settled margin (Gabor-Granger, 200 asked).\",",
+        "    \"basis\": \"AAJ's view of whether these answers can carry a pricing decision. The range and the prices are the methods' own.\"",
+        "  },",
+        "  \"limits\": [",
+        "    \"Both methods measure what people say about a price, not what they pay.\",",
+        "    \"The answers describe one product, as you described it, for the people you asked. In B2B, ask the person who signs.\",",
+        "    \"A range or a best price is an input to the pricing decision. What you charge per, and how you package it, is a separate question.\"",
+        "  ]",
+        "}"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "documented Van Westendorp text from SKILL.md: 13 rows, the last with too cheap above bargain, so 12 are used",
+      "source": "documented example in SKILL.md",
+      "args": [
+        "{\"product\":\"Example Co. Team plan\",\"unit\":\"seat a month\",\"currentPrice\":49,\"vanWestendorp\":{\"csv\":\"too_cheap,bargain,getting_expensive,too_expensive\\n20,35,60,90\\n15,30,50,80\\n25,40,70,100\\n20,40,60,85\\n10,25,45,70\\n30,45,75,110\\n20,30,55,80\\n15,35,60,95\\n25,45,65,90\\n20,35,50,75\\n30,50,80,120\\n15,25,40,60\\n40,30,60,90\"}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ willingness to pay",
+        "------------------------------------------------------------------",
+        "  Example Co. Team plan (one seat a month)",
+        "  Usable: Buyers accept $30.00 to $70.00 a seat a month (Van Westendorp, 12 answers).",
+        "  (AAJ's view of whether these answers can carry a pricing decision. The range and the prices",
+        "  are the methods' own.)",
+        "",
+        "Van Westendorp: the acceptable range is $30.00 to $70.00 (12 of 13 answers used)",
+        "  Point                                        Price       90% interval",
+        "  -----------------------------------------   ------   ----------------",
+        "  Marginal cheapness (bottom of the range)    $30.00   $27.00 to $33.33",
+        "  Optimal price point                         $35.00   $30.00 to $35.00",
+        "  Indifference price point                    $46.25   $40.00 to $50.00",
+        "  Marginal expensiveness (top of the range)   $70.00   $59.29 to $76.25",
+        "  Your price of $49 sits inside the range: 0% call it too cheap to trust, 0% too expensive to",
+        "  consider.",
+        "  - 1 of 13 responses was left out: 1 with prices out of order (too cheap should be the lowest,",
+        "    too expensive the highest). By line: 14 (too cheap is above cheap).",
+        "",
+        "Limits",
+        "  - Both methods measure what people say about a price, not what they pay.",
+        "  - The answers describe one product, as you described it, for the people you asked. In B2B, ask",
+        "    the person who signs.",
+        "  - A range or a best price is an input to the pricing decision. What you charge per, and how",
+        "    you package it, is a separate question.",
+        "",
+        "Methods: P. van Westendorp, ESOMAR Congress, 1976; A. Gabor and C. W. J. Granger, Economica, 1966."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "documented ladder counts from SKILL.md; hand-checked: shares 80%, 50%, 20%; revenue per 100 = 800, 1,000, 600, so $20; profit at a cost of 8 = 160, 600, 440, so $20; elasticity 10 to 20 = (-0.3 / 0.65) / (10 / 15) = -0.69; 20 to 30 = (-0.3 / 0.35) / (10 / 25) = -2.14",
+      "source": "documented example in SKILL.md",
+      "args": [
+        "{\"gaborGranger\":{\"prices\":[10,20,30],\"buyers\":[80,50,20],\"asked\":100},\"unitCost\":8}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ willingness to pay",
+        "------------------------------------------------------------------",
+        "  Usable: $20 earns the most revenue on the ladder (Gabor-Granger, 100 asked).",
+        "  (AAJ's view of whether these answers can carry a pricing decision. The range and the prices",
+        "  are the methods' own.)",
+        "",
+        "Gabor-Granger: $20 earns the most revenue (100 asked, 20 accepted no price)",
+        "  Price   Would buy   90% interval   Revenue per 100   Most revenue in   Profit per 100   Most profit in   Elasticity to next",
+        "  -----   ---------   ------------   ---------------   ---------------   --------------   --------------   ------------------",
+        "  $10           80%     73% to 86%              $800                2%             $160               0%                −0.69",
+        "  $20           50%     42% to 58%            $1,000               98%             $600              98%                −2.14",
+        "  $30           20%     14% to 27%              $600                0%             $440               2%",
+        "  Revenue and profit are per 100 respondents asked, at a cost of $8 a unit. \"Most revenue in\"",
+        "  is the share of 500 resamples in which that price earned the most.",
+        "  - The share who would buy is what respondents said, not what they did. Read the shape of the",
+        "    curve and where it peaks, not the share as a sales forecast.",
+        "",
+        "Limits",
+        "  - Both methods measure what people say about a price, not what they pay.",
+        "  - The answers describe one product, as you described it, for the people you asked. In B2B, ask",
+        "    the person who signs.",
+        "  - A range or a best price is an input to the pricing decision. What you charge per, and how",
+        "    you package it, is a separate question.",
+        "",
+        "Methods: P. van Westendorp, ESOMAR Congress, 1976; A. Gabor and C. W. J. Granger, Economica, 1966."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "documented highest-accepted list from SKILL.md, with a current price that is off the ladder; hand-checked: 12 asked; at 29, 49, 79 buyers are 10, 7, 2",
+      "source": "documented example in SKILL.md",
+      "args": [
+        "{\"gaborGranger\":{\"prices\":[29,49,79],\"highestAccepted\":[49,29,0,79,49,49,29,79,0,49,29,49]},\"currentPrice\":39}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ willingness to pay",
+        "------------------------------------------------------------------",
+        "  Usable, with cautions: $49 earns the most revenue on the ladder, though not by a settled",
+        "  margin (Gabor-Granger, 12 asked).",
+        "  (AAJ's view of whether these answers can carry a pricing decision. The range and the prices",
+        "  are the methods' own.)",
+        "",
+        "Gabor-Granger: $49 earns the most revenue (12 asked, 2 accepted no price)",
+        "  Price   Would buy   90% interval   Revenue per 100   Most revenue in   Elasticity to next",
+        "  -----   ---------   ------------   ---------------   ---------------   ------------------",
+        "  $29           83%     60% to 94%         $2,416.67               19%                −0.69",
+        "  $49           58%     36% to 78%         $2,858.33               78%                −2.37",
+        "  $79           17%      6% to 40%         $1,316.67                3%",
+        "  Revenue is per 100 respondents asked. \"Most revenue in\" is the share of 500 resamples in",
+        "  which that price earned the most.",
+        "  Your price of $39 is not on the ladder: between 58% and 83% would buy, from the ladder prices either side.",
+        "  - $49 earns the most revenue in these answers, but only in 78% of resamples. The best price",
+        "    could plausibly be anywhere from $29 to $49: more responses would settle it.",
+        "  - The share who would buy is what respondents said, not what they did. Read the shape of the",
+        "    curve and where it peaks, not the share as a sales forecast.",
+        "",
+        "Limits",
+        "  - Both methods measure what people say about a price, not what they pay.",
+        "  - The answers describe one product, as you described it, for the people you asked. In B2B, ask",
+        "    the person who signs.",
+        "  - A range or a best price is an input to the pricing decision. What you charge per, and how",
+        "    you package it, is a separate question.",
+        "",
+        "Methods: P. van Westendorp, ESOMAR Congress, 1976; A. Gabor and C. W. J. Granger, Economica, 1966."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "ten identical respondents; hand-checked: too cheap meets not cheap at 20, too cheap meets too expensive at 20, not cheap meets not expensive at 25, not expensive meets too expensive at 30",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"currency\":\"EUR\",\"currentPrice\":35,\"vanWestendorp\":{\"responses\":[[10,20,30,40],[10,20,30,40],[10,20,30,40],[10,20,30,40],[10,20,30,40],[10,20,30,40],[10,20,30,40],[10,20,30,40],[10,20,30,40],[10,20,30,40]]}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ willingness to pay",
+        "------------------------------------------------------------------",
+        "  Usable, with cautions: Buyers accept EUR 20.00 to EUR 30.00 (Van Westendorp, 10 answers).",
+        "  (AAJ's view of whether these answers can carry a pricing decision. The range and the prices",
+        "  are the methods' own.)",
+        "",
+        "Van Westendorp: the acceptable range is EUR 20.00 to EUR 30.00 (10 of 10 answers used)",
+        "  Point                                           Price             90% interval",
+        "  -----------------------------------------   ---------   ----------------------",
+        "  Marginal cheapness (bottom of the range)    EUR 20.00   EUR 20.00 to EUR 20.00",
+        "  Optimal price point                         EUR 20.00   EUR 20.00 to EUR 20.00",
+        "  Indifference price point                    EUR 25.00   EUR 25.00 to EUR 25.00",
+        "  Marginal expensiveness (top of the range)   EUR 30.00   EUR 30.00 to EUR 30.00",
+        "  Your price of EUR 35 sits above the range: 0% call it too cheap to trust, 0% too expensive",
+        "  to consider.",
+        "",
+        "Limits",
+        "  - Both methods measure what people say about a price, not what they pay.",
+        "  - The answers describe one product, as you described it, for the people you asked. In B2B, ask",
+        "    the person who signs.",
+        "  - A range or a best price is an input to the pricing decision. What you charge per, and how",
+        "    you package it, is a separate question.",
+        "",
+        "Methods: P. van Westendorp, ESOMAR Congress, 1976; A. Gabor and C. W. J. Granger, Economica, 1966."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "two camps that disagree by ten times: read what the engine makes of the range",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"vanWestendorp\":{\"responses\":[[5,10,15,20],[5,10,15,20],[5,10,15,20],[5,10,15,20],[5,10,15,20],[5,10,15,20],[50,100,150,200],[50,100,150,200],[50,100,150,200],[50,100,150,200],[50,100,150,200],[50,100,150,200]]}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ willingness to pay",
+        "------------------------------------------------------------------",
+        "  Usable, with cautions: Buyers accept $15.00 to $20.00 (Van Westendorp, 12 answers).",
+        "  (AAJ's view of whether these answers can carry a pricing decision. The range and the prices",
+        "  are the methods' own.)",
+        "",
+        "Van Westendorp: the acceptable range is $15.00 to $20.00 (12 of 12 answers used)",
+        "  Point                                        Price        90% interval",
+        "  -----------------------------------------   ------   -----------------",
+        "  Marginal cheapness (bottom of the range)    $15.00    $11.67 to $83.33",
+        "  Optimal price point                         $20.00    $16.67 to $83.33",
+        "  Indifference price point                    $15.00   $13.33 to $116.67",
+        "  Marginal expensiveness (top of the range)   $20.00   $16.67 to $133.33",
+        "  - The point of marginal cheapness could plausibly sit anywhere from $11.67 to $83.33. That is",
+        "    a wide interval: more responses from the right buyers would narrow it.",
+        "  - The optimal price point could plausibly sit anywhere from $16.67 to $83.33. That is a wide",
+        "    interval: more responses from the right buyers would narrow it.",
+        "  - The indifference price point could plausibly sit anywhere from $13.33 to $116.67. That is a",
+        "    wide interval: more responses from the right buyers would narrow it.",
+        "  - The point of marginal expensiveness could plausibly sit anywhere from $16.67 to $133.33.",
+        "    That is a wide interval: more responses from the right buyers would narrow it.",
+        "",
+        "Limits",
+        "  - Both methods measure what people say about a price, not what they pay.",
+        "  - The answers describe one product, as you described it, for the people you asked. In B2B, ask",
+        "    the person who signs.",
+        "  - A range or a best price is an input to the pricing decision. What you charge per, and how",
+        "    you package it, is a separate question.",
+        "",
+        "Methods: P. van Westendorp, ESOMAR Congress, 1976; A. Gabor and C. W. J. Granger, Economica, 1966."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "careless rows as arrays: out of order, zero and negative are left out and counted by row",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"vanWestendorp\":{\"responses\":[[20,35,60,90],[20,35,60,90],[20,35,60,90],[20,35,60,90],[20,35,60,90],[60,35,20,90],[0,35,60,90],[-5,35,60,90],[20,20,20,20],[15,30,50,80],[15,30,50,80],[15,30,50,80],[15,30,50,80],[15,30,50,80],[15,30,50,80]]}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ willingness to pay",
+        "------------------------------------------------------------------",
+        "  Usable: Buyers accept $30.00 to $60.00 (Van Westendorp, 11 answers).",
+        "  (AAJ's view of whether these answers can carry a pricing decision. The range and the prices",
+        "  are the methods' own.)",
+        "",
+        "Van Westendorp: the acceptable range is $30.00 to $60.00 (11 of 15 answers used)",
+        "  Point                                        Price       90% interval",
+        "  -----------------------------------------   ------   ----------------",
+        "  Marginal cheapness (bottom of the range)    $30.00   $30.00 to $30.00",
+        "  Optimal price point                         $30.00   $30.00 to $30.00",
+        "  Indifference price point                    $41.82   $37.73 to $45.91",
+        "  Marginal expensiveness (top of the range)   $60.00   $60.00 to $60.00",
+        "  - 4 of 15 responses were left out: 2 with prices out of order (too cheap should be the lowest,",
+        "    too expensive the highest); 2 with a zero or negative price. By row: 6 (too cheap is above",
+        "    cheap), 7 (a zero or negative price), 8 (a zero or negative price), 9 (too cheap is not",
+        "    below too expensive).",
+        "",
+        "Limits",
+        "  - Both methods measure what people say about a price, not what they pay.",
+        "  - The answers describe one product, as you described it, for the people you asked. In B2B, ask",
+        "    the person who signs.",
+        "  - A range or a best price is an input to the pricing decision. What you charge per, and how",
+        "    you package it, is a separate question.",
+        "",
+        "Methods: P. van Westendorp, ESOMAR Congress, 1976; A. Gabor and C. W. J. Granger, Economica, 1966."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "current price below the range",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"currentPrice\":12,\"vanWestendorp\":{\"csv\":\"too_cheap,bargain,getting_expensive,too_expensive\\n20,35,60,90\\n15,30,50,80\\n25,40,70,100\\n20,40,60,85\\n10,25,45,70\\n30,45,75,110\\n20,30,55,80\\n15,35,60,95\\n25,45,65,90\\n20,35,50,75\\n30,50,80,120\\n15,25,40,60\\n40,30,60,90\"}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ willingness to pay",
+        "------------------------------------------------------------------",
+        "  Usable, with cautions: Buyers accept $30.00 to $70.00 (Van Westendorp, 12 answers).",
+        "  (AAJ's view of whether these answers can carry a pricing decision. The range and the prices",
+        "  are the methods' own.)",
+        "",
+        "Van Westendorp: the acceptable range is $30.00 to $70.00 (12 of 13 answers used)",
+        "  Point                                        Price       90% interval",
+        "  -----------------------------------------   ------   ----------------",
+        "  Marginal cheapness (bottom of the range)    $30.00   $27.00 to $33.33",
+        "  Optimal price point                         $35.00   $30.00 to $35.00",
+        "  Indifference price point                    $46.25   $40.00 to $50.00",
+        "  Marginal expensiveness (top of the range)   $70.00   $59.29 to $76.25",
+        "  Your price of $12 sits below the range: 92% call it too cheap to trust, 0% too expensive to",
+        "  consider.",
+        "  - 1 of 13 responses was left out: 1 with prices out of order (too cheap should be the lowest,",
+        "    too expensive the highest). By line: 14 (too cheap is above cheap).",
+        "",
+        "Limits",
+        "  - Both methods measure what people say about a price, not what they pay.",
+        "  - The answers describe one product, as you described it, for the people you asked. In B2B, ask",
+        "    the person who signs.",
+        "  - A range or a best price is an input to the pricing decision. What you charge per, and how",
+        "    you package it, is a separate question.",
+        "",
+        "Methods: P. van Westendorp, ESOMAR Congress, 1976; A. Gabor and C. W. J. Granger, Economica, 1966."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "current price above the range, pound sign",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"currency\":\"£\",\"currentPrice\":95,\"vanWestendorp\":{\"csv\":\"too_cheap,bargain,getting_expensive,too_expensive\\n20,35,60,90\\n15,30,50,80\\n25,40,70,100\\n20,40,60,85\\n10,25,45,70\\n30,45,75,110\\n20,30,55,80\\n15,35,60,95\\n25,45,65,90\\n20,35,50,75\\n30,50,80,120\\n15,25,40,60\\n40,30,60,90\"}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ willingness to pay",
+        "------------------------------------------------------------------",
+        "  Usable, with cautions: Buyers accept £30.00 to £70.00 (Van Westendorp, 12 answers).",
+        "  (AAJ's view of whether these answers can carry a pricing decision. The range and the prices",
+        "  are the methods' own.)",
+        "",
+        "Van Westendorp: the acceptable range is £30.00 to £70.00 (12 of 13 answers used)",
+        "  Point                                        Price       90% interval",
+        "  -----------------------------------------   ------   ----------------",
+        "  Marginal cheapness (bottom of the range)    £30.00   £27.00 to £33.33",
+        "  Optimal price point                         £35.00   £30.00 to £35.00",
+        "  Indifference price point                    £46.25   £40.00 to £50.00",
+        "  Marginal expensiveness (top of the range)   £70.00   £59.29 to £76.25",
+        "  Your price of £95 sits above the range: 0% call it too cheap to trust, 75% too expensive to",
+        "  consider.",
+        "  - 1 of 13 responses was left out: 1 with prices out of order (too cheap should be the lowest,",
+        "    too expensive the highest). By line: 14 (too cheap is above cheap).",
+        "",
+        "Limits",
+        "  - Both methods measure what people say about a price, not what they pay.",
+        "  - The answers describe one product, as you described it, for the people you asked. In B2B, ask",
+        "    the person who signs.",
+        "  - A range or a best price is an input to the pricing decision. What you charge per, and how",
+        "    you package it, is a separate question.",
+        "",
+        "Methods: P. van Westendorp, ESOMAR Congress, 1976; A. Gabor and C. W. J. Granger, Economica, 1966."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "prices under 1, as for a price per task",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"unit\":\"task\",\"vanWestendorp\":{\"responses\":[[0.002,0.004,0.008,0.012],[0.001,0.003,0.006,0.01],[0.002,0.005,0.009,0.015],[0.003,0.005,0.01,0.02],[0.001,0.004,0.007,0.012],[0.002,0.004,0.006,0.009],[0.002,0.003,0.008,0.014],[0.001,0.002,0.005,0.008],[0.003,0.006,0.01,0.016],[0.002,0.004,0.007,0.011],[0.002,0.005,0.008,0.013]]}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ willingness to pay",
+        "------------------------------------------------------------------",
+        "  Prices (one task)",
+        "  Usable, with cautions: Buyers accept $0.00325 to $0.00900 a task (Van Westendorp, 11",
+        "  answers).",
+        "  (AAJ's view of whether these answers can carry a pricing decision. The range and the prices",
+        "  are the methods' own.)",
+        "",
+        "Van Westendorp: the acceptable range is $0.00325 to $0.00900 (11 of 11 answers used)",
+        "  Point                                          Price           90% interval",
+        "  -----------------------------------------   --------   --------------------",
+        "  Marginal cheapness (bottom of the range)    $0.00325   $0.00278 to $0.00380",
+        "  Optimal price point                         $0.00400   $0.00300 to $0.00400",
+        "  Indifference price point                    $0.00560   $0.00500 to $0.00633",
+        "  Marginal expensiveness (top of the range)   $0.00900   $0.00775 to $0.00980",
+        "  - The point of marginal cheapness could plausibly sit anywhere from $0.00278 to $0.00380. That",
+        "    is a wide interval: more responses from the right buyers would narrow it.",
+        "",
+        "Limits",
+        "  - Both methods measure what people say about a price, not what they pay.",
+        "  - The answers describe one product, as you described it, for the people you asked. In B2B, ask",
+        "    the person who signs.",
+        "  - A range or a best price is an input to the pricing decision. What you charge per, and how",
+        "    you package it, is a separate question.",
+        "",
+        "Methods: P. van Westendorp, ESOMAR Congress, 1976; A. Gabor and C. W. J. Granger, Economica, 1966."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "tab-separated text with the header in another order and a second header line",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"vanWestendorp\":{\"csv\":\"Too expensive\\tBargain\\tToo cheap\\tGetting expensive\\nResponse\\tResponse\\tResponse\\tResponse\\n90\\t35\\t20\\t60\\n90\\t35\\t20\\t60\\n90\\t35\\t20\\t60\\n90\\t35\\t20\\t60\\n90\\t35\\t20\\t60\\n90\\t35\\t20\\t60\\n80\\t30\\t15\\t50\\n80\\t30\\t15\\t50\\n80\\t30\\t15\\t50\\n80\\t30\\t15\\t50\\n80\\t30\\t15\\t50\\n80\\t30\\t15\\t50\"}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ willingness to pay",
+        "------------------------------------------------------------------",
+        "  Usable: Buyers accept $30.00 to $60.00 (Van Westendorp, 12 answers).",
+        "  (AAJ's view of whether these answers can carry a pricing decision. The range and the prices",
+        "  are the methods' own.)",
+        "",
+        "Van Westendorp: the acceptable range is $30.00 to $60.00 (12 of 12 answers used)",
+        "  Point                                        Price       90% interval",
+        "  -----------------------------------------   ------   ----------------",
+        "  Marginal cheapness (bottom of the range)    $30.00   $30.00 to $30.00",
+        "  Optimal price point                         $30.00   $30.00 to $30.00",
+        "  Indifference price point                    $42.50   $38.75 to $46.25",
+        "  Marginal expensiveness (top of the range)   $60.00   $60.00 to $60.00",
+        "",
+        "Limits",
+        "  - Both methods measure what people say about a price, not what they pay.",
+        "  - The answers describe one product, as you described it, for the people you asked. In B2B, ask",
+        "    the person who signs.",
+        "  - A range or a best price is an input to the pricing decision. What you charge per, and how",
+        "    you package it, is a separate question.",
+        "",
+        "Methods: P. van Westendorp, ESOMAR Congress, 1976; A. Gabor and C. W. J. Granger, Economica, 1966."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "text without a header: the columns are read in the stated order",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"vanWestendorp\":{\"csv\":\"20,35,60,90\\n20,35,60,90\\n20,35,60,90\\n20,35,60,90\\n20,35,60,90\\n20,35,60,90\\n15,30,50,80\\n15,30,50,80\\n15,30,50,80\\n15,30,50,80\\n15,30,50,80\\n15,30,50,80\"}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ willingness to pay",
+        "------------------------------------------------------------------",
+        "  Usable: Buyers accept $30.00 to $60.00 (Van Westendorp, 12 answers).",
+        "  (AAJ's view of whether these answers can carry a pricing decision. The range and the prices",
+        "  are the methods' own.)",
+        "",
+        "Van Westendorp: the acceptable range is $30.00 to $60.00 (12 of 12 answers used)",
+        "  Point                                        Price       90% interval",
+        "  -----------------------------------------   ------   ----------------",
+        "  Marginal cheapness (bottom of the range)    $30.00   $30.00 to $30.00",
+        "  Optimal price point                         $30.00   $30.00 to $30.00",
+        "  Indifference price point                    $42.50   $38.75 to $46.25",
+        "  Marginal expensiveness (top of the range)   $60.00   $60.00 to $60.00",
+        "",
+        "Limits",
+        "  - Both methods measure what people say about a price, not what they pay.",
+        "  - The answers describe one product, as you described it, for the people you asked. In B2B, ask",
+        "    the person who signs.",
+        "  - A range or a best price is an input to the pricing decision. What you charge per, and how",
+        "    you package it, is a separate question.",
+        "",
+        "Methods: P. van Westendorp, ESOMAR Congress, 1976; A. Gabor and C. W. J. Granger, Economica, 1966."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "the highest price asked earns the most: the ladder stopped too early",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"gaborGranger\":{\"prices\":[10,20,30],\"buyers\":[95,90,85],\"asked\":100}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ willingness to pay",
+        "------------------------------------------------------------------",
+        "  Usable, with cautions: $30 earns the most revenue on the ladder (Gabor-Granger, 100 asked).",
+        "  (AAJ's view of whether these answers can carry a pricing decision. The range and the prices",
+        "  are the methods' own.)",
+        "",
+        "Gabor-Granger: $30 earns the most revenue (100 asked, 5 accepted no price)",
+        "  Price   Would buy   90% interval   Revenue per 100   Most revenue in   Elasticity to next",
+        "  -----   ---------   ------------   ---------------   ---------------   ------------------",
+        "  $10           95%     90% to 98%              $950                0%                −0.08",
+        "  $20           90%     84% to 94%            $1,800                0%                −0.14",
+        "  $30           85%     78% to 90%            $2,550              100%",
+        "  Revenue is per 100 respondents asked. \"Most revenue in\" is the share of 500 resamples in",
+        "  which that price earned the most.",
+        "  - The highest price you asked earns the most. The ladder stopped too early: ask about prices",
+        "    above $30 before you treat it as the best.",
+        "  - The share who would buy is what respondents said, not what they did. Read the shape of the",
+        "    curve and where it peaks, not the share as a sales forecast.",
+        "",
+        "Limits",
+        "  - Both methods measure what people say about a price, not what they pay.",
+        "  - The answers describe one product, as you described it, for the people you asked. In B2B, ask",
+        "    the person who signs.",
+        "  - A range or a best price is an input to the pricing decision. What you charge per, and how",
+        "    you package it, is a separate question.",
+        "",
+        "Methods: P. van Westendorp, ESOMAR Congress, 1976; A. Gabor and C. W. J. Granger, Economica, 1966."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "the lowest price asked earns the most",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"gaborGranger\":{\"prices\":[10,20,30],\"buyers\":[90,30,10],\"asked\":100}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ willingness to pay",
+        "------------------------------------------------------------------",
+        "  Usable, with cautions: $10 earns the most revenue on the ladder (Gabor-Granger, 100 asked).",
+        "  (AAJ's view of whether these answers can carry a pricing decision. The range and the prices",
+        "  are the methods' own.)",
+        "",
+        "Gabor-Granger: $10 earns the most revenue (100 asked, 10 accepted no price)",
+        "  Price   Would buy   90% interval   Revenue per 100   Most revenue in   Elasticity to next",
+        "  -----   ---------   ------------   ---------------   ---------------   ------------------",
+        "  $10           90%     84% to 94%              $900              100%                −1.50",
+        "  $20           30%     23% to 38%              $600                0%                −2.50",
+        "  $30           10%      6% to 16%              $300                0%",
+        "  Revenue is per 100 respondents asked. \"Most revenue in\" is the share of 500 resamples in",
+        "  which that price earned the most.",
+        "  - The lowest price you asked earns the most. Ask about prices below $10: the best price may",
+        "    sit under the ladder.",
+        "  - The share who would buy is what respondents said, not what they did. Read the shape of the",
+        "    curve and where it peaks, not the share as a sales forecast.",
+        "",
+        "Limits",
+        "  - Both methods measure what people say about a price, not what they pay.",
+        "  - The answers describe one product, as you described it, for the people you asked. In B2B, ask",
+        "    the person who signs.",
+        "  - A range or a best price is an input to the pricing decision. What you charge per, and how",
+        "    you package it, is a separate question.",
+        "",
+        "Methods: P. van Westendorp, ESOMAR Congress, 1976; A. Gabor and C. W. J. Granger, Economica, 1966."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "nobody accepts any price",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"gaborGranger\":{\"prices\":[10,20],\"highestAccepted\":[0,0,0,0,0,0,0,0,0,0,0,0]},\"unitCost\":3}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ willingness to pay",
+        "------------------------------------------------------------------",
+        "  Not usable yet: No respondent would buy at any price on the ladder (Gabor-Granger, 12",
+        "  asked).",
+        "  (AAJ's view of whether these answers can carry a pricing decision. The range and the prices",
+        "  are the methods' own.)",
+        "",
+        "Gabor-Granger: no price earns revenue (12 asked, 12 accepted no price)",
+        "  Price   Would buy   90% interval   Revenue per 100   Most revenue in   Profit per 100   Most profit in   Elasticity to next",
+        "  -----   ---------   ------------   ---------------   ---------------   --------------   --------------   ------------------",
+        "  $10            0%      0% to 18%                $0              none               $0             none",
+        "  $20            0%      0% to 18%                $0              none               $0             none",
+        "  Revenue and profit are per 100 respondents asked, at a cost of $3 a unit. \"Most revenue in\"",
+        "  is the share of 500 resamples in which that price earned the most.",
+        "  - No respondent said they would buy at any price on the ladder. Ask lower prices, and check",
+        "    that the people you asked are buyers.",
+        "  - The share who would buy is what respondents said, not what they did. Read the shape of the",
+        "    curve and where it peaks, not the share as a sales forecast.",
+        "",
+        "Limits",
+        "  - Both methods measure what people say about a price, not what they pay.",
+        "  - The answers describe one product, as you described it, for the people you asked. In B2B, ask",
+        "    the person who signs.",
+        "  - A range or a best price is an input to the pricing decision. What you charge per, and how",
+        "    you package it, is a separate question.",
+        "",
+        "Methods: P. van Westendorp, ESOMAR Congress, 1976; A. Gabor and C. W. J. Granger, Economica, 1966."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "no ladder price above the unit cost that anyone accepted",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"gaborGranger\":{\"prices\":[10,20,30],\"buyers\":[40,0,0],\"asked\":100},\"unitCost\":12}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ willingness to pay",
+        "------------------------------------------------------------------",
+        "  Not usable yet: $10 earns the most revenue on the ladder (Gabor-Granger, 100 asked).",
+        "  (AAJ's view of whether these answers can carry a pricing decision. The range and the prices",
+        "  are the methods' own.)",
+        "",
+        "Gabor-Granger: $10 earns the most revenue (100 asked, 60 accepted no price)",
+        "  Price   Would buy   90% interval   Revenue per 100   Most revenue in   Profit per 100   Most profit in   Elasticity to next",
+        "  -----   ---------   ------------   ---------------   ---------------   --------------   --------------   ------------------",
+        "  $10           40%     32% to 48%              $400              100%             −$80               0%                −3.00",
+        "  $20            0%       0% to 3%                $0                0%               $0               0%",
+        "  $30            0%       0% to 3%                $0                0%               $0               0%",
+        "  Revenue and profit are per 100 respondents asked, at a cost of $12 a unit. \"Most revenue in\"",
+        "  is the share of 500 resamples in which that price earned the most.",
+        "  - The lowest price you asked earns the most. Ask about prices below $10: the best price may",
+        "    sit under the ladder.",
+        "  - No price on the ladder earns a profit at a cost of $12 a unit: every price a respondent",
+        "    accepted is at or below it.",
+        "  - The share who would buy is what respondents said, not what they did. Read the shape of the",
+        "    curve and where it peaks, not the share as a sales forecast.",
+        "",
+        "Limits",
+        "  - Both methods measure what people say about a price, not what they pay.",
+        "  - The answers describe one product, as you described it, for the people you asked. In B2B, ask",
+        "    the person who signs.",
+        "  - A range or a best price is an input to the pricing decision. What you charge per, and how",
+        "    you package it, is a separate question.",
+        "",
+        "Methods: P. van Westendorp, ESOMAR Congress, 1976; A. Gabor and C. W. J. Granger, Economica, 1966."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "cost moves the best price up: revenue peaks at 20, profit at 30; hand-checked: revenue 700, 1,000, 900; profit at 14 = -280, 300, 480",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"gaborGranger\":{\"prices\":[10,20,30],\"buyers\":[70,50,30],\"asked\":100},\"unitCost\":14}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ willingness to pay",
+        "------------------------------------------------------------------",
+        "  Usable, with cautions: $20 earns the most revenue on the ladder, though not by a settled",
+        "  margin (Gabor-Granger, 100 asked).",
+        "  (AAJ's view of whether these answers can carry a pricing decision. The range and the prices",
+        "  are the methods' own.)",
+        "",
+        "Gabor-Granger: $20 earns the most revenue (100 asked, 30 accepted no price)",
+        "  Price   Would buy   90% interval   Revenue per 100   Most revenue in   Profit per 100   Most profit in   Elasticity to next",
+        "  -----   ---------   ------------   ---------------   ---------------   --------------   --------------   ------------------",
+        "  $10           70%     62% to 77%              $700                0%            −$280               0%                −0.50",
+        "  $20           50%     42% to 58%            $1,000               83%             $300               0%                −1.25",
+        "  $30           30%     23% to 38%              $900               17%             $480             100%",
+        "  Revenue and profit are per 100 respondents asked, at a cost of $14 a unit. \"Most revenue in\"",
+        "  is the share of 500 resamples in which that price earned the most.",
+        "  - $20 earns the most revenue in these answers, but only in 83% of resamples. The best price",
+        "    could plausibly be anywhere from $20 to $30: more responses would settle it.",
+        "  - At a cost of $14 a unit, $30 earns the most profit, above the $20 that earns the most",
+        "    revenue. Fewer buyers, but each sale keeps more.",
+        "  - The highest price you asked earns the most profit. Ask about prices above $30 before you",
+        "    treat it as the best.",
+        "  - The share who would buy is what respondents said, not what they did. Read the shape of the",
+        "    curve and where it peaks, not the share as a sales forecast.",
+        "",
+        "Limits",
+        "  - Both methods measure what people say about a price, not what they pay.",
+        "  - The answers describe one product, as you described it, for the people you asked. In B2B, ask",
+        "    the person who signs.",
+        "  - A range or a best price is an input to the pricing decision. What you charge per, and how",
+        "    you package it, is a separate question.",
+        "",
+        "Methods: P. van Westendorp, ESOMAR Congress, 1976; A. Gabor and C. W. J. Granger, Economica, 1966."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "a tie on revenue: 20 x 50 = 25 x 40, and the lower price wins",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"gaborGranger\":{\"prices\":[20,25,40],\"buyers\":[50,40,10],\"asked\":100}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ willingness to pay",
+        "------------------------------------------------------------------",
+        "  Usable, with cautions: $20 earns the most revenue on the ladder, though not by a settled",
+        "  margin (Gabor-Granger, 100 asked).",
+        "  (AAJ's view of whether these answers can carry a pricing decision. The range and the prices",
+        "  are the methods' own.)",
+        "",
+        "Gabor-Granger: $20 earns the most revenue (100 asked, 50 accepted no price)",
+        "  Price   Would buy   90% interval   Revenue per 100   Most revenue in   Elasticity to next",
+        "  -----   ---------   ------------   ---------------   ---------------   ------------------",
+        "  $20           50%     42% to 58%            $1,000               49%                −1.00",
+        "  $25           40%     32% to 48%            $1,000               51%                −2.60",
+        "  $40           10%      6% to 16%              $400                0%",
+        "  Revenue is per 100 respondents asked. \"Most revenue in\" is the share of 500 resamples in",
+        "  which that price earned the most.",
+        "  - $20 earns the most revenue in these answers, but only in 49% of resamples. The best price",
+        "    could plausibly be anywhere from $20 to $25: more responses would settle it.",
+        "  - The lowest price you asked earns the most. Ask about prices below $20: the best price may",
+        "    sit under the ladder.",
+        "  - The share who would buy is what respondents said, not what they did. Read the shape of the",
+        "    curve and where it peaks, not the share as a sales forecast.",
+        "",
+        "Limits",
+        "  - Both methods measure what people say about a price, not what they pay.",
+        "  - The answers describe one product, as you described it, for the people you asked. In B2B, ask",
+        "    the person who signs.",
+        "  - A range or a best price is an input to the pricing decision. What you charge per, and how",
+        "    you package it, is a separate question.",
+        "",
+        "Methods: P. van Westendorp, ESOMAR Congress, 1976; A. Gabor and C. W. J. Granger, Economica, 1966."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "ladder given out of order, buyers in the same order",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"gaborGranger\":{\"prices\":[79,29,49],\"buyers\":[20,80,55],\"asked\":100},\"currentPrice\":49}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ willingness to pay",
+        "------------------------------------------------------------------",
+        "  Usable: $49 earns the most revenue on the ladder (Gabor-Granger, 100 asked).",
+        "  (AAJ's view of whether these answers can carry a pricing decision. The range and the prices",
+        "  are the methods' own.)",
+        "",
+        "Gabor-Granger: $49 earns the most revenue (100 asked, 20 accepted no price)",
+        "  Price   Would buy   90% interval   Revenue per 100   Most revenue in   Elasticity to next",
+        "  -----   ---------   ------------   ---------------   ---------------   ------------------",
+        "  $29           80%     73% to 86%            $2,320                4%                −0.72",
+        "  $49           55%     47% to 63%            $2,695               96%                −1.99",
+        "  $79           20%     14% to 27%            $1,580                0%",
+        "  Revenue is per 100 respondents asked. \"Most revenue in\" is the share of 500 resamples in",
+        "  which that price earned the most.",
+        "  At your price of $49, 55% would buy (47% to 63%).",
+        "  - The share who would buy is what respondents said, not what they did. Read the shape of the",
+        "    curve and where it peaks, not the share as a sales forecast.",
+        "",
+        "Limits",
+        "  - Both methods measure what people say about a price, not what they pay.",
+        "  - The answers describe one product, as you described it, for the people you asked. In B2B, ask",
+        "    the person who signs.",
+        "  - A range or a best price is an input to the pricing decision. What you charge per, and how",
+        "    you package it, is a separate question.",
+        "",
+        "Methods: P. van Westendorp, ESOMAR Congress, 1976; A. Gabor and C. W. J. Granger, Economica, 1966."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "prices under 1 on the ladder, with a unit cost",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"unit\":\"per task\",\"currency\":\"USD\",\"gaborGranger\":{\"prices\":[0.002,0.005,0.01,0.02],\"buyers\":[180,150,90,30],\"asked\":200},\"unitCost\":0.0015}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ willingness to pay",
+        "------------------------------------------------------------------",
+        "  Prices (one task)",
+        "  Usable: USD 0.01 a task earns the most revenue on the ladder (Gabor-Granger, 200 asked).",
+        "  (AAJ's view of whether these answers can carry a pricing decision. The range and the prices",
+        "  are the methods' own.)",
+        "",
+        "Gabor-Granger: USD 0.01 earns the most revenue (200 asked, 20 accepted no price)",
+        "  Price       Would buy   90% interval   Revenue per 100   Most revenue in   Profit per 100   Most profit in   Elasticity to next",
+        "  ---------   ---------   ------------   ---------------   ---------------   --------------   --------------   ------------------",
+        "  USD 0.002         90%     86% to 93%         USD 0.180                0%        USD 0.045               0%                −0.21",
+        "  USD 0.005         75%     70% to 80%         USD 0.375                2%        USD 0.263               0%                −0.75",
+        "  USD 0.010         45%     39% to 51%         USD 0.450               98%        USD 0.383              99%                −1.50",
+        "  USD 0.020         15%     11% to 20%         USD 0.300                0%        USD 0.278               1%",
+        "  Revenue and profit are per 100 respondents asked, at a cost of USD 0.0015 a unit. \"Most",
+        "  revenue in\" is the share of 500 resamples in which that price earned the most.",
+        "  - The share who would buy is what respondents said, not what they did. Read the shape of the",
+        "    curve and where it peaks, not the share as a sales forecast.",
+        "",
+        "Limits",
+        "  - Both methods measure what people say about a price, not what they pay.",
+        "  - The answers describe one product, as you described it, for the people you asked. In B2B, ask",
+        "    the person who signs.",
+        "  - A range or a best price is an input to the pricing decision. What you charge per, and how",
+        "    you package it, is a separate question.",
+        "",
+        "Methods: P. van Westendorp, ESOMAR Congress, 1976; A. Gabor and C. W. J. Granger, Economica, 1966."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "a thin ladder sample: 12 asked, nothing settled",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"gaborGranger\":{\"prices\":[10,20,30,40],\"buyers\":[10,7,5,3],\"asked\":12}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ willingness to pay",
+        "------------------------------------------------------------------",
+        "  Usable, with cautions: $30 earns the most revenue on the ladder, though not by a settled",
+        "  margin (Gabor-Granger, 12 asked).",
+        "  (AAJ's view of whether these answers can carry a pricing decision. The range and the prices",
+        "  are the methods' own.)",
+        "",
+        "Gabor-Granger: $30 earns the most revenue (12 asked, 2 accepted no price)",
+        "  Price   Would buy   90% interval   Revenue per 100   Most revenue in   Elasticity to next",
+        "  -----   ---------   ------------   ---------------   ---------------   ------------------",
+        "  $10           83%     60% to 94%           $833.33                6%                −0.53",
+        "  $20           58%     36% to 78%         $1,166.67               34%                −0.83",
+        "  $30           42%     22% to 64%         $1,250.00               46%                −1.75",
+        "  $40           25%     10% to 49%         $1,000.00               14%",
+        "  Revenue is per 100 respondents asked. \"Most revenue in\" is the share of 500 resamples in",
+        "  which that price earned the most.",
+        "  - $30 earns the most revenue in these answers, but only in 46% of resamples. The best price",
+        "    could plausibly be anywhere from $10 to $40: more responses would settle it.",
+        "  - The share who would buy is what respondents said, not what they did. Read the shape of the",
+        "    curve and where it peaks, not the share as a sales forecast.",
+        "",
+        "Limits",
+        "  - Both methods measure what people say about a price, not what they pay.",
+        "  - The answers describe one product, as you described it, for the people you asked. In B2B, ask",
+        "    the person who signs.",
+        "  - A range or a best price is an input to the pricing decision. What you charge per, and how",
+        "    you package it, is a separate question.",
+        "",
+        "Methods: P. van Westendorp, ESOMAR Congress, 1976; A. Gabor and C. W. J. Granger, Economica, 1966."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "current price below the ladder and above it are bracketed",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"gaborGranger\":{\"prices\":[20,30],\"buyers\":[60,30],\"asked\":100},\"currentPrice\":10}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ willingness to pay",
+        "------------------------------------------------------------------",
+        "  Usable, with cautions: $20 earns the most revenue on the ladder (Gabor-Granger, 100 asked).",
+        "  (AAJ's view of whether these answers can carry a pricing decision. The range and the prices",
+        "  are the methods' own.)",
+        "",
+        "Gabor-Granger: $20 earns the most revenue (100 asked, 40 accepted no price)",
+        "  Price   Would buy   90% interval   Revenue per 100   Most revenue in   Elasticity to next",
+        "  -----   ---------   ------------   ---------------   ---------------   ------------------",
+        "  $20           60%     52% to 68%            $1,200               99%                −1.67",
+        "  $30           30%     23% to 38%              $900                1%",
+        "  Revenue is per 100 respondents asked. \"Most revenue in\" is the share of 500 resamples in",
+        "  which that price earned the most.",
+        "  Your price of $10 is not on the ladder: between 60% and 100% would buy, from the ladder prices either side.",
+        "  - The lowest price you asked earns the most. Ask about prices below $20: the best price may",
+        "    sit under the ladder.",
+        "  - The share who would buy is what respondents said, not what they did. Read the shape of the",
+        "    curve and where it peaks, not the share as a sales forecast.",
+        "",
+        "Limits",
+        "  - Both methods measure what people say about a price, not what they pay.",
+        "  - The answers describe one product, as you described it, for the people you asked. In B2B, ask",
+        "    the person who signs.",
+        "  - A range or a best price is an input to the pricing decision. What you charge per, and how",
+        "    you package it, is a separate question.",
+        "",
+        "Methods: P. van Westendorp, ESOMAR Congress, 1976; A. Gabor and C. W. J. Granger, Economica, 1966."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "current price above the ladder",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"gaborGranger\":{\"prices\":[20,30],\"buyers\":[60,30],\"asked\":100},\"currentPrice\":45}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ willingness to pay",
+        "------------------------------------------------------------------",
+        "  Usable, with cautions: $20 earns the most revenue on the ladder (Gabor-Granger, 100 asked).",
+        "  (AAJ's view of whether these answers can carry a pricing decision. The range and the prices",
+        "  are the methods' own.)",
+        "",
+        "Gabor-Granger: $20 earns the most revenue (100 asked, 40 accepted no price)",
+        "  Price   Would buy   90% interval   Revenue per 100   Most revenue in   Elasticity to next",
+        "  -----   ---------   ------------   ---------------   ---------------   ------------------",
+        "  $20           60%     52% to 68%            $1,200               99%                −1.67",
+        "  $30           30%     23% to 38%              $900                1%",
+        "  Revenue is per 100 respondents asked. \"Most revenue in\" is the share of 500 resamples in",
+        "  which that price earned the most.",
+        "  Your price of $45 is not on the ladder: between 0% and 30% would buy, from the ladder prices either side.",
+        "  - The lowest price you asked earns the most. Ask about prices below $20: the best price may",
+        "    sit under the ladder.",
+        "  - The share who would buy is what respondents said, not what they did. Read the shape of the",
+        "    curve and where it peaks, not the share as a sales forecast.",
+        "",
+        "Limits",
+        "  - Both methods measure what people say about a price, not what they pay.",
+        "  - The answers describe one product, as you described it, for the people you asked. In B2B, ask",
+        "    the person who signs.",
+        "  - A range or a best price is an input to the pricing decision. What you charge per, and how",
+        "    you package it, is a separate question.",
+        "",
+        "Methods: P. van Westendorp, ESOMAR Congress, 1976; A. Gabor and C. W. J. Granger, Economica, 1966."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "unit cost of zero is allowed: profit equals revenue",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"gaborGranger\":{\"prices\":[10,20,30],\"buyers\":[80,50,20],\"asked\":100},\"unitCost\":0}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ willingness to pay",
+        "------------------------------------------------------------------",
+        "  Usable: $20 earns the most revenue on the ladder (Gabor-Granger, 100 asked).",
+        "  (AAJ's view of whether these answers can carry a pricing decision. The range and the prices",
+        "  are the methods' own.)",
+        "",
+        "Gabor-Granger: $20 earns the most revenue (100 asked, 20 accepted no price)",
+        "  Price   Would buy   90% interval   Revenue per 100   Most revenue in   Profit per 100   Most profit in   Elasticity to next",
+        "  -----   ---------   ------------   ---------------   ---------------   --------------   --------------   ------------------",
+        "  $10           80%     73% to 86%              $800                2%             $800               2%                −0.69",
+        "  $20           50%     42% to 58%            $1,000               98%           $1,000              98%                −2.14",
+        "  $30           20%     14% to 27%              $600                0%             $600               0%",
+        "  Revenue and profit are per 100 respondents asked, at a cost of $0 a unit. \"Most revenue in\"",
+        "  is the share of 500 resamples in which that price earned the most.",
+        "  - The share who would buy is what respondents said, not what they did. Read the shape of the",
+        "    curve and where it peaks, not the share as a sales forecast.",
+        "",
+        "Limits",
+        "  - Both methods measure what people say about a price, not what they pay.",
+        "  - The answers describe one product, as you described it, for the people you asked. In B2B, ask",
+        "    the person who signs.",
+        "  - A range or a best price is an input to the pricing decision. What you charge per, and how",
+        "    you package it, is a separate question.",
+        "",
+        "Methods: P. van Westendorp, ESOMAR Congress, 1976; A. Gabor and C. W. J. Granger, Economica, 1966."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "both surveys: the best ladder price sits above the acceptable range",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"product\":\"Example Co. Team plan\",\"unit\":\"per seat a month\",\"vanWestendorp\":{\"csv\":\"too_cheap,bargain,getting_expensive,too_expensive\\n20,35,60,90\\n15,30,50,80\\n25,40,70,100\\n20,40,60,85\\n10,25,45,70\\n30,45,75,110\\n20,30,55,80\\n15,35,60,95\\n25,45,65,90\\n20,35,50,75\\n30,50,80,120\\n15,25,40,60\\n40,30,60,90\"},\"gaborGranger\":{\"prices\":[49,99,149],\"buyers\":[60,50,40],\"asked\":100}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ willingness to pay",
+        "------------------------------------------------------------------",
+        "  Example Co. Team plan (one seat a month)",
+        "  Usable, with cautions: Buyers accept $30.00 to $70.00 a seat a month (Van Westendorp, 12",
+        "  answers). $149 a seat a month earns the most revenue on the ladder (Gabor-Granger, 100",
+        "  asked).",
+        "  (AAJ's view of whether these answers can carry a pricing decision. The range and the prices",
+        "  are the methods' own.)",
+        "",
+        "Van Westendorp: the acceptable range is $30.00 to $70.00 (12 of 13 answers used)",
+        "  Point                                        Price       90% interval",
+        "  -----------------------------------------   ------   ----------------",
+        "  Marginal cheapness (bottom of the range)    $30.00   $27.00 to $33.33",
+        "  Optimal price point                         $35.00   $30.00 to $35.00",
+        "  Indifference price point                    $46.25   $40.00 to $50.00",
+        "  Marginal expensiveness (top of the range)   $70.00   $59.29 to $76.25",
+        "  - 1 of 13 responses was left out: 1 with prices out of order (too cheap should be the lowest,",
+        "    too expensive the highest). By line: 14 (too cheap is above cheap).",
+        "",
+        "Gabor-Granger: $149 earns the most revenue (100 asked, 40 accepted no price)",
+        "  Price   Would buy   90% interval   Revenue per 100   Most revenue in   Elasticity to next",
+        "  -----   ---------   ------------   ---------------   ---------------   ------------------",
+        "  $49           60%     52% to 68%            $2,940                0%                −0.27",
+        "  $99           50%     42% to 58%            $4,950                2%                −0.55",
+        "  $149          40%     32% to 48%            $5,960               98%",
+        "  Revenue is per 100 respondents asked. \"Most revenue in\" is the share of 500 resamples in",
+        "  which that price earned the most.",
+        "  - The highest price you asked earns the most. The ladder stopped too early: ask about prices",
+        "    above $149 before you treat it as the best.",
+        "  - The share who would buy is what respondents said, not what they did. Read the shape of the",
+        "    curve and where it peaks, not the share as a sales forecast.",
+        "",
+        "Together",
+        "  - The price that earns the most revenue, $149, sits above the acceptable range of $30.00 to",
+        "    $70.00. Above the range, more respondents call a price too expensive than say it is not",
+        "    expensive.",
+        "  - This holds only if both surveys described the same product at the same unit.",
+        "",
+        "Limits",
+        "  - Both methods measure what people say about a price, not what they pay.",
+        "  - The answers describe one product, as you described it, for the people you asked. In B2B, ask",
+        "    the person who signs.",
+        "  - A range or a best price is an input to the pricing decision. What you charge per, and how",
+        "    you package it, is a separate question.",
+        "",
+        "Methods: P. van Westendorp, ESOMAR Congress, 1976; A. Gabor and C. W. J. Granger, Economica, 1966."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "both surveys: the best ladder price sits below the acceptable range",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"vanWestendorp\":{\"csv\":\"too_cheap,bargain,getting_expensive,too_expensive\\n20,35,60,90\\n15,30,50,80\\n25,40,70,100\\n20,40,60,85\\n10,25,45,70\\n30,45,75,110\\n20,30,55,80\\n15,35,60,95\\n25,45,65,90\\n20,35,50,75\\n30,50,80,120\\n15,25,40,60\\n40,30,60,90\"},\"gaborGranger\":{\"prices\":[9,19,29],\"buyers\":[95,40,10],\"asked\":100}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ willingness to pay",
+        "------------------------------------------------------------------",
+        "  Usable, with cautions: Buyers accept $30.00 to $70.00 (Van Westendorp, 12 answers). $9 earns",
+        "  the most revenue on the ladder, though not by a settled margin (Gabor-Granger, 100 asked).",
+        "  (AAJ's view of whether these answers can carry a pricing decision. The range and the prices",
+        "  are the methods' own.)",
+        "",
+        "Van Westendorp: the acceptable range is $30.00 to $70.00 (12 of 13 answers used)",
+        "  Point                                        Price       90% interval",
+        "  -----------------------------------------   ------   ----------------",
+        "  Marginal cheapness (bottom of the range)    $30.00   $27.00 to $33.33",
+        "  Optimal price point                         $35.00   $30.00 to $35.00",
+        "  Indifference price point                    $46.25   $40.00 to $50.00",
+        "  Marginal expensiveness (top of the range)   $70.00   $59.29 to $76.25",
+        "  - 1 of 13 responses was left out: 1 with prices out of order (too cheap should be the lowest,",
+        "    too expensive the highest). By line: 14 (too cheap is above cheap).",
+        "",
+        "Gabor-Granger: $9 earns the most revenue (100 asked, 5 accepted no price)",
+        "  Price   Would buy   90% interval   Revenue per 100   Most revenue in   Elasticity to next",
+        "  -----   ---------   ------------   ---------------   ---------------   ------------------",
+        "  $9            95%     90% to 98%              $855               85%                −1.14",
+        "  $19           40%     32% to 48%              $760               15%                −2.88",
+        "  $29           10%      6% to 16%              $290                0%",
+        "  Revenue is per 100 respondents asked. \"Most revenue in\" is the share of 500 resamples in",
+        "  which that price earned the most.",
+        "  - $9 earns the most revenue in these answers, but only in 85% of resamples. The best price",
+        "    could plausibly be anywhere from $9 to $19: more responses would settle it.",
+        "  - The lowest price you asked earns the most. Ask about prices below $9: the best price may sit",
+        "    under the ladder.",
+        "  - The share who would buy is what respondents said, not what they did. Read the shape of the",
+        "    curve and where it peaks, not the share as a sales forecast.",
+        "",
+        "Together",
+        "  - The price that earns the most revenue, $9, sits below the acceptable range of $30.00 to",
+        "    $70.00. Below the range, more respondents call a price too cheap to trust than say it is not",
+        "    cheap.",
+        "  - This holds only if both surveys described the same product at the same unit.",
+        "",
+        "Limits",
+        "  - Both methods measure what people say about a price, not what they pay.",
+        "  - The answers describe one product, as you described it, for the people you asked. In B2B, ask",
+        "    the person who signs.",
+        "  - A range or a best price is an input to the pricing decision. What you charge per, and how",
+        "    you package it, is a separate question.",
+        "",
+        "Methods: P. van Westendorp, ESOMAR Congress, 1976; A. Gabor and C. W. J. Granger, Economica, 1966."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "both surveys: profit and revenue peak at different prices, both inside the range",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"vanWestendorp\":{\"csv\":\"too_cheap,bargain,getting_expensive,too_expensive\\n20,35,60,90\\n15,30,50,80\\n25,40,70,100\\n20,40,60,85\\n10,25,45,70\\n30,45,75,110\\n20,30,55,80\\n15,35,60,95\\n25,45,65,90\\n20,35,50,75\\n30,50,80,120\\n15,25,40,60\\n40,30,60,90\"},\"gaborGranger\":{\"prices\":[35,45,60],\"buyers\":[70,56,40],\"asked\":100},\"unitCost\":25}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ willingness to pay",
+        "------------------------------------------------------------------",
+        "  Usable, with cautions: Buyers accept $30.00 to $70.00 (Van Westendorp, 12 answers). $45",
+        "  earns the most revenue on the ladder, though not by a settled margin (Gabor-Granger, 100",
+        "  asked).",
+        "  (AAJ's view of whether these answers can carry a pricing decision. The range and the prices",
+        "  are the methods' own.)",
+        "",
+        "Van Westendorp: the acceptable range is $30.00 to $70.00 (12 of 13 answers used)",
+        "  Point                                        Price       90% interval",
+        "  -----------------------------------------   ------   ----------------",
+        "  Marginal cheapness (bottom of the range)    $30.00   $27.00 to $33.33",
+        "  Optimal price point                         $35.00   $30.00 to $35.00",
+        "  Indifference price point                    $46.25   $40.00 to $50.00",
+        "  Marginal expensiveness (top of the range)   $70.00   $59.29 to $76.25",
+        "  - 1 of 13 responses was left out: 1 with prices out of order (too cheap should be the lowest,",
+        "    too expensive the highest). By line: 14 (too cheap is above cheap).",
+        "",
+        "Gabor-Granger: $45 earns the most revenue (100 asked, 30 accepted no price)",
+        "  Price   Would buy   90% interval   Revenue per 100   Most revenue in   Profit per 100   Most profit in   Elasticity to next",
+        "  -----   ---------   ------------   ---------------   ---------------   --------------   --------------   ------------------",
+        "  $35           70%     62% to 77%            $2,450               26%             $700               0%                −0.89",
+        "  $45           56%     48% to 64%            $2,520               50%           $1,120               1%                −1.17",
+        "  $60           40%     32% to 48%            $2,400               24%           $1,400              99%",
+        "  Revenue and profit are per 100 respondents asked, at a cost of $25 a unit. \"Most revenue in\"",
+        "  is the share of 500 resamples in which that price earned the most.",
+        "  - $45 earns the most revenue in these answers, but only in 50% of resamples. The best price",
+        "    could plausibly be anywhere from $35 to $60: more responses would settle it.",
+        "  - At a cost of $25 a unit, $60 earns the most profit, above the $45 that earns the most",
+        "    revenue. Fewer buyers, but each sale keeps more.",
+        "  - The highest price you asked earns the most profit. Ask about prices above $60 before you",
+        "    treat it as the best.",
+        "  - The share who would buy is what respondents said, not what they did. Read the shape of the",
+        "    curve and where it peaks, not the share as a sales forecast.",
+        "",
+        "Together",
+        "  - The price that earns the most revenue, $45, sits inside the acceptable range of $30.00 to",
+        "    $70.00.",
+        "  - The price that earns the most profit, $60, sits inside the acceptable range of $30.00 to",
+        "    $70.00.",
+        "  - This holds only if both surveys described the same product at the same unit.",
+        "",
+        "Limits",
+        "  - Both methods measure what people say about a price, not what they pay.",
+        "  - The answers describe one product, as you described it, for the people you asked. In B2B, ask",
+        "    the person who signs.",
+        "  - A range or a best price is an input to the pricing decision. What you charge per, and how",
+        "    you package it, is a separate question.",
+        "",
+        "Methods: P. van Westendorp, ESOMAR Congress, 1976; A. Gabor and C. W. J. Granger, Economica, 1966."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "respondents spread over sixteen times: the four points fall on one price, so there is no range",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"currentPrice\":30,\"vanWestendorp\":{\"responses\":[[40,40,80,120],[10,10,20,30],[5,5,10,15],[80,80,240,240],[5,5,10,20],[5,10,10,20],[80,80,160,320],[40,40,80,160],[10,20,30,30],[40,80,80,160],[5,10,10,15],[80,80,240,400]]}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ willingness to pay",
+        "------------------------------------------------------------------",
+        "  Not usable yet: The Van Westendorp answers give no acceptable range (12 answers).",
+        "  (AAJ's view of whether these answers can carry a pricing decision. The range and the prices",
+        "  are the methods' own.)",
+        "",
+        "Van Westendorp: no acceptable range (12 of 12 answers used)",
+        "  Point                                        Price        90% interval",
+        "  -----------------------------------------   ------   -----------------",
+        "  Marginal cheapness (bottom of the range)    $30.00    $11.25 to $80.00",
+        "  Optimal price point                         $30.00    $14.38 to $95.00",
+        "  Indifference price point                    $30.00    $11.67 to $80.00",
+        "  Marginal expensiveness (top of the range)   $30.00   $16.67 to $128.00",
+        "  Your price of $30 has no range to sit in: 50% call it too cheap to trust, 50% too expensive",
+        "  to consider.",
+        "  - The curves do not produce an acceptable range: the point of marginal cheapness is not below",
+        "    the point of marginal expensiveness. Respondents disagree too much about what this is worth,",
+        "    or they pictured different products. Check the product description and who you asked.",
+        "  - The point of marginal cheapness could plausibly sit anywhere from $11.25 to $80.00. That is",
+        "    a wide interval: more responses from the right buyers would narrow it.",
+        "  - The optimal price point could plausibly sit anywhere from $14.38 to $95.00. That is a wide",
+        "    interval: more responses from the right buyers would narrow it.",
+        "  - The indifference price point could plausibly sit anywhere from $11.67 to $80.00. That is a",
+        "    wide interval: more responses from the right buyers would narrow it.",
+        "  - The point of marginal expensiveness could plausibly sit anywhere from $16.67 to $128.00.",
+        "    That is a wide interval: more responses from the right buyers would narrow it.",
+        "",
+        "Limits",
+        "  - Both methods measure what people say about a price, not what they pay.",
+        "  - The answers describe one product, as you described it, for the people you asked. In B2B, ask",
+        "    the person who signs.",
+        "  - A range or a best price is an input to the pricing decision. What you charge per, and how",
+        "    you package it, is a separate question.",
+        "",
+        "Methods: P. van Westendorp, ESOMAR Congress, 1976; A. Gabor and C. W. J. Granger, Economica, 1966."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "no range, with a ladder: nothing to set the best price against",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"vanWestendorp\":{\"responses\":[[40,40,80,120],[10,10,20,30],[5,5,10,15],[80,80,240,240],[5,5,10,20],[5,10,10,20],[80,80,160,320],[40,40,80,160],[10,20,30,30],[40,80,80,160],[5,10,10,15],[80,80,240,400]]},\"gaborGranger\":{\"prices\":[10,20,30],\"buyers\":[80,50,20],\"asked\":100}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ willingness to pay",
+        "------------------------------------------------------------------",
+        "  Not usable yet: The Van Westendorp answers give no acceptable range (12 answers). $20 earns",
+        "  the most revenue on the ladder (Gabor-Granger, 100 asked).",
+        "  (AAJ's view of whether these answers can carry a pricing decision. The range and the prices",
+        "  are the methods' own.)",
+        "",
+        "Van Westendorp: no acceptable range (12 of 12 answers used)",
+        "  Point                                        Price        90% interval",
+        "  -----------------------------------------   ------   -----------------",
+        "  Marginal cheapness (bottom of the range)    $30.00    $11.25 to $80.00",
+        "  Optimal price point                         $30.00    $14.38 to $95.00",
+        "  Indifference price point                    $30.00    $11.67 to $80.00",
+        "  Marginal expensiveness (top of the range)   $30.00   $16.67 to $128.00",
+        "  - The curves do not produce an acceptable range: the point of marginal cheapness is not below",
+        "    the point of marginal expensiveness. Respondents disagree too much about what this is worth,",
+        "    or they pictured different products. Check the product description and who you asked.",
+        "  - The point of marginal cheapness could plausibly sit anywhere from $11.25 to $80.00. That is",
+        "    a wide interval: more responses from the right buyers would narrow it.",
+        "  - The optimal price point could plausibly sit anywhere from $14.38 to $95.00. That is a wide",
+        "    interval: more responses from the right buyers would narrow it.",
+        "  - The indifference price point could plausibly sit anywhere from $11.67 to $80.00. That is a",
+        "    wide interval: more responses from the right buyers would narrow it.",
+        "  - The point of marginal expensiveness could plausibly sit anywhere from $16.67 to $128.00.",
+        "    That is a wide interval: more responses from the right buyers would narrow it.",
+        "",
+        "Gabor-Granger: $20 earns the most revenue (100 asked, 20 accepted no price)",
+        "  Price   Would buy   90% interval   Revenue per 100   Most revenue in   Elasticity to next",
+        "  -----   ---------   ------------   ---------------   ---------------   ------------------",
+        "  $10           80%     73% to 86%              $800                2%                −0.69",
+        "  $20           50%     42% to 58%            $1,000               98%                −2.14",
+        "  $30           20%     14% to 27%              $600                0%",
+        "  Revenue is per 100 respondents asked. \"Most revenue in\" is the share of 500 resamples in",
+        "  which that price earned the most.",
+        "  - The share who would buy is what respondents said, not what they did. Read the shape of the",
+        "    curve and where it peaks, not the share as a sales forecast.",
+        "",
+        "Together",
+        "  - The Van Westendorp answers give no acceptable range to set $20 against.",
+        "  - This holds only if both surveys described the same product at the same unit.",
+        "",
+        "Limits",
+        "  - Both methods measure what people say about a price, not what they pay.",
+        "  - The answers describe one product, as you described it, for the people you asked. In B2B, ask",
+        "    the person who signs.",
+        "  - A range or a best price is an input to the pricing decision. What you charge per, and how",
+        "    you package it, is a separate question.",
+        "",
+        "Methods: P. van Westendorp, ESOMAR Congress, 1976; A. Gabor and C. W. J. Granger, Economica, 1966."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "revenue and profit peak at different prices and neither is settled",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"gaborGranger\":{\"prices\":[10,20,30],\"buyers\":[90,60,37],\"asked\":100},\"unitCost\":5}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ willingness to pay",
+        "------------------------------------------------------------------",
+        "  Usable, with cautions: $20 earns the most revenue on the ladder, though not by a settled",
+        "  margin (Gabor-Granger, 100 asked).",
+        "  (AAJ's view of whether these answers can carry a pricing decision. The range and the prices",
+        "  are the methods' own.)",
+        "",
+        "Gabor-Granger: $20 earns the most revenue (100 asked, 10 accepted no price)",
+        "  Price   Would buy   90% interval   Revenue per 100   Most revenue in   Profit per 100   Most profit in   Elasticity to next",
+        "  -----   ---------   ------------   ---------------   ---------------   --------------   --------------   ------------------",
+        "  $10           90%     84% to 94%              $900                0%             $450               0%                −0.60",
+        "  $20           60%     52% to 68%            $1,200               77%             $900              41%                −1.19",
+        "  $30           37%     29% to 45%            $1,110               23%             $925              59%",
+        "  Revenue and profit are per 100 respondents asked, at a cost of $5 a unit. \"Most revenue in\"",
+        "  is the share of 500 resamples in which that price earned the most.",
+        "  - $20 earns the most revenue in these answers, but only in 77% of resamples. The best price",
+        "    could plausibly be anywhere from $20 to $30: more responses would settle it.",
+        "  - At a cost of $5 a unit, $30 earns the most profit, above the $20 that earns the most",
+        "    revenue. Fewer buyers, but each sale keeps more.",
+        "  - $30 earns the most profit in 59% of resamples. The best price for profit could plausibly be",
+        "    anywhere from $20 to $30.",
+        "  - The highest price you asked earns the most profit. Ask about prices above $30 before you",
+        "    treat it as the best.",
+        "  - The share who would buy is what respondents said, not what they did. Read the shape of the",
+        "    curve and where it peaks, not the share as a sales forecast.",
+        "",
+        "Limits",
+        "  - Both methods measure what people say about a price, not what they pay.",
+        "  - The answers describe one product, as you described it, for the people you asked. In B2B, ask",
+        "    the person who signs.",
+        "  - A range or a best price is an input to the pricing decision. What you charge per, and how",
+        "    you package it, is a separate question.",
+        "",
+        "Methods: P. van Westendorp, ESOMAR Congress, 1976; A. Gabor and C. W. J. Granger, Economica, 1966."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "both surveys: the best price is above the range and at the top of the ladder",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"vanWestendorp\":{\"csv\":\"too_cheap,bargain,getting_expensive,too_expensive\\n20,35,60,90\\n15,30,50,80\\n25,40,70,100\\n20,40,60,85\\n10,25,45,70\\n30,45,75,110\\n20,30,55,80\\n15,35,60,95\\n25,45,65,90\\n20,35,50,75\\n30,50,80,120\\n15,25,40,60\\n40,30,60,90\"},\"gaborGranger\":{\"prices\":[45,60,90],\"buyers\":[70,56,44],\"asked\":100},\"unitCost\":30}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ willingness to pay",
+        "------------------------------------------------------------------",
+        "  Usable, with cautions: Buyers accept $30.00 to $70.00 (Van Westendorp, 12 answers). $90",
+        "  earns the most revenue on the ladder (Gabor-Granger, 100 asked).",
+        "  (AAJ's view of whether these answers can carry a pricing decision. The range and the prices",
+        "  are the methods' own.)",
+        "",
+        "Van Westendorp: the acceptable range is $30.00 to $70.00 (12 of 13 answers used)",
+        "  Point                                        Price       90% interval",
+        "  -----------------------------------------   ------   ----------------",
+        "  Marginal cheapness (bottom of the range)    $30.00   $27.00 to $33.33",
+        "  Optimal price point                         $35.00   $30.00 to $35.00",
+        "  Indifference price point                    $46.25   $40.00 to $50.00",
+        "  Marginal expensiveness (top of the range)   $70.00   $59.29 to $76.25",
+        "  - 1 of 13 responses was left out: 1 with prices out of order (too cheap should be the lowest,",
+        "    too expensive the highest). By line: 14 (too cheap is above cheap).",
+        "",
+        "Gabor-Granger: $90 earns the most revenue (100 asked, 30 accepted no price)",
+        "  Price   Would buy   90% interval   Revenue per 100   Most revenue in   Profit per 100   Most profit in   Elasticity to next",
+        "  -----   ---------   ------------   ---------------   ---------------   --------------   --------------   ------------------",
+        "  $45           70%     62% to 77%            $3,150                1%           $1,050               0%                −0.78",
+        "  $60           56%     48% to 64%            $3,360                1%           $1,680               0%                −0.60",
+        "  $90           44%     36% to 52%            $3,960               97%           $2,640             100%",
+        "  Revenue and profit are per 100 respondents asked, at a cost of $30 a unit. \"Most revenue in\"",
+        "  is the share of 500 resamples in which that price earned the most.",
+        "  - The highest price you asked earns the most. The ladder stopped too early: ask about prices",
+        "    above $90 before you treat it as the best.",
+        "  - The share who would buy is what respondents said, not what they did. Read the shape of the",
+        "    curve and where it peaks, not the share as a sales forecast.",
+        "",
+        "Together",
+        "  - The price that earns the most revenue, $90, sits above the acceptable range of $30.00 to",
+        "    $70.00. Above the range, more respondents call a price too expensive than say it is not",
+        "    expensive.",
+        "  - This holds only if both surveys described the same product at the same unit.",
+        "",
+        "Limits",
+        "  - Both methods measure what people say about a price, not what they pay.",
+        "  - The answers describe one product, as you described it, for the people you asked. In B2B, ask",
+        "    the person who signs.",
+        "  - A range or a best price is an input to the pricing decision. What you charge per, and how",
+        "    you package it, is a separate question.",
+        "",
+        "Methods: P. van Westendorp, ESOMAR Congress, 1976; A. Gabor and C. W. J. Granger, Economica, 1966."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "both surveys: revenue peaks inside the range, profit above it; hand-checked: revenue 3,150, 3,360, 2,700; profit at 30 = 1,050, 1,680, 1,800",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"vanWestendorp\":{\"csv\":\"too_cheap,bargain,getting_expensive,too_expensive\\n20,35,60,90\\n15,30,50,80\\n25,40,70,100\\n20,40,60,85\\n10,25,45,70\\n30,45,75,110\\n20,30,55,80\\n15,35,60,95\\n25,45,65,90\\n20,35,50,75\\n30,50,80,120\\n15,25,40,60\\n40,30,60,90\"},\"gaborGranger\":{\"prices\":[45,60,90],\"buyers\":[70,56,30],\"asked\":100},\"unitCost\":30}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ willingness to pay",
+        "------------------------------------------------------------------",
+        "  Usable, with cautions: Buyers accept $30.00 to $70.00 (Van Westendorp, 12 answers). $60",
+        "  earns the most revenue on the ladder, though not by a settled margin (Gabor-Granger, 100",
+        "  asked).",
+        "  (AAJ's view of whether these answers can carry a pricing decision. The range and the prices",
+        "  are the methods' own.)",
+        "",
+        "Van Westendorp: the acceptable range is $30.00 to $70.00 (12 of 13 answers used)",
+        "  Point                                        Price       90% interval",
+        "  -----------------------------------------   ------   ----------------",
+        "  Marginal cheapness (bottom of the range)    $30.00   $27.00 to $33.33",
+        "  Optimal price point                         $35.00   $30.00 to $35.00",
+        "  Indifference price point                    $46.25   $40.00 to $50.00",
+        "  Marginal expensiveness (top of the range)   $70.00   $59.29 to $76.25",
+        "  - 1 of 13 responses was left out: 1 with prices out of order (too cheap should be the lowest,",
+        "    too expensive the highest). By line: 14 (too cheap is above cheap).",
+        "",
+        "Gabor-Granger: $60 earns the most revenue (100 asked, 30 accepted no price)",
+        "  Price   Would buy   90% interval   Revenue per 100   Most revenue in   Profit per 100   Most profit in   Elasticity to next",
+        "  -----   ---------   ------------   ---------------   ---------------   --------------   --------------   ------------------",
+        "  $45           70%     62% to 77%            $3,150               16%           $1,050               0%                −0.78",
+        "  $60           56%     48% to 64%            $3,360               82%           $1,680              30%                −1.51",
+        "  $90           30%     23% to 38%            $2,700                2%           $1,800              70%",
+        "  Revenue and profit are per 100 respondents asked, at a cost of $30 a unit. \"Most revenue in\"",
+        "  is the share of 500 resamples in which that price earned the most.",
+        "  - $60 earns the most revenue in these answers, but only in 82% of resamples. The best price",
+        "    could plausibly be anywhere from $45 to $60: more responses would settle it.",
+        "  - At a cost of $30 a unit, $90 earns the most profit, above the $60 that earns the most",
+        "    revenue. Fewer buyers, but each sale keeps more.",
+        "  - $90 earns the most profit in 70% of resamples. The best price for profit could plausibly be",
+        "    anywhere from $60 to $90.",
+        "  - The highest price you asked earns the most profit. Ask about prices above $90 before you",
+        "    treat it as the best.",
+        "  - The share who would buy is what respondents said, not what they did. Read the shape of the",
+        "    curve and where it peaks, not the share as a sales forecast.",
+        "",
+        "Together",
+        "  - The price that earns the most revenue, $60, sits inside the acceptable range of $30.00 to",
+        "    $70.00.",
+        "  - The price that earns the most profit, $90, sits above the acceptable range of $30.00 to",
+        "    $70.00. Above the range, more respondents call a price too expensive than say it is not",
+        "    expensive.",
+        "  - This holds only if both surveys described the same product at the same unit.",
+        "",
+        "Limits",
+        "  - Both methods measure what people say about a price, not what they pay.",
+        "  - The answers describe one product, as you described it, for the people you asked. In B2B, ask",
+        "    the person who signs.",
+        "  - A range or a best price is an input to the pricing decision. What you charge per, and how",
+        "    you package it, is a separate question.",
+        "",
+        "Methods: P. van Westendorp, ESOMAR Congress, 1976; A. Gabor and C. W. J. Granger, Economica, 1966."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "revenue is settled at one price, but with the cost counted the same price is not",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"gaborGranger\":{\"prices\":[10,20,30],\"buyers\":[80,56,32],\"asked\":100},\"unitCost\":6}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ willingness to pay",
+        "------------------------------------------------------------------",
+        "  Usable, with cautions: $20 earns the most revenue on the ladder (Gabor-Granger, 100 asked).",
+        "  (AAJ's view of whether these answers can carry a pricing decision. The range and the prices",
+        "  are the methods' own.)",
+        "",
+        "Gabor-Granger: $20 earns the most revenue (100 asked, 20 accepted no price)",
+        "  Price   Would buy   90% interval   Revenue per 100   Most revenue in   Profit per 100   Most profit in   Elasticity to next",
+        "  -----   ---------   ------------   ---------------   ---------------   --------------   --------------   ------------------",
+        "  $10           80%     73% to 86%              $800                0%             $320               0%                −0.53",
+        "  $20           56%     48% to 64%            $1,120               93%             $784              58%                −1.36",
+        "  $30           32%     25% to 40%              $960                7%             $768              42%",
+        "  Revenue and profit are per 100 respondents asked, at a cost of $6 a unit. \"Most revenue in\"",
+        "  is the share of 500 resamples in which that price earned the most.",
+        "  - $20 earns the most profit in 58% of resamples. The best price for profit could plausibly be",
+        "    anywhere from $20 to $30.",
+        "  - The share who would buy is what respondents said, not what they did. Read the shape of the",
+        "    curve and where it peaks, not the share as a sales forecast.",
+        "",
+        "Limits",
+        "  - Both methods measure what people say about a price, not what they pay.",
+        "  - The answers describe one product, as you described it, for the people you asked. In B2B, ask",
+        "    the person who signs.",
+        "  - A range or a best price is an input to the pricing decision. What you charge per, and how",
+        "    you package it, is a separate question.",
+        "",
+        "Methods: P. van Westendorp, ESOMAR Congress, 1976; A. Gabor and C. W. J. Granger, Economica, 1966."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "one respondent answers with a price under the smallest the engine reads: left out and counted",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"vanWestendorp\":{\"responses\":[[20,35,60,90],[20,35,60,90],[20,35,60,90],[20,35,60,90],[20,35,60,90],[20,35,60,90],[0.0005,35,60,90],[15,30,50,80],[15,30,50,80],[15,30,50,80],[15,30,50,80],[15,30,50,80],[15,30,50,80]]}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ willingness to pay",
+        "------------------------------------------------------------------",
+        "  Usable: Buyers accept $30.00 to $60.00 (Van Westendorp, 12 answers).",
+        "  (AAJ's view of whether these answers can carry a pricing decision. The range and the prices",
+        "  are the methods' own.)",
+        "",
+        "Van Westendorp: the acceptable range is $30.00 to $60.00 (12 of 13 answers used)",
+        "  Point                                        Price       90% interval",
+        "  -----------------------------------------   ------   ----------------",
+        "  Marginal cheapness (bottom of the range)    $30.00   $30.00 to $30.00",
+        "  Optimal price point                         $30.00   $30.00 to $30.00",
+        "  Indifference price point                    $42.50   $38.75 to $46.25",
+        "  Marginal expensiveness (top of the range)   $60.00   $60.00 to $60.00",
+        "  - 1 of 13 responses was left out: 1 with a price under 0.001, the smallest this engine reads.",
+        "    By row: 7 (a price under 0.001).",
+        "",
+        "Limits",
+        "  - Both methods measure what people say about a price, not what they pay.",
+        "  - The answers describe one product, as you described it, for the people you asked. In B2B, ask",
+        "    the person who signs.",
+        "  - A range or a best price is an input to the pricing decision. What you charge per, and how",
+        "    you package it, is a separate question.",
+        "",
+        "Methods: P. van Westendorp, ESOMAR Congress, 1976; A. Gabor and C. W. J. Granger, Economica, 1966."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "refused: empty config",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: No survey answers.",
+        "       Give \"vanWestendorp\", \"gaborGranger\" or both. See --help.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: a list, not an object",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "[]"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: The config must be a JSON object.",
+        "       Give \"vanWestendorp\", \"gaborGranger\" or both.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: unknown field",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"gaborGranger\":{\"prices\":[10,20],\"buyers\":[5,4],\"asked\":20},\"zzz\":1}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: Unknown field \"zzz\".",
+        "       Allowed: product, unit, currency, currentPrice, unitCost, vanWestendorp, gaborGranger.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: unknown field inside vanWestendorp",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"vanWestendorp\":{\"rows\":[]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: Unknown field \"rows\" in \"vanWestendorp\".",
+        "       Allowed: responses, csv.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: unknown field inside gaborGranger",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"gaborGranger\":{\"prices\":[10,20],\"buyers\":[5,4],\"asked\":20,\"n\":20}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: Unknown field \"n\" in \"gaborGranger\".",
+        "       Allowed: prices, highestAccepted, buyers, asked.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: vanWestendorp is a list",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"vanWestendorp\":[[1,2,3,4]]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"vanWestendorp\" must be an object with \"responses\" or \"csv\".",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: vanWestendorp with neither form",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"vanWestendorp\":{}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"vanWestendorp\" needs one of \"responses\" or \"csv\".",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: vanWestendorp with both forms",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"vanWestendorp\":{\"responses\":[],\"csv\":\"a\"}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"vanWestendorp\" needs one of \"responses\" or \"csv\", not both.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: a row of three prices",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"vanWestendorp\":{\"responses\":[[1,2,3]]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"vanWestendorp.responses[0]\" must be four prices (got [1,2,3]).",
+        "       In this order: too cheap, a bargain, getting expensive, too expensive.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: a price as text",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"vanWestendorp\":{\"responses\":[[1,2,\"3\",4]]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"vanWestendorp.responses[0]\" holds \"3\", which is not a number.",
+        "       Leave a respondent out if an answer is missing.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: a missing answer",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"vanWestendorp\":{\"responses\":[[1,2,null,4]]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"vanWestendorp.responses[0]\" holds null, which is not a number.",
+        "       Leave a respondent out if an answer is missing.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: a price past the limit",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"vanWestendorp\":{\"responses\":[[1,2,3,2000000000]]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"vanWestendorp.responses[0]\" holds a price above 1,000,000,000 (got 2000000000).",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: too few usable rows",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"vanWestendorp\":{\"responses\":[[20,35,60,90],[20,35,60,90],[20,35,60,90],[20,35,60,90],[20,35,60,90],[20,35,60,90],[20,35,60,90],[20,35,60,90],[20,35,60,90]]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: Van Westendorp: 9 usable responses of 9 given; at least 10 are needed.",
+        "       Ask more buyers before reading a range.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: too few after cleaning",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"vanWestendorp\":{\"responses\":[[20,35,60,90],[20,35,60,90],[20,35,60,90],[20,35,60,90],[20,35,60,90],[20,35,60,90],[20,35,60,90],[20,35,60,90],[90,35,60,20],[90,35,60,20],[90,35,60,20],[90,35,60,20]]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: Van Westendorp: 8 usable responses of 12 given; at least 10 are needed.",
+        "       4 left out for prices that are out of order, zero or negative. Each row is too cheap, a bargain, getting expensive, too expensive.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: csv with a line that cannot be read",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"vanWestendorp\":{\"csv\":\"too_cheap,bargain,getting_expensive,too_expensive\\n1,2,3,4\\n1,2,x,4\"}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"vanWestendorp.csv\" line 3 cannot be read as four numbers.",
+        "       Remove it, or leave that respondent out.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: csv export with other columns and a header that does not name the four",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"vanWestendorp\":{\"csv\":\"time,email,too cheap,bargain,pricey\\n1,a,2,3,4\"}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"vanWestendorp.csv\" has more than four columns and its header does not name all four questions.",
+        "       Not found or found twice: tooExpensive. Name the columns too cheap, bargain, getting expensive and too expensive.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: csv is empty",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"vanWestendorp\":{\"csv\":\"  \"}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"vanWestendorp.csv\" must be the answers as text.",
+        "       A header row naming the four columns, then one line per respondent.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: prices not a list",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"gaborGranger\":{\"prices\":10,\"buyers\":[5],\"asked\":20}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"gaborGranger.prices\" must be the list of prices on your ladder.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: one price",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"gaborGranger\":{\"prices\":[10],\"buyers\":[5],\"asked\":20}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"gaborGranger.prices\" needs 2 to 20 prices (got 1).",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: a price of zero on the ladder",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"gaborGranger\":{\"prices\":[0,10],\"buyers\":[5,4],\"asked\":20}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"gaborGranger.prices[0]\" must be above 0 (got 0).",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: a price listed twice",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"gaborGranger\":{\"prices\":[10,10],\"buyers\":[5,4],\"asked\":20}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"gaborGranger.prices\" lists 10 twice.",
+        "       Each price on the ladder is given once.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: neither answers form",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"gaborGranger\":{\"prices\":[10,20]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"gaborGranger\" needs one of \"highestAccepted\" or \"buyers\".",
+        "       \"highestAccepted\" is one price per respondent; \"buyers\" is a count for each price, with \"asked\".",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: both answers forms",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"gaborGranger\":{\"prices\":[10,20],\"buyers\":[5,4],\"asked\":20,\"highestAccepted\":[10]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"gaborGranger\" needs one of \"highestAccepted\" or \"buyers\", not both.",
+        "       \"highestAccepted\" is one price per respondent; \"buyers\" is a count for each price, with \"asked\".",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: asked with highestAccepted",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"gaborGranger\":{\"prices\":[10,20],\"highestAccepted\":[10,20,0,10,10,10,10,10,10,10],\"asked\":10}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"gaborGranger.asked\" goes with \"buyers\". With \"highestAccepted\", every entry is one respondent.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: a highest accepted price that is not on the ladder",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"gaborGranger\":{\"prices\":[10,20],\"highestAccepted\":[10,15,0,20,10,10,10,10,10,10]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"gaborGranger.highestAccepted[1]\" is 15, which is not a price on the ladder.",
+        "       Give the highest of 10, 20 the respondent accepted, or 0 for none.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: buyers of the wrong length",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"gaborGranger\":{\"prices\":[10,20],\"buyers\":[5],\"asked\":20}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"gaborGranger.buyers\" must be one count for each of the 2 prices, in the same order.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: buyers without asked",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"gaborGranger\":{\"prices\":[10,20],\"buyers\":[5,4]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"gaborGranger.asked\" is needed with \"buyers\": the number of respondents asked.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: a ladder price under the smallest price",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"gaborGranger\":{\"prices\":[0.0005,20],\"buyers\":[5,4],\"asked\":20}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"gaborGranger.prices[0]\" is under 0.001, the smallest price this engine reads (got 0.0005).",
+        "       Price a larger unit: 1,000 tasks in place of one task.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: every answer under the smallest price",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"vanWestendorp\":{\"responses\":[[0.0001,0.0002,0.0004,0.0008],[0.0001,0.0002,0.0004,0.0008],[0.0001,0.0002,0.0004,0.0008],[0.0001,0.0002,0.0004,0.0008],[0.0001,0.0002,0.0004,0.0008],[0.0001,0.0002,0.0004,0.0008],[0.0001,0.0002,0.0004,0.0008],[0.0001,0.0002,0.0004,0.0008],[0.0001,0.0002,0.0004,0.0008],[0.0001,0.0002,0.0004,0.0008],[0.0001,0.0002,0.0004,0.0008],[0.0001,0.0002,0.0004,0.0008]]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: Van Westendorp: 0 usable responses of 12 given; at least 10 are needed.",
+        "       12 left out for a price under 0.001, the smallest this engine reads. Price a larger unit: 1,000 tasks in place of one task.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: a current price under the smallest price",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"gaborGranger\":{\"prices\":[10,20],\"buyers\":[5,4],\"asked\":20},\"currentPrice\":0.0001}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"currentPrice\" is under 0.001, the smallest price this engine reads (got 0.0001).",
+        "       Price a larger unit: 1,000 tasks in place of one task.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: asked not whole",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"gaborGranger\":{\"prices\":[10,20],\"buyers\":[5,4],\"asked\":20.5}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"gaborGranger.asked\" must be the whole number of respondents asked (got 20.5).",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: a buyer count that is not whole",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"gaborGranger\":{\"prices\":[10,20],\"buyers\":[5.5,4],\"asked\":20}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"gaborGranger.buyers[0]\" must be a whole number of respondents, 0 or more (got 5.5).",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: more buyers than asked",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"gaborGranger\":{\"prices\":[10,20],\"buyers\":[25,4],\"asked\":20}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"gaborGranger.buyers[0]\" is 25, more than the 20 asked.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: more buyers at the higher price",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"gaborGranger\":{\"prices\":[10,20],\"buyers\":[5,9],\"asked\":20}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"gaborGranger.buyers\" has 9 buyers at 20 and 5 at the lower price of 10.",
+        "       On a price ladder a respondent who accepts a price accepts every lower one, so the count cannot rise with price. If each price was shown to a different group, that is a monadic test, which this engine does not read.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: fewer than ten asked",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"gaborGranger\":{\"prices\":[10,20],\"buyers\":[5,4],\"asked\":8}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: Gabor-Granger: 8 respondents; at least 10 are needed.",
+        "       Ask more buyers before reading a demand curve.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: more asked than the limit",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"gaborGranger\":{\"prices\":[10,20],\"buyers\":[5,4],\"asked\":20001}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"gaborGranger.asked\" is 20,001; this engine reads up to 20,000.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: unit cost without a ladder",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"unitCost\":3,\"vanWestendorp\":{\"csv\":\"too_cheap,bargain,getting_expensive,too_expensive\\n20,35,60,90\\n15,30,50,80\\n25,40,70,100\\n20,40,60,85\\n10,25,45,70\\n30,45,75,110\\n20,30,55,80\\n15,35,60,95\\n25,45,65,90\\n20,35,50,75\\n30,50,80,120\\n15,25,40,60\\n40,30,60,90\"}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"unitCost\" is read with \"gaborGranger\", to find the price that earns the most profit.",
+        "       Leave it out, or add the ladder answers.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: a negative unit cost",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"gaborGranger\":{\"prices\":[10,20],\"buyers\":[5,4],\"asked\":20},\"unitCost\":-1}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"unitCost\" must be 0 or more (got -1).",
+        "       Your cost to serve one unit, in the survey's currency.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: current price of zero",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"gaborGranger\":{\"prices\":[10,20],\"buyers\":[5,4],\"asked\":20},\"currentPrice\":0}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"currentPrice\" must be above 0 (got 0).",
+        "       Your price today, in the survey's currency and for the same unit.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: currency that is markup",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"gaborGranger\":{\"prices\":[10,20],\"buyers\":[5,4],\"asked\":20},\"currency\":\"<b>\"}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"currency\" must be a symbol such as $ or a code such as EUR (got \"<b>\").",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: currency with a digit",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"gaborGranger\":{\"prices\":[10,20],\"buyers\":[5,4],\"asked\":20},\"currency\":\"U5\"}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"currency\" must be a symbol such as $ or a code such as EUR (got \"U5\").",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: a product label of two lines",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"gaborGranger\":{\"prices\":[10,20],\"buyers\":[5,4],\"asked\":20},\"product\":\"a\\nb\"}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"product\" must be one line.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: a unit label that is too long",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"gaborGranger\":{\"prices\":[10,20],\"buyers\":[5,4],\"asked\":20},\"unit\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"unit\" is 81 characters; keep it to 80.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: a product that is a number",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"gaborGranger\":{\"prices\":[10,20],\"buyers\":[5,4],\"asked\":20},\"product\":5}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"product\" must be text (got 5).",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: an argument that is not JSON",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "nonsense"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: Unrecognised argument \"nonsense\".",
+        "       Give your answers as one JSON argument.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: two inputs",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "--demo",
+        "{}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: Give one input: --demo, or one JSON argument.",
+        "       A shell splits JSON at its spaces unless the whole of it sits inside single quotes.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: broken JSON",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"gaborGranger\":"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: Invalid JSON. Run --help for the config."
+      ]
+    }
+  ]
+}

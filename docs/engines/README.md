@@ -75,4 +75,5 @@ One page per engine: the decision it supports, its inputs and output, setup, whe
 | [Unit Economics](unit-economics.md) | Diagnose | Can we afford to spend more on acquisition, and what CAC can we not exceed? |
 | [Webinar & Event Programs](webinar-and-event-programs.md) | Execute | How many registrations does this event need to hit its pipeline target, and was the last one worth running again? |
 | [Website Conversion Audit](website-conversion-audit.md) | Diagnose | Why isn't this page converting, and which fixes should we make first? |
+| [Willingness to Pay](willingness-to-pay.md) | Diagnose | What range of prices will buyers accept, which price on our ladder earns the most, and how sure can we be of either? |
 | [Win Loss Analysis](win-loss-analysis.md) | Diagnose | Which loss reasons, segments and competitors cost us the most revenue, and where should the fix start? |

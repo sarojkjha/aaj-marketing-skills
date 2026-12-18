@@ -23,7 +23,7 @@ This is the same five tools as the local server in `platform/mcp/`, served at on
 - **Limits.**
   - Request bodies are capped at 256 KB.
   - Each IP gets 60 requests a minute per isolate, which guards against runaway loops. It is not a quota.
-  - Every engine demo runs in under 2 ms of CPU.
+  - Every engine demo runs in under 2 ms of CPU, except `willingness-to-pay`: its 500 resamples take about 3 ms once warm and about 30 ms on a cold start.
 - **How the engines run without Node.** `build.mjs` compiles each engine file into a plain function, wrapping its unchanged source. `console`, `process`, `require("fs")` and `module` become small stand-ins that capture output and exit codes.
 - **Tests.** `test.mjs` checks every engine's `--demo`, `--help` and bad-input output against Node, byte for byte, and also tests the HTTP transport.
 

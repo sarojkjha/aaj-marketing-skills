@@ -43,7 +43,7 @@ When setting prices for a new product or revisiting tiers that grew by accident,
 ## Before you start
 
 1. **Read the brand/product context first.** Pull the ICP/segments and what each values, the differentiator, and proof from `.agents/product-marketing.md`. If positioning/value isn't settled, run `positioning-statement` and `value-proposition` first: price follows value.
-2. **Gather inputs:** a rough sense of willingness to pay and what competitors charge (mark these `(assumption: confirm)` if estimated).
+2. **Gather inputs:** a rough sense of willingness to pay and what competitors charge (mark these `(assumption: confirm)` if estimated). If there are survey answers, run `willingness-to-pay` first for the range buyers accept.
 3. **Gather the numbers for each tier:** its monthly list price and how many customers are on it. When you have them, add the average seats a customer pays for, average usage revenue per customer, the share who pay yearly and the discount they get, and the cost to serve one customer for a month.
 4. **Confirm the objective:** a defensible tier structure. (If the question is really "can we afford our CAC?", that's `unit-economics`.)
 
