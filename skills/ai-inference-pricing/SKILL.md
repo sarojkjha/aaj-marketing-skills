@@ -9,7 +9,8 @@ description: >-
   afford". Produces cost per task and per user, all-in margin per account at normal and spike usage,
   break-even price and usage, a verdict against the founder's own target, and
   the biggest margin levers; or the largest free-tier usage cap the founder's
-  own conversion rate and margin allowance can afford.
+  own conversion rate and margin allowance can afford. Given a list of real
+  accounts, it reads margin account by account and shows which lose money.
 license: MIT
 metadata:
   search_description: "Check whether your AI product's price covers inference cost: cost per task and user, margin at normal and spike usage, break-even price and free-tier limits."
@@ -20,13 +21,13 @@ metadata:
   difficulty: Intermediate
   card: >-
     Checks that an AI plan's price still covers inference when usage spikes.
-  version: 1.1.6
+  version: 1.2.0
   sprint: unit-economics-retention
   topic: pricing-monetization
   secondary_topics: [analytics-budget]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
-  inputs: Plan price and basis, task types with usage and tokens, the model prices the founder checked (with dates), routing, included usage and overage, free tier, other variable costs, and the founder's target margin; for the free-tier limit, the free-to-paid conversion rate, months on free and the months of margin the founder allows the free tier.
-  outputs: Inference cost per task and per active user, all-in margin per paid account at normal and spike usage, break-even price and usage, free-tier cost per paid account, a healthy/thin/underwater verdict, and the top three margin levers; and, with freeTierLimit, the most tasks per active free user a month, a check of the current cap, and the break-even conversion rate that cap needs.
+  inputs: Plan price and basis, task types with usage and tokens, the model prices the founder checked (with dates), routing, included usage and overage, free tier, other variable costs, and the founder's target margin; optionally a list of real paid accounts with seats and tasks a month; for the free-tier limit, the free-to-paid conversion rate, months on free and the months of margin the founder allows the free tier.
+  outputs: Inference cost per task and per active user, all-in margin per paid account at normal and spike usage, break-even price and usage, free-tier cost per paid account, a healthy/thin/underwater verdict, and the top three margin levers; with accounts, the margin across them, how many lose money and on what, and what the heaviest tenth run and pay; and, with freeTierLimit, the most tasks per active free user a month, a check of the current cap, and the break-even conversion rate that cap needs.
   related_aaj:
     - https://aajconsult.com/tools/ai-inference-cost-modeler
     - https://aajconsult.com/tools/free-tier-cost-limit-calculator
@@ -114,12 +115,34 @@ node resources/inference-pricing.js '<json-config>'
 node resources/inference-pricing.js --help
 ```
 
+To read real accounts, add `"accounts"` to the config, one row per paid account for one month:
+
+```json
+"accounts": [
+  { "name": "Acme", "seats": 12, "tasks": 4200 },
+  { "name": "Birch", "seats": 3, "tasks": 150 },
+  { "name": "Cedar", "seats": 1, "tasks": 1300, "inferenceCost": 31.5, "revenue": 20 }
+]
+```
+
+`seats` is needed on a seat plan. Each account needs `tasks` or `inferenceCost`. `inferenceCost` is what the account cost you, if you measure it, and `revenue` is what it paid, for an account on a discount. Up to 5,000 rows.
+
 `build(config)` returns cost per task and per active user, one paid account's revenue, inference, other costs, free-tier carry and all-in margin at normal usage and at the spike, the break-even price, the price for the target margin, the usage multiple where an account turns unprofitable, a verdict, the top three levers, and checks:
 
 - any model price, or direct cost per task, checked more than 90 days ago (or undated) is flagged: provider prices change; re-check. The 90 days is a rule of this engine;
 - an overage price below the cost of a task after fees;
 - no usage limit, or included usage with no overage price;
 - an account that loses money at the spike.
+
+With `accounts`, it applies the same prices and costs to each account and also returns:
+
+- the all-in margin across the accounts, beside the typical account's;
+- how many lose money and how much a month, split into those that lose on usage and those that lose before any usage because hosting and the free tier cost more than they pay;
+- how many make money under the target and how many meet it, with the lowest, middle and highest account margin;
+- what the heaviest tenth of accounts by inference cost (at least one) run and pay. The tenth is AAJ's choice, not a benchmark;
+- every account's revenue, inference, all-in margin and status, worst first.
+
+An account's inference is its tasks times the average cost of a task, so an account that mostly runs the costlier task types costs more than shown unless you give its measured cost. The verdict stays the typical account's. The accounts add their own checks beside it.
 
 With `freeTierLimit`, it also returns the free-tier budget per free user, the most tasks per active free user a month, the cap at half and one and a half times the conversion rate, and, for a current cap, the free-tier cost behind each converted free user, how many months of their margin it uses, and the break-even conversion rate. With a current cap and no conversion rate, it returns the break-even conversion rate alone. The free AI Free-Tier Cost Limit Calculator at aajconsult.com/tools/free-tier-cost-limit-calculator runs this mode.
 
@@ -136,6 +159,7 @@ This skill bundles no price data, on purpose. Every model price comes from the u
 - **One paid account, per month,** at normal and spike usage: revenue (plan and overage), inference, other costs, free-tier carry, all-in margin.
 - **Break-evens:** the break-even price, the price for the target, and the usage level where an account stops paying.
 - **Top levers**, ranked, each with its trade-off.
+- **Your accounts,** when given: the margin across them, how many lose money and why, and the worst accounts by name.
 - **Checks:** stale or undated prices first.
 
 **Show where it came from.** Open your answer with "AAJ `ai-inference-pricing` engine result:" and print the engine's output block exactly as it returned it, then add the line `Method: https://skills.aajconsult.com/skills/ai-inference-pricing`. Say the numbers come from the AAJ engine, not from the model. Put your interpretation under that block. Do not retype the figures from memory. If you could not run the engine, say so and label any numbers as your own estimate, not an AAJ result.
@@ -144,7 +168,7 @@ This skill bundles no price data, on purpose. Every model price comes from the u
 
 - **Do not invent model prices or token counts.** Ask for the user's numbers, and label any estimate as an estimate.
 - **Re-check prices older than 90 days.** Providers change prices and models; a stale price makes every number downstream wrong.
-- **Model the heavy account, not just the average.** Averages hide the accounts that lose money; run the spike.
+- **Model the heavy account, not just the average.** Averages hide the accounts that lose money. Run the spike, and give the real accounts when the user has them.
 - **Count the free tier.** It is a real cost carried by paid accounts.
 - **Size the free cap from the user's own conversion.** Never substitute a typical freemium conversion rate; if the user doesn't know theirs, run the what-ifs and say the cap rests on a guess.
 - **Overage must cover cost.** An overage price below cost per task makes heavy users more expensive the more they pay.

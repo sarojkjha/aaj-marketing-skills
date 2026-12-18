@@ -491,12 +491,12 @@
       "id": "ai-inference-pricing",
       "slug": "ai-inference-pricing",
       "title": "AI Inference Pricing",
-      "version": "1.1.6",
+      "version": "1.2.0",
       "phase": "Design",
       "category": "Strategy & Positioning",
       "decision": "Does our AI plan's price cover inference at normal and spike usage, and what included usage and overage keep us at our target margin?",
-      "inputs": "Plan price and basis, task types with usage and tokens, the model prices the founder checked (with dates), routing, included usage and overage, free tier, other variable costs, and the founder's target margin; for the free-tier limit, the free-to-paid conversion rate, months on free and the months of margin the founder allows the free tier.",
-      "outputs": "Inference cost per task and per active user, all-in margin per paid account at normal and spike usage, break-even price and usage, free-tier cost per paid account, a healthy/thin/underwater verdict, and the top three margin levers; and, with freeTierLimit, the most tasks per active free user a month, a check of the current cap, and the break-even conversion rate that cap needs.",
+      "inputs": "Plan price and basis, task types with usage and tokens, the model prices the founder checked (with dates), routing, included usage and overage, free tier, other variable costs, and the founder's target margin; optionally a list of real paid accounts with seats and tasks a month; for the free-tier limit, the free-to-paid conversion rate, months on free and the months of margin the founder allows the free tier.",
+      "outputs": "Inference cost per task and per active user, all-in margin per paid account at normal and spike usage, break-even price and usage, free-tier cost per paid account, a healthy/thin/underwater verdict, and the top three margin levers; with accounts, the margin across them, how many lose money and on what, and what the heaviest tenth run and pay; and, with freeTierLimit, the most tasks per active free user a month, a check of the current cap, and the break-even conversion rate that cap needs.",
       "engine": "skills/ai-inference-pricing/resources/inference-pricing.js",
       "setup": {
         "install": "npx skills add sarojkjha/aaj-marketing-skills --skill ai-inference-pricing",
@@ -535,7 +535,7 @@
       ],
       "limitations": [
         "It holds no model prices. Every result rests on the prices you enter and their dates; a price checked more than 90 days ago, or undated, is flagged but still used.",
-        "It models one typical paid account from averages (users, active share, tasks per user). Spread between accounts shows up only through the single spike multiplier, so also run your heaviest account's real usage.",
+        "The typical account is built from averages. Give \"accounts\" to read real accounts one by one. Each account's inference still uses the average cost of a task unless you give its measured cost, and one month is one month.",
         "The spike and the usage break-even scale paid usage only; the free tier stays at its normal level. Model a free-tier surge by raising its inputs.",
         "Levers are fixed what-if moves (price, routing, tokens, included tasks, free usage), not an optimisation. The routing lever assumes the cheaper model does the task as well, which has to be tested first."
       ],

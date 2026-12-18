@@ -2,7 +2,7 @@
   "decision": "Does our AI plan's price cover inference at normal and spike usage, and what included usage and overage keep us at our target margin?",
   "limitations": [
     "It holds no model prices. Every result rests on the prices you enter and their dates; a price checked more than 90 days ago, or undated, is flagged but still used.",
-    "It models one typical paid account from averages (users, active share, tasks per user). Spread between accounts shows up only through the single spike multiplier, so also run your heaviest account's real usage.",
+    "The typical account is built from averages. Give \"accounts\" to read real accounts one by one. Each account's inference still uses the average cost of a task unless you give its measured cost, and one month is one month.",
     "The spike and the usage break-even scale paid usage only; the free tier stays at its normal level. Model a free-tier surge by raising its inputs.",
     "Levers are fixed what-if moves (price, routing, tokens, included tasks, free usage), not an optimisation. The routing lever assumes the cheaper model does the task as well, which has to be tested first."
   ],
