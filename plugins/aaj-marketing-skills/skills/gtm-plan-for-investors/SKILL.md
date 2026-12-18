@@ -147,6 +147,7 @@ Source quoted above:
 
 - `saas-growth-efficiency`: magic number, burn multiple, Rule of 40 and CAC payback
 - `unit-economics`: CAC, payback and LTV:CAC
+- `fundraising-metrics-checkup`: one sheet for the nine figures an investor asks about, each against its source and the company's ARR band, with one verdict
 - `beachhead-segment-selection`: the first segment and its evidence
 - `market-sizing`: the bottom-up size of that segment
 - `channel-selection-and-testing`: the working channel and the next test

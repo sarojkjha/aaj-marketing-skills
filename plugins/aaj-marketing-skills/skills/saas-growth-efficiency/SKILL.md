@@ -173,6 +173,7 @@ The free browser version is at https://aajconsult.com/tools/saas-growth-efficien
 - `marketing-budget-planning`: what the efficiency numbers say about next year's budget
 - `pipeline-and-forecast`: whether next quarter's new ARR is reachable
 - `lifecycle-and-retention`: churn and expansion, which move net new ARR and the quick ratio, and the annual retention reading
+- `fundraising-metrics-checkup`: these figures beside unit economics and a year's retention, on one sheet, with one verdict
 
 ## Credits
 

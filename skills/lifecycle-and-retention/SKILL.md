@@ -143,6 +143,7 @@ Lead with the three numbers (NRR, GRR, quick ratio) and the verdict, then the **
 - `pricing-and-packaging`: expansion and packaging for NRR
 - `customer-survey-design`: churn-reason and activation research
 - `cohort-retention-curves`: whether retention levels off across cohorts, and whether newer cohorts retain better
+- `fundraising-metrics-checkup`: a year's NRR and GRR beside the other figures an investor asks about, with one verdict
 
 ## Credits
 

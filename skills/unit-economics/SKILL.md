@@ -113,7 +113,7 @@ Lead with the three numbers (LTV, LTV:CAC, payback), then the verdict and the CA
 
 ## Related skills
 
-`paid-media-budget-allocation` (uses the CAC ceiling this produces), `marketing-budget-planning`, `lifecycle-and-retention` (the biggest LTV lever).
+`paid-media-budget-allocation` (uses the CAC ceiling this produces), `marketing-budget-planning`, `lifecycle-and-retention` (the biggest LTV lever), `fundraising-metrics-checkup` (LTV:CAC and payback beside the other figures an investor asks about, with one verdict).
 
 ## Credits
 

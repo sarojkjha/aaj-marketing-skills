@@ -1,0 +1,10 @@
+{
+  "decision": "Do our numbers hold up for a raise, which ones will an investor question, and what should we fix first?",
+  "limitations": [
+    "The verdict and the fix-first order are AAJ's view of the numbers, built on the sources' lines. They say what will be questioned, not whether a round will close. It gives no valuation, multiple or dilution.",
+    "The ARR band is one survey: High Alpha's 2025 report, 800+ respondents, all respondents in a band, in US dollars, as at the end of Q2 2025. Reference points, not pass marks.",
+    "Each group has its own period: retention is the last 12 months, the magic number and burn multiple the latest quarter. One quarter can mislead, and the engine cannot tell whether the periods you gave match.",
+    "It reads one SaaS company at one date. For a trend over quarters, a CAC ceiling or a retention projection, run the engine that owns the figure."
+  ],
+  "review": "The finance lead confirms each input against the books for its period, that all amounts are in US dollars, and which profit measure the Rule of 40 used, before the result goes into a deck or a data room."
+}
