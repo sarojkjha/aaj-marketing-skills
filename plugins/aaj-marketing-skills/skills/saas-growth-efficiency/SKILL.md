@@ -23,7 +23,7 @@ metadata:
   card: >-
     Magic number, burn multiple, quick ratio, Rule of 40 and CAC payback, each
     read against its source's own words, over one quarter or a trend.
-  version: 1.4.0
+  version: 1.5.0
   topic: analytics-budget
   secondary_topics: [gtm-growth-planning, pricing-monetization]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -88,6 +88,8 @@ Net new ARR is the tracked figure when entered; else new plus expansion, less ch
 **Retention for the quarter.** With the ARR the quarter started on, the engine adds net revenue retention (starting ARR plus expansion, less churned and contraction, over starting ARR) and gross revenue retention (the same without expansion), and what each would be over a year if every quarter looked like this one. These are arithmetic only. Published reference points for retention are annual, so the engine does not read one quarter against them; for an annual reading use `lifecycle-and-retention`. The engine refuses lost ARR above the starting ARR, and flags a starting ARR more than 25% away from last quarter's recurring revenue times four, which is AAJ's rule.
 
 **The stage reading.** Give `"arr"`, the company's ARR now in US dollars, and the engine reads growth, gross margin and the Rule of 40 against companies of the same size. The figures are the lower quartile, median and upper quartile for the ARR band in High Alpha's [2025 SaaS Benchmarks Report](https://online.flippingbook.com/view/1018476450/), from 800+ respondents, with figures as at the end of Q2 2025. The bands are under $1M, $1M to $5M, $5M to $20M, $20M to $50M and over $50M ARR.
+
+**A second survey, for growth.** With `"arr"` and a growth figure, the engine also reads growth against SaaS Capital's [2026 Benchmarking Private SaaS Company Growth Rates](https://www.saas-capital.com/wp-content/uploads/2026/07/RB34WS1-2026-B2B-Benchmarking-Private-SaaS-Company-Growth-Rates.pdf) (Research Brief 34, Figure 2): the 25th percentile, median and 75th percentile of growth in 2025, from more than 1,000 private B2B SaaS companies surveyed in Q1 2026. Its bands are under $1M, $1M to $3M, $3M to $5M, $5M to $10M, $10M to $20M and over $20M. An ARR of exactly $3M, $5M or $10M is read with the higher band, and the result says so. The two surveys ask different companies and draw their bands differently, so their medians differ: for a company at $1M to $3M, SaaS Capital's median is 25%, and High Alpha's for $1M to $5M is 50%. Give both readings. SaaS Capital publishes retention by contract value, not by ARR, so only growth has a second reading.
 
 For growth and gross margin the report calls the median good and the upper quartile great, and the engine uses those words. It gives the Rule of 40 no such labels, so the engine only says where the figure sits, and says so when the margin is an operating margin, because the report uses free cash flow or EBITDA. CAC payback is not read here: the report measures it per customer and this engine builds it from a quarter's totals, so `unit-economics` reads it. A quarter's retention is not read either, because the report's figures are annual; `lifecycle-and-retention` reads a year.
 
@@ -177,4 +179,4 @@ The free browser version is at https://aajconsult.com/tools/saas-growth-efficien
 
 ## Credits
 
-Written by AAJ (aajconsult.com). MIT licensed. The five metrics and their readings are from the sources cited above and in the engine: Rory O'Driscoll / Scale Venture Partners (magic number), David Sacks (burn multiple), Mamoon Hamid / Social Capital (quick ratio), Brad Feld (Rule of 40, which he popularised) and Bessemer Venture Partners (CAC payback). The stage reading's figures are from High Alpha's 2025 SaaS Benchmarks Report.
+Written by AAJ (aajconsult.com). MIT licensed. The five metrics and their readings are from the sources cited above and in the engine: Rory O'Driscoll / Scale Venture Partners (magic number), David Sacks (burn multiple), Mamoon Hamid / Social Capital (quick ratio), Brad Feld (Rule of 40, which he popularised) and Bessemer Venture Partners (CAC payback). The stage reading's figures are from High Alpha's 2025 SaaS Benchmarks Report, and the second reading of growth from SaaS Capital's 2026 growth rate brief.
