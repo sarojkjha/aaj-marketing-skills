@@ -21,12 +21,12 @@ metadata:
   card: >-
     Nine fundraising figures from one sheet, each read against its source and
     your ARR band, with one verdict and what to fix first.
-  version: 1.0.0
+  version: 1.1.0
   topic: analytics-budget
   secondary_topics: [gtm-growth-planning, retention-expansion]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
-  inputs: ARR now and 12 months ago (or the growth rate), gross margin, the year's expansion, contraction and churned ARR, monthly revenue per customer (or the number of customers), monthly churn, CAC, this and last quarter's recurring revenue, last quarter's sales and marketing expense, this quarter's net burn, cash, and the last 12 months' profit margin; optionally stage and customer segment
-  outputs: Growth, Rule of 40, magic number, burn multiple, gross margin, NRR, GRR, LTV:CAC and CAC payback, each with its source's reading and its place in the company's ARR band; runway; one verdict and what to fix first, labelled as AAJ's view; the deck section each figure backs; what could not be worked out and what it needs
+  inputs: ARR now and 12 months ago (or the growth rate), gross margin, the year's expansion, contraction and churned ARR, monthly revenue per customer (or the number of customers), monthly churn, CAC, this and last quarter's recurring revenue, last quarter's sales and marketing expense, this quarter's net burn, cash, and the last 12 months' profit margin; optionally stage and customer segment; optionally a market sizing (TAM, SAM, SOM) and a cohort curve result to carry in
+  outputs: Growth, Rule of 40, magic number, burn multiple, gross margin, NRR, GRR, LTV:CAC and CAC payback, each with its source's reading and its place in the company's ARR band; runway; one verdict and what to fix first, labelled as AAJ's view; the deck section each figure backs; what could not be worked out and what it needs; a carried-in market sizing with ARR as a share of SAM, and a carried-in cohort retention level, both outside the verdict
   related_aaj:
     - https://aajconsult.com/tools/fundraising-metrics-checkup
     - https://aajconsult.com/tools/unit-economics-calculator
@@ -55,6 +55,7 @@ For the detail behind one group of figures, use the engine that owns it: `unit-e
 3. **Write percentages as numbers.** 75 is 75% and -30 is a 30% loss. The engine refuses 0.75, because it would read it as under 1%.
 4. **Keep each group on its own period.** Retention is the last 12 months, on the customers the company had a year ago. The magic number, burn multiple and runway use the latest quarter. Profit margin is the last 12 months.
 5. **Give what you have.** Only ARR is required. Each figure is worked out when its inputs are there, and the result lists what the rest need.
+6. **Carry in the market size and the cohort curve if you have them.** Run `market-sizing` and `cohort-retention-curves` first and pass their results on the same sheet, so the whole case sits in one view.
 
 ## Method
 
@@ -100,6 +101,13 @@ Being under the median of a band does not change the verdict: half of all compan
 
 **The deck sections (AAJ's view).** Sequoia Capital's [Writing a Business Plan](https://sequoiacap.com/article/writing-a-business-plan) lists ten sections. The engine prints growth, the Rule of 40, the magic number, the burn multiple and runway under financials, and gross margin, retention, LTV:CAC and CAC payback under business model. The section names are Sequoia's; which figure backs which is AAJ's view.
 
+**Carried in from two other engines.** The checkup can print a market sizing and a cohort curve beside the nine figures. They are not part of the verdict, and the engine works out nothing new about them except one piece of arithmetic.
+
+- **From `market-sizing`:** pass `tam` and `sam` together, in US dollars a year, with `som` when the sizing had capacity and `marketVerdict` as that engine's verdict level (`defensible`, `unsourced` or `incomplete`). The checkup prints them under Market potential, the name of that section in Sequoia's outline, and adds ARR as a share of SAM. It repeats the sizing's own verdict in that engine's words and says whose verdict it is.
+- **From `cohort-retention-curves`:** pass `cohortRetentionPct`, `cohortPeriod` and `cohortLevelsOff` together. When the curve levels off, they are the level it settles at and the period it settles from. When it has not, pass `false`, the last period the curve is read at and retention there. `cohortMeasure` is `customers` or `revenue`, and `cohortUnit` is `month`, `week` or `quarter`. The checkup prints the cohort engine's own sentence.
+
+A cohort curve follows each cohort from its start. NRR and GRR are for the whole base over a year. The result says so, because the two are often read as the same thing.
+
 **What it leaves out, on purpose.** Valuation, revenue multiples and dilution. They depend on the market and the deal, not on these figures, and AAJ has no sourced rule for them.
 
 ## Workflow
@@ -109,7 +117,8 @@ Being under the median of a band does not change the verdict: half of all compan
 3. **Read the verdict and the fix-first line**, and say both are AAJ's view.
 4. **Go through each figure:** the source's reading first, then the ARR band.
 5. **Close the gaps:** the result lists each figure it could not work out and the inputs it needs.
-6. **Take the detail to the owning engine** when a figure needs more than one line: a trend over quarters, a CAC ceiling, a projection.
+6. **Read out what was carried in**, and say it is outside the verdict.
+7. **Take the detail to the owning engine** when a figure needs more than one line: a trend over quarters, a CAC ceiling, a projection.
 
 ## Run the tool
 
@@ -117,12 +126,13 @@ Being under the median of a band does not change the verdict: half of all compan
 node resources/checkup.js --demo
 node resources/checkup.js '{"arr":4800000,"arrYearAgo":3000000,"grossMarginPct":75,"expansionArr":390000,"contractionArr":90000,"churnedArr":210000,"arpaMonthly":2000,"churnMonthlyPct":1.5,"cac":15000,"segment":"smb","revenueQuarter":1200000,"revenuePriorQuarter":1050000,"smPriorQuarter":700000,"netBurnQuarter":900000,"cash":6000000,"profitMarginPct":-30,"marginBasis":"ebitda","stage":"series-a"}'
 node resources/checkup.js '{"arr":900000,"growthPct":120,"grossMarginPct":72,"customers":60,"churnMonthlyPct":2,"cac":9000}'
+node resources/checkup.js '{"arr":4800000,"arrYearAgo":3000000,"grossMarginPct":75,"tam":74200000,"sam":15130000,"som":403300,"marketVerdict":"unsourced","cohortRetentionPct":40,"cohortPeriod":5,"cohortLevelsOff":true}'
 node resources/checkup.js --help
 ```
 
-The demo is Example Co., a fictional company with invented numbers. An unknown field, a percentage typed as a fraction, a negative amount or ARR lost above the ARR a year ago stops the run and names the field. A figure is printed with the fewest decimals that keep it on the side of each line its reading names: 2.96:1 is never printed as 3:1 beside "below 3:1".
+The demo is Example Co., a fictional company with invented numbers. An unknown field, a percentage typed as a fraction, a negative amount or ARR lost above the ARR a year ago stops the run and names the field. A figure is printed with the fewest decimals that keep it on the side of each line its reading names: 2.96:1 is never printed as 3:1 beside "below 3:1". A figure within a hair of a line is cut at three more decimals, not rounded: 109.9999997% prints as 109.9999%.
 
-`run(sheet)` returns each figure with its value, the figure as printed, its level (clear, short or flag), the source's reading, the source, how it was worked out and its ARR band reading; the verdict and the fix-first line, each labelled as AAJ's view; runway; notes to check; and the figures it could not work out with the inputs they need. `render(result)` returns the printed checkup.
+`run(sheet)` returns each figure with its value, the figure as printed, its level (clear, short or flag), the source's reading, the source, how it was worked out and its ARR band reading; the verdict and the fix-first line, each labelled as AAJ's view; runway; anything carried in (`carried.market` and `carried.cohort`); notes to check; and the figures it could not work out with the inputs they need. `render(result)` returns the printed checkup.
 
 ## Reference
 
@@ -145,6 +155,7 @@ The free browser version is at https://aajconsult.com/tools/fundraising-metrics-
 - **Do not present a plan as a result.** Every input is something that has already happened.
 - **Do not add a valuation.** The engine leaves it out on purpose.
 - **A figure the sheet cannot support is left out.** Do not estimate an input to fill the set.
+- **Carry in only what the other engine printed.** Do not type a TAM from a report or a retention level from memory. A sizing in another currency is not carried in, because the sheet is in US dollars.
 
 ## Related AAJ resources
 
@@ -159,8 +170,8 @@ The free browser version is at https://aajconsult.com/tools/fundraising-metrics-
 - `saas-growth-efficiency`: the efficiency figures over 2 to 12 quarters, and what it would take to reach each line
 - `lifecycle-and-retention`: retention with a projection and a what-if
 - `gtm-plan-for-investors`: the go-to-market plan these numbers sit in
-- `market-sizing`: the market potential section of the deck
-- `cohort-retention-curves`: whether retention levels off, cohort by cohort
+- `market-sizing`: the market potential section of the deck. Its TAM, SAM, SOM and verdict can be carried in
+- `cohort-retention-curves`: whether retention levels off, cohort by cohort. Its result can be carried in
 
 ## Credits
 

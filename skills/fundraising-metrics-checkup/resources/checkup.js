@@ -51,6 +51,19 @@
  *     "netNewArrQuarter": 560000     // net new ARR this quarter, when you track it; else the
  *                                    //   engine uses this quarter's revenue change x 4
  *
+ *   Carried in from two other AAJ engines, so the whole case sits in one view. They are printed
+ *   beside the nine figures and are not part of the verdict:
+ *     "tam": 74200000,               // from market-sizing: TAM and SAM in US dollars a year,
+ *     "sam": 15130000,               //   given together
+ *     "som": 403300,                 //   optional: SOM, when the sizing had capacity
+ *     "marketVerdict": "unsourced",  //   optional: that engine's own verdict level:
+ *                                    //   defensible | unsourced | incomplete
+ *     "cohortRetentionPct": 40,      // from cohort-retention-curves: the level the curve settles
+ *     "cohortPeriod": 5,             //   at and the period it settles from; or, with
+ *     "cohortLevelsOff": true,       //   false here, the last period read and retention there
+ *     "cohortMeasure": "customers",  //   optional: customers (default) | revenue
+ *     "cohortUnit": "month"          //   optional: month (default) | week | quarter
+ *
  * The nine figures, the formula, and the AAJ engine each one matches
  *   Growth                 arr / arrYearAgo - 1                               saas-growth-efficiency
  *   Rule of 40             growth % + profit margin %                         saas-growth-efficiency
@@ -62,6 +75,7 @@
  *   LTV:CAC                (arpaMonthly x gross margin / monthly churn) / cac unit-economics
  *   CAC payback            cac / (arpaMonthly x gross margin), in months      unit-economics
  *   Runway is added as arithmetic: cash / (netBurnQuarter / 3), in months.
+ *   With a market sizing carried in, ARR as a share of SAM is added as arithmetic: arr / sam.
  *
  * The verdict (AAJ's view)
  *   Fix first         a figure crosses a warning line: LTV:CAC below 1:1 (a loss on every
@@ -90,7 +104,7 @@
  *   Burn multiple          David Sacks, "The Burn Multiple", Apr 23, 2020
  *   Rule of 40             Brad Feld, "The Rule of 40% For a Healthy SaaS Company", Feb 3, 2015
  *   ARR band               High Alpha, "2025 SaaS Benchmarks Report", 2025 (pages 8, 10, 11 and 12)
- *   Deck sections          Sequoia Capital, "Writing a Business Plan", Mar 15, 2019
+ *   Deck sections          Sequoia Capital, "Writing a Business Plan" (the page carries no date)
  */
 
 // --- AAJ arg normalisation ---------------------------------------------------
@@ -119,7 +133,7 @@ var SOURCES = {
   magicNumber: { who: 'Scale Venture Partners (Rory O\'Driscoll)', title: 'Magic Number Math', date: '2010-04-20', url: 'https://www.scalevp.com/blog/magic-number-math' },
   burnMultiple: { who: 'David Sacks', title: 'The Burn Multiple', date: '2020-04-23', url: 'https://sacks.substack.com/p/the-burn-multiple-51a7e43cb200' },
   ruleOf40: { who: 'Brad Feld', title: 'The Rule of 40% For a Healthy SaaS Company', date: '2015-02-03', url: 'https://feld.com/archives/2015/02/rule-40-healthy-saas-company/' },
-  sequoia: { who: 'Sequoia Capital', title: 'Writing a Business Plan', date: '2019-03-15', url: 'https://sequoiacap.com/article/writing-a-business-plan' }
+  sequoia: { who: 'Sequoia Capital', title: 'Writing a Business Plan', date: '', url: 'https://sequoiacap.com/article/writing-a-business-plan' }
 };
 // The same lines as the engines that own each figure.
 var LTV_CAC_REF = 3, LTV_CAC_UNDER_INVEST = 5;                       // Skok; the 5:1 note is AAJ's read
@@ -135,7 +149,13 @@ var SEGMENTS = ['smb', 'mid-market', 'enterprise'], STAGES = ['seed', 'series-a'
 var SEGMENT_LABEL = { smb: 'SMB', 'mid-market': 'mid-market', enterprise: 'enterprise' };
 var FIELDS = ['arr', 'arrYearAgo', 'growthPct', 'grossMarginPct', 'expansionArr', 'contractionArr', 'churnedArr',
   'arpaMonthly', 'customers', 'churnMonthlyPct', 'cac', 'segment',
-  'revenueQuarter', 'revenuePriorQuarter', 'smPriorQuarter', 'netNewArrQuarter', 'netBurnQuarter', 'cash', 'profitMarginPct', 'marginBasis', 'stage'];
+  'revenueQuarter', 'revenuePriorQuarter', 'smPriorQuarter', 'netNewArrQuarter', 'netBurnQuarter', 'cash', 'profitMarginPct', 'marginBasis', 'stage',
+  'tam', 'sam', 'som', 'marketVerdict', 'cohortRetentionPct', 'cohortPeriod', 'cohortLevelsOff', 'cohortMeasure', 'cohortUnit'];
+// Carried in from two other AAJ engines: a market sizing (market-sizing) and a cohort curve (cohort-retention-curves).
+// They are printed beside the nine figures so the whole case sits in one view, and they are not part of the verdict.
+var CARRIED = ['tam', 'sam', 'som', 'marketVerdict', 'cohortRetentionPct', 'cohortPeriod', 'cohortLevelsOff', 'cohortMeasure', 'cohortUnit'];
+var MARKET_VERDICTS = { defensible: 'defensible', unsourced: 'needs sources', incomplete: 'incomplete' };   // market-sizing's verdict levels, in its words
+var COHORT_MEASURES = ['customers', 'revenue'], COHORT_UNITS = ['month', 'week', 'quarter'], COHORT_MAX_PCT = 1000, COHORT_MAX_PERIOD = 600;
 // The nine figures, in the order they are printed, under the deck section each one backs. The sections are Sequoia's;
 // which figure backs which is AAJ's view.
 var ORDER = ['growth', 'ruleOf40', 'magicNumber', 'burnMultiple', 'grossMargin', 'nrr', 'grr', 'ltvCac', 'cacPayback'];
@@ -290,10 +310,22 @@ function figure(v, d0, classOf) {
   if (!(Math.abs(v) < SHOW_MAX)) return (v < 0 ? 'under ' + MINUS : 'over ') + SHOW_MAX.toLocaleString('en-US');
   var floor = Math.pow(10, -(d0 + 2));
   if (v !== 0 && Math.abs(v) < floor / 2 && (!classOf || classOf(v) === classOf(v < 0 ? -floor : floor))) return v < 0 ? 'just under 0' : 'under ' + floor.toFixed(d0 + 2);
-  var want = classOf ? classOf(v) : '', t = '', d;
-  for (d = d0; d <= 9; d++) {
+  var want = classOf ? classOf(v) : '', t = '', d, cap = d0 + 3, done = false;
+  for (d = d0; d <= cap; d++) {
     t = v.toFixed(d);
-    if (+t === 0 && v !== 0) { if (d < 9) continue; t = '0'; }   // a figure that is not zero does not print as 0
+    if (+t === 0 && v !== 0) continue;                             // a figure that is not zero does not print as 0
+    if (!classOf || classOf(+t) === want) { done = true; break; }
+  }
+  // A figure within a hair of a line (109.9999997 beside 110) would need many decimals to round onto its own side.
+  // It is cut, not rounded, at three decimals past d0: 109.999. Only when neither cut keeps its side does it print in full.
+  if (!done && classOf) {
+    var m = Math.pow(10, cap), lo = Math.floor(v * m) / m, hi = Math.ceil(v * m) / m;
+    if (lo !== 0 && classOf(lo) === want) { t = lo.toFixed(cap); done = true; }
+    else if (hi !== 0 && classOf(hi) === want) { t = hi.toFixed(cap); done = true; }
+  }
+  for (d = cap + 1; !done && d <= 9; d++) {
+    t = v.toFixed(d);
+    if (+t === 0 && v !== 0) { if (d < 9) continue; t = '0'; }
     if (!classOf || classOf(+t) === want) break;
   }
   if (t.indexOf('.') >= 0) t = t.replace(/0+$/, '').replace(/\.$/, '');
@@ -352,6 +384,27 @@ function normalise(cfg) {
   if (s.arrYearAgo !== null && s.growthPct !== null) throw inputError('Give growth once: "arrYearAgo", or "growthPct".');
   if (s.arrYearAgo !== null && tidy(s.arr / s.arrYearAgo - 1) > 5) throw inputError('"arr" (' + got(s.arr) + ') is more than 6 times "arrYearAgo" (' + got(s.arrYearAgo) + '): growth above 500% is outside what this engine reads.', 'Check that both are ARR, in the same units.');
   // Retention: the ARR lost in the year can only come from the ARR the year started on.
+  // ---- Carried in: a market sizing and a cohort curve. Each is given whole or not at all.
+  s.tam = num(cfg, 'tam', 1, MAX_AMOUNT, 'TAM from your market sizing, in US dollars a year.'); s.sam = num(cfg, 'sam', 1, MAX_AMOUNT, 'SAM from your market sizing, in US dollars a year.');
+  s.som = num(cfg, 'som', 1, MAX_AMOUNT, 'SOM from your market sizing, in US dollars a year. Leave it out if the sizing had none.');
+  s.marketVerdict = cfg.marketVerdict == null ? null : cfg.marketVerdict;
+  if ((s.tam === null) !== (s.sam === null)) throw inputError('Give "tam" and "sam" together: a market sizing has both.', 'Leave both out if you have no sizing to carry in.');
+  if (s.tam === null && s.som !== null) throw inputError('"som" needs "tam" and "sam": it is the part of them you can win.');
+  if (s.tam === null && s.marketVerdict !== null) throw inputError('"marketVerdict" needs "tam" and "sam": it is the verdict on that sizing.');
+  if (s.marketVerdict !== null && !Object.prototype.hasOwnProperty.call(MARKET_VERDICTS, s.marketVerdict)) throw inputError('"marketVerdict" must be one of ' + Object.keys(MARKET_VERDICTS).join(', ') + ' (got ' + got(s.marketVerdict) + ').', 'It is the verdict level the market-sizing engine gave.');
+  if (s.tam !== null && s.sam > s.tam) throw inputError('"sam" (' + bound(s.sam) + ') is more than "tam" (' + bound(s.tam) + ').', 'SAM is the part of TAM that fits and can be reached, so it cannot be larger.');
+  if (s.som !== null && s.som > s.sam) throw inputError('"som" (' + bound(s.som) + ') is more than "sam" (' + bound(s.sam) + ').', 'SOM is the part of SAM you can win, so it cannot be larger.');
+  s.cohortRetentionPct = pct('cohortRetentionPct', 0, COHORT_MAX_PCT, 'Retention of 40% is 40.');
+  s.cohortPeriod = num(cfg, 'cohortPeriod', 1, COHORT_MAX_PERIOD, 'The period the curve levels off from, or the last period read: 5 for month 5.');
+  s.cohortLevelsOff = cfg.cohortLevelsOff == null ? null : cfg.cohortLevelsOff;
+  s.cohortMeasure = cfg.cohortMeasure == null ? null : cfg.cohortMeasure; s.cohortUnit = cfg.cohortUnit == null ? null : cfg.cohortUnit;
+  if (s.cohortLevelsOff !== null && typeof s.cohortLevelsOff !== 'boolean') throw inputError('"cohortLevelsOff" must be true or false (got ' + got(s.cohortLevelsOff) + ').', 'true when the cohort curve levels off, false when it has not yet.');
+  var cohortGiven = [s.cohortRetentionPct, s.cohortPeriod, s.cohortLevelsOff].filter(function (v) { return v !== null; }).length;
+  if (cohortGiven > 0 && cohortGiven < 3) throw inputError('Give "cohortRetentionPct", "cohortPeriod" and "cohortLevelsOff" together: a cohort curve result has all three.', 'Leave all three out if you have no curve to carry in.');
+  if (cohortGiven === 0 && (s.cohortMeasure !== null || s.cohortUnit !== null)) throw inputError('"' + (s.cohortMeasure !== null ? 'cohortMeasure' : 'cohortUnit') + '" needs "cohortRetentionPct", "cohortPeriod" and "cohortLevelsOff": it describes that curve.');
+  if (s.cohortPeriod !== null && s.cohortPeriod !== Math.floor(s.cohortPeriod)) throw inputError('"cohortPeriod" must be a whole number (got ' + got(s.cohortPeriod) + ').');
+  if (s.cohortMeasure !== null && COHORT_MEASURES.indexOf(s.cohortMeasure) < 0) throw inputError('"cohortMeasure" must be one of ' + COHORT_MEASURES.join(', ') + ' (got ' + got(s.cohortMeasure) + ').');
+  if (s.cohortUnit !== null && COHORT_UNITS.indexOf(s.cohortUnit) < 0) throw inputError('"cohortUnit" must be one of ' + COHORT_UNITS.join(', ') + ' (got ' + got(s.cohortUnit) + ').');
   if (s.arrYearAgo !== null && tidy((s.contractionArr || 0) + (s.churnedArr || 0)) > s.arrYearAgo) {
     throw inputError('"contractionArr" plus "churnedArr" (' + bound((s.contractionArr || 0) + (s.churnedArr || 0)) + ') is more than "arrYearAgo" (' + bound(s.arrYearAgo) + ').', 'The customers you had a year ago cannot lose more ARR than they paid then. Check that all three are ARR, in the same units.');
   }
@@ -487,9 +540,27 @@ function run(cfg) {
   if (s.cash !== null && s.netBurnQuarter !== null) {
     if (s.netBurnQuarter <= 0) out.runway = { months: null, text: 'Not burning cash this quarter, so cash is not running down.' };
     else {
-      var months = tidy(s.cash / (s.netBurnQuarter / 3)), far = months >= 1200, mshown = far ? 'over 1,200' : String(Math.round(months * 10) / 10);
+      var months = tidy(s.cash / (s.netBurnQuarter / 3)), far = months >= 1200, mshown = far ? 'over 1,200' : (Math.round(months * 10) / 10).toLocaleString('en-US');   // 1,146.8, not 1146.8
       out.runway = { months: months, shown: mshown, text: (far ? 'Over 1,200' : 'About ' + mshown) + ' months of cash at this quarter\'s net burn.' };
     }
+  }
+
+  // ---- Carried in from a market sizing and a cohort curve: printed beside the figures, never part of the verdict ----
+  out.carried = { market: null, cohort: null };
+  if (s.tam !== null) {
+    var share = s.arr / s.sam * 100;   // not tidied: a tiny share must not round to 0
+    var shareShown = figure(share, 1, function (x) { return x > 100 ? 'over' : x === 100 ? 'all' : 'part'; }) + '%';   // never "100%" for an ARR just under or over SAM
+    out.carried.market = { tam: s.tam, sam: s.sam, som: s.som, verdict: s.marketVerdict, section: 'market potential',
+      arrShareOfSamPct: share, arrShareShown: shareShown,
+      text: 'ARR now is ' + shareShown + ' of SAM.',
+      verdictText: s.marketVerdict === null ? null : 'The sizing\'s own verdict: ' + MARKET_VERDICTS[s.marketVerdict] + '. That verdict is the market sizing\'s, not this checkup\'s.' };
+    if (s.arr > s.sam) out.notes.push('ARR now (' + money(s.arr) + ') is larger than the SAM carried in (' + money(s.sam) + '). Check that the sizing covers the segments you already sell to, and that both are yearly amounts in US dollars.');
+  }
+  if (s.cohortRetentionPct !== null) {
+    var cm = s.cohortMeasure || 'customers', cu = s.cohortUnit || 'month', lvl0 = Math.round(s.cohortRetentionPct).toLocaleString('en-US') + '%';
+    out.carried.cohort = { retentionPct: s.cohortRetentionPct, period: s.cohortPeriod, levelsOff: s.cohortLevelsOff, measure: cm, unit: cu, section: 'business model',
+      text: (cm === 'revenue' ? 'Revenue' : 'Customer') + ' retention ' + (s.cohortLevelsOff ? 'levels off at about ' + lvl0 + ' from ' + cu + ' ' + s.cohortPeriod + '.'
+        : 'has not levelled off yet: about ' + lvl0 + ' at ' + cu + ' ' + s.cohortPeriod + ', the last ' + cu + ' the curve is read at.') };
   }
 
   var have = ORDER.filter(function (k) { return F[k]; });
@@ -573,6 +644,20 @@ function render(r) {
     });
     if (runway) { L.push('Runway: ' + r.runway.text.charAt(0).toLowerCase() + r.runway.text.slice(1)); L.push('  Arithmetic only: cash over a third of this quarter\'s net burn. No source gives a line for it.'); }
   });
+  var cm = r.carried && r.carried.market, cc = r.carried && r.carried.cohort;
+  if (cm) {
+    L.push(''); L.push('Market potential (carried in from a market sizing; not part of the verdict)');
+    L.push('TAM: ' + money(cm.tam) + ' a year');
+    L.push('SAM: ' + money(cm.sam) + ' a year');
+    if (cm.som !== null) L.push('SOM: ' + money(cm.som) + ' a year');
+    L.push('  ' + cm.text + ' Arithmetic only: no source gives a line for it.');
+    if (cm.verdictText) L.push('  ' + cm.verdictText);
+  }
+  if (cc) {
+    L.push(''); L.push('Cohort retention (carried in from a cohort curve; not part of the verdict)');
+    L.push('  ' + cc.text);
+    L.push('  This follows each cohort from its start. NRR and GRR above are for the whole base over a year, so they are a different measure.');
+  }
   var notes = st.notes.concat(r.notes);
   if (notes.length) { L.push(''); L.push('Check'); notes.forEach(function (n) { L.push('  - ' + n); }); }
   if (r.missing.length) {
@@ -588,7 +673,7 @@ function render(r) {
   });
   var tail = stageLines(st).slice(1 + st.readings.length + st.notes.length).map(function (l) { return l.replace(/^\s+/, ''); });
   L.push('  - ' + tail[0].replace(/^Source: /, ''));
-  L.push('  - Deck sections: ' + r.sources.sequoia.who + ', "' + r.sources.sequoia.title + '", ' + r.sources.sequoia.date + ': ' + r.sources.sequoia.url + ' Which figure backs which section is AAJ\'s view.');
+  L.push('  - Deck sections: ' + r.sources.sequoia.who + ', "' + r.sources.sequoia.title + '"' + (r.sources.sequoia.date ? ', ' + r.sources.sequoia.date : '') + ': ' + r.sources.sequoia.url + ' Which figure backs which section is AAJ\'s view.');
   L.push('');
   L.push('About your ARR band');
   tail.slice(1).forEach(function (l) { L.push('  ' + l); });
@@ -640,5 +725,5 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { run, render, normalise, figure, money, printed, DEMO, FIELDS, ORDER, NAMES, SECTION, SOURCES, MIN_FIGURES,
+module.exports = { run, render, normalise, figure, money, printed, DEMO, FIELDS, CARRIED, MARKET_VERDICTS, ORDER, NAMES, SECTION, SOURCES, MIN_FIGURES,
   STAGE_SOURCE, STAGE_BANDS, STAGE_METRICS, stageBand, stageRead, stageReading, stageLines };
