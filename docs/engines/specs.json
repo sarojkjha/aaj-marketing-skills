@@ -1733,7 +1733,7 @@
       "id": "fundraising-metrics-checkup",
       "slug": "fundraising-metrics-checkup",
       "title": "Fundraising Metrics Checkup",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "phase": "Diagnose",
       "category": "Analytics & Experimentation",
       "decision": "Do our numbers hold up for a raise, which ones will an investor question, and what should we fix first?",
@@ -1777,7 +1777,7 @@
       ],
       "limitations": [
         "The verdict and the fix-first order are AAJ's view of the numbers, built on the sources' lines. They say what will be questioned, not whether a round will close. It gives no valuation, multiple or dilution.",
-        "The ARR band is one survey: High Alpha's 2025 report, 800+ respondents, all respondents in a band, in US dollars, as at the end of Q2 2025. Reference points, not pass marks.",
+        "The ARR band is High Alpha's 2025 survey: 800+ respondents, US dollars, as at the end of Q2 2025. Growth is also read against SaaS Capital's 2026 survey. Reference points, not pass marks.",
         "Each group has its own period: retention is the last 12 months, the magic number and burn multiple the latest quarter. One quarter can mislead, and the engine cannot tell whether the periods you gave match.",
         "It reads one SaaS company at one date. A carried-in market sizing or cohort curve is printed as given and stays outside the verdict. For a trend, a CAC ceiling or a projection, run the engine that owns the figure."
       ],
@@ -2057,7 +2057,7 @@
       "id": "lifecycle-and-retention",
       "slug": "lifecycle-and-retention",
       "title": "Lifecycle & Retention",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "phase": "Design",
       "category": "Retention & Lifecycle",
       "decision": "How fast is our existing customer base leaking or growing, and which retention move should we fund first?",
@@ -3191,7 +3191,7 @@
       "id": "saas-growth-efficiency",
       "slug": "saas-growth-efficiency",
       "title": "Saas Growth Efficiency",
-      "version": "1.4.0",
+      "version": "1.5.0",
       "phase": "Diagnose",
       "category": "Analytics & Experimentation",
       "decision": "How efficiently is this SaaS company turning spend into growth, how has that moved over recent quarters, and what should we fix first?",
@@ -3237,7 +3237,7 @@
         "One quarter can mislead: a big renewal, a price change or a one-off deal moves every number. Give four to eight quarters and read the trend before acting on one.",
         "The readings are the sources' own words for a context (venture-backed SaaS, a stage, a segment): reference points, not pass marks. Retention is one quarter's arithmetic with no reading; published reference points are annual.",
         "Net new ARR is the figure entered, else the ARR movements, else revenue change x 4. What it would take holds every other figure still. The fix-first order is AAJ's view, not something the sources prescribe.",
-        "The stage reading is one survey (High Alpha 2025, 800+ respondents, as at the end of Q2 2025) for all respondents in a US-dollar ARR band. It reads growth, gross margin and the Rule of 40, not CAC payback or a quarter's retention."
+        "The stage reading is High Alpha's 2025 survey (800+ respondents) for a US-dollar ARR band: growth, gross margin and the Rule of 40. Growth is also read against SaaS Capital's 2026 survey. Not CAC payback or a quarter's retention."
       ],
       "review": "The finance lead confirms each input against the books for the same quarter, that net burn and net new ARR cover the same period, and which profit measure the Rule of 40 used."
     },
@@ -3569,7 +3569,7 @@
       "id": "unit-economics",
       "slug": "unit-economics",
       "title": "Unit Economics",
-      "version": "1.3.0",
+      "version": "1.3.1",
       "phase": "Diagnose",
       "category": "Analytics & Experimentation",
       "decision": "Can we afford to spend more on acquisition, and what CAC can we not exceed?",

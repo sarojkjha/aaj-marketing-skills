@@ -21,7 +21,7 @@ metadata:
   card: >-
     Nine fundraising figures from one sheet, each read against its source and
     your ARR band, with one verdict and what to fix first.
-  version: 1.1.0
+  version: 1.2.0
   topic: analytics-budget
   secondary_topics: [gtm-growth-planning, retention-expansion]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -41,6 +41,8 @@ metadata:
 A founder who is about to raise gets asked about the same handful of numbers. AAJ has an engine for each group of them, and each engine wants its own inputs in its own units. This skill takes one sheet, works out nine figures with the same formulas those engines use, and reads the whole set at once.
 
 Each figure gets two readings. The first is what its named source wrote, with the same lines the owning engine uses. The second is where the figure sits among companies of the same size: the lower quartile, median and upper quartile for the company's ARR band in High Alpha's [2025 SaaS Benchmarks Report](https://online.flippingbook.com/view/1018476450/), from 800+ respondents, with figures as at the end of Q2 2025. AAJ adds no figure of its own. The verdict, what to fix first and which deck section a figure backs are AAJ's view, and the engine labels them so.
+
+Growth has a third reading, from a second survey: SaaS Capital's [2026 Benchmarking Private SaaS Company Growth Rates](https://www.saas-capital.com/wp-content/uploads/2026/07/RB34WS1-2026-B2B-Benchmarking-Private-SaaS-Company-Growth-Rates.pdf) (Research Brief 34, Figure 2), with the 25th percentile, median and 75th percentile of growth in 2025 for six ARR bands, from more than 1,000 private B2B SaaS companies. The two surveys ask different companies and draw their bands differently, so their figures differ, and the result says so. The verdict reads growth against High Alpha's band only. The second reading is shown beside it. SaaS Capital publishes retention by contract value, not by ARR, so no other figure has a second survey.
 
 ## When to use
 
@@ -175,4 +177,4 @@ The free browser version is at https://aajconsult.com/tools/fundraising-metrics-
 
 ## Credits
 
-Written by AAJ (aajconsult.com). MIT licensed. The readings are from the sources cited above and in the engine: David Skok, Bessemer Venture Partners, SaaS Capital, Rory O'Driscoll / Scale Venture Partners, David Sacks and Brad Feld. The ARR band figures are from High Alpha's 2025 SaaS Benchmarks Report, and the deck sections from Sequoia Capital.
+Written by AAJ (aajconsult.com). MIT licensed. The readings are from the sources cited above and in the engine: David Skok, Bessemer Venture Partners, SaaS Capital, Rory O'Driscoll / Scale Venture Partners, David Sacks and Brad Feld. The ARR band figures are from High Alpha's 2025 SaaS Benchmarks Report, the second reading of growth from SaaS Capital's 2026 growth rate brief, and the deck sections from Sequoia Capital.

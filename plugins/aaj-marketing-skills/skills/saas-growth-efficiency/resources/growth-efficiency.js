@@ -284,24 +284,45 @@ var STAGE_METRICS = {
     means: 'the Rule of 40 is year-on-year ARR growth plus the free cash flow or EBITDA margin of the last twelve months',
     bands: [[25, 46, 98], [10, 33, 80], [-3, 20, 35], [11, 24, 41], [15, 30, 38]] }
 };
+// A second survey, for year-on-year growth only. Source: SaaS Capital, "2026 Benchmarking Private SaaS Company
+//   Growth Rates" (Research Brief 34), Figure 2, "Growth by ARR": the 25th percentile, median and 75th percentile
+//   of growth in six ARR bands. More than 1,000 private B2B SaaS companies answered its 15th annual survey in Q1
+//   2026, and the figures are growth in 2025. AAJ read Figure 2 in the brief itself on December 17, 2026, and
+//   checked it against the brief's text. Its bands are not High Alpha's, and it gives growth only: SaaS Capital
+//   publishes retention by contract value, not by ARR, so no other figure has a second reading.
+var STAGE_SECOND = { who: 'SaaS Capital', title: '2026 Benchmarking Private SaaS Company Growth Rates', date: '2026', pages: 'Research Brief 34, Figure 2',
+  sample: 'more than 1,000 private B2B SaaS companies', asOf: 'growth in 2025, from its survey in Q1 2026',
+  url: 'https://www.saas-capital.com/wp-content/uploads/2026/07/RB34WS1-2026-B2B-Benchmarking-Private-SaaS-Company-Growth-Rates.pdf' };
+var STAGE_SECOND_BANDS = [
+  { id: 'under-1m', label: 'under $1M ARR' }, { id: '1m-3m', label: '$1M to $3M ARR' }, { id: '3m-5m', label: '$3M to $5M ARR' },
+  { id: '5m-10m', label: '$5M to $10M ARR' }, { id: '10m-20m', label: '$10M to $20M ARR' }, { id: 'over-20m', label: 'over $20M ARR' }
+];
+// [25th percentile, median, 75th percentile] of growth, in the order of STAGE_SECOND_BANDS.
+var STAGE_SECOND_GROWTH = [[11, 40, 100], [11, 25, 48], [8, 20, 39], [10, 19, 35], [13, 22, 39], [7, 20, 31]];
 var STAGE_MAX_SHOWN = 1000000;   // a figure at or past this prints as "over 1,000,000"
 // The band an ARR in US dollars falls in. "Less than $1M" and "greater than $50M" are the report's words, so $1M is
 // read in the second band and $50M in the fourth. The report does not say where exactly $5M or $20M belongs: AAJ
 // reads each with the higher band, and the reading says so.
 function stageBand(arr) { return arr < 1e6 ? 0 : arr < 5e6 ? 1 : arr < 20e6 ? 2 : arr <= 50e6 ? 3 : 4; }
 function stageOnEdge(arr) { return arr === 5e6 || arr === 20e6; }
+// The second survey's band. "Less than $1 Million" and "More than $20 Million" are the brief's words, so $1M is read
+// in the second band and $20M in the fifth. It does not say where exactly $3M, $5M or $10M belongs: AAJ reads each
+// with the higher band, and the reading says so.
+function stageSecondBand(arr) { return arr < 1e6 ? 0 : arr < 3e6 ? 1 : arr < 5e6 ? 2 : arr < 10e6 ? 3 : arr <= 20e6 ? 4 : 5; }
+function stageSecondOnEdge(arr) { return arr === 3e6 || arr === 5e6 || arr === 10e6; }
 // A figure for print: the fewest decimals, from one, that leave it on the side of each quartile its reading puts it
 // on, so a payback of 8.04 months is never printed as "8" beside "longer than the median of 8". A reading is "at or
 // above" a quartile when more is better and "at or under" it when less is, and the print keeps to the same rule.
 // Zeros after the last decimal go.
 function stageFig(v, marks, better) {
   if (!(Math.abs(v) < STAGE_MAX_SHOWN)) return (v < 0 ? 'under -' : 'over ') + STAGE_MAX_SHOWN.toLocaleString('en-US');
-  var t = '', d, i, x, ok;
-  for (d = 1; d <= 9; d++) {
-    t = v.toFixed(d); x = +t; ok = true;
-    for (i = 0; i < marks.length; i++) if (better === 'lower' ? (v <= marks[i]) !== (x <= marks[i]) : (v >= marks[i]) !== (x >= marks[i])) ok = false;
-    if (ok) break;
-  }
+  var t = '', d, x, ok = false;
+  var keeps = function (n) { for (var i = 0; i < marks.length; i++) if (better === 'lower' ? (v <= marks[i]) !== (n <= marks[i]) : (v >= marks[i]) !== (n >= marks[i])) return false; return true; };
+  for (d = 1; d <= 4 && !ok; d++) { t = v.toFixed(d); ok = keeps(+t); }
+  // A figure within a hair of a quartile (6.9999996 beside 7) is cut, not rounded, at four decimals: 6.9999.
+  if (!ok) { x = Math.floor(v * 1e4) / 1e4; if (keeps(x)) { t = x.toFixed(4); ok = true; } }
+  if (!ok) { x = Math.ceil(v * 1e4) / 1e4; if (keeps(x)) { t = x.toFixed(4); ok = true; } }
+  for (d = 5; d <= 9 && !ok; d++) { t = v.toFixed(d); ok = keeps(+t); }
   if (t.indexOf('.') >= 0) t = t.replace(/0+$/, '').replace(/\.$/, '');
   if (t === '-0') t = '0';
   var parts = t.split('.');
@@ -333,13 +354,36 @@ function stageRead(key, value, band) {
   }
   return r;
 }
+// Growth against the second survey's band, in the same four standings. The words are the brief's: percentiles.
+function stageSecond(arr, growth) {
+  var band = stageSecondBand(arr), b = STAGE_SECOND_BANDS[band], q = STAGE_SECOND_GROWTH[band], lo = q[0], mid = q[1], hi = q[2];
+  var v = Math.abs(growth) < STAGE_MAX_SHOWN ? Math.round(growth * 1e9) / 1e9 : growth, big = !(Math.abs(v) < STAGE_MAX_SHOWN), fig = stageFig(v, q, 'higher');
+  var r = { metric: 'growth', name: STAGE_METRICS.growth.name, band: b.id, bandLabel: b.label, bandIndex: band,
+    value: big ? (v < 0 ? -STAGE_MAX_SHOWN : STAGE_MAX_SHOWN) : +fig.replace(/,/g, ''), shown: fig + '%', percentile25: lo, median: mid, percentile75: hi, source: STAGE_SECOND,
+    note: stageSecondOnEdge(arr) ? 'SaaS Capital\'s brief does not say which band an ARR of exactly ' + (arr === 3e6 ? '$3M' : arr === 5e6 ? '$5M' : '$10M') + ' belongs to. AAJ reads it with the higher band.' : null };
+  if (v >= hi) { r.standing = 'best-quarter'; r.text = 'at or above the 75th percentile of ' + hi + '%. The median is ' + mid + '%.'; }
+  else if (v >= mid) { r.standing = 'median-or-better'; r.text = 'at or above the median of ' + mid + '%, and below the 75th percentile of ' + hi + '%.'; }
+  else if (v >= lo) { r.standing = 'under-median'; r.text = 'below the median of ' + mid + '%. The middle half of companies in this band sits between ' + lo + '% and ' + hi + '%.'; }
+  else { r.standing = 'worst-quarter'; r.text = 'below the 25th percentile of ' + lo + '%, so in the lowest quarter of companies in this band. The median is ' + mid + '%.'; }
+  return r;
+}
+// The lines the second survey adds to a printed reading: its reading of growth, its source, and why the two differ.
+function stageSecondLines(x) {
+  var s = x.source, L = ['A second survey, for growth: ' + s.who + ', ' + x.bandLabel + '. ' + x.name + ' ' + x.shown + ': ' + x.text];
+  if (x.note) L.push(x.note);
+  L.push('Source: ' + s.who + ', ' + s.title + ', ' + s.pages + ': ' + s.sample + ', ' + s.asOf + '. ' + s.url);
+  L.push('The two surveys ask different companies and draw their ARR bands differently, so their figures differ.');
+  return L;
+}
 // The whole reading for one company: items is a list of [metric, value]; notes are lines the engine adds about how
 // its own figure differs from the report's definition, or why a figure was left out.
 function stageReading(arr, items, notes) {
   var band = stageBand(arr), b = STAGE_BANDS[band], ns = (notes || []).slice();
   if (stageOnEdge(arr)) ns.unshift('The report does not say which band an ARR of exactly ' + (arr === 5e6 ? '$5M' : '$20M') + ' belongs to. AAJ reads it with the higher band.');
+  var g = items.filter(function (it) { return it[0] === 'growth'; })[0];
   return { arr: arr, band: b.id, bandLabel: b.label, bandIndex: band,
-    readings: items.map(function (it) { return stageRead(it[0], it[1], band); }), notes: ns, source: STAGE_SOURCE };
+    readings: items.map(function (it) { return stageRead(it[0], it[1], band); }), notes: ns, source: STAGE_SOURCE,
+    second: g ? stageSecond(arr, g[1]) : null };
 }
 // The reading as printed lines: the band, each figure, the engine's notes, the source and the definitions.
 function stageLines(st) {
@@ -349,6 +393,7 @@ function stageLines(st) {
   L.push('  Source: ' + s.who + ', ' + s.title + ', ' + s.pages + ': ' + s.sample + ', figures as at ' + s.asOf + '. ' + s.url);
   if (st.readings.length) L.push('  As the report defines them: ' + st.readings.map(function (r) { return STAGE_METRICS[r.metric].means; }).join('; ') + '.');
   L.push('  These are one survey\'s figures for all of its respondents in this ARR band: reference points, not pass marks.');
+  if (st.second) stageSecondLines(st.second).forEach(function (l) { L.push('  ' + l); });
   return L;
 }
 /* aaj:stage:end */
