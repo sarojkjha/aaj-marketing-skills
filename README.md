@@ -2,7 +2,7 @@
 
 [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/sarojkjha/aaj-marketing-skills)
 
-<!-- aaj:n skills -->84<!-- aaj:/n --> marketing skills for AI agents, and **<!-- aaj:n engines -->69<!-- aaj:/n --> of them run real engines**. Each engine is a dependency-free Node script. It takes your numbers and returns a number and a verdict: LTV:CAC and payback, pipeline coverage, A/B significance, budget splits, price ladders, NRR, market size, inference cost.
+<!-- aaj:n skills -->85<!-- aaj:/n --> marketing skills for AI agents, and **<!-- aaj:n engines -->70<!-- aaj:/n --> of them run real engines**. Each engine is a dependency-free Node script. It takes your numbers and returns a number and a verdict: LTV:CAC and payback, pipeline coverage, A/B significance, budget splits, price ladders, NRR, market size, inference cost.
 
 Most marketing skills are writing instructions. They help an agent draft a page, an email or a plan, so keep them. These add the arithmetic underneath. The agent that drafts your pricing page can check whether the price still covers inference cost. The agent that writes the board update can compute the forecast instead of estimating it. Same input, same output, and code you can read.
 
@@ -31,7 +31,7 @@ Built by [Saroj Jha](https://github.com/sarojkjha) / [AAJ](https://aajconsult.co
   - [Content & Copy](#content-copy): 11 skills, 10 engines
   - [Conversion & Web](#conversion-web): 6 skills, 4 engines
   - [Paid Media & Budgeting](#paid-media-budgeting): 5 skills, 5 engines
-  - [Analytics & Experimentation](#analytics-experimentation): 6 skills, 6 engines
+  - [Analytics & Experimentation](#analytics-experimentation): 7 skills, 7 engines
   - [Sales & Pipeline](#sales-pipeline): 13 skills, 10 engines
   - [Retention & Lifecycle](#retention-lifecycle): 4 skills, 3 engines
   - [Growth, Retention & RevOps](#growth-retention-revops): 10 skills, 9 engines
@@ -114,8 +114,8 @@ codex plugin add aaj-marketing-skills@aaj
 
 ## Use it from an MCP client
 
-Instead of installing the skills into a project, you can expose all <!-- aaj:n skills -->84<!-- aaj:/n --> skills and
-all <!-- aaj:n engines -->69<!-- aaj:/n --> engines to any MCP client (Claude Desktop, Claude Code, Cursor, Windsurf)
+Instead of installing the skills into a project, you can expose all <!-- aaj:n skills -->85<!-- aaj:/n --> skills and
+all <!-- aaj:n engines -->70<!-- aaj:/n --> engines to any MCP client (Claude Desktop, Claude Code, Cursor, Windsurf)
 as five tools:
 
 | Tool | What it does |
@@ -189,7 +189,7 @@ Vendor MCP servers bring the data; the engines turn it into a verdict. Each reci
 
 ## What a runnable engine means
 
-Most agent skills are instructions. These are too, but <!-- aaj:n engines -->69<!-- aaj:/n --> of them also ship a dependency-free Node script that does the arithmetic and returns a judgement.
+Most agent skills are instructions. These are too, but <!-- aaj:n engines -->70<!-- aaj:/n --> of them also ship a dependency-free Node script that does the arithmetic and returns a judgement.
 
 | | Instruction-only skill | Skill with an engine |
 |---|---|---|
@@ -293,6 +293,7 @@ Every engine accepts `--demo` (a worked example, no config), `--help` (the input
 | | Skill | What it does | Phase |
 |---|---|---|---|
 | **E** | [`ab-test-significance`](skills/ab-test-significance) | Checks whether an A/B result is significant, or sizes a test before you run it. | Execute |
+| **E** | [`fundraising-metrics-checkup`](skills/fundraising-metrics-checkup) | Nine fundraising figures from one sheet, each read against its source and your ARR band, with one verdict and what to fix first. | Diagnose |
 | **E** | [`funnel-leak-finder`](skills/funnel-leak-finder) | Names the stage that cost the most against your own baseline, in a preset funnel or your own stages, never from raw drop-off, and flags changes that may be noise. | Diagnose |
 | **E** | [`incrementality-and-mmm`](skills/incrementality-and-mmm) | Designs and reads holdout tests honestly, including whether they could ever have answered. | Diagnose |
 | **E** | [`marketing-report`](skills/marketing-report) | Turns funnel, spend and pipeline numbers into a board-ready narrative. | Execute |
@@ -383,6 +384,7 @@ Every runnable engine, and the command to try it:
 | `email-lifecycle-sequence` | `node .agents/skills/email-lifecycle-sequence/resources/lifecycle-audit.js --demo` |
 | `first-marketing-hire` | `node .agents/skills/first-marketing-hire/resources/hire-scorecard.js --demo` |
 | `founder-led-content` | `node .agents/skills/founder-led-content/resources/founder-channel.js --demo` |
+| `fundraising-metrics-checkup` | `node .agents/skills/fundraising-metrics-checkup/resources/checkup.js --demo` |
 | `funnel-leak-finder` | `node .agents/skills/funnel-leak-finder/resources/funnel-leak.js --demo` |
 | `geo-citation-tracker` | `node .agents/skills/geo-citation-tracker/resources/citation-tracker.js --demo` |
 | `incrementality-and-mmm` | `node .agents/skills/incrementality-and-mmm/resources/incrementality.js --demo` |
@@ -428,7 +430,7 @@ Every runnable engine, and the command to try it:
 
 Every skill is tagged to a phase, and the ordering is deliberate: the catalog refuses to let you execute before you have diagnosed.
 
-- **Diagnose** (<!-- aaj:n phase-diagnose -->24<!-- aaj:/n --> skills): find out what is actually broken before choosing a fix.
+- **Diagnose** (<!-- aaj:n phase-diagnose -->25<!-- aaj:/n --> skills): find out what is actually broken before choosing a fix.
 - **Design** (<!-- aaj:n phase-design -->30<!-- aaj:/n --> skills): decide the approach, with the trade-offs stated.
 - **Execute** (<!-- aaj:n phase-execute -->30<!-- aaj:/n --> skills): build and ship it.
 

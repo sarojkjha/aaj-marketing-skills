@@ -42,6 +42,10 @@
  * Stage block (Dec 2026): engines that read a figure against a company's ARR band carry one
  * shared block of figures and wording, between "aaj:stage:begin" and "aaj:stage:end". The
  * block must be the same text in every engine that has it.
+ *
+ * Checkup parity (Dec 2026): the fundraising metrics checkup works its nine figures out with
+ * the formulas of unit-economics, lifecycle-and-retention and saas-growth-efficiency. Three
+ * sheets are run through all four engines, and any figure that differs fails the checkup.
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, writeFileSync, mkdirSync } from "node:fs";
@@ -157,6 +161,46 @@ const STAGE_BLOCK = (() => {
   return { text: null, from: "" };
 })();
 
+// The fundraising metrics checkup works out nine figures, each with the formula of the engine that owns it. This runs
+// three sheets through the checkup and through unit-economics, lifecycle-and-retention and saas-growth-efficiency, and
+// returns a message for every figure that differs. So a formula changed in one of those engines cannot leave the
+// checkup behind without this test saying so.
+const CHECKUP = "fundraising-metrics-checkup";
+function checkupParity() {
+  const byId = Object.fromEntries(engines.map((e) => [e.id, e]));
+  const need = [CHECKUP, "unit-economics", "lifecycle-and-retention", "saas-growth-efficiency"];
+  const gone = need.filter((id) => !byId[id]);
+  if (gone.length) return [`checkup parity: engine not found: ${gone.join(", ")}`];
+  const out = [];
+  const text = (id, cfg) => { const r = run(byId[id], [JSON.stringify(cfg)]); if (r.exitCode !== 0) out.push(`checkup parity: ${id} refused ${JSON.stringify(cfg)}: ${r.stderr[0] || ""}`); return r.stdout; };
+  const json = (lines) => { const i = lines.indexOf("--- JSON ---"); try { return JSON.parse(lines.slice(i + 1).join("\n")); } catch { return {}; } };
+  const num = (lines, label) => { const l = lines.find((x) => x.startsWith(label + ": ")); return l ? parseFloat(l.slice(label.length + 2).replace(/,/g, "").replace("\u2212", "-")) : null; };
+  const same = (what, a, b, tol) => { if (a == null || b == null || Number.isNaN(a) || Number.isNaN(b) || Math.abs(a - b) > tol) out.push(`checkup parity: ${what} is ${a} in the checkup and ${b} in the engine that owns it`); };
+  const sheets = [
+    { arr: 4800000, arrYearAgo: 3000000, grossMarginPct: 75, expansionArr: 390000, contractionArr: 90000, churnedArr: 210000, arpaMonthly: 2000, churnMonthlyPct: 1.5, cac: 15000, segment: "smb",
+      revenueQuarter: 1200000, revenuePriorQuarter: 1050000, smPriorQuarter: 700000, netBurnQuarter: 900000, cash: 6000000, profitMarginPct: -30, marginBasis: "ebitda", stage: "series-a" },
+    { arr: 12400000, arrYearAgo: 9100000, grossMarginPct: 81, expansionArr: 1310000, contractionArr: 240000, churnedArr: 655000, arpaMonthly: 6400, churnMonthlyPct: 0.9, cac: 83000, segment: "mid-market",
+      revenueQuarter: 3090000, revenuePriorQuarter: 2870000, smPriorQuarter: 1130000, netBurnQuarter: 1460000, cash: 13700000, profitMarginPct: -11, marginBasis: "fcf", stage: "series-b-plus" },
+    { arr: 880000, arrYearAgo: 610000, grossMarginPct: 58, expansionArr: 21000, contractionArr: 33000, churnedArr: 97000, arpaMonthly: 310, churnMonthlyPct: 4.6, cac: 7300, segment: "enterprise",
+      revenueQuarter: 221000, revenuePriorQuarter: 214000, smPriorQuarter: 163000, netBurnQuarter: 395000, cash: 905000, profitMarginPct: -140, marginBasis: "ebitda", stage: "seed" },
+  ];
+  for (const s of sheets) {
+    const mine = text(CHECKUP, s);
+    const ue = json(text("unit-economics", { arpaMonthly: s.arpaMonthly, grossMargin: s.grossMarginPct, churnMonthly: s.churnMonthlyPct, cac: s.cac, segment: s.segment === "mid-market" ? "midmarket" : s.segment }));
+    const ret = json(text("lifecycle-and-retention", { period: "annual", startMRR: s.arrYearAgo, expansionMRR: s.expansionArr, contractionMRR: s.contractionArr, churnedMRR: s.churnedArr }));
+    const ge = text("saas-growth-efficiency", { revenue: s.revenueQuarter, revenuePrior: s.revenuePriorQuarter, smPrior: s.smPriorQuarter, netBurn: s.netBurnQuarter, cash: s.cash, grossMargin: s.grossMarginPct / 100,
+      arr: s.arr, arrYearAgo: s.arrYearAgo, profitMargin: s.profitMarginPct / 100, marginBasis: s.marginBasis, stage: s.stage });
+    same("LTV:CAC", num(mine, "LTV:CAC"), ue.ltvCac, 0.051);
+    same("CAC payback", num(mine, "CAC payback"), ue.cacPaybackMonths, 0.051);
+    same("net revenue retention", num(mine, "Net revenue retention"), ret.nrrPct, 0.051);
+    same("gross revenue retention", num(mine, "Gross revenue retention"), ret.grrPct, 0.051);
+    for (const label of ["Magic number", "Burn multiple", "Rule of 40"]) same(label, num(mine, label), num(ge, label), 0.0051);
+    const runway = (lines) => { const l = lines.find((x) => x.startsWith("Runway: ")); const m = l && /about ([\d.,]+) months/i.exec(l); return m ? parseFloat(m[1].replace(/,/g, "")) : null; };
+    same("runway", runway(mine), runway(ge), 0.051);
+  }
+  return out;
+}
+
 for (const engine of selected) {
   const path = join(FIXTURES, fixtureName(engine.id));
   const rel = relative(ROOT, path);
@@ -227,6 +271,10 @@ for (const engine of selected) {
     // The stage block (see the header): the same text in every engine that carries it.
     const block = stageBlock(readFileSync(engine.file, "utf8"));
     if (block !== null && block !== STAGE_BLOCK.text) msgs.push(`  ${relative(ROOT, engine.file)} carries a stage block that differs from the one in ${STAGE_BLOCK.from}. The block between "aaj:stage:begin" and "aaj:stage:end" is one text: change it in every engine that has it.`);
+  }
+  if (engine.id === CHECKUP) {
+    // The checkup's figures against the engines that own them (see the header).
+    for (const m of checkupParity()) msgs.push(`  ${m}`);
   }
   {
     const help = run(engine, ["--help"]);

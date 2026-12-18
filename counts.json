@@ -1,9 +1,9 @@
 {
   "$comment": "Generated from skills/ by platform/scripts/generate-readme.mjs (npm run counts). Do not edit by hand: CI fails when this file disagrees with skills/.",
-  "skills": 84,
-  "engines": 69,
+  "skills": 85,
+  "engines": 70,
   "skills_without_engine": 15,
-  "engine_scripts": 69,
+  "engine_scripts": 70,
   "categories": 10,
   "mcp_tools": 5,
   "tools": {
@@ -21,8 +21,8 @@
   ],
   "phases": {
     "Diagnose": {
-      "skills": 24,
-      "engines": 23
+      "skills": 25,
+      "engines": 24
     },
     "Design": {
       "skills": 30,
@@ -35,8 +35,8 @@
   },
   "by_category": {
     "Analytics & Experimentation": {
-      "skills": 6,
-      "engines": 6
+      "skills": 7,
+      "engines": 7
     },
     "Content & Copy": {
       "skills": 11,
@@ -76,12 +76,12 @@
     }
   },
   "phrases": {
-    "headline": "84 marketing skills for AI agents. 69 run real engines.",
-    "short": "84 marketing skills, 69 with runnable engines",
-    "github_about": "The math layer for marketing agents: 84 skills, 69 with deterministic engines that return numbers and a verdict. Keep your writing skills, add the arithmetic. MIT, no API key.",
+    "headline": "85 marketing skills for AI agents. 70 run real engines.",
+    "short": "85 marketing skills, 70 with runnable engines",
+    "github_about": "The math layer for marketing agents: 85 skills, 70 with deterministic engines that return numbers and a verdict. Keep your writing skills, add the arithmetic. MIT, no API key.",
     "product_hunt_tagline": "Marketing skills that do the math for your AI agent",
-    "product_hunt_description": "Open-source marketing skills for AI agents. 69 of the 84 run deterministic engines: LTV:CAC, pipeline coverage, A/B significance, budget splits. Same input, same answer, code you can read. MIT.",
-    "maker_bio": "Founder of AAJ. Marketing for Seed–Series B startups. I maintain 84 open-source marketing skills for AI agents; 69 of them do the math.",
+    "product_hunt_description": "Open-source marketing skills for AI agents. 70 of the 85 run deterministic engines: LTV:CAC, pipeline coverage, A/B significance, budget splits. Same input, same answer, code you can read. MIT.",
+    "maker_bio": "Founder of AAJ. Marketing for Seed–Series B startups. I maintain 85 open-source marketing skills for AI agents; 70 of them do the math.",
     "tools": "58 free marketing tools",
     "tools_link": "Open all 58 free tools"
   },
@@ -307,6 +307,12 @@
       "engine": true,
       "category": "Content & Copy",
       "phase": "Execute"
+    },
+    {
+      "slug": "fundraising-metrics-checkup",
+      "engine": true,
+      "category": "Analytics & Experimentation",
+      "phase": "Diagnose"
     },
     {
       "slug": "funnel-leak-finder",
