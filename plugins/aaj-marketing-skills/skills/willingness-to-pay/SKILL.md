@@ -30,7 +30,7 @@ metadata:
     - https://aajconsult.com/tools/price-sensitivity-analyzer
     - https://aajconsult.com/tools/pricing-arpu-modeler
     - https://aajconsult.com/tools/survey-studio
-  related: [pricing-and-packaging, ai-inference-pricing, pricing-page-teardown, customer-survey-design]
+  related: [pricing-margin-lab, pricing-and-packaging, ai-inference-pricing, pricing-page-teardown, customer-survey-design]
   tags: [pricing, willingness-to-pay, price-sensitivity, van-westendorp, gabor-granger, survey, demand-curve]
 ---
 
@@ -44,7 +44,7 @@ Every result carries a 90% interval. A thin sample shows up as a wide interval, 
 
 The founder has survey answers and asks what to charge, whether today's price is too high or too low, or how far a price can rise. Also use it before a survey goes out, to get the questions and the answer format right.
 
-For the tiers, the value metric and what a price change does to revenue, use `pricing-and-packaging`. For whether a price covers the cost of an AI product, use `ai-inference-pricing`. To write the survey itself, use `customer-survey-design`.
+For the tiers, the value metric and what a price change does to revenue, use `pricing-and-packaging`. For whether a price covers the cost of an AI product, use `ai-inference-pricing`, and to set the range against that cost on one line, use `pricing-margin-lab`. To write the survey itself, use `customer-survey-design`.
 
 ## Before you start
 

@@ -1,0 +1,10 @@
+{
+  "decision": "Is there a price that buyers accept and that pays for what our AI product costs to serve, does our price sit in it, and what do we fix first?",
+  "limitations": [
+    "It reads results, not raw data. The range comes from a survey or a guess, and the cost from a model of typical usage. The room is only as good as either side.",
+    "Usage is held as it is. A new price can change how much people use, and the engine does not guess how. Re-run the cost model after a price change.",
+    "It reads one price for one unit. It cannot choose the value metric or the tiers, or say which price inside the room earns the most.",
+    "The verdict and the order of the fixes are AAJ's view. Intervals reflect survey sampling only, not a biased sample or a product described two ways."
+  ],
+  "review": "Whoever owns pricing confirms that the survey, the price and the cost are for the same unit and currency, and that the range came from buyers, before a price from this result goes on the pricing page."
+}

@@ -1,9 +1,9 @@
 {
   "$comment": "Generated from skills/ by platform/scripts/generate-readme.mjs (npm run counts). Do not edit by hand: CI fails when this file disagrees with skills/.",
-  "skills": 86,
-  "engines": 71,
+  "skills": 87,
+  "engines": 72,
   "skills_without_engine": 15,
-  "engine_scripts": 71,
+  "engine_scripts": 72,
   "categories": 10,
   "mcp_tools": 5,
   "tools": {
@@ -25,8 +25,8 @@
       "engines": 25
     },
     "Design": {
-      "skills": 30,
-      "engines": 22
+      "skills": 31,
+      "engines": 23
     },
     "Execute": {
       "skills": 30,
@@ -71,17 +71,17 @@
       "engines": 10
     },
     "Strategy & Positioning": {
-      "skills": 16,
-      "engines": 11
+      "skills": 17,
+      "engines": 12
     }
   },
   "phrases": {
-    "headline": "86 marketing skills for AI agents. 71 run real engines.",
-    "short": "86 marketing skills, 71 with runnable engines",
-    "github_about": "The math layer for marketing agents: 86 skills, 71 with deterministic engines that return numbers and a verdict. Keep your writing skills, add the arithmetic. MIT, no API key.",
+    "headline": "87 marketing skills for AI agents. 72 run real engines.",
+    "short": "87 marketing skills, 72 with runnable engines",
+    "github_about": "The math layer for marketing agents: 87 skills, 72 with deterministic engines that return numbers and a verdict. Keep your writing skills, add the arithmetic. MIT, no API key.",
     "product_hunt_tagline": "Marketing skills that do the math for your AI agent",
-    "product_hunt_description": "Open-source marketing skills for AI agents. 71 of the 86 run deterministic engines: LTV:CAC, pipeline coverage, A/B significance, budget splits. Same input, same answer, code you can read. MIT.",
-    "maker_bio": "Founder of AAJ. Marketing for Seed–Series B startups. I maintain 86 open-source marketing skills for AI agents; 71 of them do the math.",
+    "product_hunt_description": "Open-source marketing skills for AI agents. 72 of the 87 run deterministic engines: LTV:CAC, pipeline coverage, A/B significance, budget splits. Same input, same answer, code you can read. MIT.",
+    "maker_bio": "Founder of AAJ. Marketing for Seed–Series B startups. I maintain 87 open-source marketing skills for AI agents; 72 of them do the math.",
     "tools": "58 free marketing tools",
     "tools_link": "Open all 58 free tools"
   },
@@ -472,6 +472,12 @@
     },
     {
       "slug": "pricing-and-packaging",
+      "engine": true,
+      "category": "Strategy & Positioning",
+      "phase": "Design"
+    },
+    {
+      "slug": "pricing-margin-lab",
       "engine": true,
       "category": "Strategy & Positioning",
       "phase": "Design"
