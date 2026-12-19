@@ -98,14 +98,13 @@
         "  rule: a theme is clearly the main benefit only when its range sits wholly above the next",
         "  theme's.",
         "  AAJ's rule for change over time: each wave with 40 answers is set against the wave before",
-        "  it, with Newcombe's range on the difference; with several changes, each range is widened",
-        "  (Bonferroni). The saved surveys are counts kept from earlier surveys; the engine cannot",
-        "  check how they were asked.",
+        "  it, with Newcombe's hybrid score interval (R. G. Newcombe, Statistics in Medicine, 1998) on",
+        "  the difference, widened (Bonferroni) when there are several changes. Saved surveys are",
+        "  counts only; the engine cannot check how they were asked.",
         "  AAJ's rule for segments: a segment is read on its own only from 40 answers, the same floor",
-        "  as the whole survey, and set against everyone else scored. The range on the difference is",
-        "  Newcombe's hybrid score interval (R. G. Newcombe, Statistics in Medicine, 1998). When a",
-        "  column has several segments set against the rest, each range is widened (Bonferroni), so no",
-        "  segment stands out by chance."
+        "  as the whole survey, and set against everyone else scored, with Newcombe's interval on the",
+        "  difference. When a column has several segments set against the rest, each range is widened",
+        "  (Bonferroni), so no segment stands out by chance."
       ],
       "stderr": []
     },
@@ -557,8 +556,8 @@
         "    \"The floor of 40 answers follows Superhuman, which found about 40 respondents give a directionally correct result (First Round Review, \\\"How Superhuman Built an Engine to Find Product/Market Fit\\\").\",",
         "    \"The range is a Wilson score interval at 95%. AAJ's view: read the line against the range, not the share alone, and leave out people who no longer use the product.\",",
         "    \"An answer counts for every theme whose words it uses. Superhuman read the main benefit its very disappointed users named, then asked the somewhat disappointed users who named the same benefit what held them back, and spent half its roadmap on each (First Round Review). AAJ's rule: a theme is clearly the main benefit only when its range sits wholly above the next theme's.\",",
-        "    \"AAJ's rule for change over time: each wave with 40 answers is set against the wave before it, with Newcombe's range on the difference; with several changes, each range is widened (Bonferroni). The saved surveys are counts kept from earlier surveys; the engine cannot check how they were asked.\",",
-        "    \"AAJ's rule for segments: a segment is read on its own only from 40 answers, the same floor as the whole survey, and set against everyone else scored. The range on the difference is Newcombe's hybrid score interval (R. G. Newcombe, Statistics in Medicine, 1998). When a column has several segments set against the rest, each range is widened (Bonferroni), so no segment stands out by chance.\"",
+        "    \"AAJ's rule for change over time: each wave with 40 answers is set against the wave before it, with Newcombe's hybrid score interval (R. G. Newcombe, Statistics in Medicine, 1998) on the difference, widened (Bonferroni) when there are several changes. Saved surveys are counts only; the engine cannot check how they were asked.\",",
+        "    \"AAJ's rule for segments: a segment is read on its own only from 40 answers, the same floor as the whole survey, and set against everyone else scored, with Newcombe's interval on the difference. When a column has several segments set against the rest, each range is widened (Bonferroni), so no segment stands out by chance.\"",
         "  ],",
         "  \"rules\": {",
         "    \"LINE\": 0.4,",
@@ -682,10 +681,10 @@
         "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
         "  not the share alone, and leave out people who no longer use the product.",
         "  AAJ's rule for segments: a segment is read on its own only from 40 answers, the same floor",
-        "  as the whole survey, and set against everyone else scored. The range on the difference is",
-        "  Newcombe's hybrid score interval (R. G. Newcombe, Statistics in Medicine, 1998). When a",
-        "  column has several segments set against the rest, each range is widened (Bonferroni), so no",
-        "  segment stands out by chance."
+        "  as the whole survey, and set against everyone else scored, with Newcombe's hybrid score",
+        "  interval (R. G. Newcombe, Statistics in Medicine, 1998) on the difference. When a column has",
+        "  several segments set against the rest, each range is widened (Bonferroni), so no segment",
+        "  stands out by chance."
       ],
       "stderr": []
     },
@@ -1384,10 +1383,10 @@
         "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
         "  not the share alone, and leave out people who no longer use the product.",
         "  AAJ's rule for segments: a segment is read on its own only from 40 answers, the same floor",
-        "  as the whole survey, and set against everyone else scored. The range on the difference is",
-        "  Newcombe's hybrid score interval (R. G. Newcombe, Statistics in Medicine, 1998). When a",
-        "  column has several segments set against the rest, each range is widened (Bonferroni), so no",
-        "  segment stands out by chance."
+        "  as the whole survey, and set against everyone else scored, with Newcombe's hybrid score",
+        "  interval (R. G. Newcombe, Statistics in Medicine, 1998) on the difference. When a column has",
+        "  several segments set against the rest, each range is widened (Bonferroni), so no segment",
+        "  stands out by chance."
       ],
       "stderr": []
     },
@@ -1439,10 +1438,10 @@
         "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
         "  not the share alone, and leave out people who no longer use the product.",
         "  AAJ's rule for segments: a segment is read on its own only from 40 answers, the same floor",
-        "  as the whole survey, and set against everyone else scored. The range on the difference is",
-        "  Newcombe's hybrid score interval (R. G. Newcombe, Statistics in Medicine, 1998). When a",
-        "  column has several segments set against the rest, each range is widened (Bonferroni), so no",
-        "  segment stands out by chance."
+        "  as the whole survey, and set against everyone else scored, with Newcombe's hybrid score",
+        "  interval (R. G. Newcombe, Statistics in Medicine, 1998) on the difference. When a column has",
+        "  several segments set against the rest, each range is widened (Bonferroni), so no segment",
+        "  stands out by chance."
       ],
       "stderr": []
     },
@@ -1493,10 +1492,10 @@
         "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
         "  not the share alone, and leave out people who no longer use the product.",
         "  AAJ's rule for segments: a segment is read on its own only from 40 answers, the same floor",
-        "  as the whole survey, and set against everyone else scored. The range on the difference is",
-        "  Newcombe's hybrid score interval (R. G. Newcombe, Statistics in Medicine, 1998). When a",
-        "  column has several segments set against the rest, each range is widened (Bonferroni), so no",
-        "  segment stands out by chance."
+        "  as the whole survey, and set against everyone else scored, with Newcombe's hybrid score",
+        "  interval (R. G. Newcombe, Statistics in Medicine, 1998) on the difference. When a column has",
+        "  several segments set against the rest, each range is widened (Bonferroni), so no segment",
+        "  stands out by chance."
       ],
       "stderr": []
     },
@@ -1552,10 +1551,10 @@
         "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
         "  not the share alone, and leave out people who no longer use the product.",
         "  AAJ's rule for segments: a segment is read on its own only from 40 answers, the same floor",
-        "  as the whole survey, and set against everyone else scored. The range on the difference is",
-        "  Newcombe's hybrid score interval (R. G. Newcombe, Statistics in Medicine, 1998). When a",
-        "  column has several segments set against the rest, each range is widened (Bonferroni), so no",
-        "  segment stands out by chance."
+        "  as the whole survey, and set against everyone else scored, with Newcombe's hybrid score",
+        "  interval (R. G. Newcombe, Statistics in Medicine, 1998) on the difference. When a column has",
+        "  several segments set against the rest, each range is widened (Bonferroni), so no segment",
+        "  stands out by chance."
       ],
       "stderr": []
     },
@@ -1610,10 +1609,10 @@
         "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
         "  not the share alone, and leave out people who no longer use the product.",
         "  AAJ's rule for segments: a segment is read on its own only from 40 answers, the same floor",
-        "  as the whole survey, and set against everyone else scored. The range on the difference is",
-        "  Newcombe's hybrid score interval (R. G. Newcombe, Statistics in Medicine, 1998). When a",
-        "  column has several segments set against the rest, each range is widened (Bonferroni), so no",
-        "  segment stands out by chance."
+        "  as the whole survey, and set against everyone else scored, with Newcombe's hybrid score",
+        "  interval (R. G. Newcombe, Statistics in Medicine, 1998) on the difference. When a column has",
+        "  several segments set against the rest, each range is widened (Bonferroni), so no segment",
+        "  stands out by chance."
       ],
       "stderr": []
     },
@@ -1668,10 +1667,10 @@
         "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
         "  not the share alone, and leave out people who no longer use the product.",
         "  AAJ's rule for segments: a segment is read on its own only from 40 answers, the same floor",
-        "  as the whole survey, and set against everyone else scored. The range on the difference is",
-        "  Newcombe's hybrid score interval (R. G. Newcombe, Statistics in Medicine, 1998). When a",
-        "  column has several segments set against the rest, each range is widened (Bonferroni), so no",
-        "  segment stands out by chance."
+        "  as the whole survey, and set against everyone else scored, with Newcombe's hybrid score",
+        "  interval (R. G. Newcombe, Statistics in Medicine, 1998) on the difference. When a column has",
+        "  several segments set against the rest, each range is widened (Bonferroni), so no segment",
+        "  stands out by chance."
       ],
       "stderr": []
     },
@@ -1719,10 +1718,10 @@
         "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
         "  not the share alone, and leave out people who no longer use the product.",
         "  AAJ's rule for segments: a segment is read on its own only from 40 answers, the same floor",
-        "  as the whole survey, and set against everyone else scored. The range on the difference is",
-        "  Newcombe's hybrid score interval (R. G. Newcombe, Statistics in Medicine, 1998). When a",
-        "  column has several segments set against the rest, each range is widened (Bonferroni), so no",
-        "  segment stands out by chance."
+        "  as the whole survey, and set against everyone else scored, with Newcombe's hybrid score",
+        "  interval (R. G. Newcombe, Statistics in Medicine, 1998) on the difference. When a column has",
+        "  several segments set against the rest, each range is widened (Bonferroni), so no segment",
+        "  stands out by chance."
       ],
       "stderr": []
     },
@@ -1780,10 +1779,10 @@
         "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
         "  not the share alone, and leave out people who no longer use the product.",
         "  AAJ's rule for segments: a segment is read on its own only from 40 answers, the same floor",
-        "  as the whole survey, and set against everyone else scored. The range on the difference is",
-        "  Newcombe's hybrid score interval (R. G. Newcombe, Statistics in Medicine, 1998). When a",
-        "  column has several segments set against the rest, each range is widened (Bonferroni), so no",
-        "  segment stands out by chance."
+        "  as the whole survey, and set against everyone else scored, with Newcombe's hybrid score",
+        "  interval (R. G. Newcombe, Statistics in Medicine, 1998) on the difference. When a column has",
+        "  several segments set against the rest, each range is widened (Bonferroni), so no segment",
+        "  stands out by chance."
       ],
       "stderr": []
     },
@@ -1833,10 +1832,10 @@
         "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
         "  not the share alone, and leave out people who no longer use the product.",
         "  AAJ's rule for segments: a segment is read on its own only from 40 answers, the same floor",
-        "  as the whole survey, and set against everyone else scored. The range on the difference is",
-        "  Newcombe's hybrid score interval (R. G. Newcombe, Statistics in Medicine, 1998). When a",
-        "  column has several segments set against the rest, each range is widened (Bonferroni), so no",
-        "  segment stands out by chance."
+        "  as the whole survey, and set against everyone else scored, with Newcombe's hybrid score",
+        "  interval (R. G. Newcombe, Statistics in Medicine, 1998) on the difference. When a column has",
+        "  several segments set against the rest, each range is widened (Bonferroni), so no segment",
+        "  stands out by chance."
       ],
       "stderr": []
     },
@@ -1888,10 +1887,10 @@
         "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
         "  not the share alone, and leave out people who no longer use the product.",
         "  AAJ's rule for segments: a segment is read on its own only from 40 answers, the same floor",
-        "  as the whole survey, and set against everyone else scored. The range on the difference is",
-        "  Newcombe's hybrid score interval (R. G. Newcombe, Statistics in Medicine, 1998). When a",
-        "  column has several segments set against the rest, each range is widened (Bonferroni), so no",
-        "  segment stands out by chance."
+        "  as the whole survey, and set against everyone else scored, with Newcombe's hybrid score",
+        "  interval (R. G. Newcombe, Statistics in Medicine, 1998) on the difference. When a column has",
+        "  several segments set against the rest, each range is widened (Bonferroni), so no segment",
+        "  stands out by chance."
       ],
       "stderr": []
     },
@@ -1941,10 +1940,10 @@
         "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
         "  not the share alone, and leave out people who no longer use the product.",
         "  AAJ's rule for segments: a segment is read on its own only from 40 answers, the same floor",
-        "  as the whole survey, and set against everyone else scored. The range on the difference is",
-        "  Newcombe's hybrid score interval (R. G. Newcombe, Statistics in Medicine, 1998). When a",
-        "  column has several segments set against the rest, each range is widened (Bonferroni), so no",
-        "  segment stands out by chance."
+        "  as the whole survey, and set against everyone else scored, with Newcombe's hybrid score",
+        "  interval (R. G. Newcombe, Statistics in Medicine, 1998) on the difference. When a column has",
+        "  several segments set against the rest, each range is widened (Bonferroni), so no segment",
+        "  stands out by chance."
       ],
       "stderr": []
     },
@@ -1998,10 +1997,10 @@
         "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
         "  not the share alone, and leave out people who no longer use the product.",
         "  AAJ's rule for segments: a segment is read on its own only from 40 answers, the same floor",
-        "  as the whole survey, and set against everyone else scored. The range on the difference is",
-        "  Newcombe's hybrid score interval (R. G. Newcombe, Statistics in Medicine, 1998). When a",
-        "  column has several segments set against the rest, each range is widened (Bonferroni), so no",
-        "  segment stands out by chance."
+        "  as the whole survey, and set against everyone else scored, with Newcombe's hybrid score",
+        "  interval (R. G. Newcombe, Statistics in Medicine, 1998) on the difference. When a column has",
+        "  several segments set against the rest, each range is widened (Bonferroni), so no segment",
+        "  stands out by chance."
       ],
       "stderr": []
     },
@@ -2052,10 +2051,10 @@
         "  The range is a Wilson score interval at 99%. AAJ's view: read the line against the range,",
         "  not the share alone, and leave out people who no longer use the product.",
         "  AAJ's rule for segments: a segment is read on its own only from 40 answers, the same floor",
-        "  as the whole survey, and set against everyone else scored. The range on the difference is",
-        "  Newcombe's hybrid score interval (R. G. Newcombe, Statistics in Medicine, 1998). When a",
-        "  column has several segments set against the rest, each range is widened (Bonferroni), so no",
-        "  segment stands out by chance."
+        "  as the whole survey, and set against everyone else scored, with Newcombe's hybrid score",
+        "  interval (R. G. Newcombe, Statistics in Medicine, 1998) on the difference. When a column has",
+        "  several segments set against the rest, each range is widened (Bonferroni), so no segment",
+        "  stands out by chance."
       ],
       "stderr": []
     },
@@ -2230,7 +2229,7 @@
         "    \"The 40% line is Sean Ellis's: fit is at least 40% of active users saying they would be very disappointed if they could no longer use the product (Sean Ellis, \\\"When Should a Startup Start Charging?\\\", Startup Marketing Blog, 2009).\",",
         "    \"The floor of 40 answers follows Superhuman, which found about 40 respondents give a directionally correct result (First Round Review, \\\"How Superhuman Built an Engine to Find Product/Market Fit\\\").\",",
         "    \"The range is a Wilson score interval at 95%. AAJ's view: read the line against the range, not the share alone, and leave out people who no longer use the product.\",",
-        "    \"AAJ's rule for segments: a segment is read on its own only from 40 answers, the same floor as the whole survey, and set against everyone else scored. The range on the difference is Newcombe's hybrid score interval (R. G. Newcombe, Statistics in Medicine, 1998). When a column has several segments set against the rest, each range is widened (Bonferroni), so no segment stands out by chance.\"",
+        "    \"AAJ's rule for segments: a segment is read on its own only from 40 answers, the same floor as the whole survey, and set against everyone else scored, with Newcombe's hybrid score interval (R. G. Newcombe, Statistics in Medicine, 1998) on the difference. When a column has several segments set against the rest, each range is widened (Bonferroni), so no segment stands out by chance.\"",
         "  ],",
         "  \"rules\": {",
         "    \"LINE\": 0.4,",
@@ -2766,10 +2765,10 @@
         "  rule: a theme is clearly the main benefit only when its range sits wholly above the next",
         "  theme's.",
         "  AAJ's rule for segments: a segment is read on its own only from 40 answers, the same floor",
-        "  as the whole survey, and set against everyone else scored. The range on the difference is",
-        "  Newcombe's hybrid score interval (R. G. Newcombe, Statistics in Medicine, 1998). When a",
-        "  column has several segments set against the rest, each range is widened (Bonferroni), so no",
-        "  segment stands out by chance."
+        "  as the whole survey, and set against everyone else scored, with Newcombe's hybrid score",
+        "  interval (R. G. Newcombe, Statistics in Medicine, 1998) on the difference. When a column has",
+        "  several segments set against the rest, each range is widened (Bonferroni), so no segment",
+        "  stands out by chance."
       ],
       "stderr": []
     },
@@ -2817,8 +2816,8 @@
         "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
         "  not the share alone, and leave out people who no longer use the product.",
         "  AAJ's rule for change over time: each wave with 40 answers is set against the wave before",
-        "  it, with Newcombe's range on the difference; with several changes, each range is widened",
-        "  (Bonferroni)."
+        "  it, with Newcombe's hybrid score interval (R. G. Newcombe, Statistics in Medicine, 1998) on",
+        "  the difference, widened (Bonferroni) when there are several changes."
       ],
       "stderr": []
     },
@@ -2868,8 +2867,8 @@
         "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
         "  not the share alone, and leave out people who no longer use the product.",
         "  AAJ's rule for change over time: each wave with 40 answers is set against the wave before",
-        "  it, with Newcombe's range on the difference; with several changes, each range is widened",
-        "  (Bonferroni)."
+        "  it, with Newcombe's hybrid score interval (R. G. Newcombe, Statistics in Medicine, 1998) on",
+        "  the difference, widened (Bonferroni) when there are several changes."
       ],
       "stderr": []
     },
@@ -2917,8 +2916,8 @@
         "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
         "  not the share alone, and leave out people who no longer use the product.",
         "  AAJ's rule for change over time: each wave with 40 answers is set against the wave before",
-        "  it, with Newcombe's range on the difference; with several changes, each range is widened",
-        "  (Bonferroni)."
+        "  it, with Newcombe's hybrid score interval (R. G. Newcombe, Statistics in Medicine, 1998) on",
+        "  the difference, widened (Bonferroni) when there are several changes."
       ],
       "stderr": []
     },
@@ -2966,8 +2965,8 @@
         "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
         "  not the share alone, and leave out people who no longer use the product.",
         "  AAJ's rule for change over time: each wave with 40 answers is set against the wave before",
-        "  it, with Newcombe's range on the difference; with several changes, each range is widened",
-        "  (Bonferroni)."
+        "  it, with Newcombe's hybrid score interval (R. G. Newcombe, Statistics in Medicine, 1998) on",
+        "  the difference, widened (Bonferroni) when there are several changes."
       ],
       "stderr": []
     },
@@ -3013,8 +3012,8 @@
         "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
         "  not the share alone, and leave out people who no longer use the product.",
         "  AAJ's rule for change over time: each wave with 40 answers is set against the wave before",
-        "  it, with Newcombe's range on the difference; with several changes, each range is widened",
-        "  (Bonferroni)."
+        "  it, with Newcombe's hybrid score interval (R. G. Newcombe, Statistics in Medicine, 1998) on",
+        "  the difference, widened (Bonferroni) when there are several changes."
       ],
       "stderr": []
     },
@@ -3060,8 +3059,8 @@
         "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
         "  not the share alone, and leave out people who no longer use the product.",
         "  AAJ's rule for change over time: each wave with 40 answers is set against the wave before",
-        "  it, with Newcombe's range on the difference; with several changes, each range is widened",
-        "  (Bonferroni)."
+        "  it, with Newcombe's hybrid score interval (R. G. Newcombe, Statistics in Medicine, 1998) on",
+        "  the difference, widened (Bonferroni) when there are several changes."
       ],
       "stderr": []
     },
@@ -3108,8 +3107,8 @@
         "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
         "  not the share alone, and leave out people who no longer use the product.",
         "  AAJ's rule for change over time: each wave with 40 answers is set against the wave before",
-        "  it, with Newcombe's range on the difference; with several changes, each range is widened",
-        "  (Bonferroni)."
+        "  it, with Newcombe's hybrid score interval (R. G. Newcombe, Statistics in Medicine, 1998) on",
+        "  the difference, widened (Bonferroni) when there are several changes."
       ],
       "stderr": []
     },
@@ -3561,8 +3560,8 @@
         "    \"The floor of 40 answers follows Superhuman, which found about 40 respondents give a directionally correct result (First Round Review, \\\"How Superhuman Built an Engine to Find Product/Market Fit\\\").\",",
         "    \"The range is a Wilson score interval at 95%. AAJ's view: read the line against the range, not the share alone, and leave out people who no longer use the product.\",",
         "    \"An answer counts for every theme whose words it uses. Superhuman read the main benefit its very disappointed users named, then asked the somewhat disappointed users who named the same benefit what held them back, and spent half its roadmap on each (First Round Review). AAJ's rule: a theme is clearly the main benefit only when its range sits wholly above the next theme's.\",",
-        "    \"AAJ's rule for change over time: each wave with 40 answers is set against the wave before it, with Newcombe's range on the difference; with several changes, each range is widened (Bonferroni). The saved surveys are counts kept from earlier surveys; the engine cannot check how they were asked.\",",
-        "    \"AAJ's rule for segments: a segment is read on its own only from 40 answers, the same floor as the whole survey, and set against everyone else scored. The range on the difference is Newcombe's hybrid score interval (R. G. Newcombe, Statistics in Medicine, 1998). When a column has several segments set against the rest, each range is widened (Bonferroni), so no segment stands out by chance.\"",
+        "    \"AAJ's rule for change over time: each wave with 40 answers is set against the wave before it, with Newcombe's hybrid score interval (R. G. Newcombe, Statistics in Medicine, 1998) on the difference, widened (Bonferroni) when there are several changes. Saved surveys are counts only; the engine cannot check how they were asked.\",",
+        "    \"AAJ's rule for segments: a segment is read on its own only from 40 answers, the same floor as the whole survey, and set against everyone else scored, with Newcombe's interval on the difference. When a column has several segments set against the rest, each range is widened (Bonferroni), so no segment stands out by chance.\"",
         "  ],",
         "  \"rules\": {",
         "    \"LINE\": 0.4,",
@@ -3616,9 +3615,9 @@
         "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
         "  not the share alone, and leave out people who no longer use the product.",
         "  AAJ's rule for change over time: each wave with 40 answers is set against the wave before",
-        "  it, with Newcombe's range on the difference; with several changes, each range is widened",
-        "  (Bonferroni). The saved surveys are counts kept from earlier surveys; the engine cannot",
-        "  check how they were asked."
+        "  it, with Newcombe's hybrid score interval (R. G. Newcombe, Statistics in Medicine, 1998) on",
+        "  the difference, widened (Bonferroni) when there are several changes. Saved surveys are",
+        "  counts only; the engine cannot check how they were asked."
       ],
       "stderr": []
     },
@@ -3682,8 +3681,8 @@
         "  rule: a theme is clearly the main benefit only when its range sits wholly above the next",
         "  theme's.",
         "  AAJ's rule for change over time: each wave with 40 answers is set against the wave before",
-        "  it, with Newcombe's range on the difference; with several changes, each range is widened",
-        "  (Bonferroni)."
+        "  it, with Newcombe's hybrid score interval (R. G. Newcombe, Statistics in Medicine, 1998) on",
+        "  the difference, widened (Bonferroni) when there are several changes."
       ],
       "stderr": []
     },
@@ -3726,9 +3725,9 @@
         "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
         "  not the share alone, and leave out people who no longer use the product.",
         "  AAJ's rule for change over time: each wave with 40 answers is set against the wave before",
-        "  it, with Newcombe's range on the difference; with several changes, each range is widened",
-        "  (Bonferroni). The saved surveys are counts kept from earlier surveys; the engine cannot",
-        "  check how they were asked."
+        "  it, with Newcombe's hybrid score interval (R. G. Newcombe, Statistics in Medicine, 1998) on",
+        "  the difference, widened (Bonferroni) when there are several changes. Saved surveys are",
+        "  counts only; the engine cannot check how they were asked."
       ],
       "stderr": []
     },
@@ -3769,9 +3768,9 @@
         "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
         "  not the share alone, and leave out people who no longer use the product.",
         "  AAJ's rule for change over time: each wave with 40 answers is set against the wave before",
-        "  it, with Newcombe's range on the difference; with several changes, each range is widened",
-        "  (Bonferroni). The saved surveys are counts kept from earlier surveys; the engine cannot",
-        "  check how they were asked."
+        "  it, with Newcombe's hybrid score interval (R. G. Newcombe, Statistics in Medicine, 1998) on",
+        "  the difference, widened (Bonferroni) when there are several changes. Saved surveys are",
+        "  counts only; the engine cannot check how they were asked."
       ],
       "stderr": []
     },
@@ -3813,9 +3812,9 @@
         "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
         "  not the share alone, and leave out people who no longer use the product.",
         "  AAJ's rule for change over time: each wave with 40 answers is set against the wave before",
-        "  it, with Newcombe's range on the difference; with several changes, each range is widened",
-        "  (Bonferroni). The saved surveys are counts kept from earlier surveys; the engine cannot",
-        "  check how they were asked."
+        "  it, with Newcombe's hybrid score interval (R. G. Newcombe, Statistics in Medicine, 1998) on",
+        "  the difference, widened (Bonferroni) when there are several changes. Saved surveys are",
+        "  counts only; the engine cannot check how they were asked."
       ],
       "stderr": []
     },
@@ -3863,9 +3862,9 @@
         "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
         "  not the share alone, and leave out people who no longer use the product.",
         "  AAJ's rule for change over time: each wave with 40 answers is set against the wave before",
-        "  it, with Newcombe's range on the difference; with several changes, each range is widened",
-        "  (Bonferroni). The saved surveys are counts kept from earlier surveys; the engine cannot",
-        "  check how they were asked."
+        "  it, with Newcombe's hybrid score interval (R. G. Newcombe, Statistics in Medicine, 1998) on",
+        "  the difference, widened (Bonferroni) when there are several changes. Saved surveys are",
+        "  counts only; the engine cannot check how they were asked."
       ],
       "stderr": []
     },
@@ -3915,9 +3914,9 @@
         "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
         "  not the share alone, and leave out people who no longer use the product.",
         "  AAJ's rule for change over time: each wave with 40 answers is set against the wave before",
-        "  it, with Newcombe's range on the difference; with several changes, each range is widened",
-        "  (Bonferroni). The saved surveys are counts kept from earlier surveys; the engine cannot",
-        "  check how they were asked."
+        "  it, with Newcombe's hybrid score interval (R. G. Newcombe, Statistics in Medicine, 1998) on",
+        "  the difference, widened (Bonferroni) when there are several changes. Saved surveys are",
+        "  counts only; the engine cannot check how they were asked."
       ],
       "stderr": []
     },
@@ -3958,9 +3957,9 @@
         "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
         "  not the share alone, and leave out people who no longer use the product.",
         "  AAJ's rule for change over time: each wave with 40 answers is set against the wave before",
-        "  it, with Newcombe's range on the difference; with several changes, each range is widened",
-        "  (Bonferroni). The saved surveys are counts kept from earlier surveys; the engine cannot",
-        "  check how they were asked."
+        "  it, with Newcombe's hybrid score interval (R. G. Newcombe, Statistics in Medicine, 1998) on",
+        "  the difference, widened (Bonferroni) when there are several changes. Saved surveys are",
+        "  counts only; the engine cannot check how they were asked."
       ],
       "stderr": []
     },

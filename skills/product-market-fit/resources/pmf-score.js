@@ -753,8 +753,10 @@ function run(cfg) {
     "The range is a Wilson score interval at " + n.confidence + "%. AAJ's view: read the line against the range, not the share alone, and leave out people who no longer use the product."
   ];
   if (reasons) notes.push("An answer counts for every theme whose words it uses. " + SUPERHUMAN_SPLIT + " AAJ's rule: a theme is clearly the main benefit only when its range sits wholly above the next theme's.");
-  if (waves) notes.push("AAJ's rule for change over time: each wave with 40 answers is set against the wave before it, with Newcombe's range on the difference; with several changes, each range is widened (Bonferroni)." + (waves.saved ? " The saved surveys are counts kept from earlier surveys; the engine cannot check how they were asked." : ""));
-  if (segments) notes.push("AAJ's rule for segments: a segment is read on its own only from 40 answers, the same floor as the whole survey, and set against everyone else scored. The range on the difference is Newcombe's hybrid score interval (" + SOURCES.difference + "). When a column has several segments set against the rest, each range is widened (Bonferroni), so no segment stands out by chance.");
+  // Newcombe's interval is cited where it is first used: change over time, else segments.
+  var newcombe = "Newcombe's hybrid score interval (" + SOURCES.difference + ")";
+  if (waves) notes.push("AAJ's rule for change over time: each wave with 40 answers is set against the wave before it, with " + newcombe + " on the difference, widened (Bonferroni) when there are several changes." + (waves.saved ? " Saved surveys are counts only; the engine cannot check how they were asked." : ""));
+  if (segments) notes.push("AAJ's rule for segments: a segment is read on its own only from 40 answers, the same floor as the whole survey, and set against everyone else scored, with " + (waves ? "Newcombe's interval" : newcombe) + " on the difference. When a column has several segments set against the rest, each range is widened (Bonferroni), so no segment stands out by chance.");
   return {
     product: n.product, confidence: n.confidence, z: z, source: n.source,
     column: n.column || null, recentUse: n.recentUse || null,
