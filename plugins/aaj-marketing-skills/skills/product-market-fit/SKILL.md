@@ -13,7 +13,7 @@ description: >-
   company size or any column) and names the segments that stand clearly
   above or below the rest. Codes the open answers into the main benefit and
   what holds back the somewhat disappointed, as Superhuman did, and compares
-  survey waves over time.
+  survey waves over time, with earlier surveys' saved counts.
 license: MIT
 metadata:
   search_description: "Read a product-market fit survey: the share who would be very disappointed, with its range, against Sean Ellis's 40% line."
@@ -25,12 +25,12 @@ metadata:
   card: >-
     Reads a product-market fit survey and says whether the very disappointed
     share clears Sean Ellis's 40% line, with its range.
-  version: 1.2.0
+  version: 1.3.0
   topic: audience-research
   secondary_topics: [strategy-positioning]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
-  inputs: The answers to "How would you feel if you could no longer use the product?", one row per person from any survey export (with an optional column for recent use, up to five segment columns, the benefit and improvement questions with your themes, a date or wave column, and a map for your own wording), or the counts of very, somewhat and not disappointed; and the confidence level.
-  outputs: The share who would be very disappointed with its Wilson range, the shares for somewhat and not disappointed, who was left out and why, a reading against Sean Ellis's 40% line (above, around, below, or too few answers to read), and how many answers would settle a reading that sits on the line. By segment, each segment's share and range, whether it stands clearly above or below the rest, and the strongest segment. The main benefit the very disappointed name and what holds back the somewhat disappointed who share it, with quotes. The change between the last two survey waves, and the hand-offs to the beachhead and positioning skills.
+  inputs: The answers to "How would you feel if you could no longer use the product?", one row per person from any survey export (with an optional column for recent use, up to five segment columns, the benefit and improvement questions with your themes, a date or wave column, earlier surveys' counts, and a map for your own wording), or the counts of very, somewhat and not disappointed; and the confidence level.
+  outputs: The share who would be very disappointed with its Wilson range, the shares for somewhat and not disappointed, who was left out and why, a reading against Sean Ellis's 40% line (above, around, below, or too few answers to read), and how many answers would settle a reading that sits on the line. By segment, each segment's share and range, whether it stands clearly above or below the rest, and the strongest segment. The main benefit the very disappointed name and what holds back the somewhat disappointed who share it, with quotes. Every change between survey waves, saved earlier surveys included, tested for noise, and the hand-offs to the beachhead and positioning skills.
   related_aaj:
     - https://aajconsult.com/tools/product-market-fit-scorer
     - https://aajconsult.com/tools/survey-studio
@@ -100,13 +100,13 @@ holds them back the improvement theme the most sharers name, with its share and 
 
 This is Superhuman's method: what the very disappointed love, and what holds back the somewhat disappointed who love the same thing. Superhuman split its roadmap between the two. Under 40 answers the themes read as direction.
 
-**Over time.** Give `waves`: a date column read by month or quarter, or a column of wave names read by `"answer"`. Each wave gets its share, range and reading. The latest wave with 40 answers is set against the one before it, with Newcombe's range on the difference: "rose" or "fell" beyond noise, or no clear change. Dates read as 2026-12-01, 12/1/2026 (month first unless a value shows otherwise, or `"dates": "dmy"`), Dec 1, 2026, or December 2026.
+**Over time.** Give `waves`: a date column read by month or quarter, or a column of wave names read by `"answer"`. Give `history` too: earlier surveys' counts, oldest first, each with a label (the page keeps them in the browser). Each wave gets its share, range and reading. Each wave with 40 answers is set against the one before it, with Newcombe's range on the difference: "rose" or "fell" beyond noise, or no clear change. With several changes, each range uses the z for a two-sided level of (100 − confidence) / k percent (Bonferroni). History works with rows or counts; without `waves`, this survey is the last wave, named by `history.current`. A label that is both saved and a wave of this survey is refused, so a survey is never counted twice. Dates read as 2026-12-01, 12/1/2026 (month first unless a value shows otherwise, or `"dates": "dmy"`), Dec 1, 2026, or December 2026.
 
 **Hand-offs.** `handoff` carries the strongest segment of the first segment column with its reading, and the main benefit with quotes, for `beachhead-segment-selection` (as proof) and `positioning-statement` (as the customer and the benefit). `next` says so in sentences.
 
-**Where the rules come from.** The 40% line is Sean Ellis's own definition of product/market fit. The floor of 40 answers follows Superhuman, which found about 40 respondents give a directionally correct result. Reading the line against the range rather than the share alone, and leaving out people who no longer use the product, are AAJ's choices. So are the segment rules (the same floor of 40 answers for a segment, the rest as the comparison, and the Bonferroni bar), the rule that a main benefit is clear only when its range clears the next theme's, and comparing the last two waves of 40 answers.
+**Where the rules come from.** The 40% line is Sean Ellis's own definition of product/market fit. The floor of 40 answers follows Superhuman, which found about 40 respondents give a directionally correct result. Reading the line against the range rather than the share alone, and leaving out people who no longer use the product, are AAJ's choices. So are the segment rules (the same floor of 40 answers for a segment, the rest as the comparison, and the Bonferroni bar), the rule that a main benefit is clear only when its range clears the next theme's, and comparing each pair of waves of 40 answers with the Bonferroni bar.
 
-**What it leaves out, on purpose.** It does not collect answers: it reads an export. It cannot fix who was asked. It cuts by columns in the export, not by usage data from the product. It codes answers by the words of your themes, so an answer that says the same thing in other words is left uncoded and counted. It compares survey waves you ran, not a live, rolling score.
+**What it leaves out, on purpose.** It does not collect answers: it reads an export. It cannot fix who was asked. It cuts by columns in the export, not by usage data from the product. It codes answers by the words of your themes, so an answer that says the same thing in other words is left uncoded and counted. It compares survey waves you ran, and saved counts it cannot check, not a live, rolling score.
 
 **Sources.** Sean Ellis, "When Should a Startup Start Charging?", Startup Marketing Blog, September 2, 2009: https://www.startup-marketing.com/when-should-a-startup-start-charging/. First Round Review, "How Superhuman Built an Engine to Find Product/Market Fit": https://review.firstround.com/how-superhuman-built-an-engine-to-find-product-market-fit/. E. B. Wilson, "Probable Inference, the Law of Succession, and Statistical Inference", Journal of the American Statistical Association, 1927. R. G. Newcombe, "Interval Estimation for the Difference Between Independent Proportions: Comparison of Eleven Methods", Statistics in Medicine, 1998.
 
@@ -133,13 +133,14 @@ node resources/pmf-score.js '{"columns":["When","How would you feel if you could
 node resources/pmf-score.js '{"confidence":90,"columns":["Q"],"rows":[["Muy decepcionado"],["Algo decepcionado"]],"answers":{"Muy decepcionado":"very","Algo decepcionado":"somewhat"}}'
 node resources/pmf-score.js '{"columns":["Plan","How would you feel if you could no longer use it?"],"rows":[["Pro","Very disappointed"],["Free","Not disappointed"]],"segments":["Plan"]}'
 node resources/pmf-score.js '{"columns":["When","How would you feel if you could no longer use it?","Main benefit"],"rows":[["2026-09-02","Very disappointed","Saves me hours"],["2026-12-01","Somewhat disappointed","All in one place"]],"reasons":{"benefitColumn":"Main benefit","benefitThemes":[{"name":"Saves time","words":["hour*","time"]}]},"waves":{"column":"When","by":"month"}}'
+node resources/pmf-score.js '{"counts":{"very":48,"somewhat":61,"not":27},"history":{"waves":[{"label":"June 2026","very":9,"somewhat":27,"not":14},{"label":"September 2026","very":15,"somewhat":30,"not":15}],"current":"December 2026"}}'
 node resources/pmf-score.js --json --demo
 node resources/pmf-score.js --help
 ```
 
 The demo is Example Co., a fictional company, with invented answers. An answer the engine does not read stops the run and names it, so nothing is guessed. An unknown field, a count that is not a whole number, or `rows` and `counts` given together also stop the run and name the field.
 
-`run(config)` returns `counts` (very, somewhat, not, none, blank, notRecent, rows and scored), `share` with its `range`, the somewhat and not shares, the `verdict`, `settle` for a reading on the line, the `column` read and `recentUse`, `segments` (for each column: its `groups` with share, range, reading and `vsRest`, the `strongest` segment, the comparisons made and the z used), `reasons` (the benefit themes, the `main` benefit, `holdBack` with its themes and quotes), `waves` (each wave's share and range, and the `change`), `handoff`, `next`, `findings`, `lines` and `notes`. `render(result)` turns it into the printout. Limits: up to 50,000 rows and 200 columns; up to 5 segment columns, each with up to 50 different answers; up to 12 themes a question, each with up to 30 words; up to 24 waves.
+`run(config)` returns `counts` (very, somewhat, not, none, blank, notRecent, rows and scored), `share` with its `range`, the somewhat and not shares, the `verdict`, `settle` for a reading on the line, the `column` read and `recentUse`, `segments` (for each column: its `groups` with share, range, reading and `vsRest`, the `strongest` segment, the comparisons made and the z used), `reasons` (the benefit themes, the `main` benefit, `holdBack` with its themes and quotes), `waves` (each wave's share and range, marked `saved` when it came from `history`, every consecutive change in `changes`, the latest as `change`), `handoff`, `next`, `findings`, `lines` and `notes`. `render(result)` turns it into the printout. Limits: up to 50,000 rows and 200 columns; up to 5 segment columns, each with up to 50 different answers; up to 12 themes a question, each with up to 30 words; up to 24 waves, saved surveys included.
 
 ## Reference
 

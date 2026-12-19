@@ -41,6 +41,10 @@
  *     "answers": { "Muy decepcionado": "very" },
  *                                             // optional: your own wording for an answer, mapped
  *                                             // to "very", "somewhat", "not" or "none"
+ *     "history": { "waves": [{ "label": "June 2026", "very": 9, "somewhat": 27, "not": 14 }],
+ *                  "current": "December 2026" },
+ *                                             // optional, with rows or counts: earlier surveys' counts,
+ *                                             // oldest first, read before this survey as waves over time
  *     "segments": ["Which best describes your role?"],
  *                                             // optional: up to 5 columns to cut the score by, by
  *                                             // number or header; each with up to 50 different answers
@@ -60,7 +64,7 @@
  *
  * Limits
  *   Up to 50,000 rows and 200 columns. A cell is text of up to 2,000 characters or a number.
- *   Up to 5 segment columns, each with up to 50 different answers.
+ *   Up to 5 segment columns, each with up to 50 different answers. Up to 24 waves, saved ones included.
  *   Counts are whole numbers from 0 to 1,000,000,000. A label is one line of up to 80 characters.
  *
  * Method
@@ -133,8 +137,9 @@ var LINE = 0.40, FLOOR = 40, MAX_ROWS = 50000, MAX_COLUMNS = 200, MAX_CELL = 200
 var MAX_SEGMENT_COLUMNS = 5, MAX_SEGMENT_VALUES = 50, NO_ANSWER = "(no answer)";
 var MAX_THEMES = 12, MAX_WORDS = 30, WORD_MAX = 60, QUOTE_MAX = 200, QUOTES = 3, MAX_WAVES = 24, NO_DATE = "(no date)";
 var Z = { 90: 1.645, 95: 1.960, 99: 2.576 };
-var FIELDS = ["product", "confidence", "columns", "rows", "fitColumn", "recentUse", "answers", "segments", "reasons", "waves", "counts"];
+var FIELDS = ["product", "confidence", "columns", "rows", "fitColumn", "recentUse", "answers", "segments", "reasons", "waves", "history", "counts"];
 var REASON_FIELDS = ["benefitColumn", "benefitThemes", "improveColumn", "improveThemes", "draft"], THEME_FIELDS = ["name", "words"], WAVE_FIELDS = ["column", "by", "dates"];
+var HISTORY_FIELDS = ["waves", "current"], SAVED_FIELDS = ["label", "very", "somewhat", "not", "none"], THIS_SURVEY = "This survey";
 var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 var COUNT_FIELDS = ["very", "somewhat", "not", "none"];
 var USE_FIELDS = ["column", "keep"];
@@ -364,6 +369,30 @@ function waveOf(W, v) {
   return { key: y + "-Q" + qn, label: "Q" + qn + " " + y, sort: y * 4 + qn, y: y, m: m };
 }
 
+// Earlier surveys' counts, oldest first, as the founder kept them.
+function historyOf(v) {
+  if (!isObj(v)) throw inputError('"history" must be an object: { "waves": [{ "label": ..., "very": ..., "somewhat": ..., "not": ... }] }.');
+  Object.keys(v).forEach(function (k) { if (HISTORY_FIELDS.indexOf(k) < 0) throw inputError('Unknown field "history.' + k + '".', "Allowed: waves, current."); });
+  if (!Array.isArray(v.waves) || !v.waves.length) throw inputError('"history.waves" must list the earlier surveys, oldest first, each with a label and its counts.', 'For example [{ "label": "June 2026", "very": 9, "somewhat": 27, "not": 14 }].');
+  if (v.waves.length > MAX_WAVES - 1) throw inputError('"history.waves" lists ' + v.waves.length + " surveys; with this one, the engine compares up to 24.");
+  var seen = {};
+  var waves = v.waves.map(function (h, i) {
+    var at = "history.waves[" + i + "]";
+    if (!isObj(h)) throw inputError('"' + at + '" must be an object of a label and the counts.');
+    Object.keys(h).forEach(function (k) { if (SAVED_FIELDS.indexOf(k) < 0) throw inputError('Unknown field "' + at + "." + k + '".', "Allowed: " + SAVED_FIELDS.join(", ") + "."); });
+    var lab = label(h.label, at + ".label");
+    if (!lab) throw inputError('"' + at + '.label" is missing.', 'Name the survey, such as "June 2026".');
+    if (seen[segKey(lab)]) throw inputError('"history.waves" has two surveys called "' + shown(lab, 40) + '".');
+    seen[segKey(lab)] = true;
+    ["very", "somewhat", "not"].forEach(function (k) { if (h[k] === undefined || h[k] === null) throw inputError('"' + at + "." + k + '" is missing.', "Give 0 if nobody chose it."); });
+    var w = { label: lab, very: wholeCount(h.very, at + ".very"), somewhat: wholeCount(h.somewhat, at + ".somewhat"), not: wholeCount(h.not, at + ".not"), none: h.none === undefined || h.none === null ? 0 : wholeCount(h.none, at + ".none") };
+    if (!(w.very + w.somewhat + w.not)) throw inputError('"' + at + '" has no answers to score: very, somewhat and not are all 0.');
+    return w;
+  });
+  var current = v.current === undefined || v.current === null ? null : label(v.current, "history.current");
+  return { waves: waves, current: current || null };
+}
+
 function normalise(cfg) {
   if (!isObj(cfg)) throw inputError("The config must be a JSON object.");
   Object.keys(cfg).forEach(function (k) { if (FIELDS.indexOf(k) < 0) throw inputError('Unknown field "' + k + '".', "Allowed: " + FIELDS.join(", ") + "."); });
@@ -383,6 +412,7 @@ function normalise(cfg) {
     n.source = "counts";
     n.tally = { very: wholeCount(cfg.counts.very, "counts.very"), somewhat: wholeCount(cfg.counts.somewhat, "counts.somewhat"), not: wholeCount(cfg.counts.not, "counts.not"),
       none: cfg.counts.none === undefined || cfg.counts.none === null ? 0 : wholeCount(cfg.counts.none, "counts.none"), blank: 0, notRecent: 0, rows: null };
+    n.history = cfg.history === undefined || cfg.history === null ? null : historyOf(cfg.history);
     return n;
   }
   // Raw answers.
@@ -466,6 +496,8 @@ function normalise(cfg) {
   }
   var reasons = cfg.reasons === undefined || cfg.reasons === null ? null : reasonsOf(cfg.reasons, columns, fit);
   var waves = cfg.waves === undefined || cfg.waves === null ? null : wavesOf(cfg.waves, columns, fit, rows);
+  var history = cfg.history === undefined || cfg.history === null ? null : historyOf(cfg.history);
+  if (history && history.current && waves) throw inputError('"history.current" names this survey, but its "waves" already name each wave.', 'Leave out "history.current".');
   // Count, row by row.
   var tally = { very: 0, somewhat: 0, not: 0, none: 0, blank: 0, notRecent: 0, rows: rows.length }, unknown = [], scoredRows = [];
   rows.forEach(function (r, i) {
@@ -485,7 +517,7 @@ function normalise(cfg) {
     'Map each one in "answers" to "very", "somewhat", "not" or "none".');
   if (use) delete use.keepIndex;
   n.source = "rows"; n.tally = tally; n.column = { index: fit, header: columns[fit], found: found }; n.recentUse = use; n.segments = segs;
-  n.reasons = reasons; n.waves = waves; n.scoredRows = scoredRows;
+  n.reasons = reasons; n.waves = waves; n.history = history; n.scoredRows = scoredRows;
   return n;
 }
 
@@ -598,7 +630,8 @@ function readReasons(R, rows, z, conf, prefer) {
     benefit: { answered: ben.answered, of: very.length, themes: ben.themes, uncoded: ben.uncoded, uncodedQuotes: ben.uncodedQuotes }, main: main, holdBack: hold, text: text };
 }
 function pts(v) { var x = Math.round(v * 1000) / 10; return (x < 0 ? "\u2212" + (-x) : String(x === 0 ? 0 : x)); }
-function readWaves(W, rows, z, conf) {
+// This survey's waves, from its date or wave column, in order.
+function waveGroups(W, rows) {
   var groups = {}, order = 0;
   rows.forEach(function (x) {
     var w = waveOf(W, x.r[W.column]), key = w ? w.key : "";
@@ -607,24 +640,46 @@ function readWaves(W, rows, z, conf) {
     if (!w || w.sort === null) order++;
     g[x.k]++;
   });
-  var list = Object.keys(groups).map(function (k) { return groups[k]; }).sort(function (a, b) { return a.sort - b.sort; });
+  return Object.keys(groups).map(function (k) { return groups[k]; }).sort(function (a, b) { return a.sort - b.sort; });
+}
+// Waves in order: each one's share and range, and every change between consecutive waves with 40 answers.
+// With several changes, each range uses the z for a two-sided level of (100 - confidence) / k (Bonferroni).
+function readTrend(list, z, conf, intro, W, saved) {
   list.forEach(function (g) { g.scored = g.very + g.somewhat + g.not; g.share = g.very / g.scored; var w = wilson(g.very, g.scored, z); g.range = { low: w.low, high: w.high }; g.level = levelOf(g.scored, w); });
-  var readable = list.filter(function (g) { return !g.blank && g.scored >= FLOOR; }), change = null;
-  var how = W.by === "answer" ? "by \"" + shown(W.header, 50) + "\"" : "by " + W.by + " of \"" + shown(W.header, 50) + "\"";
-  var text = "Over time, " + how + ": ";
-  if (readable.length >= 2) {
-    var a = readable[readable.length - 2], b = readable[readable.length - 1], d = newcombe(b.very, b.scored, a.very, a.scored, z);
-    var v = d.low > 0 ? "up" : d.high < 0 ? "down" : "same";
-    change = { from: a.label, to: b.label, fromShare: a.share, toShare: b.share, diff: d.diff, low: d.low, high: d.high, verdict: v };
-    text += "from " + a.label + " (" + pct(a.share) + ", " + people(a.scored, "answer", "answers") + ") to " + b.label + " (" + pct(b.share) + ", " + people(b.scored, "answer", "answers") + "), the share " +
-      (v === "same" ? "moved " + pts(d.diff) + " points, but the " + conf + "% range of the change runs from " + pts(d.low) + " to " + pts(d.high) + " points: no clear change." :
-        (v === "up" ? "rose " : "fell ") + pts(Math.abs(d.diff)) + " points (" + conf + "% range of the change " + pts(d.low) + " to " + pts(d.high) + " points): a change beyond noise.");
+  var readable = list.filter(function (g) { return !g.blank && g.scored >= FLOOR; }), k = Math.max(0, readable.length - 1);
+  var zc = k > 1 ? zFor(1 - (1 - conf / 100) / (2 * k)) : z, changes = [];
+  for (var i = 1; i < readable.length; i++) {
+    var a = readable[i - 1], b = readable[i], d = newcombe(b.very, b.scored, a.very, a.scored, zc);
+    changes.push({ from: a.label, to: b.label, fromShare: a.share, toShare: b.share, diff: d.diff, low: d.low, high: d.high, verdict: d.low > 0 ? "up" : d.high < 0 ? "down" : "same" });
+  }
+  var change = changes.length ? changes[changes.length - 1] : null, text = "Over time, " + intro + ": ";
+  if (change) {
+    var a2 = readable[readable.length - 2], b2 = readable[readable.length - 1], v = change.verdict;
+    text += "from " + a2.label + " (" + pct(a2.share) + ", " + people(a2.scored, "answer", "answers") + ") to " + b2.label + " (" + pct(b2.share) + ", " + people(b2.scored, "answer", "answers") + "), the share " +
+      (v === "same" ? "moved " + pts(change.diff) + " points, but the " + conf + "% range of the change runs from " + pts(change.low) + " to " + pts(change.high) + " points: no clear change." :
+        (v === "up" ? "rose " : "fell ") + pts(Math.abs(change.diff)) + " points (" + conf + "% range of the change " + pts(change.low) + " to " + pts(change.high) + " points): a change beyond noise.");
+    if (k > 1) {
+      var up = changes.filter(function (c) { return c.verdict === "up"; }).length, down = changes.filter(function (c) { return c.verdict === "down"; }).length;
+      text += " Across the " + k + " changes, " + (up ? count(up) : "none") + " rose beyond noise and " + (down ? count(down) : "none") + " fell; with several changes, each range is widened (Bonferroni).";
+    }
   } else text += readable.length === 1 ? "only " + readable[0].label + " has 40 answers, so there is nothing to compare it with yet." : "no wave has 40 answers yet, so none is read on its own.";
   var few = list.filter(function (g) { return !g.blank && g.scored < FLOOR; }).length;
   if (few && readable.length) text += " " + (few === 1 ? "1 wave has" : few + " waves have") + " fewer than 40 answers and " + (few === 1 ? "is" : "are") + " not compared.";
-  return { column: { index: W.column, header: W.header }, by: W.by, dates: W.dates, datesAssumed: W.assumed,
-    groups: list.map(function (g) { return { label: g.label, blank: g.blank, scored: g.scored, very: g.very, somewhat: g.somewhat, not: g.not, share: g.share, range: g.range, level: g.level, label2: LEVELS[g.level] }; }),
-    change: change, text: text };
+  return { column: W ? { index: W.column, header: W.header } : null, by: W ? W.by : null, dates: W ? W.dates : null, datesAssumed: W ? W.assumed : false, saved: saved,
+    groups: list.map(function (g) { return { label: g.label, blank: g.blank, saved: !!g.saved, scored: g.scored, very: g.very, somewhat: g.somewhat, not: g.not, share: g.share, range: g.range, level: g.level, label2: LEVELS[g.level] }; }),
+    change: change, changes: changes, tests: k, z: zc, text: text };
+}
+function readWaves(n, t, z, conf) {
+  var W = n.waves, H = n.history, list = [], intro;
+  if (H) list = H.waves.map(function (h) { return { label: h.label, blank: false, saved: true, very: h.very, somewhat: h.somewhat, not: h.not }; });
+  var cur = W ? waveGroups(W, n.scoredRows) : [{ label: (H && H.current) || THIS_SURVEY, blank: false, very: t.very, somewhat: t.somewhat, not: t.not }];
+  var taken = {};
+  list.forEach(function (g) { taken[segKey(g.label)] = true; });
+  cur.forEach(function (g) { if (!g.blank && taken[segKey(g.label)]) throw inputError('"' + shown(g.label, 40) + '" is both a saved survey in "history" and a wave of this survey.', "Leave it out of the history, or rename one of them."); });
+  if (list.length + cur.length > MAX_WAVES) throw inputError("The history and this survey make " + (list.length + cur.length) + " waves; the engine compares up to 24.", "Leave out the oldest saved surveys.");
+  var how = W ? (W.by === "answer" ? "by \"" + shown(W.header, 50) + "\"" : "by " + W.by + " of \"" + shown(W.header, 50) + "\"") : "";
+  intro = H ? "across " + people(list.length, "saved survey", "saved surveys") + " and " + (W ? "this survey's waves " + how : "this survey") : how;
+  return readTrend(list.concat(cur), z, conf, intro, W, H ? list.length : 0);
 }
 
 // What the next AAJ tools take from this reading: the segment to win first and the benefit to lead with.
@@ -678,7 +733,7 @@ function run(cfg) {
   var lead = null;
   if (segments && segments[0].strongest !== null) { var s0 = segments[0]; lead = s0.groups.filter(function (g) { return !g.blank && g.name === s0.strongest; })[0]; lead = { column: s0.column, group: lead, key: segKey(lead.name) }; }
   var reasons = n.reasons ? readReasons(n.reasons, n.scoredRows, z, n.confidence, lead ? function (x) { return segKey(x.r[lead.column.index]) === lead.key; } : null) : null;
-  var waves = n.waves ? readWaves(n.waves, n.scoredRows, z, n.confidence) : null;
+  var waves = n.waves || n.history ? readWaves(n, t, z, n.confidence) : null;
   if (reasons) {
     if (reasons.benefit.answered && reasons.benefit.answered < FLOOR) findings.push({ level: "note", id: "reasons-few", text: "Only " + people(reasons.benefit.answered, "very disappointed user", "very disappointed users") + " answered \"" + shown(reasons.benefitColumn.header, 50) + "\". Read the themes as direction, not as settled shares." });
     if (reasons.benefit.answered && reasons.benefit.uncoded / reasons.benefit.answered > 0.3) findings.push({ level: "note", id: "reasons-uncoded", text: count(reasons.benefit.uncoded) + " of " + count(reasons.benefit.answered) + " benefit answers use no theme's words. Add words or a theme, and read the answers that are left." });
@@ -698,7 +753,7 @@ function run(cfg) {
     "The range is a Wilson score interval at " + n.confidence + "%. AAJ's view: read the line against the range, not the share alone, and leave out people who no longer use the product."
   ];
   if (reasons) notes.push("An answer counts for every theme whose words it uses. " + SUPERHUMAN_SPLIT + " AAJ's rule: a theme is clearly the main benefit only when its range sits wholly above the next theme's.");
-  if (waves) notes.push("AAJ's rule for change over time: the latest wave with 40 answers is set against the wave before it, with Newcombe's range on the difference.");
+  if (waves) notes.push("AAJ's rule for change over time: each wave with 40 answers is set against the wave before it, with Newcombe's range on the difference; with several changes, each range is widened (Bonferroni)." + (waves.saved ? " The saved surveys are counts kept from earlier surveys; the engine cannot check how they were asked." : ""));
   if (segments) notes.push("AAJ's rule for segments: a segment is read on its own only from 40 answers, the same floor as the whole survey, and set against everyone else scored. The range on the difference is Newcombe's hybrid score interval (" + SOURCES.difference + "). When a column has several segments set against the rest, each range is widened (Bonferroni), so no segment stands out by chance.");
   return {
     product: n.product, confidence: n.confidence, z: z, source: n.source,
@@ -713,7 +768,8 @@ function run(cfg) {
   };
 }
 
-// Example Co., a fictional company, with invented answers: 158 rows from two survey waves of its users.
+// Example Co., a fictional company, with invented answers: 158 rows from two survey waves of its users, and the
+// counts it kept from a survey in June 2026.
 // Counts that must hold exactly are spread evenly through the rows, so every column reads as planned.
 function spread(spec) {
   var total = spec.reduce(function (a, x) { return a + x[1]; }, 0), got = spec.map(function () { return 0; }), out = [];
@@ -771,7 +827,7 @@ function demo() {
   });
   return { product: "Example Co.", columns: columns, rows: rows, recentUse: { column: 2, keep: ["Every day", "A few times a week"] }, segments: ["Which best describes your role?"],
     reasons: { benefitColumn: 4, benefitThemes: DEMO_THEMES.benefit, improveColumn: 5, improveThemes: DEMO_THEMES.improve },
-    waves: { column: "Submitted", by: "month" } };
+    waves: { column: "Submitted", by: "month" }, history: { waves: [{ label: "June 2026", very: 9, somewhat: 27, not: 14 }] } };
 }
 var DEMO = demo();
 /* aaj:core:end */
@@ -834,9 +890,9 @@ function render(r) {
   if (r.waves) {
     var Wv = r.waves;
     out.push("");
-    out.push("Over time: " + (Wv.by === "answer" ? "by " : "by " + Wv.by + " of ") + "\"" + shown(Wv.column.header, 50) + "\"");
-    out.push("  " + pad("Wave", 20) + padL("Answers", 8) + padL("Very", 8) + "   " + pad(r.confidence + "% range", 17) + "Reading");
-    Wv.groups.forEach(function (g) { out.push("  " + pad(shown(g.label, 19), 20) + padL(count(g.scored), 8) + padL(pct(g.share), 8) + "   " + pad(pct(g.range.low) + " to " + pct(g.range.high), 17) + (g.blank ? "Not read" : g.scored < FLOOR ? "Too few to read" : LEVELS[g.level])); });
+    out.push("Over time" + (Wv.column ? ": " + (Wv.by === "answer" ? "by " : "by " + Wv.by + " of ") + "\"" + shown(Wv.column.header, 50) + "\"" : "") + (Wv.saved ? (Wv.column ? ", with " : ": ") + people(Wv.saved, "saved survey", "saved surveys") + (Wv.column ? "" : " and this survey") : ""));
+    out.push("  " + pad("Wave", 25) + padL("Answers", 8) + padL("Very", 8) + "   " + pad(r.confidence + "% range", 17) + "Reading");
+    Wv.groups.forEach(function (g) { out.push("  " + pad(shown(g.label + (g.saved ? " (saved)" : ""), 24), 25) + padL(count(g.scored), 8) + padL(pct(g.share), 8) + "   " + pad(pct(g.range.low) + " to " + pct(g.range.high), 17) + (g.blank ? "Not read" : g.scored < FLOOR ? "Too few to read" : LEVELS[g.level])); });
     out = out.concat(lines(Wv.text, "  "));
   }
   if (r.next && r.next.length) {
