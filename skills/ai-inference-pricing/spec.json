@@ -2,7 +2,7 @@
   "decision": "Does our AI plan's price cover inference at normal and spike usage, and what included usage and overage keep us at our target margin?",
   "limitations": [
     "It holds no model prices. Every result rests on the prices you enter and their dates; a price checked more than 90 days ago, or undated, is flagged but still used.",
-    "The typical account is built from averages. Give \"accounts\" to read real accounts one by one. Each account's inference still uses the average cost of a task unless you give its measured cost, and one month is one month.",
+    "The typical account is built from averages. Real \"accounts\" are read one by one; one given only a total of tasks is costed at the average task cost, unless its tasks by type or its measured cost are given. One month is one month.",
     "The spike and the usage break-even scale paid usage only; the free tier stays at its normal level. Model a free-tier surge by raising its inputs.",
     "Levers are fixed what-if moves, not an optimisation. Pricing models are read at today's usage: a new price can change how much people use, and outcome pricing gives every account the same outcome rate."
   ],

@@ -73,12 +73,17 @@
  *     { "name": "Acme",                       // optional label, one line
  *       "seats": 12,                          // seats the account pays for (needed on a seat plan, unless "revenue" is given)
  *       "tasks": 4200,                        // tasks the account ran in the month
+ *       "tasksByType": { "Meeting summary": 900, "Follow-up email draft": 3300 },
+ *                                             // optional: the same month's tasks by task type, named as in "tasks" above;
+ *                                             // a type left out ran no tasks. Give it with or without "tasks": with both,
+ *                                             // they must add up to "tasks"
  *       "inferenceCost": 61.4,                // optional: what the account cost you, if you measure it; replaces tasks x cost
  *       "revenue": 240 }                      // optional: what the account paid in the month; replaces plan price + overage
  *   ]
- *   Each account needs "tasks" or "inferenceCost". For each one the engine works out
+ *   Each account needs "tasks", "tasksByType" or "inferenceCost". For each one the engine works out
  *     revenue   = plan price (x seats on a seat plan) + tasks over the included amount x the overage price
- *     inference = tasks x the average cost of a task from the model above
+ *     inference = with "tasksByType": the sum of each type's tasks x that type's cost per task above, exact;
+ *                 otherwise tasks x the average cost of a task from the model above
  *     all-in    = revenue - inference - hosting - fees on revenue - the free tier carried per paid account
  *   and returns the margin across all of them, how many lose money and on what, how many miss your
  *   target, the margin of the lowest, middle and highest account, and what the heaviest tenth of
@@ -494,7 +499,7 @@ function freeTierLimit(raw, model) {
 }
 
 // ---- your accounts, one by one: the same prices and costs, applied to each real account instead of a typical one
-const ACC_FIELDS = ['name', 'seats', 'tasks', 'inferenceCost', 'revenue'];
+const ACC_FIELDS = ['name', 'seats', 'tasks', 'tasksByType', 'inferenceCost', 'revenue'];
 const ACC_MAX = 5000;        // accounts in one run
 const ACC_TOP = 0.10;        // AAJ's choice: "the heaviest accounts" are the top tenth by inference cost, at least one
 const ACC_BIG = 1e12;        // no figure for one account may be larger than this
@@ -515,6 +520,43 @@ function accountsRead(n, normal, raw) {
     if (o.whole && v !== Math.floor(v)) die(`"${at}.${k}" must be a whole number (got ${JSON.stringify(v)}).`);
     return v;
   };
+  // Task types by name, for "tasksByType": matched without regard to case or spaces at either end.
+  const key = (x) => x.trim().toLowerCase();
+  let typeIndex = null;
+  const types = () => {
+    if (typeIndex) return typeIndex;
+    typeIndex = new Map();
+    normal.perTask.forEach((t, j) => {
+      if (typeIndex.has(key(t.name))) die(`Two task types are named "${t.name}". Give each task type its own name to count an account's tasks by type.`);
+      typeIndex.set(key(t.name), j);
+    });
+    return typeIndex;
+  };
+  const byTypeRead = (a, at) => {
+    const v = a.tasksByType;
+    if (v === undefined || v === null) return null;
+    if (typeof v !== 'object' || Array.isArray(v)) die(`"${at}.tasksByType" must be an object of task type and tasks.`, `For example { "${normal.perTask[0].name}": 900 }.`);
+    const keys = Object.keys(v);
+    if (!keys.length) die(`"${at}.tasksByType" is empty.`, 'Give at least one task type and its tasks, or leave "tasksByType" out.');
+    const counts = normal.perTask.map(() => 0), seen = normal.perTask.map(() => false), idx = types();
+    let filled = 0;
+    keys.forEach((k) => {
+      const j = idx.get(key(k));
+      if (j === undefined) die(`"${at}.tasksByType" names "${k.slice(0, 60)}", which is not one of your task types.`, 'Task types: ' + normal.perTask.map((t) => t.name).join(', ') + '.');
+      if (seen[j]) die(`"${at}.tasksByType" names "${normal.perTask[j].name}" twice.`);
+      seen[j] = true;
+      const x = v[k];
+      if (x === null || x === undefined) return;
+      if (typeof x !== 'number' || !Number.isFinite(x)) die(`"${at}.tasksByType" gives "${k.slice(0, 60)}" ${JSON.stringify(x)}, not a number.`);
+      if (x < 0) die(`"${at}.tasksByType" gives "${k.slice(0, 60)}" ${JSON.stringify(x)}: tasks must be 0 or more.`);
+      if (x > ACC_BIG) die(`"${at}.tasksByType" gives "${k.slice(0, 60)}" more tasks than this engine takes: at most 1,000,000,000,000 (got ${JSON.stringify(x)}).`);
+      counts[j] = x;
+      filled++;
+    });
+    if (!filled) die(`"${at}.tasksByType" gives no tasks.`, 'Give at least one task type and its tasks, or leave "tasksByType" out.');
+    const total = counts.reduce((s, x) => s + x, 0);
+    return { counts, total, inference: counts.reduce((s, x, j) => s + x * normal.perTask[j].costPerTask, 0) };
+  };
   const rows = raw.map((a, i) => {
     const at = `accounts[${i + 1}]`;
     if (!a || typeof a !== 'object' || Array.isArray(a)) die(`"${at}" must be an object with the account's figures.`, 'For example { "name": "Acme", "seats": 12, "tasks": 4200 }.');
@@ -522,23 +564,30 @@ function accountsRead(n, normal, raw) {
     if (a.name !== undefined && a.name !== null && (typeof a.name !== 'string' || /[\r\n\u0000-\u001f\u007f]/.test(a.name) || a.name.trim().length > 80)) die(`"${at}.name" must be one line of up to 80 characters.`);
     const name = has(a.name) ? str(a.name) : `Account ${i + 1}`;
     const seats = figure(a, 'seats', at, { positive: true, whole: true });
-    const tasks = figure(a, 'tasks', at, {});
+    const counted = figure(a, 'tasks', at, {});
+    const byType = byTypeRead(a, at);
+    if (byType && counted !== null && Math.abs(byType.total - counted) > 1e-9 * Math.max(1, counted)) {
+      die(`"${at}.tasksByType" adds up to ${byType.total.toLocaleString('en-US', { maximumFractionDigits: 6 })} tasks, and "${at}.tasks" is ${counted.toLocaleString('en-US', { maximumFractionDigits: 6 })}.`, 'Give one of them, or make the task types add up to the tasks.');
+    }
+    const tasks = byType ? byType.total : counted;
     const given = figure(a, 'inferenceCost', at, {});
     const paid = figure(a, 'revenue', at, {});
-    if (tasks === null && given === null) die(`"${at}" needs "tasks" or "inferenceCost".`, 'tasks: what the account ran in a month. inferenceCost: what it cost you, if you measure that per account.');
+    if (tasks === null && given === null) die(`"${at}" needs "tasks" or "inferenceCost".`, 'tasks: what the account ran in a month, or "tasksByType" by task type. inferenceCost: what it cost you, if you measure that per account.');
     if (paid === null && seat && seats === null) die(`"${at}" needs "seats": the plan is priced per seat.`, 'Or give "revenue", what the account paid in the month.');
     if (paid === null && billsOverage && tasks === null) die(`"${at}" needs "tasks": the plan bills usage beyond ${Math.round(n.plan.included).toLocaleString('en-US')} tasks.`, 'Or give "revenue", what the account paid in the month.');
     const base = paid !== null ? null : seat ? n.plan.price * seats : n.plan.price;
     const overageTasks = paid !== null || n.plan.included === null || tasks === null ? 0 : Math.max(0, tasks - n.plan.included);
     const overage = paid !== null ? null : overageTasks * n.plan.overage;
     const revenue = paid !== null ? paid : base + overage;
-    const inference = given !== null ? given : tasks * normal.avgCostPerTask;
+    const inference = given !== null ? given : byType ? byType.inference : tasks * normal.avgCostPerTask;
+    const costedBy = given !== null ? 'measured' : byType ? 'type' : 'average';
     const other = n.other.hostingPerAccount + revenue * q;
     const allIn = revenue - inference - other - normal.freeCarry;
     const margin = revenue > 0 ? allIn / revenue : null;
     // What the account would keep with no usage at all: below zero, it loses money before it runs a task.
     const idle = (paid !== null ? paid : base) * (1 - q) - n.other.hostingPerAccount - normal.freeCarry;
-    return { name, seats, tasks, revenue, revenueGiven: paid !== null, base, overage, overageTasks, inference, inferenceGiven: given !== null, other, freeCarry: normal.freeCarry, allIn, margin,
+    const tasksByType = byType ? normal.perTask.map((t, j) => ({ name: t.name, tasks: byType.counts[j], costPerTask: t.costPerTask, inference: byType.counts[j] * t.costPerTask })) : null;
+    return { name, seats, tasks, tasksByType, revenue, revenueGiven: paid !== null, base, overage, overageTasks, inference, inferenceGiven: given !== null, costedBy, atAverage: tasks === null ? null : tasks * normal.avgCostPerTask, other, freeCarry: normal.freeCarry, allIn, margin,
       status: allIn < 0 ? 'loses' : margin !== null && margin >= n.targetMargin - 1e-9 ? 'meets' : 'under',
       losesOn: allIn >= 0 ? null : idle < 0 ? 'fixed costs' : 'usage',
       label: allIn >= 0 ? (margin !== null && margin >= n.targetMargin - 1e-9 ? 'Meets your target' : 'Under your target') : idle < 0 ? 'Loses money before any usage' : 'Loses money on usage' };
@@ -568,10 +617,20 @@ function accountsRead(n, normal, raw) {
     heaviest: top,
     tasks: { typical: normal.tasks, mean: withTasks.length ? withTasks.reduce((s, r) => s + r.tasks, 0) / withTasks.length : null, accounts: withTasks.length },
     typicalMargin: normal.allInMargin,
-    costPerTask: withTasks.some((r) => !r.inferenceGiven) ? normal.avgCostPerTask : null,
+    costPerTask: rows.some((r) => r.costedBy === 'average') ? normal.avgCostPerTask : null,
     rules: { ACC_TOP, ACC_MAX },
   };
+  // Accounts costed by task type: their exact inference beside what the average cost of a task would give.
+  const typed = rows.filter((r) => r.costedBy === 'type');
+  out.costedBy = { type: typed.length, average: rows.filter((r) => r.costedBy === 'average').length, measured: rows.filter((r) => r.costedBy === 'measured').length };
+  out.byType = !typed.length ? null : (() => {
+    const exact = typed.reduce((s, r) => s + r.inference, 0), avg = typed.reduce((s, r) => s + r.atAverage, 0);
+    const moved = typed.filter((r) => Math.abs(r.inference - r.atAverage) > 1e-9 * Math.max(1, r.atAverage));
+    const flips = typed.filter((r) => r.allIn < 0 && r.allIn + r.inference - r.atAverage >= 0).length;
+    return { accounts: typed.length, inference: exact, atAverage: avg, difference: exact - avg, change: avg > 0 ? exact / avg - 1 : null, accountsMoved: moved.length, losingOnlyByType: flips };
+  })();
   const findings = [], acc = (x) => x.toLocaleString('en-US') + ' account' + (x === 1 ? '' : 's');
+  if (out.byType && out.byType.losingOnlyByType) findings.push({ level: 'warn', id: 'accounts-type-losing', text: `${acc(out.byType.losingOnlyByType)} ${out.byType.losingOnlyByType === 1 ? 'loses' : 'lose'} money once ${out.byType.losingOnlyByType === 1 ? 'its' : 'their'} tasks are costed by type, and would look profitable at the average cost of a task.` });
   if (out.losing.count) findings.push({ level: 'warn', id: 'accounts-losing', text: `${out.losing.count.toLocaleString('en-US')} of ${acc(N)} (${pct(out.losing.share)}) ${out.losing.count === 1 ? 'loses' : 'lose'} money at these prices: ${money(out.losing.loss)} a month${out.losing.count === 1 ? '' : ' between them'}.` });
   if (out.blendedMargin !== null && out.blendedMargin < n.targetMargin - 1e-9 && normal.allInMargin >= n.targetMargin - 1e-9) {
     findings.push({ level: 'warn', id: 'accounts-blend-under', text: `Across your accounts the all-in margin is ${pct(out.blendedMargin)}, below your ${pct(n.targetMargin)} target, though the typical account built from averages shows ${pct(normal.allInMargin)}. The averages hide what the heavier accounts cost.` });
@@ -590,9 +649,14 @@ function accountsRead(n, normal, raw) {
   }
   lines.push(`Margin by account: lowest ${m(out.margin.lowest)}, median ${m(out.margin.median)}, highest ${m(out.margin.highest)}.`);
   if (N >= 2 && top.inferenceShare !== null && top.revenueShare !== null) lines.push(`The heaviest ${k === 1 ? 'account runs' : c(k) + ' accounts run'} ${pct(top.inferenceShare)} of the inference cost and ${k === 1 ? 'pays' : 'pay'} ${pct(top.revenueShare)} of the revenue.`);
+  if (out.byType) {
+    const b = out.byType, all = b.accounts === N;
+    lines.push(`Costed by task type: ${all ? (N === 1 ? 'the account' : N === 2 ? 'both accounts' : 'all ' + c(N)) : c(b.accounts) + ' of ' + acc(N)}. Inference ${money(b.inference)} a month, where the average cost of a task would give ${money(b.atAverage)}` + (b.change === null || Math.abs(b.difference) <= 1e-9 * Math.max(1, b.atAverage) ? '.' : ` (${b.difference > 0 ? '+' : '\u2212'}${pct(Math.abs(b.change))}).`));
+  }
   if (out.tasks.mean !== null) lines.push(`Tasks per account a month: ${c(Math.round(out.tasks.typical))} in the typical account above, ${c(Math.round(out.tasks.mean))} on average across ${out.tasks.accounts === N ? 'these' : 'the ' + c(out.tasks.accounts) + ' with a task count'}.`);
   const notes = [];
-  if (out.costPerTask !== null) notes.push(`Inference here = an account's tasks x ${money(out.costPerTask)}, the average cost of a task above. An account that mostly runs the costlier task types costs more than shown.`);
+  if (out.costPerTask !== null) notes.push(`Inference here = an account's tasks x ${money(out.costPerTask)}, the average cost of a task above${out.byType ? ', for accounts given as one total' : ''}. An account that mostly runs the costlier task types costs more than shown; give its tasks by type to cost it exactly.`);
+  if (out.byType) notes.push('An account with tasks by type is costed at each type\'s cost per task above, at the model prices and routing you gave.');
   notes.push(`${normal.free ? 'The free tier and hosting are' : 'Hosting is'} charged to each account as above. The same prices apply to all; give "revenue" for an account on a discount.`);
   out.lines = lines; out.notes = notes;
   return out;
@@ -609,6 +673,21 @@ function sampleAccounts(count, seed) {
     out.push({ name: 'Example account ' + (i + 1), seats, tasks: Math.round(seats * 0.75 * 240 * heavy / 10) * 10 });
   }
   return out;
+}
+
+// The same invented accounts with their tasks split across your task types: each account's mix varies around
+// the typical one (tasks per active user), so some run more of the costlier types. Not real customers.
+function sampleAccountsByType(count, seed, tasks) {
+  const types = arr(tasks).filter((t) => t && has(t.name)).map((t) => ({ name: str(t.name), w: Number(t.perActiveUser) > 0 && Number.isFinite(Number(t.perActiveUser)) ? Number(t.perActiveUser) : 0 }));
+  if (!types.length) return sampleAccounts(count, seed);
+  if (!types.some((t) => t.w > 0)) types.forEach((t) => { t.w = 1; });
+  let a = ((seed || 11) + 7) | 0;
+  const rnd = () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  return sampleAccounts(count, seed).map((x) => {
+    const w = types.map((t) => t.w * (0.2 + 1.6 * rnd())), sum = w.reduce((s, v) => s + v, 0), byType = {};
+    types.forEach((t, j) => { byType[t.name] = Math.round(x.tasks * w[j] / sum / 10) * 10; });
+    return { name: x.name, seats: x.seats, tasksByType: byType };
+  });
 }
 
 // ---- pricing models side by side: the same accounts, or the typical account, billed under each model
@@ -1125,4 +1204,4 @@ function sentenceCase(s) {
 }
 if (require.main === module) main();
 
-module.exports = { build, render, scenario, normalise, usageBreakEven, priceFor, freeTierLimit, accountsRead, sampleAccounts, pricingModelsRead, pctUp, DEMO, STALE_DAYS, DEFAULT_SPIKE, LEVER, ACC_TOP, ACC_MAX, ACC_FIELDS, PM_MAX, PM_TYPES, PM_FIELDS };
+module.exports = { build, render, scenario, normalise, usageBreakEven, priceFor, freeTierLimit, accountsRead, sampleAccounts, sampleAccountsByType, pricingModelsRead, pctUp, DEMO, STALE_DAYS, DEFAULT_SPIKE, LEVER, ACC_TOP, ACC_MAX, ACC_FIELDS, PM_MAX, PM_TYPES, PM_FIELDS };
