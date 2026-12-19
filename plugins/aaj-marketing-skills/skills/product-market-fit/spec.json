@@ -1,0 +1,9 @@
+{
+  "decision": "Does our product-market fit survey show fit: does the share who would be very disappointed clear Sean Ellis's 40% line, once its range is counted?",
+  "limitations": [
+    "It reads an export of answers and cannot fix who was asked. A survey sent to fans reads high, and one sent to every signup reads low.",
+    "The 40% line is Sean Ellis's rule of thumb and the 40-answer floor is Superhuman's, not laws. The range reflects sampling only, not a biased sample.",
+    "It reads the survey as a whole. Fit by segment, the reasons people give and change over time are not read yet."
+  ],
+  "review": "The founder confirms the survey went to people who use the product now, with the question and answers as Sean Ellis wrote them, before the result goes in a deck or a plan."
+}

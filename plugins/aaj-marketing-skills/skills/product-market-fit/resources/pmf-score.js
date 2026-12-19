@@ -1,0 +1,427 @@
+#!/usr/bin/env node
+/*
+ * AAJ Product-Market Fit Score: engine
+ * Part of the "product-market-fit" Agent Skill.
+ *
+ * Reads a product-market fit survey and says whether it shows fit. The survey asks
+ * "How would you feel if you could no longer use the product?" The engine counts the
+ * people who answer "very disappointed", gives that share with its range, and reads the
+ * range against Sean Ellis's 40% line. It says when there are too few answers to read,
+ * and how many answers would settle a reading that sits on the line. The free browser
+ * tool (aajconsult.com/tools/product-market-fit-scorer) runs this same code.
+ *
+ * It reads raw answers: one row per person, as a survey tool exports them (Google Forms,
+ * Typeform, SurveyMonkey, Formbricks or any other). Or it reads the four counts.
+ *
+ * Usage
+ *   node pmf-score.js                         # demo: Example Co., a fictional company, invented answers
+ *   node pmf-score.js '<json-config>'         # your own answers (see below)
+ *   node pmf-score.js --json '<json>'         # the result as JSON
+ *   node pmf-score.js --help
+ *   One input a run: the demo or one JSON argument.
+ *
+ * Config (JSON): give "rows" (with "columns") or "counts", not both.
+ *
+ *   {
+ *     "product": "Example Co.",               // optional label, one line
+ *     "confidence": 95,                       // optional: 90, 95 (default) or 99
+ *
+ *     "columns": ["Submitted", "How would you feel if you could no longer use Example Co.?",
+ *                 "How often have you used Example Co. in the last two weeks?"],
+ *     "rows": [["2026-12-01", "Very disappointed", "Every day"], ...],
+ *                                             // one row per person, each cell text or a number
+ *     "fitColumn": 1,                         // optional: the column with the fit answer, by its
+ *                                             // number (the first column is 0) or its header. Left
+ *                                             // out, it is the one column whose header names
+ *                                             // disappointment, or whose answers read as fit answers
+ *     "recentUse": { "column": 2,             // optional: score only the people who used the
+ *                    "keep": ["Every day", "A few times a week"] },   // product recently
+ *     "answers": { "Muy decepcionado": "very" },
+ *                                             // optional: your own wording for an answer, mapped
+ *                                             // to "very", "somewhat", "not" or "none"
+ *
+ *     "counts": { "very": 48, "somewhat": 61, "not": 27, "none": 6 }
+ *                                             // instead of rows: whole numbers; "none" is optional
+ *   }
+ *
+ *   The answers read without a map: "Very disappointed"; "Somewhat disappointed" (or mildly,
+ *   slightly, a little); "Not disappointed"; and "N/A, I no longer use it" (or "I don't use
+ *   it"). Case, spaces and end punctuation are ignored. A blank answer is left out and
+ *   counted. Any other answer stops the run and names it, so nothing is guessed.
+ *   recentUse.keep lists the answers in that column that count as recent use, read the same
+ *   way. People with any other answer there are left out of the score and counted.
+ *
+ * Limits
+ *   Up to 50,000 rows and 200 columns. A cell is text of up to 2,000 characters or a number.
+ *   Counts are whole numbers from 0 to 1,000,000,000. A label is one line of up to 80 characters.
+ *
+ * Method
+ *   scored            = very + somewhat + not      (people who no longer use it are left out)
+ *   fit share         = very / scored
+ *   range             = the Wilson score interval on that share, at the confidence given
+ *                       (z = 1.645, 1.960 or 2.576, as in the customer-survey-design engine)
+ *   The reading, against the line at 40%:
+ *     fewer than 40 scored answers    "Too few answers to read"
+ *     the whole range at 40% or above "Above the 40% line"
+ *     the whole range below 40%       "Below the 40% line"
+ *     the range crosses 40%           "Around the 40% line"
+ *   To settle a reading on the line, the engine finds the smallest number of answers at
+ *   which the range at the same share would sit wholly on one side of 40%.
+ *
+ * Rules and where they come from
+ *   The 40% line is Sean Ellis's: he defines product/market fit as at least 40% of active
+ *   users saying they would be "very disappointed" if they could no longer use the product.
+ *   The floor of 40 answers follows Superhuman, which found about 40 respondents give a
+ *   directionally correct result. Leaving out people who no longer use the product, and
+ *   reading the line against the range rather than the share alone, are AAJ's choices.
+ *
+ * What it leaves out, on purpose
+ *   It does not collect answers: it reads an export. It does not choose who was asked, and a
+ *   survey sent to fans reads high. It reads one survey as a whole; segments, reasons and
+ *   change over time are later steps of this skill.
+ *
+ * Sources
+ *   Sean Ellis, "When Should a Startup Start Charging?", Startup Marketing Blog, September 2, 2009
+ *   First Round Review, "How Superhuman Built an Engine to Find Product/Market Fit" (Rahul Vohra)
+ *   E. B. Wilson, "Probable Inference, the Law of Succession, and Statistical Inference",
+ *   Journal of the American Statistical Association, 1927
+ */
+
+// --- AAJ arg normalisation ---------------------------------------------------
+// Accept bare `demo` / `help` as aliases for `--demo` / `--help`.
+process.argv = process.argv.map((a, i) =>
+  i >= 2 && /^(demo|help)$/i.test(a) ? '--' + a.toLowerCase() : a
+);
+// Windows shells (PowerShell, cmd) can pass a JSON payload with its quotes
+// backslash-escaped, i.e. {\"a\":1}. Undo that only when the payload opens that
+// way, so JSON with legitimately escaped quotes inside strings is left alone.
+process.argv = process.argv.map((a, i) =>
+  i >= 2 && /^\s*[\[{]\s*\\"/.test(a) ? a.replace(/\\"/g, '"') : a
+);
+// -----------------------------------------------------------------------------
+
+'use strict';
+
+/* aaj:core:begin: copied verbatim into any AAJ tool that runs this engine */
+
+var LINE = 0.40, FLOOR = 40, MAX_ROWS = 50000, MAX_COLUMNS = 200, MAX_CELL = 2000, MAX_COUNT = 1e9, LABEL_MAX = 80, SETTLE_MAX = 10000000;
+var Z = { 90: 1.645, 95: 1.960, 99: 2.576 };
+var FIELDS = ["product", "confidence", "columns", "rows", "fitColumn", "recentUse", "answers", "counts"];
+var COUNT_FIELDS = ["very", "somewhat", "not", "none"];
+var USE_FIELDS = ["column", "keep"];
+var KINDS = ["very", "somewhat", "not", "none"];
+var KIND_LABEL = { very: "Very disappointed", somewhat: "Somewhat disappointed", not: "Not disappointed", none: "No longer use it" };
+var LEVELS = { few: "Too few answers to read", above: "Above the 40% line", around: "Around the 40% line", below: "Below the 40% line" };
+var SOURCES = {
+  line: "Sean Ellis, \"When Should a Startup Start Charging?\", Startup Marketing Blog, 2009",
+  floor: "First Round Review, \"How Superhuman Built an Engine to Find Product/Market Fit\""
+};
+
+function inputError(message, hint) { var e = new Error(message); e.isInputError = true; if (hint) e.hint = hint; return e; }
+function shown(v, n) { var s = String(v).replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 3) + "..." : s; }
+function isObj(v) { return v !== null && typeof v === "object" && !Array.isArray(v); }
+function pct(x) { var v = Math.round(x * 1000) / 10; return (v === 0 ? 0 : v) + "%"; }
+function count(n) { return Math.round(n).toLocaleString("en-US"); }
+function people(n, one, many) { return count(n) + " " + (n === 1 ? one : many); }
+
+// An answer, read for its meaning: case, spaces, quotes and end punctuation do not matter.
+function norm(v) {
+  return String(v).toLowerCase().replace(/[\u2018\u2019\u02bc`]/g, "'").replace(/[\u201c\u201d"]/g, "").replace(/[\u2013\u2014]/g, "-")
+    .replace(/\s+/g, " ").trim().replace(/^[\s.,;:!?()\[\]-]+|[\s.,;:!?()\[\]-]+$/g, "");
+}
+// Built-in wording. "none" is checked first, then "not", so "not disappointed" is never read as "very".
+function kindOf(text) {
+  var s = norm(text);
+  if (s === "") return "";
+  if (/\bno longer use\b|\b(?:don't|do not|dont) use\b|\bnot using\b|\bnot applicable\b|^n\/?a\b|^none$/.test(s)) return "none";
+  if (/^not\b|\bnot disappointed\b|\bnot at all disappointed\b|\bnot be disappointed\b/.test(s)) return "not";
+  if (/^very\b|\bvery disappointed\b|\bextremely disappointed\b/.test(s)) return "very";
+  if (/^(?:somewhat|mildly|slightly|a little|a bit|moderately)\b|\b(?:somewhat|mildly|slightly|a little|a bit|moderately) disappointed\b/.test(s)) return "somewhat";
+  return null;
+}
+
+function wilson(k, n, z) {
+  var p = k / n, z2 = z * z, d = 1 + z2 / n;
+  var c = (p + z2 / (2 * n)) / d, h = (z * Math.sqrt(p * (1 - p) / n + z2 / (4 * n * n))) / d;
+  return { low: k === 0 ? 0 : Math.max(0, c - h), high: k === n ? 1 : Math.min(1, c + h) };
+}
+// The range at share p from n answers, with p held as it is (k = p x n need not be whole).
+function rangeAt(p, n, z) {
+  var z2 = z * z, d = 1 + z2 / n, c = (p + z2 / (2 * n)) / d, h = (z * Math.sqrt(p * (1 - p) / n + z2 / (4 * n * n))) / d;
+  return { low: p === 0 ? 0 : Math.max(0, c - h), high: p === 1 ? 1 : Math.min(1, c + h) };
+}
+// The smallest number of answers at which the range at this share sits wholly on one side of the line.
+function settleAt(p, z) {
+  if (Math.abs(p - LINE) < 1e-12) return null;
+  var clear = function (n) { var r = rangeAt(p, n, z); return p > LINE ? r.low >= LINE : r.high < LINE; };
+  if (!clear(SETTLE_MAX)) return { answers: null, beyond: SETTLE_MAX };
+  var lo = 1, hi = SETTLE_MAX;
+  while (lo < hi) { var mid = Math.floor((lo + hi) / 2); if (clear(mid)) hi = mid; else lo = mid + 1; }
+  return { answers: lo, beyond: null };
+}
+
+function wholeCount(v, at) {
+  if (typeof v !== "number" || !isFinite(v)) throw inputError('"' + at + '" must be a number (got ' + shown(JSON.stringify(v), 40) + ").");
+  if (v < 0 || v !== Math.floor(v)) throw inputError('"' + at + '" must be a whole number, 0 or more (got ' + v + ").");
+  if (v > MAX_COUNT) throw inputError('"' + at + '" is larger than this engine takes: at most 1,000,000,000 (got ' + v + ").");
+  return v;
+}
+function label(v, at) {
+  if (v === undefined || v === null || v === "") return "";
+  if (typeof v !== "string" || /[\r\n\u0000-\u001f\u007f]/.test(v) || v.trim().length > LABEL_MAX) throw inputError('"' + at + '" must be one line of up to 80 characters.');
+  return v.trim();
+}
+function cellText(v, at) {
+  if (v === undefined || v === null) return "";
+  if (typeof v === "number") { if (!isFinite(v)) throw inputError('"' + at + '" must be text or a number (got ' + String(v) + ")."); return String(v); }
+  if (typeof v !== "string") throw inputError('"' + at + '" must be text or a number (got ' + shown(JSON.stringify(v), 40) + ").");
+  if (v.length > MAX_CELL) throw inputError('"' + at + '" is longer than 2,000 characters.');
+  return v;
+}
+// A column, by its number (the first is 0) or its header.
+function columnOf(v, columns, at) {
+  if (typeof v === "number") {
+    if (!isFinite(v) || v !== Math.floor(v) || v < 0) throw inputError('"' + at + '" must be a column number, 0 or more, or a header (got ' + v + ").");
+    if (v >= columns.length) throw inputError('"' + at + '" is column ' + v + ", but " + (columns.length === 1 ? "there is 1 column, numbered 0." : "there are " + columns.length + " columns, numbered 0 to " + (columns.length - 1) + "."));
+    return v;
+  }
+  if (typeof v === "string" && v.trim()) {
+    var want = norm(v), hits = [];
+    columns.forEach(function (c, i) { if (norm(c) === want) hits.push(i); });
+    if (hits.length === 1) return hits[0];
+    if (hits.length > 1) throw inputError('"' + at + '" names a header that ' + hits.length + " columns share: \"" + shown(v, 60) + "\". Give the column's number instead.");
+    throw inputError('"' + at + '" names "' + shown(v, 60) + '", which is not one of the headers.', "Headers: " + columns.map(function (c) { return '"' + shown(c, 40) + '"'; }).slice(0, 8).join(", ") + (columns.length > 8 ? ", ..." : "") + ".");
+  }
+  throw inputError('"' + at + '" must be a column number or a header.');
+}
+
+function normalise(cfg) {
+  if (!isObj(cfg)) throw inputError("The config must be a JSON object.");
+  Object.keys(cfg).forEach(function (k) { if (FIELDS.indexOf(k) < 0) throw inputError('Unknown field "' + k + '".', "Allowed: " + FIELDS.join(", ") + "."); });
+  var n = { product: label(cfg.product, "product"), confidence: 95 };
+  if (cfg.confidence !== undefined && cfg.confidence !== null) {
+    if ([90, 95, 99].indexOf(cfg.confidence) < 0) throw inputError('"confidence" must be 90, 95 or 99 (got ' + shown(JSON.stringify(cfg.confidence), 20) + ").");
+    n.confidence = cfg.confidence;
+  }
+  var hasRows = cfg.rows !== undefined && cfg.rows !== null, hasCounts = cfg.counts !== undefined && cfg.counts !== null;
+  if (hasRows && hasCounts) throw inputError('Give "rows" or "counts", not both.');
+  if (!hasRows && !hasCounts) throw inputError('Give the answers: "rows" (with "columns"), or "counts".', 'For example { "counts": { "very": 48, "somewhat": 61, "not": 27 } }.');
+  if (hasCounts) {
+    ["columns", "fitColumn", "recentUse", "answers"].forEach(function (k) { if (cfg[k] !== undefined && cfg[k] !== null) throw inputError('"' + k + '" goes with "rows", not with "counts".'); });
+    if (!isObj(cfg.counts)) throw inputError('"counts" must be an object of very, somewhat, not and none.');
+    Object.keys(cfg.counts).forEach(function (k) { if (COUNT_FIELDS.indexOf(k) < 0) throw inputError('Unknown field "counts.' + k + '".', "Allowed: " + COUNT_FIELDS.join(", ") + "."); });
+    ["very", "somewhat", "not"].forEach(function (k) { if (cfg.counts[k] === undefined || cfg.counts[k] === null) throw inputError('"counts.' + k + '" is missing.', "Give 0 if nobody chose it."); });
+    n.source = "counts";
+    n.tally = { very: wholeCount(cfg.counts.very, "counts.very"), somewhat: wholeCount(cfg.counts.somewhat, "counts.somewhat"), not: wholeCount(cfg.counts.not, "counts.not"),
+      none: cfg.counts.none === undefined || cfg.counts.none === null ? 0 : wholeCount(cfg.counts.none, "counts.none"), blank: 0, notRecent: 0, rows: null };
+    return n;
+  }
+  // Raw answers.
+  if (!Array.isArray(cfg.columns)) throw inputError('"columns" must be a list of the headers, one per column.', 'For example ["Submitted", "How would you feel if you could no longer use it?"].');
+  if (!cfg.columns.length) throw inputError('"columns" is empty.');
+  if (cfg.columns.length > MAX_COLUMNS) throw inputError('"columns" has ' + cfg.columns.length + " headers; this engine reads up to 200.");
+  var columns = cfg.columns.map(function (c, i) { return cellText(c, "columns[" + i + "]"); });
+  if (!Array.isArray(cfg.rows)) throw inputError('"rows" must be a list of rows, one per person.');
+  if (!cfg.rows.length) throw inputError('"rows" is empty.', "Give at least one person's answers.");
+  if (cfg.rows.length > MAX_ROWS) throw inputError('"rows" has ' + cfg.rows.length.toLocaleString("en-US") + " rows; this engine reads up to 50,000.", "Give a random sample of the answers.");
+  var rows = cfg.rows.map(function (r, i) {
+    if (!Array.isArray(r)) throw inputError('"rows[' + i + ']" must be a list of cells.');
+    if (r.length > columns.length) throw inputError('"rows[' + i + ']" has ' + r.length + " cells, more than the " + (columns.length === 1 ? "1 column." : columns.length + " columns."));
+    return r.map(function (c, j) { return cellText(c, "rows[" + i + "][" + j + "]"); });
+  });
+  // Your own wording.
+  var map = {};
+  if (cfg.answers !== undefined && cfg.answers !== null) {
+    if (!isObj(cfg.answers)) throw inputError('"answers" must be an object of your wording and what it means.', 'For example { "Muy decepcionado": "very" }.');
+    Object.keys(cfg.answers).forEach(function (k) {
+      var v = cfg.answers[k];
+      if (KINDS.indexOf(v) < 0) throw inputError('"answers" maps "' + shown(k, 40) + '" to ' + shown(JSON.stringify(v), 30) + ".", "Map each answer to \"very\", \"somewhat\", \"not\" or \"none\".");
+      if (!norm(k)) throw inputError('"answers" has an empty answer.');
+      if (map[norm(k)] && map[norm(k)] !== v) throw inputError('"answers" maps "' + shown(k, 40) + '" two ways.');
+      map[norm(k)] = v;
+    });
+  }
+  var read = function (text) { var s = norm(text); if (s === "") return ""; return map[s] || kindOf(text); };
+  // The fit column: given, or found by its header, or by its answers.
+  var fit, found;
+  if (cfg.fitColumn !== undefined && cfg.fitColumn !== null) { fit = columnOf(cfg.fitColumn, columns, "fitColumn"); found = "given"; }
+  else {
+    var byHead = [];
+    columns.forEach(function (c, i) { if (/disappoint|no longer use/.test(norm(c))) byHead.push(i); });
+    if (byHead.length === 1) { fit = byHead[0]; found = "header"; }
+    else {
+      var pool = byHead.length ? byHead : columns.map(function (c, i) { return i; }), byAnswers = [];
+      pool.forEach(function (i) {
+        var filled = 0, known = 0;
+        rows.forEach(function (r) { var k = read(r[i] === undefined ? "" : r[i]); if (k !== "") { filled++; if (k) known++; } });
+        if (filled && known === filled) byAnswers.push(i);
+      });
+      if (byAnswers.length === 1) { fit = byAnswers[0]; found = "answers"; }
+      else if (byAnswers.length > 1) throw inputError(byAnswers.length + " columns read as fit answers: " + byAnswers.map(function (i) { return '"' + shown(columns[i], 40) + '"'; }).join(", ") + ".", 'Give "fitColumn": the number of the column to score (the first is 0) or its header.');
+      else throw inputError(byHead.length > 1 ? byHead.length + " headers name disappointment, and none holds only fit answers." : "No column reads as the fit question.", 'Give "fitColumn": the number of the column with the answers to "How would you feel if you could no longer use the product?" (the first is 0), or its header.');
+    }
+  }
+  // Recent use.
+  var use = null;
+  if (cfg.recentUse !== undefined && cfg.recentUse !== null) {
+    if (!isObj(cfg.recentUse)) throw inputError('"recentUse" must be an object: { "column": ..., "keep": [...] }.');
+    Object.keys(cfg.recentUse).forEach(function (k) { if (USE_FIELDS.indexOf(k) < 0) throw inputError('Unknown field "recentUse.' + k + '".', "Allowed: column, keep."); });
+    if (cfg.recentUse.column === undefined || cfg.recentUse.column === null) throw inputError('"recentUse.column" is missing.');
+    var uc = columnOf(cfg.recentUse.column, columns, "recentUse.column");
+    if (uc === fit) throw inputError('"recentUse.column" is the fit column itself.');
+    if (!Array.isArray(cfg.recentUse.keep) || !cfg.recentUse.keep.length) throw inputError('"recentUse.keep" must list the answers that count as recent use.', 'For example ["Every day", "A few times a week"].');
+    var keep = {};
+    cfg.recentUse.keep.forEach(function (v, i) { var t = cellText(v, "recentUse.keep[" + i + "]"); if (!norm(t)) throw inputError('"recentUse.keep[' + i + ']" is empty.'); keep[norm(t)] = true; });
+    use = { column: uc, header: columns[uc], keep: cfg.recentUse.keep.map(function (v) { return String(v); }) };
+    var seen = {};
+    rows.forEach(function (r) { seen[norm(r[uc] === undefined ? "" : r[uc])] = true; });
+    var missing = Object.keys(keep).filter(function (k) { return !seen[k]; });
+    if (missing.length === Object.keys(keep).length) throw inputError('No answer in "' + shown(columns[uc], 40) + '" matches "recentUse.keep".', "Copy the answers as they appear in that column.");
+    use.keepIndex = keep;
+  }
+  // Count, row by row.
+  var tally = { very: 0, somewhat: 0, not: 0, none: 0, blank: 0, notRecent: 0, rows: rows.length }, unknown = [];
+  rows.forEach(function (r, i) {
+    if (use && !use.keepIndex[norm(r[use.column] === undefined ? "" : r[use.column])]) { tally.notRecent++; return; }
+    var raw = r[fit] === undefined ? "" : r[fit], k = read(raw);
+    if (k === "") { tally.blank++; return; }
+    if (!k) { if (unknown.length < 3 && unknown.indexOf(shown(raw, 40)) < 0) unknown.push(shown(raw, 40)); if (tally.firstUnknown === undefined) tally.firstUnknown = i; return; }
+    tally[k]++;
+  });
+  if (unknown.length) throw inputError('The fit column, "' + shown(columns[fit], 50) + '", has answers this engine does not read: ' + unknown.map(function (u) { return '"' + u + '"'; }).join(", ") + " (first in rows[" + tally.firstUnknown + "]).",
+    'Map each one in "answers" to "very", "somewhat", "not" or "none".');
+  if (use) delete use.keepIndex;
+  n.source = "rows"; n.tally = tally; n.column = { index: fit, header: columns[fit], found: found }; n.recentUse = use;
+  return n;
+}
+
+function run(cfg) {
+  var n = normalise(cfg), t = n.tally, z = Z[n.confidence], scored = t.very + t.somewhat + t.not;
+  if (!scored) throw inputError("No answers to score: nobody chose very, somewhat or not disappointed" + (t.none ? " (" + people(t.none, "person says", "people say") + " they no longer use it)" : "") + (t.notRecent ? ", once the people without recent use are left out" : "") + ".");
+  var share = t.very / scored, w = wilson(t.very, scored, z);
+  var level = scored < FLOOR ? "few" : w.low >= LINE ? "above" : w.high < LINE ? "below" : "around";
+  var settle = level === "around" ? settleAt(share, z) : null;
+  var range = pct(w.low) + " to " + pct(w.high), head = pct(share) + " would be very disappointed (" + n.confidence + "% range " + range + "), from " + people(scored, "answer", "answers") + ".";
+  var text;
+  if (level === "few") text = head + " Superhuman found about 40 answers give a directional reading, so collect " + people(FLOOR - scored, "more", "more") + " before reading this against the 40% line.";
+  else if (level === "above") text = head + " The whole range sits at or above Sean Ellis's 40% line: this survey shows fit.";
+  else if (level === "below") text = head + " The whole range sits below Sean Ellis's 40% line: this survey does not show fit.";
+  else text = head + " The range crosses Sean Ellis's 40% line, so this survey cannot yet say whether there is fit.";
+  var lines = [];
+  lines.push("Very disappointed: " + count(t.very) + " of " + count(scored) + " (" + pct(share) + "), " + n.confidence + "% range " + range + ".");
+  lines.push("Somewhat disappointed: " + count(t.somewhat) + " (" + pct(t.somewhat / scored) + "). Not disappointed: " + count(t.not) + " (" + pct(t.not / scored) + ").");
+  var left = [];
+  if (t.none) left.push(people(t.none, "person who no longer uses it", "people who no longer use it"));
+  if (t.notRecent) left.push(people(t.notRecent, "person without recent use", "people without recent use"));
+  if (t.blank) left.push(people(t.blank, "blank answer", "blank answers"));
+  if (left.length) lines.push("Left out of the score: " + left.join(", ") + ".");
+  if (level === "around") {
+    if (settle === null) lines.push("The share sits on the line itself, so no number of answers would settle it.");
+    else if (settle.answers === null) lines.push("At " + pct(share) + ", even 10,000,000 answers would leave the range across the line.");
+    else lines.push("At " + pct(share) + ", the range would sit on one side of the line from about " + count(settle.answers) + " answers, " + count(settle.answers - scored) + " more than now, if the share holds.");
+  }
+  var findings = [];
+  if (n.source === "rows" && !n.recentUse) findings.push({ level: "note", id: "no-recent-use", text: "Every row was scored. Superhuman surveyed only people who had used the product at least twice in the last two weeks; give \"recentUse\" to score only recent users." });
+  if (n.source === "rows" && n.column.found !== "given") findings.push({ level: "note", id: "column-found", text: "The fit answers were read from \"" + shown(n.column.header, 60) + "\", found by its " + (n.column.found === "header" ? "header" : "answers") + "." });
+  if (t.none && t.none >= scored) findings.push({ level: "warn", id: "most-no-longer-use", text: people(t.none, "person says", "people say") + " they no longer use the product, as many as or more than those scored. The score reads only the people who still use it." });
+  if (share === 0) findings.push({ level: "warn", id: "nobody-very", text: "Nobody said they would be very disappointed." });
+  var notes = [
+    "The 40% line is Sean Ellis's: fit is at least 40% of active users saying they would be very disappointed if they could no longer use the product (" + SOURCES.line + ").",
+    "The floor of 40 answers follows Superhuman, which found about 40 respondents give a directionally correct result (" + SOURCES.floor + ").",
+    "The range is a Wilson score interval at " + n.confidence + "%. AAJ's view: read the line against the range, not the share alone, and leave out people who no longer use the product."
+  ];
+  return {
+    product: n.product, confidence: n.confidence, z: z, source: n.source,
+    column: n.column || null, recentUse: n.recentUse || null,
+    counts: { very: t.very, somewhat: t.somewhat, not: t.not, none: t.none, blank: t.blank, notRecent: t.notRecent, rows: t.rows, scored: scored },
+    share: share, range: w, somewhatShare: t.somewhat / scored, notShare: t.not / scored,
+    verdict: { level: level, label: LEVELS[level], text: text },
+    settle: settle, line: LINE, floor: FLOOR,
+    lines: lines, findings: findings, notes: notes,
+    rules: { LINE: LINE, FLOOR: FLOOR, Z: Z }
+  };
+}
+
+// Example Co., a fictional company, with invented answers: 158 rows from a survey of its users.
+function demo() {
+  var columns = ["Submitted", "How would you feel if you could no longer use Example Co.?", "How often have you used Example Co. in the last two weeks?"];
+  var plan = [["Very disappointed", "Every day", 41], ["Very disappointed", "A few times a week", 11], ["Somewhat disappointed", "Every day", 27], ["Somewhat disappointed", "A few times a week", 34],
+    ["Not disappointed", "A few times a week", 15], ["Not disappointed", "Every day", 12], ["N/A, I no longer use Example Co.", "Not at all", 6], ["Somewhat disappointed", "Once", 7], ["Not disappointed", "Not at all", 3], ["", "Every day", 2]];
+  var rows = [], day = 0;
+  plan.forEach(function (p) { for (var i = 0; i < p[2]; i++) { rows.push(["2026-12-" + String(1 + (day % 14)).replace(/^(\d)$/, "0$1"), p[0], p[1]]); day++; } });
+  return { product: "Example Co.", columns: columns, rows: rows, recentUse: { column: 2, keep: ["Every day", "A few times a week"] } };
+}
+var DEMO = demo();
+/* aaj:core:end */
+
+/* ─────────────────────────── output ─────────────────────────── */
+
+function lines(text, indent) {
+  var words = String(text).split(/\s+/), out = [], cur = "";
+  words.forEach(function (w) { if (cur && (cur + " " + w).length > 92) { out.push(cur); cur = w; } else cur = cur ? cur + " " + w : w; });
+  if (cur) out.push(cur);
+  return out.map(function (l) { return indent + l; });
+}
+function wrap(text, indent) { return lines(text, indent + "  ").map(function (l, i) { return i === 0 ? indent + "- " + l.slice(indent.length + 2) : l; }); }
+
+function render(r) {
+  var out = [];
+  out.push("AAJ product-market fit score");
+  out.push("------------------------------------------------------------------");
+  if (r.product) out.push("  " + r.product);
+  out = out.concat(lines(r.verdict.label + ": " + r.verdict.text, "  "));
+  out.push("");
+  out.push("The reading");
+  r.lines.forEach(function (l) { out = out.concat(wrap(l, "  ")); });
+  if (r.source === "rows") {
+    out = out.concat(wrap("Fit column: \"" + r.column.header + "\"." + (r.recentUse ? " Recent use: \"" + r.recentUse.header + "\" is one of " + r.recentUse.keep.map(function (k) { return "\"" + k + "\""; }).join(", ") + "." : ""), "  "));
+  }
+  if (r.findings.length) {
+    out.push("");
+    out.push("Checks");
+    r.findings.forEach(function (f) { out = out.concat(wrap((f.level === "warn" ? "Warning: " : "") + f.text, "  ")); });
+  }
+  out.push("");
+  r.notes.forEach(function (n) { out = out.concat(lines(n, "  ")); });
+  return out.join("\n");
+}
+
+/* ─────────────────────────── cli ─────────────────────────── */
+
+function main() {
+  const argv = process.argv.slice(2);
+  if (argv.includes('--help') || argv.includes('-h')) {
+    console.log(require('fs').readFileSync(__filename, 'utf8').split('*/')[0].replace(/^#!.*\n/, '').replace(/^\/\*/, ''));
+    return;
+  }
+  try {
+    const flags = ['--demo', '--json'];
+    const isJson = (a) => /^\s*[\[{]/.test(a);
+    const inputs = (argv.includes('--demo') ? 1 : 0) + argv.filter(isJson).length;
+    if (inputs > 1) throw inputError('Give one input: --demo, or one JSON argument.', 'A shell splits JSON at its spaces unless the whole of it sits inside single quotes.');
+    const odd = argv.filter((a) => !flags.includes(a) && !isJson(a));
+    if (odd.length) throw inputError(odd[0].trim() ? 'Unrecognised argument "' + shown(odd[0], 40) + '".' : 'The argument is empty.', 'Give your answers as one JSON argument.');
+    const asJson = argv.includes('--json');
+    let cfg;
+    if (inputs === 0 || argv.includes('--demo')) {
+      cfg = demo();
+      if (!asJson) console.log('(' + (argv.includes('--demo') ? 'demo' : 'no answers, so a demo') + ': Example Co., a fictional company, with invented answers)\n');
+    } else {
+      try { cfg = JSON.parse(argv.find(isJson)); }
+      catch (e) { console.error('error: Invalid JSON. Run --help for the config.'); process.exit(1); }
+    }
+    const result = run(cfg);
+    console.log(asJson ? JSON.stringify(result, null, 2) : render(result));
+  } catch (e) {
+    if (!e.isInputError) throw e;
+    console.error('error: ' + e.message);
+    if (e.hint) console.error('       ' + e.hint);
+    console.error('\nRun --help for the config, or --demo for a worked example.');
+    process.exit(1);
+  }
+}
+
+if (require.main === module) main();
+
+module.exports = { run, render, normalise, demo, kindOf, norm, wilson, rangeAt, settleAt, pct, DEMO, LEVELS, KINDS, KIND_LABEL, SOURCES, Z,
+  FIELDS, COUNT_FIELDS, USE_FIELDS, LINE, FLOOR, MAX_ROWS, MAX_COLUMNS, MAX_CELL, MAX_COUNT, LABEL_MAX, SETTLE_MAX };

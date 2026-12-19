@@ -1,0 +1,1253 @@
+{
+  "engine": "product-market-fit",
+  "file": "skills/product-market-fit/resources/pmf-score.js",
+  "cases": [
+    {
+      "name": "built-in worked example",
+      "source": "the engine's own --demo",
+      "args": [
+        "--demo"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "(demo: Example Co., a fictional company, with invented answers)",
+        "",
+        "AAJ product-market fit score",
+        "------------------------------------------------------------------",
+        "  Example Co.",
+        "  Around the 40% line: 37.1% would be very disappointed (95% range 29.6% to 45.4%), from 140",
+        "  answers. The range crosses Sean Ellis's 40% line, so this survey cannot yet say whether",
+        "  there is fit.",
+        "",
+        "The reading",
+        "  - Very disappointed: 52 of 140 (37.1%), 95% range 29.6% to 45.4%.",
+        "  - Somewhat disappointed: 61 (43.6%). Not disappointed: 27 (19.3%).",
+        "  - Left out of the score: 16 people without recent use, 2 blank answers.",
+        "  - At 37.1%, the range would sit on one side of the line from about 1,130 answers, 990 more",
+        "    than now, if the share holds.",
+        "  - Fit column: \"How would you feel if you could no longer use Example Co.?\". Recent use: \"How",
+        "    often have you used Example Co. in the last two weeks?\" is one of \"Every day\", \"A few times",
+        "    a week\".",
+        "",
+        "Checks",
+        "  - The fit answers were read from \"How would you feel if you could no longer use Example Co.?\",",
+        "    found by its header.",
+        "",
+        "  The 40% line is Sean Ellis's: fit is at least 40% of active users saying they would be very",
+        "  disappointed if they could no longer use the product (Sean Ellis, \"When Should a Startup",
+        "  Start Charging?\", Startup Marketing Blog, 2009).",
+        "  The floor of 40 answers follows Superhuman, which found about 40 respondents give a",
+        "  directionally correct result (First Round Review, \"How Superhuman Built an Engine to Find",
+        "  Product/Market Fit\").",
+        "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
+        "  not the share alone, and leave out people who no longer use the product."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "built-in worked example as JSON",
+      "source": "the engine's own --demo",
+      "args": [
+        "--json",
+        "--demo"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "{",
+        "  \"product\": \"Example Co.\",",
+        "  \"confidence\": 95,",
+        "  \"z\": 1.96,",
+        "  \"source\": \"rows\",",
+        "  \"column\": {",
+        "    \"index\": 1,",
+        "    \"header\": \"How would you feel if you could no longer use Example Co.?\",",
+        "    \"found\": \"header\"",
+        "  },",
+        "  \"recentUse\": {",
+        "    \"column\": 2,",
+        "    \"header\": \"How often have you used Example Co. in the last two weeks?\",",
+        "    \"keep\": [",
+        "      \"Every day\",",
+        "      \"A few times a week\"",
+        "    ]",
+        "  },",
+        "  \"counts\": {",
+        "    \"very\": 52,",
+        "    \"somewhat\": 61,",
+        "    \"not\": 27,",
+        "    \"none\": 0,",
+        "    \"blank\": 2,",
+        "    \"notRecent\": 16,",
+        "    \"rows\": 158,",
+        "    \"scored\": 140",
+        "  },",
+        "  \"share\": 0.37142857142857144,",
+        "  \"range\": {",
+        "    \"low\": 0.29582378771850953,",
+        "    \"high\": 0.4539009094483742",
+        "  },",
+        "  \"somewhatShare\": 0.4357142857142857,",
+        "  \"notShare\": 0.19285714285714287,",
+        "  \"verdict\": {",
+        "    \"level\": \"around\",",
+        "    \"label\": \"Around the 40% line\",",
+        "    \"text\": \"37.1% would be very disappointed (95% range 29.6% to 45.4%), from 140 answers. The range crosses Sean Ellis's 40% line, so this survey cannot yet say whether there is fit.\"",
+        "  },",
+        "  \"settle\": {",
+        "    \"answers\": 1130,",
+        "    \"beyond\": null",
+        "  },",
+        "  \"line\": 0.4,",
+        "  \"floor\": 40,",
+        "  \"lines\": [",
+        "    \"Very disappointed: 52 of 140 (37.1%), 95% range 29.6% to 45.4%.\",",
+        "    \"Somewhat disappointed: 61 (43.6%). Not disappointed: 27 (19.3%).\",",
+        "    \"Left out of the score: 16 people without recent use, 2 blank answers.\",",
+        "    \"At 37.1%, the range would sit on one side of the line from about 1,130 answers, 990 more than now, if the share holds.\"",
+        "  ],",
+        "  \"findings\": [",
+        "    {",
+        "      \"level\": \"note\",",
+        "      \"id\": \"column-found\",",
+        "      \"text\": \"The fit answers were read from \\\"How would you feel if you could no longer use Example Co.?\\\", found by its header.\"",
+        "    }",
+        "  ],",
+        "  \"notes\": [",
+        "    \"The 40% line is Sean Ellis's: fit is at least 40% of active users saying they would be very disappointed if they could no longer use the product (Sean Ellis, \\\"When Should a Startup Start Charging?\\\", Startup Marketing Blog, 2009).\",",
+        "    \"The floor of 40 answers follows Superhuman, which found about 40 respondents give a directionally correct result (First Round Review, \\\"How Superhuman Built an Engine to Find Product/Market Fit\\\").\",",
+        "    \"The range is a Wilson score interval at 95%. AAJ's view: read the line against the range, not the share alone, and leave out people who no longer use the product.\"",
+        "  ],",
+        "  \"rules\": {",
+        "    \"LINE\": 0.4,",
+        "    \"FLOOR\": 40,",
+        "    \"Z\": {",
+        "      \"90\": 1.645,",
+        "      \"95\": 1.96,",
+        "      \"99\": 2.576",
+        "    }",
+        "  }",
+        "}"
+      ],
+      "stderr": []
+    },
+    {
+      "name": "documented counts example from SKILL.md",
+      "source": "documented example in SKILL.md",
+      "args": [
+        "{\"counts\":{\"very\":48,\"somewhat\":61,\"not\":27,\"none\":6}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ product-market fit score",
+        "------------------------------------------------------------------",
+        "  Around the 40% line: 35.3% would be very disappointed (95% range 27.8% to 43.6%), from 136",
+        "  answers. The range crosses Sean Ellis's 40% line, so this survey cannot yet say whether",
+        "  there is fit.",
+        "",
+        "The reading",
+        "  - Very disappointed: 48 of 136 (35.3%), 95% range 27.8% to 43.6%.",
+        "  - Somewhat disappointed: 61 (44.9%). Not disappointed: 27 (19.9%).",
+        "  - Left out of the score: 6 people who no longer use it.",
+        "  - At 35.3%, the range would sit on one side of the line from about 417 answers, 281 more than",
+        "    now, if the share holds.",
+        "",
+        "  The 40% line is Sean Ellis's: fit is at least 40% of active users saying they would be very",
+        "  disappointed if they could no longer use the product (Sean Ellis, \"When Should a Startup",
+        "  Start Charging?\", Startup Marketing Blog, 2009).",
+        "  The floor of 40 answers follows Superhuman, which found about 40 respondents give a",
+        "  directionally correct result (First Round Review, \"How Superhuman Built an Engine to Find",
+        "  Product/Market Fit\").",
+        "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
+        "  not the share alone, and leave out people who no longer use the product."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "documented rows example from SKILL.md",
+      "source": "documented example in SKILL.md",
+      "args": [
+        "{\"columns\":[\"When\",\"How would you feel if you could no longer use it?\",\"Use\"],\"rows\":[[\"Dec 1\",\"Very disappointed\",\"Daily\"],[\"Dec 1\",\"Not disappointed\",\"Weekly\"]],\"recentUse\":{\"column\":2,\"keep\":[\"Daily\",\"Weekly\"]}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ product-market fit score",
+        "------------------------------------------------------------------",
+        "  Too few answers to read: 50% would be very disappointed (95% range 9.5% to 90.5%), from 2",
+        "  answers. Superhuman found about 40 answers give a directional reading, so collect 38 more",
+        "  before reading this against the 40% line.",
+        "",
+        "The reading",
+        "  - Very disappointed: 1 of 2 (50%), 95% range 9.5% to 90.5%.",
+        "  - Somewhat disappointed: 0 (0%). Not disappointed: 1 (50%).",
+        "  - Fit column: \"How would you feel if you could no longer use it?\". Recent use: \"Use\" is one of",
+        "    \"Daily\", \"Weekly\".",
+        "",
+        "Checks",
+        "  - The fit answers were read from \"How would you feel if you could no longer use it?\", found by",
+        "    its header.",
+        "",
+        "  The 40% line is Sean Ellis's: fit is at least 40% of active users saying they would be very",
+        "  disappointed if they could no longer use the product (Sean Ellis, \"When Should a Startup",
+        "  Start Charging?\", Startup Marketing Blog, 2009).",
+        "  The floor of 40 answers follows Superhuman, which found about 40 respondents give a",
+        "  directionally correct result (First Round Review, \"How Superhuman Built an Engine to Find",
+        "  Product/Market Fit\").",
+        "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
+        "  not the share alone, and leave out people who no longer use the product."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "documented own-wording example from SKILL.md",
+      "source": "documented example in SKILL.md",
+      "args": [
+        "{\"confidence\":90,\"columns\":[\"Q\"],\"rows\":[[\"Muy decepcionado\"],[\"Algo decepcionado\"]],\"answers\":{\"Muy decepcionado\":\"very\",\"Algo decepcionado\":\"somewhat\"}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ product-market fit score",
+        "------------------------------------------------------------------",
+        "  Too few answers to read: 50% would be very disappointed (90% range 12.1% to 87.9%), from 2",
+        "  answers. Superhuman found about 40 answers give a directional reading, so collect 38 more",
+        "  before reading this against the 40% line.",
+        "",
+        "The reading",
+        "  - Very disappointed: 1 of 2 (50%), 90% range 12.1% to 87.9%.",
+        "  - Somewhat disappointed: 1 (50%). Not disappointed: 0 (0%).",
+        "  - Fit column: \"Q\".",
+        "",
+        "Checks",
+        "  - Every row was scored. Superhuman surveyed only people who had used the product at least",
+        "    twice in the last two weeks; give \"recentUse\" to score only recent users.",
+        "  - The fit answers were read from \"Q\", found by its answers.",
+        "",
+        "  The 40% line is Sean Ellis's: fit is at least 40% of active users saying they would be very",
+        "  disappointed if they could no longer use the product (Sean Ellis, \"When Should a Startup",
+        "  Start Charging?\", Startup Marketing Blog, 2009).",
+        "  The floor of 40 answers follows Superhuman, which found about 40 respondents give a",
+        "  directionally correct result (First Round Review, \"How Superhuman Built an Engine to Find",
+        "  Product/Market Fit\").",
+        "  The range is a Wilson score interval at 90%. AAJ's view: read the line against the range,",
+        "  not the share alone, and leave out people who no longer use the product."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "hand-checked: 50 of 100 is 50%, Wilson 95% range 40.4% to 59.6%, above the line",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"counts\":{\"very\":50,\"somewhat\":30,\"not\":20}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ product-market fit score",
+        "------------------------------------------------------------------",
+        "  Above the 40% line: 50% would be very disappointed (95% range 40.4% to 59.6%), from 100",
+        "  answers. The whole range sits at or above Sean Ellis's 40% line: this survey shows fit.",
+        "",
+        "The reading",
+        "  - Very disappointed: 50 of 100 (50%), 95% range 40.4% to 59.6%.",
+        "  - Somewhat disappointed: 30 (30%). Not disappointed: 20 (20%).",
+        "",
+        "  The 40% line is Sean Ellis's: fit is at least 40% of active users saying they would be very",
+        "  disappointed if they could no longer use the product (Sean Ellis, \"When Should a Startup",
+        "  Start Charging?\", Startup Marketing Blog, 2009).",
+        "  The floor of 40 answers follows Superhuman, which found about 40 respondents give a",
+        "  directionally correct result (First Round Review, \"How Superhuman Built an Engine to Find",
+        "  Product/Market Fit\").",
+        "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
+        "  not the share alone, and leave out people who no longer use the product."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "hand-checked: 30 of 100 is 30%, Wilson 95% range 21.9% to 39.6%, below the line",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"counts\":{\"very\":30,\"somewhat\":40,\"not\":30}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ product-market fit score",
+        "------------------------------------------------------------------",
+        "  Below the 40% line: 30% would be very disappointed (95% range 21.9% to 39.6%), from 100",
+        "  answers. The whole range sits below Sean Ellis's 40% line: this survey does not show fit.",
+        "",
+        "The reading",
+        "  - Very disappointed: 30 of 100 (30%), 95% range 21.9% to 39.6%.",
+        "  - Somewhat disappointed: 40 (40%). Not disappointed: 30 (30%).",
+        "",
+        "  The 40% line is Sean Ellis's: fit is at least 40% of active users saying they would be very",
+        "  disappointed if they could no longer use the product (Sean Ellis, \"When Should a Startup",
+        "  Start Charging?\", Startup Marketing Blog, 2009).",
+        "  The floor of 40 answers follows Superhuman, which found about 40 respondents give a",
+        "  directionally correct result (First Round Review, \"How Superhuman Built an Engine to Find",
+        "  Product/Market Fit\").",
+        "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
+        "  not the share alone, and leave out people who no longer use the product."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "around the line: 39 of 100, with the answers that would settle it",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"counts\":{\"very\":39,\"somewhat\":40,\"not\":21}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ product-market fit score",
+        "------------------------------------------------------------------",
+        "  Around the 40% line: 39% would be very disappointed (95% range 30% to 48.8%), from 100",
+        "  answers. The range crosses Sean Ellis's 40% line, so this survey cannot yet say whether",
+        "  there is fit.",
+        "",
+        "The reading",
+        "  - Very disappointed: 39 of 100 (39%), 95% range 30% to 48.8%.",
+        "  - Somewhat disappointed: 40 (40%). Not disappointed: 21 (21%).",
+        "  - At 39%, the range would sit on one side of the line from about 9,220 answers, 9,120 more",
+        "    than now, if the share holds.",
+        "",
+        "  The 40% line is Sean Ellis's: fit is at least 40% of active users saying they would be very",
+        "  disappointed if they could no longer use the product (Sean Ellis, \"When Should a Startup",
+        "  Start Charging?\", Startup Marketing Blog, 2009).",
+        "  The floor of 40 answers follows Superhuman, which found about 40 respondents give a",
+        "  directionally correct result (First Round Review, \"How Superhuman Built an Engine to Find",
+        "  Product/Market Fit\").",
+        "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
+        "  not the share alone, and leave out people who no longer use the product."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "on the line itself: 40 of 100, which no number of answers settles",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"counts\":{\"very\":40,\"somewhat\":40,\"not\":20}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ product-market fit score",
+        "------------------------------------------------------------------",
+        "  Around the 40% line: 40% would be very disappointed (95% range 30.9% to 49.8%), from 100",
+        "  answers. The range crosses Sean Ellis's 40% line, so this survey cannot yet say whether",
+        "  there is fit.",
+        "",
+        "The reading",
+        "  - Very disappointed: 40 of 100 (40%), 95% range 30.9% to 49.8%.",
+        "  - Somewhat disappointed: 40 (40%). Not disappointed: 20 (20%).",
+        "  - The share sits on the line itself, so no number of answers would settle it.",
+        "",
+        "  The 40% line is Sean Ellis's: fit is at least 40% of active users saying they would be very",
+        "  disappointed if they could no longer use the product (Sean Ellis, \"When Should a Startup",
+        "  Start Charging?\", Startup Marketing Blog, 2009).",
+        "  The floor of 40 answers follows Superhuman, which found about 40 respondents give a",
+        "  directionally correct result (First Round Review, \"How Superhuman Built an Engine to Find",
+        "  Product/Market Fit\").",
+        "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
+        "  not the share alone, and leave out people who no longer use the product."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "too few answers: 39 scored",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"counts\":{\"very\":30,\"somewhat\":6,\"not\":3}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ product-market fit score",
+        "------------------------------------------------------------------",
+        "  Too few answers to read: 76.9% would be very disappointed (95% range 61.7% to 87.4%), from",
+        "  39 answers. Superhuman found about 40 answers give a directional reading, so collect 1 more",
+        "  before reading this against the 40% line.",
+        "",
+        "The reading",
+        "  - Very disappointed: 30 of 39 (76.9%), 95% range 61.7% to 87.4%.",
+        "  - Somewhat disappointed: 6 (15.4%). Not disappointed: 3 (7.7%).",
+        "",
+        "  The 40% line is Sean Ellis's: fit is at least 40% of active users saying they would be very",
+        "  disappointed if they could no longer use the product (Sean Ellis, \"When Should a Startup",
+        "  Start Charging?\", Startup Marketing Blog, 2009).",
+        "  The floor of 40 answers follows Superhuman, which found about 40 respondents give a",
+        "  directionally correct result (First Round Review, \"How Superhuman Built an Engine to Find",
+        "  Product/Market Fit\").",
+        "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
+        "  not the share alone, and leave out people who no longer use the product."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "just enough answers: 40 scored",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"counts\":{\"very\":30,\"somewhat\":7,\"not\":3}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ product-market fit score",
+        "------------------------------------------------------------------",
+        "  Above the 40% line: 75% would be very disappointed (95% range 59.8% to 85.8%), from 40",
+        "  answers. The whole range sits at or above Sean Ellis's 40% line: this survey shows fit.",
+        "",
+        "The reading",
+        "  - Very disappointed: 30 of 40 (75%), 95% range 59.8% to 85.8%.",
+        "  - Somewhat disappointed: 7 (17.5%). Not disappointed: 3 (7.5%).",
+        "",
+        "  The 40% line is Sean Ellis's: fit is at least 40% of active users saying they would be very",
+        "  disappointed if they could no longer use the product (Sean Ellis, \"When Should a Startup",
+        "  Start Charging?\", Startup Marketing Blog, 2009).",
+        "  The floor of 40 answers follows Superhuman, which found about 40 respondents give a",
+        "  directionally correct result (First Round Review, \"How Superhuman Built an Engine to Find",
+        "  Product/Market Fit\").",
+        "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
+        "  not the share alone, and leave out people who no longer use the product."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "nobody very disappointed",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"counts\":{\"very\":0,\"somewhat\":20,\"not\":30}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ product-market fit score",
+        "------------------------------------------------------------------",
+        "  Below the 40% line: 0% would be very disappointed (95% range 0% to 7.1%), from 50 answers.",
+        "  The whole range sits below Sean Ellis's 40% line: this survey does not show fit.",
+        "",
+        "The reading",
+        "  - Very disappointed: 0 of 50 (0%), 95% range 0% to 7.1%.",
+        "  - Somewhat disappointed: 20 (40%). Not disappointed: 30 (60%).",
+        "",
+        "Checks",
+        "  - Warning: Nobody said they would be very disappointed.",
+        "",
+        "  The 40% line is Sean Ellis's: fit is at least 40% of active users saying they would be very",
+        "  disappointed if they could no longer use the product (Sean Ellis, \"When Should a Startup",
+        "  Start Charging?\", Startup Marketing Blog, 2009).",
+        "  The floor of 40 answers follows Superhuman, which found about 40 respondents give a",
+        "  directionally correct result (First Round Review, \"How Superhuman Built an Engine to Find",
+        "  Product/Market Fit\").",
+        "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
+        "  not the share alone, and leave out people who no longer use the product."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "everybody very disappointed",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"counts\":{\"very\":60,\"somewhat\":0,\"not\":0}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ product-market fit score",
+        "------------------------------------------------------------------",
+        "  Above the 40% line: 100% would be very disappointed (95% range 94% to 100%), from 60",
+        "  answers. The whole range sits at or above Sean Ellis's 40% line: this survey shows fit.",
+        "",
+        "The reading",
+        "  - Very disappointed: 60 of 60 (100%), 95% range 94% to 100%.",
+        "  - Somewhat disappointed: 0 (0%). Not disappointed: 0 (0%).",
+        "",
+        "  The 40% line is Sean Ellis's: fit is at least 40% of active users saying they would be very",
+        "  disappointed if they could no longer use the product (Sean Ellis, \"When Should a Startup",
+        "  Start Charging?\", Startup Marketing Blog, 2009).",
+        "  The floor of 40 answers follows Superhuman, which found about 40 respondents give a",
+        "  directionally correct result (First Round Review, \"How Superhuman Built an Engine to Find",
+        "  Product/Market Fit\").",
+        "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
+        "  not the share alone, and leave out people who no longer use the product."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "confidence 99 widens the range",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"confidence\":99,\"counts\":{\"very\":50,\"somewhat\":30,\"not\":20}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ product-market fit score",
+        "------------------------------------------------------------------",
+        "  Around the 40% line: 50% would be very disappointed (99% range 37.5% to 62.5%), from 100",
+        "  answers. The range crosses Sean Ellis's 40% line, so this survey cannot yet say whether",
+        "  there is fit.",
+        "",
+        "The reading",
+        "  - Very disappointed: 50 of 100 (50%), 99% range 37.5% to 62.5%.",
+        "  - Somewhat disappointed: 30 (30%). Not disappointed: 20 (20%).",
+        "  - At 50%, the range would sit on one side of the line from about 160 answers, 60 more than",
+        "    now, if the share holds.",
+        "",
+        "  The 40% line is Sean Ellis's: fit is at least 40% of active users saying they would be very",
+        "  disappointed if they could no longer use the product (Sean Ellis, \"When Should a Startup",
+        "  Start Charging?\", Startup Marketing Blog, 2009).",
+        "  The floor of 40 answers follows Superhuman, which found about 40 respondents give a",
+        "  directionally correct result (First Round Review, \"How Superhuman Built an Engine to Find",
+        "  Product/Market Fit\").",
+        "  The range is a Wilson score interval at 99%. AAJ's view: read the line against the range,",
+        "  not the share alone, and leave out people who no longer use the product."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "confidence 90 narrows the range",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"confidence\":90,\"counts\":{\"very\":46,\"somewhat\":30,\"not\":24}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ product-market fit score",
+        "------------------------------------------------------------------",
+        "  Around the 40% line: 46% would be very disappointed (90% range 38% to 54.2%), from 100",
+        "  answers. The range crosses Sean Ellis's 40% line, so this survey cannot yet say whether",
+        "  there is fit.",
+        "",
+        "The reading",
+        "  - Very disappointed: 46 of 100 (46%), 90% range 38% to 54.2%.",
+        "  - Somewhat disappointed: 30 (30%). Not disappointed: 24 (24%).",
+        "  - At 46%, the range would sit on one side of the line from about 181 answers, 81 more than",
+        "    now, if the share holds.",
+        "",
+        "  The 40% line is Sean Ellis's: fit is at least 40% of active users saying they would be very",
+        "  disappointed if they could no longer use the product (Sean Ellis, \"When Should a Startup",
+        "  Start Charging?\", Startup Marketing Blog, 2009).",
+        "  The floor of 40 answers follows Superhuman, which found about 40 respondents give a",
+        "  directionally correct result (First Round Review, \"How Superhuman Built an Engine to Find",
+        "  Product/Market Fit\").",
+        "  The range is a Wilson score interval at 90%. AAJ's view: read the line against the range,",
+        "  not the share alone, and leave out people who no longer use the product."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "more people no longer use it than are scored",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"counts\":{\"very\":20,\"somewhat\":15,\"not\":10,\"none\":50}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ product-market fit score",
+        "------------------------------------------------------------------",
+        "  Around the 40% line: 44.4% would be very disappointed (95% range 30.9% to 58.8%), from 45",
+        "  answers. The range crosses Sean Ellis's 40% line, so this survey cannot yet say whether",
+        "  there is fit.",
+        "",
+        "The reading",
+        "  - Very disappointed: 20 of 45 (44.4%), 95% range 30.9% to 58.8%.",
+        "  - Somewhat disappointed: 15 (33.3%). Not disappointed: 10 (22.2%).",
+        "  - Left out of the score: 50 people who no longer use it.",
+        "  - At 44.4%, the range would sit on one side of the line from about 467 answers, 422 more than",
+        "    now, if the share holds.",
+        "",
+        "Checks",
+        "  - Warning: 50 people say they no longer use the product, as many as or more than those scored.",
+        "    The score reads only the people who still use it.",
+        "",
+        "  The 40% line is Sean Ellis's: fit is at least 40% of active users saying they would be very",
+        "  disappointed if they could no longer use the product (Sean Ellis, \"When Should a Startup",
+        "  Start Charging?\", Startup Marketing Blog, 2009).",
+        "  The floor of 40 answers follows Superhuman, which found about 40 respondents give a",
+        "  directionally correct result (First Round Review, \"How Superhuman Built an Engine to Find",
+        "  Product/Market Fit\").",
+        "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
+        "  not the share alone, and leave out people who no longer use the product."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "large survey",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"product\":\"Example Co.\",\"counts\":{\"very\":41230,\"somewhat\":50110,\"not\":12870,\"none\":2200}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ product-market fit score",
+        "------------------------------------------------------------------",
+        "  Example Co.",
+        "  Below the 40% line: 39.6% would be very disappointed (95% range 39.3% to 39.9%), from",
+        "  104,210 answers. The whole range sits below Sean Ellis's 40% line: this survey does not show",
+        "  fit.",
+        "",
+        "The reading",
+        "  - Very disappointed: 41,230 of 104,210 (39.6%), 95% range 39.3% to 39.9%.",
+        "  - Somewhat disappointed: 50,110 (48.1%). Not disappointed: 12,870 (12.4%).",
+        "  - Left out of the score: 2,200 people who no longer use it.",
+        "",
+        "  The 40% line is Sean Ellis's: fit is at least 40% of active users saying they would be very",
+        "  disappointed if they could no longer use the product (Sean Ellis, \"When Should a Startup",
+        "  Start Charging?\", Startup Marketing Blog, 2009).",
+        "  The floor of 40 answers follows Superhuman, which found about 40 respondents give a",
+        "  directionally correct result (First Round Review, \"How Superhuman Built an Engine to Find",
+        "  Product/Market Fit\").",
+        "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
+        "  not the share alone, and leave out people who no longer use the product."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "rows: the fit column found by its answers when no header names it",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"columns\":[\"Email\",\"Q1\",\"Q2\"],\"rows\":[[\"a\",\"Very disappointed\",\"Blue\"],[\"b\",\"Not disappointed\",\"Red\"],[\"c\",\"Somewhat disappointed\",\"Blue\"]]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ product-market fit score",
+        "------------------------------------------------------------------",
+        "  Too few answers to read: 33.3% would be very disappointed (95% range 6.1% to 79.2%), from 3",
+        "  answers. Superhuman found about 40 answers give a directional reading, so collect 37 more",
+        "  before reading this against the 40% line.",
+        "",
+        "The reading",
+        "  - Very disappointed: 1 of 3 (33.3%), 95% range 6.1% to 79.2%.",
+        "  - Somewhat disappointed: 1 (33.3%). Not disappointed: 1 (33.3%).",
+        "  - Fit column: \"Q1\".",
+        "",
+        "Checks",
+        "  - Every row was scored. Superhuman surveyed only people who had used the product at least",
+        "    twice in the last two weeks; give \"recentUse\" to score only recent users.",
+        "  - The fit answers were read from \"Q1\", found by its answers.",
+        "",
+        "  The 40% line is Sean Ellis's: fit is at least 40% of active users saying they would be very",
+        "  disappointed if they could no longer use the product (Sean Ellis, \"When Should a Startup",
+        "  Start Charging?\", Startup Marketing Blog, 2009).",
+        "  The floor of 40 answers follows Superhuman, which found about 40 respondents give a",
+        "  directionally correct result (First Round Review, \"How Superhuman Built an Engine to Find",
+        "  Product/Market Fit\").",
+        "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
+        "  not the share alone, and leave out people who no longer use the product."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "rows: fitColumn by header",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"columns\":[\"When\",\"Feeling\",\"Use\"],\"rows\":[[\"x\",\"Very disappointed\",\"Daily\"],[\"x\",\"Very disappointed\",\"Daily\"],[\"x\",\"Very disappointed\",\"Daily\"],[\"x\",\"Very disappointed\",\"Daily\"],[\"x\",\"Very disappointed\",\"Daily\"],[\"x\",\"Very disappointed\",\"Daily\"],[\"x\",\"Very disappointed\",\"Daily\"],[\"x\",\"Very disappointed\",\"Daily\"],[\"x\",\"Very disappointed\",\"Daily\"],[\"x\",\"Very disappointed\",\"Daily\"],[\"x\",\"Very disappointed\",\"Daily\"],[\"x\",\"Very disappointed\",\"Daily\"],[\"x\",\"Very disappointed\",\"Daily\"],[\"x\",\"Very disappointed\",\"Daily\"],[\"x\",\"Very disappointed\",\"Daily\"],[\"x\",\"Very disappointed\",\"Daily\"],[\"x\",\"Very disappointed\",\"Daily\"],[\"x\",\"Very disappointed\",\"Daily\"],[\"x\",\"Very disappointed\",\"Daily\"],[\"x\",\"Very disappointed\",\"Daily\"],[\"x\",\"Very disappointed\",\"Daily\"],[\"x\",\"Very disappointed\",\"Daily\"],[\"x\",\"Very disappointed\",\"Daily\"],[\"x\",\"Very disappointed\",\"Daily\"],[\"x\",\"Very disappointed\",\"Daily\"],[\"x\",\"Very disappointed\",\"Daily\"],[\"x\",\"Very disappointed\",\"Daily\"],[\"x\",\"Very disappointed\",\"Daily\"],[\"x\",\"Very disappointed\",\"Daily\"],[\"x\",\"Very disappointed\",\"Daily\"],[\"x\",\"Somewhat disappointed\",\"Daily\"],[\"x\",\"Somewhat disappointed\",\"Daily\"],[\"x\",\"Somewhat disappointed\",\"Daily\"],[\"x\",\"Somewhat disappointed\",\"Daily\"],[\"x\",\"Somewhat disappointed\",\"Daily\"],[\"x\",\"Somewhat disappointed\",\"Daily\"],[\"x\",\"Somewhat disappointed\",\"Daily\"],[\"x\",\"Somewhat disappointed\",\"Daily\"],[\"x\",\"Somewhat disappointed\",\"Daily\"],[\"x\",\"Somewhat disappointed\",\"Daily\"],[\"x\",\"Somewhat disappointed\",\"Daily\"],[\"x\",\"Somewhat disappointed\",\"Daily\"],[\"x\",\"Somewhat disappointed\",\"Daily\"],[\"x\",\"Somewhat disappointed\",\"Daily\"],[\"x\",\"Somewhat disappointed\",\"Daily\"],[\"x\",\"Not disappointed\",\"Daily\"],[\"x\",\"Not disappointed\",\"Daily\"],[\"x\",\"Not disappointed\",\"Daily\"],[\"x\",\"Not disappointed\",\"Daily\"],[\"x\",\"Not disappointed\",\"Daily\"]],\"fitColumn\":\"feeling\"}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ product-market fit score",
+        "------------------------------------------------------------------",
+        "  Above the 40% line: 60% would be very disappointed (95% range 46.2% to 72.4%), from 50",
+        "  answers. The whole range sits at or above Sean Ellis's 40% line: this survey shows fit.",
+        "",
+        "The reading",
+        "  - Very disappointed: 30 of 50 (60%), 95% range 46.2% to 72.4%.",
+        "  - Somewhat disappointed: 15 (30%). Not disappointed: 5 (10%).",
+        "  - Fit column: \"Feeling\".",
+        "",
+        "Checks",
+        "  - Every row was scored. Superhuman surveyed only people who had used the product at least",
+        "    twice in the last two weeks; give \"recentUse\" to score only recent users.",
+        "",
+        "  The 40% line is Sean Ellis's: fit is at least 40% of active users saying they would be very",
+        "  disappointed if they could no longer use the product (Sean Ellis, \"When Should a Startup",
+        "  Start Charging?\", Startup Marketing Blog, 2009).",
+        "  The floor of 40 answers follows Superhuman, which found about 40 respondents give a",
+        "  directionally correct result (First Round Review, \"How Superhuman Built an Engine to Find",
+        "  Product/Market Fit\").",
+        "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
+        "  not the share alone, and leave out people who no longer use the product."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "rows: fitColumn by number",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"columns\":[\"Feeling\"],\"rows\":[[\"Very disappointed\"],[\"Very disappointed\"],[\"Very disappointed\"],[\"Very disappointed\"],[\"Very disappointed\"],[\"Very disappointed\"],[\"Very disappointed\"],[\"Very disappointed\"],[\"Very disappointed\"],[\"Very disappointed\"],[\"Very disappointed\"],[\"Very disappointed\"],[\"Very disappointed\"],[\"Very disappointed\"],[\"Very disappointed\"],[\"Very disappointed\"],[\"Very disappointed\"],[\"Very disappointed\"],[\"Very disappointed\"],[\"Very disappointed\"],[\"Not disappointed\"],[\"Not disappointed\"],[\"Not disappointed\"],[\"Not disappointed\"],[\"Not disappointed\"],[\"Not disappointed\"],[\"Not disappointed\"],[\"Not disappointed\"],[\"Not disappointed\"],[\"Not disappointed\"],[\"Not disappointed\"],[\"Not disappointed\"],[\"Not disappointed\"],[\"Not disappointed\"],[\"Not disappointed\"],[\"Not disappointed\"],[\"Not disappointed\"],[\"Not disappointed\"],[\"Not disappointed\"],[\"Not disappointed\"],[\"Not disappointed\"],[\"Not disappointed\"],[\"Not disappointed\"],[\"Not disappointed\"],[\"Not disappointed\"]],\"fitColumn\":0}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ product-market fit score",
+        "------------------------------------------------------------------",
+        "  Around the 40% line: 44.4% would be very disappointed (95% range 30.9% to 58.8%), from 45",
+        "  answers. The range crosses Sean Ellis's 40% line, so this survey cannot yet say whether",
+        "  there is fit.",
+        "",
+        "The reading",
+        "  - Very disappointed: 20 of 45 (44.4%), 95% range 30.9% to 58.8%.",
+        "  - Somewhat disappointed: 0 (0%). Not disappointed: 25 (55.6%).",
+        "  - At 44.4%, the range would sit on one side of the line from about 467 answers, 422 more than",
+        "    now, if the share holds.",
+        "  - Fit column: \"Feeling\".",
+        "",
+        "Checks",
+        "  - Every row was scored. Superhuman surveyed only people who had used the product at least",
+        "    twice in the last two weeks; give \"recentUse\" to score only recent users.",
+        "",
+        "  The 40% line is Sean Ellis's: fit is at least 40% of active users saying they would be very",
+        "  disappointed if they could no longer use the product (Sean Ellis, \"When Should a Startup",
+        "  Start Charging?\", Startup Marketing Blog, 2009).",
+        "  The floor of 40 answers follows Superhuman, which found about 40 respondents give a",
+        "  directionally correct result (First Round Review, \"How Superhuman Built an Engine to Find",
+        "  Product/Market Fit\").",
+        "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
+        "  not the share alone, and leave out people who no longer use the product."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "rows: built-in wordings, case and punctuation",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"columns\":[\"How would you feel if you could no longer use Example Co.?\"],\"rows\":[[\"Very disappointed\"],[\"VERY DISAPPOINTED.\"],[\"I would be very disappointed\"],[\"Very\"],[\"Mildly disappointed\"],[\"Somewhat disappointed!\"],[\"a little disappointed\"],[\"Not disappointed (it isn’t really that useful)\"],[\"I would not be disappointed\"],[\"N/A – I no longer use Example Co.\"],[\"I don’t use it\"],[\"n/a\"],[\"  \"],[\"\"],[null]]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ product-market fit score",
+        "------------------------------------------------------------------",
+        "  Too few answers to read: 44.4% would be very disappointed (95% range 18.9% to 73.3%), from 9",
+        "  answers. Superhuman found about 40 answers give a directional reading, so collect 31 more",
+        "  before reading this against the 40% line.",
+        "",
+        "The reading",
+        "  - Very disappointed: 4 of 9 (44.4%), 95% range 18.9% to 73.3%.",
+        "  - Somewhat disappointed: 3 (33.3%). Not disappointed: 2 (22.2%).",
+        "  - Left out of the score: 3 people who no longer use it, 3 blank answers.",
+        "  - Fit column: \"How would you feel if you could no longer use Example Co.?\".",
+        "",
+        "Checks",
+        "  - Every row was scored. Superhuman surveyed only people who had used the product at least",
+        "    twice in the last two weeks; give \"recentUse\" to score only recent users.",
+        "  - The fit answers were read from \"How would you feel if you could no longer use Example Co.?\",",
+        "    found by its header.",
+        "",
+        "  The 40% line is Sean Ellis's: fit is at least 40% of active users saying they would be very",
+        "  disappointed if they could no longer use the product (Sean Ellis, \"When Should a Startup",
+        "  Start Charging?\", Startup Marketing Blog, 2009).",
+        "  The floor of 40 answers follows Superhuman, which found about 40 respondents give a",
+        "  directionally correct result (First Round Review, \"How Superhuman Built an Engine to Find",
+        "  Product/Market Fit\").",
+        "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
+        "  not the share alone, and leave out people who no longer use the product."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "rows: numbers in cells and short rows",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"columns\":[\"Id\",\"How would you feel if you could no longer use Example Co.?\",\"Use\"],\"rows\":[[1,\"Very disappointed\",\"Daily\"],[2,\"Somewhat disappointed\"],[3],[4,\"Not disappointed\",7]]}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ product-market fit score",
+        "------------------------------------------------------------------",
+        "  Too few answers to read: 33.3% would be very disappointed (95% range 6.1% to 79.2%), from 3",
+        "  answers. Superhuman found about 40 answers give a directional reading, so collect 37 more",
+        "  before reading this against the 40% line.",
+        "",
+        "The reading",
+        "  - Very disappointed: 1 of 3 (33.3%), 95% range 6.1% to 79.2%.",
+        "  - Somewhat disappointed: 1 (33.3%). Not disappointed: 1 (33.3%).",
+        "  - Left out of the score: 1 blank answer.",
+        "  - Fit column: \"How would you feel if you could no longer use Example Co.?\".",
+        "",
+        "Checks",
+        "  - Every row was scored. Superhuman surveyed only people who had used the product at least",
+        "    twice in the last two weeks; give \"recentUse\" to score only recent users.",
+        "  - The fit answers were read from \"How would you feel if you could no longer use Example Co.?\",",
+        "    found by its header.",
+        "",
+        "  The 40% line is Sean Ellis's: fit is at least 40% of active users saying they would be very",
+        "  disappointed if they could no longer use the product (Sean Ellis, \"When Should a Startup",
+        "  Start Charging?\", Startup Marketing Blog, 2009).",
+        "  The floor of 40 answers follows Superhuman, which found about 40 respondents give a",
+        "  directionally correct result (First Round Review, \"How Superhuman Built an Engine to Find",
+        "  Product/Market Fit\").",
+        "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
+        "  not the share alone, and leave out people who no longer use the product."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "rows: recent use leaves out people who have not used it lately",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"columns\":[\"Use\",\"How would you feel if you could no longer use Example Co.?\"],\"rows\":[[\"Every day\",\"Very disappointed\"],[\"Every day\",\"Very disappointed\"],[\"Every day\",\"Very disappointed\"],[\"Every day\",\"Very disappointed\"],[\"Every day\",\"Very disappointed\"],[\"Every day\",\"Very disappointed\"],[\"Every day\",\"Very disappointed\"],[\"Every day\",\"Very disappointed\"],[\"Every day\",\"Very disappointed\"],[\"Every day\",\"Very disappointed\"],[\"Every day\",\"Very disappointed\"],[\"Every day\",\"Very disappointed\"],[\"Every day\",\"Very disappointed\"],[\"Every day\",\"Very disappointed\"],[\"Every day\",\"Very disappointed\"],[\"Every day\",\"Very disappointed\"],[\"Every day\",\"Very disappointed\"],[\"Every day\",\"Very disappointed\"],[\"Every day\",\"Very disappointed\"],[\"Every day\",\"Very disappointed\"],[\"Every day\",\"Very disappointed\"],[\"Every day\",\"Very disappointed\"],[\"Every day\",\"Very disappointed\"],[\"Every day\",\"Very disappointed\"],[\"Every day\",\"Very disappointed\"],[\"Every day\",\"Very disappointed\"],[\"Every day\",\"Somewhat disappointed\"],[\"Every day\",\"Somewhat disappointed\"],[\"Every day\",\"Somewhat disappointed\"],[\"Every day\",\"Somewhat disappointed\"],[\"Every day\",\"Somewhat disappointed\"],[\"Every day\",\"Somewhat disappointed\"],[\"Every day\",\"Somewhat disappointed\"],[\"Every day\",\"Somewhat disappointed\"],[\"Every day\",\"Somewhat disappointed\"],[\"Every day\",\"Somewhat disappointed\"],[\"Every day\",\"Somewhat disappointed\"],[\"Every day\",\"Somewhat disappointed\"],[\"Every day\",\"Somewhat disappointed\"],[\"Every day\",\"Somewhat disappointed\"],[\"Every day\",\"Somewhat disappointed\"],[\"Every day\",\"Somewhat disappointed\"],[\"Every day\",\"Somewhat disappointed\"],[\"Every day\",\"Somewhat disappointed\"],[\"A few times a week\",\"Not disappointed\"],[\"A few times a week\",\"Not disappointed\"],[\"A few times a week\",\"Not disappointed\"],[\"A few times a week\",\"Not disappointed\"],[\"A few times a week\",\"Not disappointed\"],[\"A few times a week\",\"Not disappointed\"],[\"Not at all\",\"Not disappointed\"],[\"Not at all\",\"Not disappointed\"],[\"Not at all\",\"Not disappointed\"],[\"Not at all\",\"Not disappointed\"],[\"Not at all\",\"Not disappointed\"],[\"Not at all\",\"Not disappointed\"],[\"Not at all\",\"Not disappointed\"],[\"Not at all\",\"Not disappointed\"],[\"Not at all\",\"Not disappointed\"],[\"Not at all\",\"Not disappointed\"],[\"Not at all\",\"Not disappointed\"],[\"Not at all\",\"Not disappointed\"],[\"Not at all\",\"Not disappointed\"],[\"Not at all\",\"Not disappointed\"],[\"Not at all\",\"Not disappointed\"],[\"Not at all\",\"Not disappointed\"],[\"Not at all\",\"Not disappointed\"],[\"Not at all\",\"Not disappointed\"],[\"Not at all\",\"Not disappointed\"],[\"Not at all\",\"Not disappointed\"],[\"Once\",\"Very disappointed\"],[\"Once\",\"Very disappointed\"]],\"recentUse\":{\"column\":\"use\",\"keep\":[\"every day\",\"A few times a week\"]}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ product-market fit score",
+        "------------------------------------------------------------------",
+        "  Around the 40% line: 52% would be very disappointed (95% range 38.5% to 65.2%), from 50",
+        "  answers. The range crosses Sean Ellis's 40% line, so this survey cannot yet say whether",
+        "  there is fit.",
+        "",
+        "The reading",
+        "  - Very disappointed: 26 of 50 (52%), 95% range 38.5% to 65.2%.",
+        "  - Somewhat disappointed: 18 (36%). Not disappointed: 6 (12%).",
+        "  - Left out of the score: 22 people without recent use.",
+        "  - At 52%, the range would sit on one side of the line from about 65 answers, 15 more than now,",
+        "    if the share holds.",
+        "  - Fit column: \"How would you feel if you could no longer use Example Co.?\". Recent use: \"Use\"",
+        "    is one of \"every day\", \"A few times a week\".",
+        "",
+        "Checks",
+        "  - The fit answers were read from \"How would you feel if you could no longer use Example Co.?\",",
+        "    found by its header.",
+        "",
+        "  The 40% line is Sean Ellis's: fit is at least 40% of active users saying they would be very",
+        "  disappointed if they could no longer use the product (Sean Ellis, \"When Should a Startup",
+        "  Start Charging?\", Startup Marketing Blog, 2009).",
+        "  The floor of 40 answers follows Superhuman, which found about 40 respondents give a",
+        "  directionally correct result (First Round Review, \"How Superhuman Built an Engine to Find",
+        "  Product/Market Fit\").",
+        "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
+        "  not the share alone, and leave out people who no longer use the product."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "rows: your own wording mixed with the built-in wording",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"columns\":[\"How would you feel if you could no longer use Example Co.?\"],\"rows\":[[\"Gutted\"],[\"Gutted\"],[\"Gutted\"],[\"Gutted\"],[\"Gutted\"],[\"Gutted\"],[\"Gutted\"],[\"Gutted\"],[\"Gutted\"],[\"Gutted\"],[\"Gutted\"],[\"Gutted\"],[\"Gutted\"],[\"Gutted\"],[\"Gutted\"],[\"Gutted\"],[\"Gutted\"],[\"Gutted\"],[\"Gutted\"],[\"Gutted\"],[\"Gutted\"],[\"Gutted\"],[\"Gutted\"],[\"Gutted\"],[\"Gutted\"],[\"Very disappointed\"],[\"Very disappointed\"],[\"Very disappointed\"],[\"Very disappointed\"],[\"Very disappointed\"],[\"Very disappointed\"],[\"Very disappointed\"],[\"Very disappointed\"],[\"Very disappointed\"],[\"Very disappointed\"],[\"Very disappointed\"],[\"Very disappointed\"],[\"Very disappointed\"],[\"Very disappointed\"],[\"Very disappointed\"],[\"Very disappointed\"],[\"Very disappointed\"],[\"Very disappointed\"],[\"Very disappointed\"],[\"Very disappointed\"],[\"Meh\"],[\"Meh\"],[\"Meh\"],[\"Meh\"],[\"Meh\"],[\"Meh\"],[\"Meh\"],[\"Meh\"],[\"Meh\"],[\"Meh\"],[\"Meh\"],[\"Meh\"],[\"Meh\"],[\"Meh\"],[\"Meh\"],[\"Meh\"],[\"Meh\"],[\"Meh\"],[\"Meh\"],[\"Meh\"],[\"Meh\"],[\"Meh\"],[\"Meh\"],[\"Meh\"],[\"Meh\"],[\"Meh\"],[\"Meh\"],[\"Meh\"],[\"Meh\"],[\"Meh\"],[\"Not disappointed\"],[\"Not disappointed\"],[\"Not disappointed\"],[\"Not disappointed\"],[\"Not disappointed\"]],\"answers\":{\"gutted\":\"very\",\"meh\":\"somewhat\"}}"
+      ],
+      "exitCode": 0,
+      "stdout": [
+        "AAJ product-market fit score",
+        "------------------------------------------------------------------",
+        "  Above the 40% line: 56.3% would be very disappointed (95% range 45.3% to 66.6%), from 80",
+        "  answers. The whole range sits at or above Sean Ellis's 40% line: this survey shows fit.",
+        "",
+        "The reading",
+        "  - Very disappointed: 45 of 80 (56.3%), 95% range 45.3% to 66.6%.",
+        "  - Somewhat disappointed: 30 (37.5%). Not disappointed: 5 (6.3%).",
+        "  - Fit column: \"How would you feel if you could no longer use Example Co.?\".",
+        "",
+        "Checks",
+        "  - Every row was scored. Superhuman surveyed only people who had used the product at least",
+        "    twice in the last two weeks; give \"recentUse\" to score only recent users.",
+        "  - The fit answers were read from \"How would you feel if you could no longer use Example Co.?\",",
+        "    found by its header.",
+        "",
+        "  The 40% line is Sean Ellis's: fit is at least 40% of active users saying they would be very",
+        "  disappointed if they could no longer use the product (Sean Ellis, \"When Should a Startup",
+        "  Start Charging?\", Startup Marketing Blog, 2009).",
+        "  The floor of 40 answers follows Superhuman, which found about 40 respondents give a",
+        "  directionally correct result (First Round Review, \"How Superhuman Built an Engine to Find",
+        "  Product/Market Fit\").",
+        "  The range is a Wilson score interval at 95%. AAJ's view: read the line against the range,",
+        "  not the share alone, and leave out people who no longer use the product."
+      ],
+      "stderr": []
+    },
+    {
+      "name": "refused: rows and counts together",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"columns\":[\"How would you feel if you could no longer use Example Co.?\"],\"rows\":[[\"Very disappointed\"]],\"counts\":{\"very\":1,\"somewhat\":0,\"not\":0}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: Give \"rows\" or \"counts\", not both.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: no answers at all",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"product\":\"Example Co.\"}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: Give the answers: \"rows\" (with \"columns\"), or \"counts\".",
+        "       For example { \"counts\": { \"very\": 48, \"somewhat\": 61, \"not\": 27 } }.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: unknown field",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"counts\":{\"very\":1,\"somewhat\":0,\"not\":0},\"segment\":\"SMB\"}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: Unknown field \"segment\".",
+        "       Allowed: product, confidence, columns, rows, fitColumn, recentUse, answers, counts.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: unknown count",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"counts\":{\"very\":1,\"somewhat\":0,\"not\":0,\"maybe\":3}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: Unknown field \"counts.maybe\".",
+        "       Allowed: very, somewhat, not, none.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: a count left out",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"counts\":{\"very\":10,\"somewhat\":5}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"counts.not\" is missing.",
+        "       Give 0 if nobody chose it.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: a count that is not whole",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"counts\":{\"very\":10.5,\"somewhat\":5,\"not\":1}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"counts.very\" must be a whole number, 0 or more (got 10.5).",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: a negative count",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"counts\":{\"very\":-1,\"somewhat\":5,\"not\":1}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"counts.very\" must be a whole number, 0 or more (got -1).",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: a count as text",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"counts\":{\"very\":\"10\",\"somewhat\":5,\"not\":1}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"counts.very\" must be a number (got \"10\").",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: a count past the limit",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"counts\":{\"very\":2000000000,\"somewhat\":5,\"not\":1}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"counts.very\" is larger than this engine takes: at most 1,000,000,000 (got 2000000000).",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: confidence of 80",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"confidence\":80,\"counts\":{\"very\":10,\"somewhat\":5,\"not\":1}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"confidence\" must be 90, 95 or 99 (got 80).",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: a column with counts",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"fitColumn\":1,\"counts\":{\"very\":10,\"somewhat\":5,\"not\":1}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"fitColumn\" goes with \"rows\", not with \"counts\".",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: nobody scored",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"counts\":{\"very\":0,\"somewhat\":0,\"not\":0,\"none\":12}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: No answers to score: nobody chose very, somewhat or not disappointed (12 people say they no longer use it).",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: an answer the engine does not read",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"columns\":[\"How would you feel if you could no longer use Example Co.?\"],\"rows\":[[\"Very disappointed\"],[\"Kind of sad\"],[\"Gutted\"],[\"Kind of sad\"]]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: The fit column, \"How would you feel if you could no longer use E...\", has answers this engine does not read: \"Kind of sad\", \"Gutted\" (first in rows[1]).",
+        "       Map each one in \"answers\" to \"very\", \"somewhat\", \"not\" or \"none\".",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: two columns read as fit answers",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"columns\":[\"Q1\",\"Q2\"],\"rows\":[[\"Very disappointed\",\"Not disappointed\"]]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: 2 columns read as fit answers: \"Q1\", \"Q2\".",
+        "       Give \"fitColumn\": the number of the column to score (the first is 0) or its header.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: no column reads as the fit question",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"columns\":[\"Email\",\"Plan\"],\"rows\":[[\"a@example.com\",\"Pro\"]]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: No column reads as the fit question.",
+        "       Give \"fitColumn\": the number of the column with the answers to \"How would you feel if you could no longer use the product?\" (the first is 0), or its header.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: fitColumn past the last column",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"columns\":[\"Q\"],\"rows\":[[\"Very disappointed\"]],\"fitColumn\":3}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"fitColumn\" is column 3, but there is 1 column, numbered 0.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: fitColumn names no header",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"columns\":[\"Q\"],\"rows\":[[\"Very disappointed\"]],\"fitColumn\":\"Feeling\"}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"fitColumn\" names \"Feeling\", which is not one of the headers.",
+        "       Headers: \"Q\".",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: an answer mapped to something else",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"columns\":[\"Q\"],\"rows\":[[\"Gutted\"]],\"answers\":{\"Gutted\":\"very sad\"}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"answers\" maps \"Gutted\" to \"very sad\".",
+        "       Map each answer to \"very\", \"somewhat\", \"not\" or \"none\".",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: recent use that matches no answer",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"columns\":[\"Q\",\"Use\"],\"rows\":[[\"Very disappointed\",\"Daily\"]],\"recentUse\":{\"column\":1,\"keep\":[\"Weekly\"]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: No answer in \"Use\" matches \"recentUse.keep\".",
+        "       Copy the answers as they appear in that column.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: recent use on the fit column",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"columns\":[\"Q\"],\"rows\":[[\"Very disappointed\"]],\"recentUse\":{\"column\":0,\"keep\":[\"Very disappointed\"]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"recentUse.column\" is the fit column itself.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: recent use with nothing to keep",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"columns\":[\"Q\",\"Use\"],\"rows\":[[\"Very disappointed\",\"Daily\"]],\"recentUse\":{\"column\":1,\"keep\":[]}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"recentUse.keep\" must list the answers that count as recent use.",
+        "       For example [\"Every day\", \"A few times a week\"].",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: a row longer than the columns",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"columns\":[\"Q\"],\"rows\":[[\"Very disappointed\",\"extra\"]]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"rows[0]\" has 2 cells, more than the 1 column.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: a cell that is an object",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"columns\":[\"Q\"],\"rows\":[[{\"answer\":\"Very disappointed\"}]]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"rows[0][0]\" must be text or a number (got {\"answer\":\"Very disappointed\"}).",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: empty columns",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"columns\":[],\"rows\":[[\"Very disappointed\"]]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"columns\" is empty.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: empty rows",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"columns\":[\"Q\"],\"rows\":[]}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"rows\" is empty.",
+        "       Give at least one person's answers.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: a label of two lines",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"product\":\"Example\\nCo.\",\"counts\":{\"very\":10,\"somewhat\":5,\"not\":1}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: \"product\" must be one line of up to 80 characters.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: two inputs",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "--demo",
+        "{\"counts\":{\"very\":10,\"somewhat\":5,\"not\":1}}"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: Give one input: --demo, or one JSON argument.",
+        "       A shell splits JSON at its spaces unless the whole of it sits inside single quotes.",
+        "",
+        "Run --help for the config, or --demo for a worked example."
+      ]
+    },
+    {
+      "name": "refused: invalid JSON",
+      "source": "engine audit, Dec 2026",
+      "args": [
+        "{\"counts\":"
+      ],
+      "exitCode": 1,
+      "stdout": [],
+      "stderr": [
+        "error: Invalid JSON. Run --help for the config."
+      ]
+    }
+  ]
+}
