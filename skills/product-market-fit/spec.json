@@ -3,7 +3,8 @@
   "limitations": [
     "It reads an export of answers and cannot fix who was asked. A survey sent to fans reads high, and one sent to every signup reads low.",
     "The 40% line is Sean Ellis's rule of thumb and the 40-answer floor is Superhuman's, not laws. The range reflects sampling only, not a biased sample.",
-    "It reads the survey as a whole. Fit by segment, the reasons people give and change over time are not read yet."
+    "It cuts by columns in the export, not by product usage data, and reads a segment only from 40 answers. The reasons people give and change over time are not read yet.",
+    "With several segments in one column, the Bonferroni bar is cautious: a real difference in a small segment can read as not clearly different."
   ],
   "review": "The founder confirms the survey went to people who use the product now, with the question and answers as Sean Ellis wrote them, before the result goes in a deck or a plan."
 }
