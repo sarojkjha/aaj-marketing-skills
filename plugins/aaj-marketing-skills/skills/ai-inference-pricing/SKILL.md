@@ -10,7 +10,8 @@ description: >-
   break-even price and usage, a verdict against the founder's own target, and
   the biggest margin levers; or the largest free-tier usage cap the founder's
   own conversion rate and margin allowance can afford. Given a list of real
-  accounts, it reads margin account by account and shows which lose money.
+  accounts, it reads margin account by account and shows which lose money,
+  costing an account by task type when its tasks are given by type.
   Given other pricing models (per seat, flat, usage, hybrid with credits,
   outcome), it bills the same accounts under each and compares margin at normal
   and spike usage.
@@ -24,12 +25,12 @@ metadata:
   difficulty: Intermediate
   card: >-
     Checks that an AI plan's price still covers inference when usage spikes.
-  version: 1.4.0
+  version: 1.5.0
   sprint: unit-economics-retention
   topic: pricing-monetization
   secondary_topics: [analytics-budget]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
-  inputs: Plan price and basis, task types with usage and tokens, the model prices the founder checked (with dates), routing, included usage and overage, free tier, other variable costs, and the founder's target margin; optionally a list of real paid accounts with seats and tasks a month, and up to six other pricing models to compare; for the free-tier limit, the free-to-paid conversion rate, months on free and the months of margin the founder allows the free tier.
+  inputs: Plan price and basis, task types with usage and tokens, the model prices the founder checked (with dates), routing, included usage and overage, free tier, other variable costs, and the founder's target margin; optionally a list of real paid accounts with seats and tasks a month (in total or by task type), and up to six other pricing models to compare; for the free-tier limit, the free-to-paid conversion rate, months on free and the months of margin the founder allows the free tier.
   outputs: Inference cost per task and per active user, all-in margin per paid account at normal and spike usage, break-even price and usage, free-tier cost per paid account, the cost to serve one seat or account (to carry into the Pricing and AI Margin Lab), a healthy/thin/underwater verdict, and the top three margin levers; with accounts, the margin across them, how many lose money and on what, and what the heaviest tenth run and pay; with pricingModels, each model's revenue, margin and accounts losing money at normal and spike usage, who would pay more or less than today, and the prices that reach the target; and, with freeTierLimit, the most tasks per active free user a month, a check of the current cap, and the break-even conversion rate that cap needs.
   related_aaj:
     - https://aajconsult.com/tools/ai-inference-cost-modeler
@@ -123,12 +124,12 @@ To read real accounts, add `"accounts"` to the config, one row per paid account 
 ```json
 "accounts": [
   { "name": "Acme", "seats": 12, "tasks": 4200 },
-  { "name": "Birch", "seats": 3, "tasks": 150 },
+  { "name": "Birch", "seats": 3, "tasksByType": { "Meeting summary": 40, "Follow-up email draft": 110 } },
   { "name": "Cedar", "seats": 1, "tasks": 1300, "inferenceCost": 31.5, "revenue": 20 }
 ]
 ```
 
-`seats` is needed on a seat plan. Each account needs `tasks` or `inferenceCost`. `inferenceCost` is what the account cost you, if you measure it, and `revenue` is what it paid, for an account on a discount. Up to 5,000 rows.
+`seats` is needed on a seat plan. Each account needs `tasks`, `tasksByType` or `inferenceCost`. `tasksByType` gives the month's tasks by task type, named as in `tasks` (case does not matter); a type left out ran no tasks, and with `tasks` as well the types must add up to it. `inferenceCost` is what the account cost you, if you measure it, and `revenue` is what it paid, for an account on a discount. Up to 5,000 rows.
 
 `build(config)` returns cost per task and per active user, one paid account's revenue, inference, other costs, free-tier carry and all-in margin at normal usage and at the spike, the break-even price, the price for the target margin, the usage multiple where an account turns unprofitable, a verdict, the top three levers, and checks:
 
@@ -143,9 +144,10 @@ With `accounts`, it applies the same prices and costs to each account and also r
 - how many lose money and how much a month, split into those that lose on usage and those that lose before any usage because hosting and the free tier cost more than they pay;
 - how many make money under the target and how many meet it, with the lowest, middle and highest account margin;
 - what the heaviest tenth of accounts by inference cost (at least one) run and pay. The tenth is AAJ's choice, not a benchmark;
-- every account's revenue, inference, all-in margin and status, worst first.
+- every account's revenue, inference, all-in margin and status, worst first, and how its inference was costed;
+- with `tasksByType`, the inference of those accounts beside what the average cost of a task would give, and any account that loses money only once its tasks are costed by type.
 
-An account's inference is its tasks times the average cost of a task, so an account that mostly runs the costlier task types costs more than shown unless you give its measured cost. The verdict stays the typical account's. The accounts add their own checks beside it.
+An account given by task type is costed exactly: each type's tasks times that type's cost per task, at the model prices and routing given. An account given only a total is costed at the average cost of a task, so one that mostly runs the costlier task types costs more than shown. A measured `inferenceCost` replaces both. The verdict stays the typical account's. The accounts add their own checks beside it.
 
 To compare other ways to charge, add `"pricingModels"`, up to six, set beside the plan in force today:
 
