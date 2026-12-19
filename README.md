@@ -2,7 +2,7 @@
 
 [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/sarojkjha/aaj-marketing-skills)
 
-<!-- aaj:n skills -->87<!-- aaj:/n --> marketing skills for AI agents, and **<!-- aaj:n engines -->72<!-- aaj:/n --> of them run real engines**. Each engine is a dependency-free Node script. It takes your numbers and returns a number and a verdict: LTV:CAC and payback, pipeline coverage, A/B significance, budget splits, price ladders, NRR, market size, inference cost.
+<!-- aaj:n skills -->88<!-- aaj:/n --> marketing skills for AI agents, and **<!-- aaj:n engines -->73<!-- aaj:/n --> of them run real engines**. Each engine is a dependency-free Node script. It takes your numbers and returns a number and a verdict: LTV:CAC and payback, pipeline coverage, A/B significance, budget splits, price ladders, NRR, market size, inference cost.
 
 Most marketing skills are writing instructions. They help an agent draft a page, an email or a plan, so keep them. These add the arithmetic underneath. The agent that drafts your pricing page can check whether the price still covers inference cost. The agent that writes the board update can compute the forecast instead of estimating it. Same input, same output, and code you can read.
 
@@ -26,7 +26,7 @@ Built by [Saroj Jha](https://github.com/sarojkjha) / [AAJ](https://aajconsult.co
 - [The catalog](#the-catalog)
 <!-- aaj:begin catalog-contents -->
   - [Strategy & Positioning](#strategy-positioning): 17 skills, 12 engines
-  - [Research & Personas](#research-personas): 4 skills, 3 engines
+  - [Research & Personas](#research-personas): 5 skills, 4 engines
   - [SEO, GEO & AEO](#seo-geo-aeo): 10 skills, 9 engines
   - [Content & Copy](#content-copy): 11 skills, 10 engines
   - [Conversion & Web](#conversion-web): 6 skills, 4 engines
@@ -114,8 +114,8 @@ codex plugin add aaj-marketing-skills@aaj
 
 ## Use it from an MCP client
 
-Instead of installing the skills into a project, you can expose all <!-- aaj:n skills -->87<!-- aaj:/n --> skills and
-all <!-- aaj:n engines -->72<!-- aaj:/n --> engines to any MCP client (Claude Desktop, Claude Code, Cursor, Windsurf)
+Instead of installing the skills into a project, you can expose all <!-- aaj:n skills -->88<!-- aaj:/n --> skills and
+all <!-- aaj:n engines -->73<!-- aaj:/n --> engines to any MCP client (Claude Desktop, Claude Code, Cursor, Windsurf)
 as five tools:
 
 | Tool | What it does |
@@ -189,7 +189,7 @@ Vendor MCP servers bring the data; the engines turn it into a verdict. Each reci
 
 ## What a runnable engine means
 
-Most agent skills are instructions. These are too, but <!-- aaj:n engines -->72<!-- aaj:/n --> of them also ship a dependency-free Node script that does the arithmetic and returns a judgement.
+Most agent skills are instructions. These are too, but <!-- aaj:n engines -->73<!-- aaj:/n --> of them also ship a dependency-free Node script that does the arithmetic and returns a judgement.
 
 | | Instruction-only skill | Skill with an engine |
 |---|---|---|
@@ -236,6 +236,7 @@ Every engine accepts `--demo` (a worked example, no config), `--help` (the input
 | **E** | [`customer-interview-synthesis`](skills/customer-interview-synthesis) | Turns coded interview notes into ranked patterns and anecdotes, and says whether you can stop interviewing. | Diagnose |
 | **E** | [`customer-survey-design`](skills/customer-survey-design) | Designs surveys that produce usable answers, with sample sizing and segments. | Diagnose |
 |  | [`persona-builder`](skills/persona-builder) | Builds personas from evidence rather than imagination. | Design |
+| **E** | [`product-market-fit`](skills/product-market-fit) | Reads a product-market fit survey and says whether the very disappointed share clears Sean Ellis's 40% line, with its range. | Diagnose |
 | **E** | [`review-mining`](skills/review-mining) | Codes pasted reviews of you and your rivals into themes, switching reasons, feature asks and buyer language. | Diagnose |
 
 ### SEO, GEO & AEO
@@ -411,6 +412,7 @@ Every runnable engine, and the command to try it:
 | `pricing-margin-lab` | `node .agents/skills/pricing-margin-lab/resources/pricing-margin-lab.js --demo` |
 | `pricing-page-teardown` | `node .agents/skills/pricing-page-teardown/resources/pricing-teardown.js --demo` |
 | `product-launch` | `node .agents/skills/product-launch/resources/launch.js --demo` |
+| `product-market-fit` | `node .agents/skills/product-market-fit/resources/pmf-score.js --demo` |
 | `referral-program-design` | `node .agents/skills/referral-program-design/resources/referral-economics.js --demo` |
 | `revenue-to-pipeline` | `node .agents/skills/revenue-to-pipeline/resources/pipeline-plan.js --demo` |
 | `review-mining` | `node .agents/skills/review-mining/resources/review-miner.js --demo` |
@@ -434,7 +436,7 @@ Every runnable engine, and the command to try it:
 
 Every skill is tagged to a phase, and the ordering is deliberate: the catalog refuses to let you execute before you have diagnosed.
 
-- **Diagnose** (<!-- aaj:n phase-diagnose -->26<!-- aaj:/n --> skills): find out what is actually broken before choosing a fix.
+- **Diagnose** (<!-- aaj:n phase-diagnose -->27<!-- aaj:/n --> skills): find out what is actually broken before choosing a fix.
 - **Design** (<!-- aaj:n phase-design -->31<!-- aaj:/n --> skills): decide the approach, with the trade-offs stated.
 - **Execute** (<!-- aaj:n phase-execute -->30<!-- aaj:/n --> skills): build and ship it.
 

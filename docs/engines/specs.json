@@ -3080,6 +3080,59 @@
       "review": "The launch owner checks each readiness score with the person responsible for that item before a date is set, and confirms the four go/no-go gates on the morning before the launch goes out."
     },
     {
+      "id": "product-market-fit",
+      "slug": "product-market-fit",
+      "title": "Product Market Fit",
+      "version": "1.0.0",
+      "phase": "Diagnose",
+      "category": "Research & Personas",
+      "decision": "Does our product-market fit survey show fit: does the share who would be very disappointed clear Sean Ellis's 40% line, once its range is counted?",
+      "inputs": "The answers to \"How would you feel if you could no longer use the product?\", one row per person from any survey export (with an optional column for recent use and a map for your own wording), or the counts of very, somewhat and not disappointed; and the confidence level.",
+      "outputs": "The share who would be very disappointed with its Wilson range, the shares for somewhat and not disappointed, who was left out and why, a reading against Sean Ellis's 40% line (above, around, below, or too few answers to read), and how many answers would settle a reading that sits on the line.",
+      "engine": "skills/product-market-fit/resources/pmf-score.js",
+      "setup": {
+        "install": "npx skills add sarojkjha/aaj-marketing-skills --skill product-market-fit",
+        "hosted_mcp": "https://mcp.aajconsult.com/mcp",
+        "local_mcp": "node platform/mcp/server.mjs (Node 18 or newer)",
+        "runtime": "Node 18 or newer for local runs; none for the hosted server",
+        "agents_listed": [
+          "Claude Code",
+          "Cursor",
+          "OpenAI Codex",
+          "Windsurf",
+          "Cline"
+        ],
+        "agents_tested": [
+          "Claude Code",
+          "OpenAI Codex (Windows, ab-test-significance only)"
+        ]
+      },
+      "acts": {
+        "analyzes_only": true,
+        "network_calls": false,
+        "writes_files": false,
+        "starts_processes": false,
+        "reads_a_file_you_name": false,
+        "agent_writes": null
+      },
+      "data_flow": [
+        {
+          "path": "Skill installed in your agent, or the local MCP server",
+          "where": "The engine runs on your machine and AAJ receives nothing. Your AI agent still sends what you give it to its model provider (Anthropic, OpenAI and so on), under your own account's terms."
+        },
+        {
+          "path": "Hosted MCP server",
+          "where": "Your agent's model provider, as above, plus AAJ's server on Cloudflare, which receives the engine inputs over HTTPS, runs them in memory and keeps no copy. Cloudflare keeps error logs (no inputs) for up to 7 days."
+        }
+      ],
+      "limitations": [
+        "It reads an export of answers and cannot fix who was asked. A survey sent to fans reads high, and one sent to every signup reads low.",
+        "The 40% line is Sean Ellis's rule of thumb and the 40-answer floor is Superhuman's, not laws. The range reflects sampling only, not a biased sample.",
+        "It reads the survey as a whole. Fit by segment, the reasons people give and change over time are not read yet."
+      ],
+      "review": "The founder confirms the survey went to people who use the product now, with the question and answers as Sean Ellis wrote them, before the result goes in a deck or a plan."
+    },
+    {
       "id": "referral-program-design",
       "slug": "referral-program-design",
       "title": "Referral Program Design",
