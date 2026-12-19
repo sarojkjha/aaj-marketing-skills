@@ -55,7 +55,8 @@
  *     "targetMargin": 0.7,                    // YOUR target all-in gross margin. Required; not a benchmark.
  *     "spikeMultiplier": 2.5,                 // stress test: paid usage x this (default 2)
  *     "freeTierLimit": { ... },               // optional: see FREE-TIER LIMIT below
- *     "accounts": [ ... ]                     // optional: see "Your accounts" below
+ *     "accounts": [ ... ],                    // optional: see "Your accounts" below
+ *     "pricingModels": [ ... ]                // optional: see "Pricing models" below
  *   }
  *
  * Your accounts: the same prices and costs applied to each real paid account, one row per
@@ -75,6 +76,32 @@
  *   and returns the margin across all of them, how many lose money and on what, how many miss your
  *   target, the margin of the lowest, middle and highest account, and what the heaviest tenth of
  *   accounts (by inference cost, at least one) run and pay. The tenth is AAJ's choice, not a benchmark.
+ *
+ * Pricing models: up to 6 other ways to charge, set beside the plan you have today. Each one bills
+ * the same accounts for the same seats and tasks (or the one typical account, with no "accounts"),
+ * carries the same costs, and is read at normal usage and at the spike:
+ *
+ *   "pricingModels": [
+ *     { "name": "Per seat",  "type": "seat",    "pricePerSeat": 30 },             // unlimited usage
+ *     { "name": "Flat",      "type": "flat",    "price": 200 },                   // per account, unlimited usage
+ *     { "name": "Usage",     "type": "usage",   "pricePerTask": 0.05,
+ *       "minimum": 20 },                                                          // optional lowest bill a month
+ *     { "name": "Hybrid",    "type": "hybrid",  "basis": "seat" | "account",      // default "account"
+ *       "price": 20, "includedTasks": 500,                                        // credits included; one credit = one task
+ *       "includedPer": "seat" | "account",                                        // default: the same as basis
+ *       "overagePrice": 0.03 },                                                   // per task beyond the included ones
+ *     { "name": "Outcome",   "type": "outcome", "pricePerOutcome": 1.5,
+ *       "outcomeRate": 0.4,                                                       // share of tasks that end in a billed outcome
+ *       "platformFee": 50 }                                                       // optional fee per account
+ *   ]
+ *   bill      = fee + price per seat x seats + tasks beyond the included x price per task + tasks x outcome rate x price per outcome,
+ *               and never under the minimum
+ *   all-in    = bill - inference - hosting - fees on the bill - the free tier carried per paid account
+ *   at spike  = the same, with tasks and inference x the spike multiplier
+ *   to reach your target = every price in the model x (inference + hosting + free tier) / (revenue x (1 - fees - target))
+ *   It returns each model's revenue, margin and accounts losing money at normal usage and at the spike, how many
+ *   accounts would pay more or less than today with the five largest rises, and the prices that reach your target.
+ *   Usage is held as it is: the engine does not guess how a new price changes what people use.
  *
  * Free-tier limit: the most usage a free tier can afford, from your own conversion
  * and the months of margin you allow it. Give it with the full config above (cost per
@@ -121,6 +148,9 @@
  *   - With "accounts", an account "loses on usage" when it would make money with no usage at all,
  *     and "before any usage" when hosting and the free tier alone cost more than it pays. The verdict
  *     stays the typical account's; the accounts are reported beside it and add their own checks.
+ *   - With "pricingModels", no model is named the winner. The engine states which has the highest margin
+ *     at normal usage and at the spike, and which leaves the fewest accounts losing money. A bill within
+ *     half a cent of today's counts as unchanged.
  *   - Levers are fixed what-if moves: price +10%, 20 points of task share to the
  *     cheapest model, -20% tokens per task, -20% included tasks, -20% free usage.
  *     Ranked by the change in all-in margin per paid account.
@@ -574,6 +604,181 @@ function sampleAccounts(count, seed) {
   return out;
 }
 
+// ---- pricing models side by side: the same accounts, or the typical account, billed under each model
+const PM_MAX = 6;             // pricing models in one run, beside the plan in force today
+const PM_TYPES = ['seat', 'flat', 'usage', 'hybrid', 'outcome'];
+const PM_LABEL = { seat: 'Per seat', flat: 'Flat', usage: 'Usage', hybrid: 'Hybrid', outcome: 'Outcome' };
+const PM_FIELDS = {
+  seat: ['pricePerSeat'],
+  flat: ['price'],
+  usage: ['pricePerTask', 'minimum'],
+  hybrid: ['basis', 'price', 'includedTasks', 'includedPer', 'overagePrice'],
+  outcome: ['pricePerOutcome', 'outcomeRate', 'platformFee'],
+};
+const PM_BIG = 1e9;           // no price in a pricing model may be larger than this
+const PM_SAME = 0.005;        // a bill within half a cent of today's counts as unchanged
+const PM_RISES = 5;           // accounts listed per model, by the largest rise in their bill
+
+function pricingModelsRead(n, normal, spike, accounts, raw) {
+  if (!Array.isArray(raw)) die('"pricingModels" must be a list of pricing models.', 'For example [{ "name": "Usage", "type": "usage", "pricePerTask": 0.05 }].');
+  if (!raw.length) die('"pricingModels" is empty.', 'Give at least one pricing model, or leave "pricingModels" out.');
+  if (raw.length > PM_MAX) die(`"pricingModels" has ${raw.length} models; this engine compares up to ${PM_MAX} beside the plan you have today.`);
+  const q = n.other.supportPct + n.other.paymentPct, c = (x) => x.toLocaleString('en-US');
+  const price = (m, k, at, o) => {
+    const v = m[k];
+    if (v === undefined || v === null) { if (o.required) die(`"${at}" needs "${k}".`, o.hint); return o.def; }
+    if (typeof v !== 'number' || !Number.isFinite(v)) die(`"${at}.${k}" must be a number (got ${JSON.stringify(v)}).`);
+    if (v < 0 || (o.positive && v === 0)) die(`"${at}.${k}" must be ${o.positive ? 'more than 0' : '0 or more'} (got ${JSON.stringify(v)}).`);
+    if (v > (o.max === undefined ? PM_BIG : o.max)) die(`"${at}.${k}" must be ${o.max === undefined ? 'at most 1,000,000,000' : o.max + ' or less'} (got ${JSON.stringify(v)}).`);
+    return v;
+  };
+  const side = (m, k, at, def) => {
+    if (m[k] === undefined || m[k] === null) return def;
+    if (m[k] !== 'seat' && m[k] !== 'account') die(`"${at}.${k}" must be "seat" or "account" (got ${JSON.stringify(m[k])}).`);
+    return m[k];
+  };
+  // Every model is reduced to the same terms: a fee per account, a price per seat, tasks included per account
+  // and per seat, a price per task beyond them, a minimum bill, and a price per outcome.
+  const models = raw.map((m, i) => {
+    const at = `pricingModels[${i + 1}]`;
+    if (!m || typeof m !== 'object' || Array.isArray(m)) die(`"${at}" must be an object.`, 'For example { "name": "Usage", "type": "usage", "pricePerTask": 0.05 }.');
+    if (m.type === undefined || m.type === null) die(`"${at}" needs "type": one of ${PM_TYPES.map((t) => '"' + t + '"').join(', ')}.`);
+    if (PM_TYPES.indexOf(m.type) < 0) die(`"${at}.type" must be one of ${PM_TYPES.map((t) => '"' + t + '"').join(', ')} (got ${JSON.stringify(m.type)}).`);
+    Object.keys(m).forEach((k) => { if (k !== 'name' && k !== 'type' && PM_FIELDS[m.type].indexOf(k) < 0) die(`Unknown field "${at}.${k}" for a "${m.type}" model.`, 'Allowed: name, type, ' + PM_FIELDS[m.type].join(', ') + '.'); });
+    if (m.name !== undefined && m.name !== null && (typeof m.name !== 'string' || /[\r\n\u0000-\u001f\u007f]/.test(m.name) || m.name.trim().length > 60)) die(`"${at}.name" must be one line of up to 60 characters.`);
+    const t = { fee: 0, perSeat: 0, included: 0, includedPerSeat: 0, perTask: 0, minimum: 0, perOutcome: 0, outcomeRate: 0, unlimited: false };
+    let terms, needsSeats = false, scaled;
+    if (m.type === 'seat') {
+      t.perSeat = price(m, 'pricePerSeat', at, { required: true, positive: true }); t.unlimited = true; needsSeats = true;
+      terms = `${money(t.perSeat)} a seat`; scaled = (k) => `${money(t.perSeat * k)} a seat`;
+    } else if (m.type === 'flat') {
+      t.fee = price(m, 'price', at, { required: true, positive: true }); t.unlimited = true;
+      terms = `${money(t.fee)} an account`; scaled = (k) => `${money(t.fee * k)} an account`;
+    } else if (m.type === 'usage') {
+      t.perTask = price(m, 'pricePerTask', at, { required: true, positive: true });
+      t.minimum = price(m, 'minimum', at, { def: 0 });
+      terms = `${money(t.perTask)} a task${t.minimum ? `, ${money(t.minimum)} minimum` : ''}`;
+      scaled = (k) => `${money(t.perTask * k)} a task${t.minimum ? `, ${money(t.minimum * k)} minimum` : ''}`;
+    } else if (m.type === 'hybrid') {
+      const basis = side(m, 'basis', at, 'account'), per = side(m, 'includedPer', at, basis);
+      const base = price(m, 'price', at, { required: true });
+      const inc = price(m, 'includedTasks', at, { required: true, max: ACC_BIG, hint: 'The tasks, or credits, the price includes each month. One credit is one task here.' });
+      t.perTask = price(m, 'overagePrice', at, { required: true, positive: true, hint: 'The price of a task beyond the included ones. For unlimited usage, use a "seat" or "flat" model.' });
+      if (basis === 'seat') t.perSeat = base; else t.fee = base;
+      if (per === 'seat') t.includedPerSeat = inc; else t.included = inc;
+      needsSeats = basis === 'seat' || per === 'seat';
+      const unit = basis === 'seat' ? 'a seat' : 'an account';
+      terms = `${money(base)} ${unit}, ${c(inc)} tasks included ${per === 'seat' ? 'a seat' : 'an account'}, then ${money(t.perTask)} a task`;
+      scaled = (k) => `${money(base * k)} ${unit} and ${money(t.perTask * k)} a task beyond the included ones`;
+    } else {
+      t.perOutcome = price(m, 'pricePerOutcome', at, { required: true, positive: true });
+      t.outcomeRate = price(m, 'outcomeRate', at, { required: true, positive: true, max: 1, hint: 'The share of tasks that end in an outcome you bill for, as a fraction: 0.4 means 40 of every 100 tasks.' });
+      t.fee = price(m, 'platformFee', at, { def: 0 });
+      terms = `${t.fee ? money(t.fee) + ' an account + ' : ''}${money(t.perOutcome)} an outcome, ${pct(t.outcomeRate)} of tasks`;
+      scaled = (k) => `${t.fee ? money(t.fee * k) + ' an account + ' : ''}${money(t.perOutcome * k)} an outcome`;
+    }
+    return { name: has(m.name) ? str(m.name) : `${PM_LABEL[m.type]} ${i + 1}`, type: m.type, label: PM_LABEL[m.type], terms, t, needsSeats, scaled, at };
+  });
+  const seen = {};
+  models.forEach((m) => { const k = m.name.toLowerCase(); if (seen[k] || k === 'your plan today') die(`Two pricing models are named "${m.name}".`, 'Give each a distinct name. "Your plan today" is taken by the plan in force.'); seen[k] = true; });
+
+  // ---- who is billed: every account given, or the one typical account
+  const onAccounts = !!accounts;
+  const units = onAccounts ? accounts.rows.map((r, i) => {
+    if (r.tasks === null) die(`"accounts[${i + 1}]" needs "tasks" to be billed under another pricing model.`, 'Give the tasks each account ran in the month, or leave "pricingModels" out.');
+    return { name: r.name, seats: r.seats, tasks: r.tasks, inference: r.inference, today: r.revenue, todayFixed: r.revenueGiven };
+  }) : [{ name: 'The typical account', seats: n.plan.users, tasks: normal.tasks, inference: normal.inference, today: normal.revenue, todayFixed: false }];
+  models.forEach((m) => {
+    if (!m.needsSeats) return;
+    const i = units.findIndex((u) => u.seats === null);
+    if (i >= 0) die(`"${m.at}" is priced or metered per seat, and "accounts[${i + 1}]" has no "seats".`, 'Give seats for every account, or price that model per account.');
+  });
+  const fixed = n.other.hostingPerAccount + normal.freeCarry;   // charged to an account whatever it is billed
+  const bill = (t, u, k) => {
+    const tasks = u.tasks * k, seats = u.seats === null ? 0 : u.seats;
+    const over = t.unlimited ? 0 : Math.max(0, tasks - t.included - t.includedPerSeat * seats) * t.perTask;
+    return Math.max(t.minimum, t.fee + t.perSeat * seats + over + tasks * t.outcomeRate * t.perOutcome);
+  };
+  // The plan in force, in the same terms. An account whose "revenue" was given keeps that bill at the spike.
+  const planT = { fee: n.plan.basis === 'seat' ? 0 : n.plan.price, perSeat: n.plan.basis === 'seat' ? n.plan.price : 0, included: n.plan.included === null ? 0 : n.plan.included,
+    includedPerSeat: 0, perTask: n.plan.overage, minimum: 0, perOutcome: 0, outcomeRate: 0, unlimited: n.plan.included === null };
+  const planTerms = `${money(n.plan.price)} ${n.plan.basis === 'seat' ? 'a seat' : 'an account'}` + (n.plan.included === null ? ', unlimited usage'
+    : `, ${c(Math.round(n.plan.included))} tasks included an account` + (n.plan.overage > 0 ? `, then ${money(n.plan.overage)} a task` : ', no overage billed'));
+  const planScaled = (k) => `${money(n.plan.price * k)} ${n.plan.basis === 'seat' ? 'a seat' : 'an account'}` + (n.plan.included !== null && n.plan.overage > 0 ? ` and ${money(n.plan.overage * k)} a task beyond the included ones` : '');
+  const read = (billOf, k) => {
+    let revenue = 0, inference = 0, allIn = 0, losing = 0, under = 0, meets = 0, lowest = null;
+    const bills = units.map((u) => {
+      const b = billOf(u, k), inf = u.inference * k, net = b - inf - fixed - b * q, mg = b > 0 ? net / b : null;
+      revenue += b; inference += inf; allIn += net;
+      if (net < 0) losing++; else if (mg !== null && mg >= n.targetMargin - 1e-9) meets++; else under++;
+      if (mg !== null && (lowest === null || mg < lowest)) lowest = mg;
+      return b;
+    });
+    return { revenue, inference, other: fixed * units.length + revenue * q - normal.freeCarry * units.length, freeCarry: normal.freeCarry * units.length, allIn, margin: revenue > 0 ? allIn / revenue : null, losing, under, meets, lowestMargin: lowest, bills };
+  };
+  const todayBill = (u, k) => (k === 1 ? u.today : u.todayFixed ? u.today : bill(planT, u, k));
+  const todayNormal = read(todayBill, 1), todaySpike = read(todayBill, n.spike);
+  const strip = (s) => { const o = Object.assign({}, s); delete o.bills; return o; };
+  const room = 1 - q - n.targetMargin;
+  const target = (s, scaled) => {
+    const cost = s.inference + fixed * units.length;
+    if (room <= 0 || !(s.revenue > 0)) return { reachable: false, scale: null, text: 'No price reaches your target: support and payment fees take too much of revenue.' };
+    const k = cost / (s.revenue * room);
+    return { reachable: true, scale: k, met: k <= 1 + 1e-9, text: k <= 1 + 1e-9 ? 'At or above your target as priced.' : `${scaled(k)} (every price x ${Math.round(k * 100) / 100}).` };
+  };
+  const rows = [{ name: 'Your plan today', type: 'today', label: 'Today', terms: planTerms, today: true, normal: strip(todayNormal), spike: strip(todaySpike), vsToday: null, forTarget: target(todayNormal, planScaled) }];
+  models.forEach((m) => {
+    const s1 = read((u, k) => bill(m.t, u, k), 1), s2 = read((u, k) => bill(m.t, u, n.spike), n.spike);
+    let more = 0, less = 0, same = 0;
+    const rises = [];
+    units.forEach((u, i) => {
+      const d = s1.bills[i] - u.today;
+      if (d > PM_SAME) { more++; rises.push({ name: u.name, from: u.today, to: s1.bills[i], rise: d, i }); } else if (d < -PM_SAME) less++; else same++;
+    });
+    rises.sort((a, b) => b.rise - a.rise || a.i - b.i);
+    rows.push({ name: m.name, type: m.type, label: m.label, terms: m.terms, today: false, normal: strip(s1), spike: strip(s2),
+      vsToday: { revenue: s1.revenue - todayNormal.revenue, revenuePct: todayNormal.revenue > 0 ? s1.revenue / todayNormal.revenue - 1 : null, more, less, same,
+        rises: rises.slice(0, PM_RISES).map((r) => ({ name: r.name, from: r.from, to: r.to })) },
+      forTarget: target(s1, m.scaled) });
+  });
+
+  // ---- the reading in sentences, so every surface that shows it says the same thing
+  const N = units.length, mg = (v) => (v === null ? 'none' : pct(v)), who = onAccounts ? `${c(N)} account${N === 1 ? '' : 's'}` : 'the typical account';
+  const best = (f) => { let b = null; rows.forEach((r) => { const v = f(r); if (v !== null && (b === null || v > f(b) + 1e-12)) b = r; }); return b; };
+  const lines = [];
+  const top1 = best((r) => r.normal.margin), top2 = best((r) => r.spike.margin);
+  if (top1 && top2) lines.push(`Highest all-in margin at normal usage: ${top1.name} (${mg(top1.normal.margin)}). At ${times(n.spike)} usage: ${top2.name} (${mg(top2.spike.margin)}).`);
+  if (onAccounts && N > 1) {
+    const few = Math.min.apply(null, rows.map((r) => r.normal.losing)), names = rows.filter((r) => r.normal.losing === few).map((r) => r.name);
+    lines.push(names.length === rows.length ? (few === 0 ? 'No model leaves an account losing money at normal usage.' : `Every model leaves ${c(few)} of ${c(N)} accounts losing money at normal usage.`)
+      : `Fewest accounts losing money at normal usage: ${names.join('; ')} (${c(few)} of ${c(N)}).`);
+  }
+  rows.forEach((r) => {
+    if (r.today) return;
+    const v = r.vsToday;
+    let s = `${r.name} (${r.terms}): all-in margin ${mg(r.normal.margin)} at normal usage and ${mg(r.spike.margin)} at ${times(n.spike)}.`;
+    if (onAccounts) {
+      s += ` ${c(r.normal.losing)} of ${c(N)} ${r.normal.losing === 1 ? 'loses' : 'lose'} money, ${c(r.spike.losing)} at ${times(n.spike)}.`;
+      s += v.revenuePct === null ? '' : Math.abs(v.revenue) <= PM_SAME ? ' Revenue matches today\'s.' : ` Revenue is ${pct(Math.abs(v.revenuePct))} ${v.revenue > 0 ? 'above' : 'below'} today's: ${c(v.more)} ${v.more === 1 ? 'pays' : 'pay'} more, ${c(v.less)} ${v.less === 1 ? 'pays' : 'pay'} less${v.same ? `, ${c(v.same)} the same` : ''}.`;
+    } else {
+      s += r.spike.allIn < 0 ? ` The account loses money at ${times(n.spike)}.` : '';
+      s += ` Its bill is ${money(r.normal.revenue)} a month against ${money(todayNormal.revenue)} today.`;
+    }
+    lines.push(s);
+  });
+  const notes = [`Each model bills ${who} for the same seats and tasks, and carries the same costs. Usage is held as it is: a new price can change how much people use.`];
+  if (models.some((m) => m.type === 'outcome')) notes.push('Outcome pricing here gives every account the same share of tasks that end in an outcome. An account with a lower share pays less and costs the same.');
+  if (models.some((m) => m.type === 'hybrid')) notes.push('In a hybrid model one credit is one task.');
+  if (onAccounts && units.some((u) => u.todayFixed)) notes.push(`An account whose "revenue" was given keeps that bill under your plan today at ${times(n.spike)}.`);
+  notes.push('AAJ\'s view: a higher margin does not make a model the better one. Check what buyers will pay before you switch.');
+  const findings = [], where = onAccounts ? 'across ' + who : 'on the typical account';
+  const turn = rows.filter((r) => !r.today && r.normal.allIn >= 0 && r.spike.allIn < 0).map((r) => r.name);
+  if (turn.length) findings.push({ level: 'warn', id: 'models-spike-loss', text: `At ${times(n.spike)} usage ${turn.length === 1 ? 'this pricing model loses' : 'these pricing models lose'} money ${where}: ${turn.join('; ')}.` });
+  const under = rows.filter((r) => !r.today && r.normal.allIn < 0).map((r) => r.name);
+  if (under.length) findings.push({ level: 'warn', id: 'models-loss', text: `At normal usage ${under.length === 1 ? 'this pricing model loses' : 'these pricing models lose'} money ${where}: ${under.join('; ')}.` });
+  return { on: onAccounts ? 'accounts' : 'typical', units: N, spikeMultiplier: n.spike, targetMargin: n.targetMargin, rows, lines, notes, findings, rules: { PM_MAX, PM_SAME, PM_RISES } };
+}
+
 function build(cfg) {
   if (cfg && typeof cfg === 'object' && !Array.isArray(cfg) && cfg.freeTierLimit !== undefined && cfg.plan === undefined) {
     const others = Object.keys(cfg).filter((k) => k !== 'freeTierLimit' && k !== 'today');
@@ -672,6 +877,10 @@ function build(cfg) {
     model.accounts = accountsRead(n, normal, cfg.accounts);
     model.accounts.findings.forEach((f) => findings.push(f));
   }
+  if (cfg.pricingModels !== undefined && cfg.pricingModels !== null) {
+    model.pricingModels = pricingModelsRead(n, normal, spike, model.accounts || null, cfg.pricingModels);
+    model.pricingModels.findings.forEach((f) => findings.push(f));
+  }
   return model;
 }
 /* aaj:core:end */
@@ -740,6 +949,21 @@ function renderAccounts(r, L) {
   a.notes.forEach((x) => L.push('  ' + x));
 }
 
+function renderModels(r, L) {
+  const p = r.pricingModels, m = (v) => (v === null ? 'none' : pct(v)), n = (x) => x.toLocaleString('en-US');
+  L.push(`Pricing models, side by side (${p.on === 'accounts' ? n(p.units) + ' account' + (p.units === 1 ? '' : 's') : 'the typical account'}, per month)`);
+  const w = Math.min(28, Math.max(16, ...p.rows.map((x) => x.name.length)));
+  const cut = (s) => (s.length > w ? s.slice(0, w - 3) + '...' : s);
+  const at = 'at ' + times(p.spikeMultiplier);
+  L.push(`  ${'Model'.padEnd(w)} ${'revenue'.padStart(13)} ${'margin'.padStart(8)} ${at.padStart(8)}` + (p.on === 'accounts' ? ` ${'losing'.padStart(7)} ${at.padStart(8)}` : ''));
+  p.rows.forEach((x) => L.push(`  ${cut(x.name).padEnd(w)} ${money(x.normal.revenue).padStart(13)} ${m(x.normal.margin).padStart(8)} ${m(x.spike.margin).padStart(8)}` + (p.on === 'accounts' ? ` ${n(x.normal.losing).padStart(7)} ${n(x.spike.losing).padStart(8)}` : '')));
+  p.lines.forEach((x) => L.push('  ' + x));
+  L.push(`  To reach your ${pct(p.targetMargin)} target at normal usage:`);
+  p.rows.forEach((x) => L.push(`    ${x.name}: ${x.forTarget.text}`));
+  p.rows.filter((x) => !x.today && x.vsToday.rises.length && p.on === 'accounts').forEach((x) => L.push(`  Largest rises under ${x.name}: ${x.vsToday.rises.map((b) => `${b.name} ${money(b.from)} to ${money(b.to)}`).join('; ')}.`));
+  p.notes.forEach((x) => L.push('  ' + x));
+}
+
 function render(r) {
   if (r.mode === 'free-tier-limit') {
     const L = ['', 'AAJ AI free-tier cost limit', '-'.repeat(66)];
@@ -780,6 +1004,7 @@ function render(r) {
     r.levers.forEach((l, i) => L.push(`  ${i + 1}. ${l.label}: ${l.move} -> +${money(l.gain)} (${pct(l.marginAfter)} margin). ${l.caveat}`));
   }
   if (r.accounts) { L.push(''); renderAccounts(r, L); }
+  if (r.pricingModels) { L.push(''); renderModels(r, L); }
   if (r.freeTierLimit) { L.push(''); renderLimit(r.freeTierLimit, L); }
   if (r.findings.length) {
     L.push('');
@@ -884,4 +1109,4 @@ function sentenceCase(s) {
 }
 if (require.main === module) main();
 
-module.exports = { build, render, scenario, normalise, usageBreakEven, priceFor, freeTierLimit, accountsRead, sampleAccounts, pctUp, DEMO, STALE_DAYS, DEFAULT_SPIKE, LEVER, ACC_TOP, ACC_MAX, ACC_FIELDS };
+module.exports = { build, render, scenario, normalise, usageBreakEven, priceFor, freeTierLimit, accountsRead, sampleAccounts, pricingModelsRead, pctUp, DEMO, STALE_DAYS, DEFAULT_SPIKE, LEVER, ACC_TOP, ACC_MAX, ACC_FIELDS, PM_MAX, PM_TYPES, PM_FIELDS };
