@@ -131,8 +131,11 @@ process.argv = process.argv.map((a, i) =>
 
 var LINE = 0.40, FLOOR = 40, MAX_ROWS = 50000, MAX_COLUMNS = 200, MAX_CELL = 2000, MAX_COUNT = 1e9, LABEL_MAX = 80, SETTLE_MAX = 10000000;
 var MAX_SEGMENT_COLUMNS = 5, MAX_SEGMENT_VALUES = 50, NO_ANSWER = "(no answer)";
+var MAX_THEMES = 12, MAX_WORDS = 30, WORD_MAX = 60, QUOTE_MAX = 200, QUOTES = 3, MAX_WAVES = 24, NO_DATE = "(no date)";
 var Z = { 90: 1.645, 95: 1.960, 99: 2.576 };
-var FIELDS = ["product", "confidence", "columns", "rows", "fitColumn", "recentUse", "answers", "segments", "counts"];
+var FIELDS = ["product", "confidence", "columns", "rows", "fitColumn", "recentUse", "answers", "segments", "reasons", "waves", "counts"];
+var REASON_FIELDS = ["benefitColumn", "benefitThemes", "improveColumn", "improveThemes", "draft"], THEME_FIELDS = ["name", "words"], WAVE_FIELDS = ["column", "by", "dates"];
+var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 var COUNT_FIELDS = ["very", "somewhat", "not", "none"];
 var USE_FIELDS = ["column", "keep"];
 var KINDS = ["very", "somewhat", "not", "none"];
@@ -144,6 +147,7 @@ var SOURCES = {
   floor: "First Round Review, \"How Superhuman Built an Engine to Find Product/Market Fit\"",
   difference: "R. G. Newcombe, Statistics in Medicine, 1998"
 };
+var SUPERHUMAN_SPLIT = "Superhuman read the main benefit its very disappointed users named, then asked the somewhat disappointed users who named the same benefit what held them back, and spent half its roadmap on each (First Round Review).";
 
 function inputError(message, hint) { var e = new Error(message); e.isInputError = true; if (hint) e.hint = hint; return e; }
 function shown(v, n) { var s = String(v).replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 3) + "..." : s; }
@@ -244,6 +248,122 @@ function columnOf(v, columns, at) {
   throw inputError('"' + at + '" must be a column number or a header.');
 }
 
+// Open answers and theme words, read for matching: lower case, plain quotes and dashes, single spaces.
+function textKey(v) { return String(v === undefined || v === null ? "" : v).toLowerCase().replace(/[\u2018\u2019\u02bc`]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2013\u2014]/g, "-").replace(/\s+/g, " ").trim(); }
+function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+// A theme's words as one pattern: whole words or phrases, case ignored; a trailing * matches any ending.
+function themePattern(words) {
+  var alts = words.map(function (w) { var prefix = /\*$/.test(w), core = escapeRe(w.replace(/\*$/, "")).replace(/ /g, "\\s+"); return core + (prefix ? "[\\p{L}\\p{N}]*" : ""); });
+  return new RegExp("(?:^|[^\\p{L}\\p{N}])(?:" + alts.join("|") + ")(?![\\p{L}\\p{N}])", "u");
+}
+function themesOf(v, at) {
+  if (!Array.isArray(v) || !v.length) throw inputError('"' + at + '" must list your themes, each with a name and the words that mark it.', 'For example [{ "name": "Saves time", "words": ["time", "hours", "fast*"] }].');
+  if (v.length > MAX_THEMES) throw inputError('"' + at + '" lists ' + v.length + " themes; this engine reads up to 12.");
+  var seen = {};
+  return v.map(function (t, i) {
+    var here = at + "[" + i + "]";
+    if (!isObj(t)) throw inputError('"' + here + '" must be an object: { "name": ..., "words": [...] }.');
+    Object.keys(t).forEach(function (k) { if (THEME_FIELDS.indexOf(k) < 0) throw inputError('Unknown field "' + here + "." + k + '".', "Allowed: name, words."); });
+    var name = label(t.name, here + ".name");
+    if (!name) throw inputError('"' + here + '.name" is missing.');
+    if (seen[name.toLowerCase()]) throw inputError('"' + at + '" has two themes called "' + shown(name, 40) + '".');
+    seen[name.toLowerCase()] = true;
+    if (!Array.isArray(t.words) || !t.words.length) throw inputError('"' + here + '.words" must list the words or phrases that mark "' + shown(name, 40) + '".');
+    if (t.words.length > MAX_WORDS) throw inputError('"' + here + '.words" lists ' + t.words.length + " words; a theme takes up to 30.");
+    var words = t.words.map(function (w, j) {
+      if (typeof w !== "string" || /[\r\n\u0000-\u001f\u007f]/.test(w) || w.trim().length > WORD_MAX) throw inputError('"' + here + ".words[" + j + ']" must be one line of up to 60 characters.');
+      var k = textKey(w);
+      if (!/[\p{L}\p{N}]/u.test(k)) throw inputError('"' + here + ".words[" + j + ']" has no letters or numbers.');
+      return k;
+    });
+    return { name: name, words: words, re: themePattern(words), order: i };
+  });
+}
+function reasonsOf(v, columns, fit) {
+  if (!isObj(v)) throw inputError('"reasons" must be an object: { "benefitColumn": ..., "benefitThemes": [...] }.');
+  Object.keys(v).forEach(function (k) { if (REASON_FIELDS.indexOf(k) < 0) throw inputError('Unknown field "reasons.' + k + '".', "Allowed: " + REASON_FIELDS.join(", ") + "."); });
+  if (v.benefitColumn === undefined || v.benefitColumn === null) throw inputError('"reasons.benefitColumn" is missing.', 'Give the column with the answers to "What is the main benefit you receive from the product?".');
+  var bc = columnOf(v.benefitColumn, columns, "reasons.benefitColumn");
+  if (bc === fit) throw inputError('"reasons.benefitColumn" is the fit column itself.');
+  var out = { benefitColumn: bc, benefitHeader: columns[bc], benefitThemes: themesOf(v.benefitThemes, "reasons.benefitThemes"), improveColumn: null, improveHeader: null, improveThemes: null, draft: false };
+  if (v.improveColumn !== undefined && v.improveColumn !== null) {
+    var ic = columnOf(v.improveColumn, columns, "reasons.improveColumn");
+    if (ic === fit) throw inputError('"reasons.improveColumn" is the fit column itself.');
+    if (ic === bc) throw inputError('"reasons.improveColumn" is the benefit column too. Give the column with the answers to "How can we improve the product for you?".');
+    out.improveColumn = ic; out.improveHeader = columns[ic];
+  }
+  if (v.improveThemes !== undefined && v.improveThemes !== null) {
+    if (out.improveColumn === null) throw inputError('"reasons.improveThemes" needs "reasons.improveColumn".');
+    out.improveThemes = themesOf(v.improveThemes, "reasons.improveThemes");
+  }
+  if (v.draft !== undefined && v.draft !== null) { if (typeof v.draft !== "boolean") throw inputError('"reasons.draft" must be true or false.'); out.draft = v.draft; }
+  return out;
+}
+// Dates as survey tools export them: 2026-12-01 (with or without a time), 12/1/2026 or 1/12/2026,
+// Dec 1, 2026, 1 Dec 2026, December 2026, 2026-12. Day and month order is told from the values.
+function dateParts(v) {
+  var s = String(v).trim().toLowerCase().replace(/\s+/g, " "), m;
+  if ((m = /^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})(?:[t ,].*)?$/.exec(s))) return { y: +m[1], m: +m[2], d: +m[3] };
+  if ((m = /^(\d{4})-(\d{1,2})$/.exec(s))) return { y: +m[1], m: +m[2], d: 1 };
+  if ((m = /^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})(?:[ ,t].*)?$/.exec(s))) return { a: +m[1], b: +m[2], y: +m[3] };
+  var mon = function (w) { for (var i = 0; i < 12; i++) if (w.length >= 3 && MONTHS[i].toLowerCase().indexOf(w.replace(/\.$/, "")) === 0) return i + 1; return 0; };
+  if ((m = /^([a-z]{3,9}\.?) (\d{1,2}),? (\d{4})(?:[ ,].*)?$/.exec(s)) && mon(m[1])) return { y: +m[3], m: mon(m[1]), d: +m[2] };
+  if ((m = /^(\d{1,2}) ([a-z]{3,9}\.?),? (\d{4})(?:[ ,].*)?$/.exec(s)) && mon(m[2])) return { y: +m[3], m: mon(m[2]), d: +m[1] };
+  if ((m = /^([a-z]{3,9}\.?),? (\d{4})$/.exec(s)) && mon(m[1])) return { y: +m[2], m: mon(m[1]), d: 1 };
+  return null;
+}
+function wavesOf(v, columns, fit, rows) {
+  if (!isObj(v)) throw inputError('"waves" must be an object: { "column": ..., "by": "month", "quarter" or "answer" }.');
+  Object.keys(v).forEach(function (k) { if (WAVE_FIELDS.indexOf(k) < 0) throw inputError('Unknown field "waves.' + k + '".', "Allowed: column, by, dates."); });
+  if (v.column === undefined || v.column === null) throw inputError('"waves.column" is missing.', "Give the column with the date of each answer, or the survey wave.");
+  var c = columnOf(v.column, columns, "waves.column");
+  if (c === fit) throw inputError('"waves.column" is the fit column itself.');
+  if (v.by === undefined || v.by === null) throw inputError('"waves.by" is missing.', 'Give "month" or "quarter" for a date column, or "answer" for wave names such as "Wave 1".');
+  if (["month", "quarter", "answer"].indexOf(v.by) < 0) throw inputError('"waves.by" must be "month", "quarter" or "answer" (got ' + shown(JSON.stringify(v.by), 20) + ").", '"answer" groups by the column\'s own values, such as "Wave 1".');
+  var out = { column: c, header: columns[c], by: v.by, dates: null, assumed: false };
+  if (v.dates !== undefined && v.dates !== null) {
+    if (v.by === "answer") throw inputError('"waves.dates" goes with "by": "month" or "quarter".');
+    if (["mdy", "dmy"].indexOf(v.dates) < 0) throw inputError('"waves.dates" must be "mdy" (12/1/2026 is December 1) or "dmy" (1/12/2026 is December 1).');
+    out.dates = v.dates;
+  }
+  var groups = {}, n = 0;
+  if (v.by === "answer") {
+    rows.forEach(function (r) { var k = segKey(r[c]); if (k && !groups[k]) { groups[k] = true; n++; } });
+    if (n > MAX_WAVES) throw inputError('"' + shown(columns[c], 40) + '" has ' + count(n) + ' different answers, more than the 24 waves this engine compares.', 'If it holds dates, give "by": "month" or "quarter".');
+    return out;
+  }
+  var needD = false, needM = false, slashed = 0;
+  rows.forEach(function (r, i) {
+    var raw = r[c] === undefined ? "" : String(r[c]).trim();
+    if (!raw) return;
+    var d = dateParts(raw);
+    if (!d) throw inputError('"' + shown(columns[c], 40) + '" has a value that does not read as a date: "' + shown(raw, 40) + '" (rows[' + i + "]).", 'Dates read as 2026-12-01, 12/1/2026, Dec 1, 2026 or December 2026. For wave names such as "Wave 1", give "by": "answer".');
+    if (d.a !== undefined) { slashed++; if (d.a > 12) needD = true; if (d.b > 12) needM = true; }
+  });
+  if (needD && needM) throw inputError('"' + shown(columns[c], 40) + '" mixes day-first and month-first dates, so the months cannot be told apart.');
+  if (out.dates === "mdy" && needD) throw inputError('"waves.dates" is "mdy", but "' + shown(columns[c], 40) + '" has a date whose first number is above 12.', 'Give "dates": "dmy".');
+  if (out.dates === "dmy" && needM) throw inputError('"waves.dates" is "dmy", but "' + shown(columns[c], 40) + '" has a date whose second number is above 12.', 'Give "dates": "mdy".');
+  if (!out.dates && slashed) { out.dates = needD ? "dmy" : "mdy"; out.assumed = !needD && !needM; }
+  rows.forEach(function (r, i) {
+    var w = waveOf(out, r[c]);
+    if (w && (w.m < 1 || w.m > 12 || w.y < 1900 || w.y > 2100)) throw inputError('"' + shown(columns[c], 40) + '" has a date that is not a real month: "' + shown(String(r[c]).trim(), 40) + '" (rows[' + i + "]).");
+    if (w && !groups[w.key]) { groups[w.key] = true; n++; }
+  });
+  if (n > MAX_WAVES) throw inputError('"' + shown(columns[c], 40) + '" spans ' + n + " " + v.by + "s, more than the 24 waves this engine compares.", v.by === "month" ? 'Give "by": "quarter".' : "Give a narrower set of answers.");
+  return out;
+}
+// The wave a cell falls in, or null when it is blank.
+function waveOf(W, v) {
+  var raw = v === undefined || v === null ? "" : String(v).trim();
+  if (!raw) return null;
+  if (W.by === "answer") return { key: segKey(raw), label: raw.replace(/\s+/g, " "), sort: null };
+  var d = dateParts(raw), y = d.y, m = d.m;
+  if (d.a !== undefined) m = W.dates === "dmy" ? d.b : d.a;
+  if (W.by === "month") return { key: y + "-" + (m < 10 ? "0" : "") + m, label: (MONTHS[m - 1] || "?") + " " + y, sort: y * 12 + m, y: y, m: m };
+  var qn = Math.ceil(m / 3);
+  return { key: y + "-Q" + qn, label: "Q" + qn + " " + y, sort: y * 4 + qn, y: y, m: m };
+}
+
 function normalise(cfg) {
   if (!isObj(cfg)) throw inputError("The config must be a JSON object.");
   Object.keys(cfg).forEach(function (k) { if (FIELDS.indexOf(k) < 0) throw inputError('Unknown field "' + k + '".', "Allowed: " + FIELDS.join(", ") + "."); });
@@ -256,7 +376,7 @@ function normalise(cfg) {
   if (hasRows && hasCounts) throw inputError('Give "rows" or "counts", not both.');
   if (!hasRows && !hasCounts) throw inputError('Give the answers: "rows" (with "columns"), or "counts".', 'For example { "counts": { "very": 48, "somewhat": 61, "not": 27 } }.');
   if (hasCounts) {
-    ["columns", "fitColumn", "recentUse", "answers", "segments"].forEach(function (k) { if (cfg[k] !== undefined && cfg[k] !== null) throw inputError('"' + k + '" goes with "rows", not with "counts".'); });
+    ["columns", "fitColumn", "recentUse", "answers", "segments", "reasons", "waves"].forEach(function (k) { if (cfg[k] !== undefined && cfg[k] !== null) throw inputError('"' + k + '" goes with "rows", not with "counts".'); });
     if (!isObj(cfg.counts)) throw inputError('"counts" must be an object of very, somewhat, not and none.');
     Object.keys(cfg.counts).forEach(function (k) { if (COUNT_FIELDS.indexOf(k) < 0) throw inputError('Unknown field "counts.' + k + '".', "Allowed: " + COUNT_FIELDS.join(", ") + "."); });
     ["very", "somewhat", "not"].forEach(function (k) { if (cfg.counts[k] === undefined || cfg.counts[k] === null) throw inputError('"counts.' + k + '" is missing.', "Give 0 if nobody chose it."); });
@@ -344,14 +464,17 @@ function normalise(cfg) {
       segs.push({ column: c, header: columns[c], groups: {}, order: 0 });
     });
   }
+  var reasons = cfg.reasons === undefined || cfg.reasons === null ? null : reasonsOf(cfg.reasons, columns, fit);
+  var waves = cfg.waves === undefined || cfg.waves === null ? null : wavesOf(cfg.waves, columns, fit, rows);
   // Count, row by row.
-  var tally = { very: 0, somewhat: 0, not: 0, none: 0, blank: 0, notRecent: 0, rows: rows.length }, unknown = [];
+  var tally = { very: 0, somewhat: 0, not: 0, none: 0, blank: 0, notRecent: 0, rows: rows.length }, unknown = [], scoredRows = [];
   rows.forEach(function (r, i) {
     if (use && !use.keepIndex[norm(r[use.column] === undefined ? "" : r[use.column])]) { tally.notRecent++; return; }
     var raw = r[fit] === undefined ? "" : r[fit], k = read(raw);
     if (k === "") { tally.blank++; return; }
     if (!k) { if (unknown.length < 3 && unknown.indexOf(shown(raw, 40)) < 0) unknown.push(shown(raw, 40)); if (tally.firstUnknown === undefined) tally.firstUnknown = i; return; }
     tally[k]++;
+    if (k !== "none" && (reasons || waves)) scoredRows.push({ k: k, r: r });
     if (k !== "none") segs.forEach(function (s) {
       var cell = r[s.column] === undefined ? "" : r[s.column], key = segKey(cell), g = s.groups[key];
       if (!g) g = s.groups[key] = { name: key ? String(cell).replace(/\s+/g, " ").trim() : NO_ANSWER, blank: !key, very: 0, somewhat: 0, not: 0, order: s.order++ };
@@ -362,6 +485,7 @@ function normalise(cfg) {
     'Map each one in "answers" to "very", "somewhat", "not" or "none".');
   if (use) delete use.keepIndex;
   n.source = "rows"; n.tally = tally; n.column = { index: fit, header: columns[fit], found: found }; n.recentUse = use; n.segments = segs;
+  n.reasons = reasons; n.waves = waves; n.scoredRows = scoredRows;
   return n;
 }
 
@@ -418,6 +542,107 @@ function bySegment(segs, t, scored, z, confidence) {
   });
 }
 
+function cellAt(r, c) { return r[c] === undefined || r[c] === null ? "" : String(r[c]).replace(/\s+/g, " ").trim(); }
+function quoted(s) { return s.length > QUOTE_MAX ? s.slice(0, QUOTE_MAX - 3) + "..." : s; }
+// Code each answer by the themes whose words it uses; an answer can count for several themes.
+function themeTally(list, col, themes, z, prefer) {
+  var out = themes.map(function (t) { return { name: t.name, words: t.words, count: 0, quotes: [], pref: [], re: t.re, order: t.order }; }), uncoded = 0, uncodedQuotes = [];
+  list.forEach(function (x) {
+    var text = cellAt(x.r, col), key = textKey(text), hit = false;
+    out.forEach(function (t) {
+      if (!t.re.test(key)) return;
+      hit = true; t.count++;
+      var bucket = prefer && prefer(x) ? t.pref : t.quotes;
+      if (bucket.length < QUOTES && t.pref.concat(t.quotes).map(function (q) { return q.toLowerCase(); }).indexOf(quoted(text).toLowerCase()) < 0) bucket.push(quoted(text));
+    });
+    if (!hit) { uncoded++; if (uncodedQuotes.length < QUOTES) uncodedQuotes.push(quoted(text)); }
+  });
+  var n = list.length;
+  out.forEach(function (t) { t.quotes = t.pref.concat(t.quotes).slice(0, QUOTES); delete t.pref; t.share = n ? t.count / n : 0; var w = n ? wilson(t.count, n, z) : { low: 0, high: 0 }; t.range = { low: w.low, high: w.high }; });
+  out.sort(function (a, b) { return (b.count - a.count) || (a.order - b.order); });
+  return { answered: n, themes: out.map(function (t) { return { name: t.name, count: t.count, share: t.share, range: t.range, quotes: t.quotes }; }), uncoded: uncoded, uncodedQuotes: uncodedQuotes, res: out };
+}
+function themeLine(t, of, conf, who) { return q(t.name) + ", named " + who.replace("#", count(t.count)) + " (" + pct(t.share) + ", " + conf + "% range " + pct(t.range.low) + " to " + pct(t.range.high) + ")"; }
+function readReasons(R, rows, z, conf, prefer) {
+  var very = rows.filter(function (x) { return x.k === "very"; }), some = rows.filter(function (x) { return x.k === "somewhat"; });
+  var answered = very.filter(function (x) { return cellAt(x.r, R.benefitColumn) !== ""; });
+  var ben = themeTally(answered, R.benefitColumn, R.benefitThemes, z, prefer);
+  var top = ben.res[0] && ben.res[0].count ? ben.res[0] : null, second = ben.res[1] || null;
+  var main = top ? { name: top.name, count: top.count, answered: ben.answered, share: top.share, range: top.range, quotes: top.quotes, clear: !second || top.range.low > second.range.high, next: second ? second.name : null } : null;
+  var text = "Why they would miss it, from \"" + shown(R.benefitHeader, 60) + "\": ";
+  if (!ben.answered) text += "none of the very disappointed answered it.";
+  else if (!main) text += "none of the " + count(ben.answered) + " very disappointed answers uses a theme's words.";
+  else text += "the main benefit is " + themeLine(main, ben.answered, conf, "by # of the " + people(ben.answered, "very disappointed user who answered", "very disappointed users who answered")) + (second && second.count ? (main.clear ? ", clearly ahead of " + q(second.name) + " (" + pct(second.share) + ")." : ", not clearly ahead of " + q(second.name) + " (" + pct(second.share) + ").") : "; no other theme is named.");
+  var hold = null;
+  if (main) {
+    var sharers = some.filter(function (x) { return top.re.test(textKey(cellAt(x.r, R.benefitColumn))); });
+    hold = { name: main.name, somewhat: some.length, sharers: sharers.length, answered: 0, themes: null, uncoded: 0, top: null, quotes: [] };
+    text += " Of the " + people(some.length, "somewhat disappointed user", "somewhat disappointed users") + ", " + count(sharers.length) + " also name " + q(main.name) + ".";
+    if (R.improveColumn !== null) {
+      var said = sharers.filter(function (x) { return cellAt(x.r, R.improveColumn) !== ""; });
+      hold.answered = said.length;
+      if (R.improveThemes) {
+        var imp = themeTally(said, R.improveColumn, R.improveThemes, z, null);
+        hold.themes = imp.themes; hold.uncoded = imp.uncoded;
+        var t0 = imp.res[0] && imp.res[0].count ? imp.res[0] : null;
+        if (t0) { hold.top = { name: t0.name, count: t0.count, share: t0.share, range: t0.range, quotes: t0.quotes }; text += " What holds them back most is " + themeLine(t0, said.length, conf, "in # of their " + people(said.length, "answer", "answers")) + "."; }
+        else if (said.length) text += " None of their " + count(said.length) + " answers to \"" + shown(R.improveHeader, 50) + "\" uses a theme's words.";
+      } else {
+        said.forEach(function (x) { var t = quoted(cellAt(x.r, R.improveColumn)); if (hold.quotes.length < 5 && hold.quotes.map(function (y) { return y.toLowerCase(); }).indexOf(t.toLowerCase()) < 0) hold.quotes.push(t); });
+        if (said.length) text += " Read their " + count(said.length) + " answers to \"" + shown(R.improveHeader, 50) + "\"; give improvement themes to count them.";
+      }
+      if (!said.length) text += " None of them answered \"" + shown(R.improveHeader, 50) + "\".";
+    }
+  }
+  return { benefitColumn: { index: R.benefitColumn, header: R.benefitHeader }, improveColumn: R.improveColumn === null ? null : { index: R.improveColumn, header: R.improveHeader }, draft: R.draft,
+    benefit: { answered: ben.answered, of: very.length, themes: ben.themes, uncoded: ben.uncoded, uncodedQuotes: ben.uncodedQuotes }, main: main, holdBack: hold, text: text };
+}
+function pts(v) { var x = Math.round(v * 1000) / 10; return (x < 0 ? "\u2212" + (-x) : String(x === 0 ? 0 : x)); }
+function readWaves(W, rows, z, conf) {
+  var groups = {}, order = 0;
+  rows.forEach(function (x) {
+    var w = waveOf(W, x.r[W.column]), key = w ? w.key : "";
+    var g = groups[key];
+    if (!g) g = groups[key] = { label: w ? w.label : NO_DATE, blank: !w, sort: w ? (w.sort === null ? order : w.sort) : Infinity, very: 0, somewhat: 0, not: 0 };
+    if (!w || w.sort === null) order++;
+    g[x.k]++;
+  });
+  var list = Object.keys(groups).map(function (k) { return groups[k]; }).sort(function (a, b) { return a.sort - b.sort; });
+  list.forEach(function (g) { g.scored = g.very + g.somewhat + g.not; g.share = g.very / g.scored; var w = wilson(g.very, g.scored, z); g.range = { low: w.low, high: w.high }; g.level = levelOf(g.scored, w); });
+  var readable = list.filter(function (g) { return !g.blank && g.scored >= FLOOR; }), change = null;
+  var how = W.by === "answer" ? "by \"" + shown(W.header, 50) + "\"" : "by " + W.by + " of \"" + shown(W.header, 50) + "\"";
+  var text = "Over time, " + how + ": ";
+  if (readable.length >= 2) {
+    var a = readable[readable.length - 2], b = readable[readable.length - 1], d = newcombe(b.very, b.scored, a.very, a.scored, z);
+    var v = d.low > 0 ? "up" : d.high < 0 ? "down" : "same";
+    change = { from: a.label, to: b.label, fromShare: a.share, toShare: b.share, diff: d.diff, low: d.low, high: d.high, verdict: v };
+    text += "from " + a.label + " (" + pct(a.share) + ", " + people(a.scored, "answer", "answers") + ") to " + b.label + " (" + pct(b.share) + ", " + people(b.scored, "answer", "answers") + "), the share " +
+      (v === "same" ? "moved " + pts(d.diff) + " points, but the " + conf + "% range of the change runs from " + pts(d.low) + " to " + pts(d.high) + " points: no clear change." :
+        (v === "up" ? "rose " : "fell ") + pts(Math.abs(d.diff)) + " points (" + conf + "% range of the change " + pts(d.low) + " to " + pts(d.high) + " points): a change beyond noise.");
+  } else text += readable.length === 1 ? "only " + readable[0].label + " has 40 answers, so there is nothing to compare it with yet." : "no wave has 40 answers yet, so none is read on its own.";
+  var few = list.filter(function (g) { return !g.blank && g.scored < FLOOR; }).length;
+  if (few && readable.length) text += " " + (few === 1 ? "1 wave has" : few + " waves have") + " fewer than 40 answers and " + (few === 1 ? "is" : "are") + " not compared.";
+  return { column: { index: W.column, header: W.header }, by: W.by, dates: W.dates, datesAssumed: W.assumed,
+    groups: list.map(function (g) { return { label: g.label, blank: g.blank, scored: g.scored, very: g.very, somewhat: g.somewhat, not: g.not, share: g.share, range: g.range, level: g.level, label2: LEVELS[g.level] }; }),
+    change: change, text: text };
+}
+
+// What the next AAJ tools take from this reading: the segment to win first and the benefit to lead with.
+function handoffOf(lead, reasons) {
+  var seg = lead ? { column: lead.column.header, name: lead.group.name, scored: lead.group.scored, share: lead.group.share, range: lead.group.range, level: lead.group.level,
+    clearlyAbove: !!(lead.group.vsRest && lead.group.vsRest.verdict === "above"), restShare: lead.group.vsRest ? lead.group.vsRest.restShare : null } : null;
+  var ben = reasons && reasons.main ? { name: reasons.main.name, count: reasons.main.count, answered: reasons.main.answered, share: reasons.main.share, range: reasons.main.range, quotes: reasons.main.quotes } : null;
+  var hold = reasons && reasons.holdBack && reasons.holdBack.top ? { name: reasons.holdBack.top.name, count: reasons.holdBack.top.count, answered: reasons.holdBack.answered } : null;
+  return seg || ben ? { segment: seg, benefit: ben, holdBack: hold } : null;
+}
+function nextOf(lead, reasons, level) {
+  var out = [];
+  if (lead) out.push("Score " + q(lead.group.name) + " against other segments in beachhead-segment-selection (the Beachhead Segment Scorer), with this reading as its proof.");
+  if (reasons && reasons.main) out.push("Write the positioning for " + (lead ? q(lead.group.name) : "the very disappointed users") + " around " + q(reasons.main.name) + " in positioning-statement (the Positioning Statement Generator), in their own words.");
+  if (reasons && reasons.holdBack && reasons.holdBack.top) out.push("Put half the roadmap on " + q(reasons.main.name) + " and half on " + q(reasons.holdBack.top.name) + ", as Superhuman did.");
+  return out;
+}
+
 function run(cfg) {
   var n = normalise(cfg), t = n.tally, z = Z[n.confidence], scored = t.very + t.somewhat + t.not;
   if (!scored) throw inputError("No answers to score: nobody chose very, somewhat or not disappointed" + (t.none ? " (" + people(t.none, "person says", "people say") + " they no longer use it)" : "") + (t.notRecent ? ", once the people without recent use are left out" : "") + ".");
@@ -449,6 +674,18 @@ function run(cfg) {
   if (t.none && t.none >= scored) findings.push({ level: "warn", id: "most-no-longer-use", text: people(t.none, "person says", "people say") + " they no longer use the product, as many as or more than those scored. The score reads only the people who still use it." });
   if (share === 0) findings.push({ level: "warn", id: "nobody-very", text: "Nobody said they would be very disappointed." });
   var segments = n.segments && n.segments.length ? bySegment(n.segments, t, scored, z, n.confidence) : null;
+  // The strongest segment of the first segment column, when one is read: its users' words are quoted first.
+  var lead = null;
+  if (segments && segments[0].strongest !== null) { var s0 = segments[0]; lead = s0.groups.filter(function (g) { return !g.blank && g.name === s0.strongest; })[0]; lead = { column: s0.column, group: lead, key: segKey(lead.name) }; }
+  var reasons = n.reasons ? readReasons(n.reasons, n.scoredRows, z, n.confidence, lead ? function (x) { return segKey(x.r[lead.column.index]) === lead.key; } : null) : null;
+  var waves = n.waves ? readWaves(n.waves, n.scoredRows, z, n.confidence) : null;
+  if (reasons) {
+    if (reasons.benefit.answered && reasons.benefit.answered < FLOOR) findings.push({ level: "note", id: "reasons-few", text: "Only " + people(reasons.benefit.answered, "very disappointed user", "very disappointed users") + " answered \"" + shown(reasons.benefitColumn.header, 50) + "\". Read the themes as direction, not as settled shares." });
+    if (reasons.benefit.answered && reasons.benefit.uncoded / reasons.benefit.answered > 0.3) findings.push({ level: "note", id: "reasons-uncoded", text: count(reasons.benefit.uncoded) + " of " + count(reasons.benefit.answered) + " benefit answers use no theme's words. Add words or a theme, and read the answers that are left." });
+    if (reasons.holdBack && reasons.holdBack.answered && reasons.holdBack.answered < FLOOR) findings.push({ level: "note", id: "holdback-few", text: "What holds them back rests on " + people(reasons.holdBack.answered, "answer", "answers") + ". Read it as direction, and ask more of these users." });
+    if (reasons.draft) findings.push({ level: "note", id: "reasons-draft", text: "The themes are a draft from an AI the founder ran, not the founder's own coding. Check them against the answers before relying on them." });
+  }
+  if (waves && waves.datesAssumed) findings.push({ level: "note", id: "dates-assumed", text: "Dates such as 3/4/2026 were read month first (March 4). If they are day first, give \"waves\": { \"dates\": \"dmy\" }." });
   if (segments) segments.forEach(function (s) {
     var few = s.groups.filter(function (g) { return !g.blank && g.scored < FLOOR; });
     if (few.length) findings.push({ level: "note", id: "segments-few", text: "In \"" + shown(s.column.header, 60) + "\", " + (few.length === 1 ? "1 segment has" : few.length + " segments have") + " fewer than 40 answers: " + names(few.slice(0, 4).map(function (g) { return q(g.name, 30) + " (" + g.scored + ")"; })) + (few.length > 4 ? " and " + (few.length - 4) + " more" : "") + ". Merge small segments, or collect more answers, to read them." });
@@ -460,6 +697,8 @@ function run(cfg) {
     "The floor of 40 answers follows Superhuman, which found about 40 respondents give a directionally correct result (" + SOURCES.floor + ").",
     "The range is a Wilson score interval at " + n.confidence + "%. AAJ's view: read the line against the range, not the share alone, and leave out people who no longer use the product."
   ];
+  if (reasons) notes.push("An answer counts for every theme whose words it uses. " + SUPERHUMAN_SPLIT + " AAJ's rule: a theme is clearly the main benefit only when its range sits wholly above the next theme's.");
+  if (waves) notes.push("AAJ's rule for change over time: the latest wave with 40 answers is set against the wave before it, with Newcombe's range on the difference.");
   if (segments) notes.push("AAJ's rule for segments: a segment is read on its own only from 40 answers, the same floor as the whole survey, and set against everyone else scored. The range on the difference is Newcombe's hybrid score interval (" + SOURCES.difference + "). When a column has several segments set against the rest, each range is widened (Bonferroni), so no segment stands out by chance.");
   return {
     product: n.product, confidence: n.confidence, z: z, source: n.source,
@@ -467,25 +706,72 @@ function run(cfg) {
     counts: { very: t.very, somewhat: t.somewhat, not: t.not, none: t.none, blank: t.blank, notRecent: t.notRecent, rows: t.rows, scored: scored },
     share: share, range: w, somewhatShare: t.somewhat / scored, notShare: t.not / scored,
     verdict: { level: level, label: LEVELS[level], text: text },
-    segments: segments,
+    segments: segments, reasons: reasons, waves: waves, handoff: handoffOf(lead, reasons), next: nextOf(lead, reasons, level),
     settle: settle, line: LINE, floor: FLOOR,
     lines: lines, findings: findings, notes: notes,
     rules: { LINE: LINE, FLOOR: FLOOR, Z: Z }
   };
 }
 
-// Example Co., a fictional company, with invented answers: 158 rows from a survey of its users.
+// Example Co., a fictional company, with invented answers: 158 rows from two survey waves of its users.
+// Counts that must hold exactly are spread evenly through the rows, so every column reads as planned.
+function spread(spec) {
+  var total = spec.reduce(function (a, x) { return a + x[1]; }, 0), got = spec.map(function () { return 0; }), out = [];
+  for (var i = 0; i < total; i++) {
+    var best = 0, bv = -Infinity;
+    spec.forEach(function (x, j) { var v = x[1] * (i + 1) / total - got[j]; if (v > bv + 1e-12) { bv = v; best = j; } });
+    out.push(spec[best][0]); got[best]++;
+  }
+  return out;
+}
+var DEMO_THEMES = {
+  benefit: [{ name: "Saves time", words: ["time", "hour*", "fast*", "quick*", "minutes"] },
+    { name: "One place for the numbers", words: ["one place", "dashboard", "single view", "all in one"] },
+    { name: "Easy to share", words: ["share", "shares", "sharing", "board", "team", "teams", "investor*"] }],
+  improve: [{ name: "Mobile app", words: ["mobile", "phone", "app", "ios", "android"] },
+    { name: "More integrations", words: ["integration*", "connect*", "sync*", "hubspot", "salesforce", "quickbooks"] },
+    { name: "Price", words: ["price*", "pricing", "cheap*", "expensive", "cost*"] }]
+};
 function demo() {
-  var columns = ["Submitted", "How would you feel if you could no longer use Example Co.?", "How often have you used Example Co. in the last two weeks?", "Which best describes your role?"];
+  var columns = ["Submitted", "How would you feel if you could no longer use Example Co.?", "How often have you used Example Co. in the last two weeks?", "Which best describes your role?",
+    "What is the main benefit you receive from Example Co.?", "How can we improve Example Co. for you?"];
   var V = "Very disappointed", S = "Somewhat disappointed", N = "Not disappointed", D = "Every day", W = "A few times a week", F = "Founder or CEO", M = "Marketing", O = "Other";
   var plan = [[V, D, F, 24], [V, W, F, 6], [V, D, M, 11], [V, W, M, 4], [V, D, O, 6], [V, W, O, 1],
     [S, D, F, 8], [S, W, F, 6], [S, D, M, 10], [S, W, M, 15], [S, D, O, 9], [S, W, O, 13],
     [N, D, F, 3], [N, W, F, 3], [N, D, M, 4], [N, W, M, 6], [N, D, O, 5], [N, W, O, 6],
     ["N/A, I no longer use Example Co.", "Not at all", M, 3], ["N/A, I no longer use Example Co.", "Not at all", O, 3], [S, "Once", F, 2], [S, "Once", M, 3], [S, "Once", O, 2],
     [N, "Not at all", O, 3], ["", D, F, 1], ["", D, M, 1]];
-  var rows = [], day = 0;
-  plan.forEach(function (p) { for (var i = 0; i < p[3]; i++) { rows.push(["2026-12-" + String(1 + (day % 14)).replace(/^(\d)$/, "0$1"), p[0], p[1], p[2]]); day++; } });
-  return { product: "Example Co.", columns: columns, rows: rows, recentUse: { column: 2, keep: ["Every day", "A few times a week"] }, segments: ["Which best describes your role?"] };
+  // Per group of the scored answers: the wave (September or December 2026), the benefit named, and for the
+  // somewhat disappointed, what would improve it. T saves time, P one place, H easy to share, U none of these.
+  var seq = {
+    waveV: spread([["09", 15], ["12", 37]]), waveS: spread([["09", 30], ["12", 31]]), waveN: spread([["09", 15], ["12", 12]]),
+    benV: spread([["T", 30], ["P", 12], ["H", 6], ["U", 4]]), benS: spread([["T", 22], ["P", 15], ["H", 10], ["U", 14]]), benN: spread([["T", 3], ["P", 4], ["H", 2], ["U", 18]]),
+    impST: spread([["M", 9], ["I", 7], ["C", 3], ["U", 3]]), impSO: spread([["M", 8], ["I", 10], ["C", 6], ["U", 15]]), impV: spread([["I", 10], ["M", 6], ["U", 36]]), impN: spread([["C", 10], ["U", 17]])
+  };
+  var said = {
+    T: ["It saves me hours every week", "Faster month-end reporting", "Quick answers without building a spreadsheet", "Saves time on reporting", "I get the numbers in minutes"],
+    P: ["All my metrics in one place", "One dashboard for the whole business", "A single view of revenue and spend", "Everything in one place"],
+    H: ["Easy to share with my board", "My team sees the same numbers", "Sharing updates with investors"],
+    U: ["Not sure yet", "It works", "Good product", "Hard to say"],
+    M: ["A mobile app, please", "Let me check it on my phone", "Better phone experience"],
+    I: ["Connect to HubSpot", "Sync with our accounting tool", "More integrations"],
+    C: ["Lower the price", "A cheaper plan for small teams", "Too expensive for us"],
+    X: ["Nothing comes to mind", "Keep going", "More templates"]
+  };
+  var at = {}, next = function (k) { at[k] = (at[k] || 0) + 1; return at[k] - 1; }, text = function (k) { var list = said[k]; return list[next("t" + k) % list.length]; };
+  var rows = [];
+  plan.forEach(function (p) {
+    for (var i = 0; i < p[3]; i++) {
+      var kept = p[1] === D || p[1] === W, g = !kept ? "" : p[0] === V ? "V" : p[0] === S ? "S" : p[0] === N ? "N" : "";
+      var wave = g ? seq["wave" + g][next("w" + g)] : "12", ben = g ? seq["ben" + g][next("b" + g)] : "U";
+      var imp = g === "S" ? seq[ben === "T" ? "impST" : "impSO"][next(ben === "T" ? "iST" : "iSO")] : g ? seq["imp" + g][next("i" + g)] : "U";
+      var dayN = next("d" + wave), day = wave === "09" ? 1 + (dayN % 28) : 1 + (dayN % 14);
+      rows.push(["2026-" + wave + "-" + (day < 10 ? "0" : "") + day, p[0], p[1], p[2], text(ben), text(imp === "U" ? "X" : imp)]);
+    }
+  });
+  return { product: "Example Co.", columns: columns, rows: rows, recentUse: { column: 2, keep: ["Every day", "A few times a week"] }, segments: ["Which best describes your role?"],
+    reasons: { benefitColumn: 4, benefitThemes: DEMO_THEMES.benefit, improveColumn: 5, improveThemes: DEMO_THEMES.improve },
+    waves: { column: "Submitted", by: "month" } };
 }
 var DEMO = demo();
 /* aaj:core:end */
@@ -524,6 +810,40 @@ function render(r) {
     });
     out = out.concat(lines(s.text, "  "));
   });
+  if (r.reasons) {
+    var R = r.reasons, H = R.holdBack, row = function (name, n, share, range) { return ("  " + pad(shown(name, 27), 28) + padL(n, 8) + padL(share, 8) + "   " + range).replace(/\s+$/, ""); };
+    out.push("");
+    out.push("Why they would miss it" + (R.draft ? " (themes drafted with AI)" : ""));
+    out = out.concat(lines("Main benefit, from the " + people(R.benefit.answered, "very disappointed user", "very disappointed users") + " who answered \"" + shown(R.benefitColumn.header, 60) + "\"", "  "));
+    if (R.benefit.answered) {
+      out.push("  " + pad("Theme", 28) + padL("Named", 8) + padL("Share", 8) + "   " + r.confidence + "% range");
+      R.benefit.themes.forEach(function (t) { out.push(row(t.name, count(t.count), pct(t.share), pct(t.range.low) + " to " + pct(t.range.high))); });
+      if (R.benefit.uncoded) out.push(row("No theme's words", count(R.benefit.uncoded), pct(R.benefit.uncoded / R.benefit.answered), ""));
+    }
+    if (H && H.themes && H.answered) {
+      out = out.concat(lines("What holds back the " + people(H.sharers, "somewhat disappointed user", "somewhat disappointed users") + " who also name " + q(H.name) + ", from \"" + shown(R.improveColumn.header, 60) + "\"", "  "));
+      out.push("  " + pad("Theme", 28) + padL("Named", 8) + padL("Share", 8) + "   " + r.confidence + "% range");
+      H.themes.forEach(function (t) { out.push(row(t.name, count(t.count), pct(t.share), pct(t.range.low) + " to " + pct(t.range.high))); });
+      if (H.uncoded) out.push(row("No theme's words", count(H.uncoded), pct(H.uncoded / H.answered), ""));
+    }
+    out = out.concat(lines(R.text, "  "));
+    if (R.main && R.main.quotes.length) out = out.concat(lines("In their words: " + R.main.quotes.slice(0, 2).map(function (x) { return "\"" + x + "\""; }).join("; ") + ".", "  "));
+    if (H && H.top && H.top.quotes.length) out = out.concat(lines("What holds them back, in their words: " + H.top.quotes.slice(0, 2).map(function (x) { return "\"" + x + "\""; }).join("; ") + ".", "  "));
+    if (H && !H.themes && H.quotes.length) out = out.concat(lines("Their answers: " + H.quotes.map(function (x) { return "\"" + x + "\""; }).join("; ") + ".", "  "));
+  }
+  if (r.waves) {
+    var Wv = r.waves;
+    out.push("");
+    out.push("Over time: " + (Wv.by === "answer" ? "by " : "by " + Wv.by + " of ") + "\"" + shown(Wv.column.header, 50) + "\"");
+    out.push("  " + pad("Wave", 20) + padL("Answers", 8) + padL("Very", 8) + "   " + pad(r.confidence + "% range", 17) + "Reading");
+    Wv.groups.forEach(function (g) { out.push("  " + pad(shown(g.label, 19), 20) + padL(count(g.scored), 8) + padL(pct(g.share), 8) + "   " + pad(pct(g.range.low) + " to " + pct(g.range.high), 17) + (g.blank ? "Not read" : g.scored < FLOOR ? "Too few to read" : LEVELS[g.level])); });
+    out = out.concat(lines(Wv.text, "  "));
+  }
+  if (r.next && r.next.length) {
+    out.push("");
+    out.push("Next");
+    r.next.forEach(function (x) { out = out.concat(wrap(x, "  ")); });
+  }
   if (r.findings.length) {
     out.push("");
     out.push("Checks");
@@ -571,5 +891,6 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { run, render, normalise, demo, kindOf, norm, wilson, rangeAt, settleAt, zFor, newcombe, segKey, pct, DEMO, LEVELS, VS_REST, KINDS, KIND_LABEL, SOURCES, Z,
+module.exports = { run, render, normalise, demo, kindOf, norm, wilson, rangeAt, settleAt, zFor, newcombe, segKey, textKey, themePattern, dateParts, pct, DEMO, DEMO_THEMES, LEVELS, VS_REST, KINDS, KIND_LABEL, SOURCES, Z,
+  MAX_THEMES, MAX_WORDS, MAX_WAVES,
   FIELDS, COUNT_FIELDS, USE_FIELDS, LINE, FLOOR, MAX_ROWS, MAX_COLUMNS, MAX_CELL, MAX_COUNT, LABEL_MAX, SETTLE_MAX, MAX_SEGMENT_COLUMNS, MAX_SEGMENT_VALUES, NO_ANSWER };
