@@ -7,8 +7,10 @@
  * "How would you feel if you could no longer use the product?" The engine counts the
  * people who answer "very disappointed", gives that share with its range, and reads the
  * range against Sean Ellis's 40% line. It says when there are too few answers to read,
- * and how many answers would settle a reading that sits on the line. The free browser
- * tool (aajconsult.com/tools/product-market-fit-scorer) runs this same code.
+ * and how many answers would settle a reading that sits on the line. Given segment columns,
+ * it reads each segment the same way and names the segments that stand clearly above or
+ * below everyone else. The free browser tool (aajconsult.com/tools/product-market-fit-scorer)
+ * runs this same code.
  *
  * It reads raw answers: one row per person, as a survey tool exports them (Google Forms,
  * Typeform, SurveyMonkey, Formbricks or any other). Or it reads the four counts.
@@ -39,6 +41,9 @@
  *     "answers": { "Muy decepcionado": "very" },
  *                                             // optional: your own wording for an answer, mapped
  *                                             // to "very", "somewhat", "not" or "none"
+ *     "segments": ["Which best describes your role?"],
+ *                                             // optional: up to 5 columns to cut the score by, by
+ *                                             // number or header; each with up to 50 different answers
  *
  *     "counts": { "very": 48, "somewhat": 61, "not": 27, "none": 6 }
  *                                             // instead of rows: whole numbers; "none" is optional
@@ -50,9 +55,12 @@
  *   counted. Any other answer stops the run and names it, so nothing is guessed.
  *   recentUse.keep lists the answers in that column that count as recent use, read the same
  *   way. People with any other answer there are left out of the score and counted.
+ *   A segment is one answer in a segment column, with case and spaces ignored. A blank answer
+ *   there is its own group, "(no answer)", which is shown but never read as a segment.
  *
  * Limits
  *   Up to 50,000 rows and 200 columns. A cell is text of up to 2,000 characters or a number.
+ *   Up to 5 segment columns, each with up to 50 different answers.
  *   Counts are whole numbers from 0 to 1,000,000,000. A label is one line of up to 80 characters.
  *
  * Method
@@ -68,23 +76,40 @@
  *   To settle a reading on the line, the engine finds the smallest number of answers at
  *   which the range at the same share would sit wholly on one side of 40%.
  *
+ *   By segment, for each segment column:
+ *     each segment         its share, its Wilson range and its reading, as above; fewer than
+ *                          40 scored answers is "Too few answers to read"
+ *     against the rest     each segment with 40 answers, when the rest also have 40, is set
+ *                          against everyone else scored: the difference in share with its
+ *                          range (Newcombe's hybrid score interval). Wholly above 0 is "Clearly
+ *                          above the rest", wholly below 0 "Clearly below the rest"
+ *     several segments     with k segments set against the rest in one column, each range uses
+ *                          z for a two-sided level of (100 - confidence) / k percent (Bonferroni),
+ *                          so one segment does not stand out by chance; with one, the z above.
+ *                          Two segments that hold every scored answer are one comparison
+ *     strongest            the segment with 40 answers and the highest share
+ *
  * Rules and where they come from
  *   The 40% line is Sean Ellis's: he defines product/market fit as at least 40% of active
  *   users saying they would be "very disappointed" if they could no longer use the product.
  *   The floor of 40 answers follows Superhuman, which found about 40 respondents give a
  *   directionally correct result. Leaving out people who no longer use the product, and
- *   reading the line against the range rather than the share alone, are AAJ's choices.
+ *   reading the line against the range rather than the share alone, are AAJ's choices. So are
+ *   the segment rules: the same floor of 40 answers for a segment, the rest as the comparison,
+ *   and the Bonferroni bar.
  *
  * What it leaves out, on purpose
  *   It does not collect answers: it reads an export. It does not choose who was asked, and a
- *   survey sent to fans reads high. It reads one survey as a whole; segments, reasons and
- *   change over time are later steps of this skill.
+ *   survey sent to fans reads high. It cuts by columns in the export, not by product usage
+ *   data. The reasons people give and change over time are later steps of this skill.
  *
  * Sources
  *   Sean Ellis, "When Should a Startup Start Charging?", Startup Marketing Blog, September 2, 2009
  *   First Round Review, "How Superhuman Built an Engine to Find Product/Market Fit" (Rahul Vohra)
  *   E. B. Wilson, "Probable Inference, the Law of Succession, and Statistical Inference",
  *   Journal of the American Statistical Association, 1927
+ *   R. G. Newcombe, "Interval Estimation for the Difference Between Independent Proportions:
+ *   Comparison of Eleven Methods", Statistics in Medicine, 1998
  */
 
 // --- AAJ arg normalisation ---------------------------------------------------
@@ -105,16 +130,19 @@ process.argv = process.argv.map((a, i) =>
 /* aaj:core:begin: copied verbatim into any AAJ tool that runs this engine */
 
 var LINE = 0.40, FLOOR = 40, MAX_ROWS = 50000, MAX_COLUMNS = 200, MAX_CELL = 2000, MAX_COUNT = 1e9, LABEL_MAX = 80, SETTLE_MAX = 10000000;
+var MAX_SEGMENT_COLUMNS = 5, MAX_SEGMENT_VALUES = 50, NO_ANSWER = "(no answer)";
 var Z = { 90: 1.645, 95: 1.960, 99: 2.576 };
-var FIELDS = ["product", "confidence", "columns", "rows", "fitColumn", "recentUse", "answers", "counts"];
+var FIELDS = ["product", "confidence", "columns", "rows", "fitColumn", "recentUse", "answers", "segments", "counts"];
 var COUNT_FIELDS = ["very", "somewhat", "not", "none"];
 var USE_FIELDS = ["column", "keep"];
 var KINDS = ["very", "somewhat", "not", "none"];
 var KIND_LABEL = { very: "Very disappointed", somewhat: "Somewhat disappointed", not: "Not disappointed", none: "No longer use it" };
 var LEVELS = { few: "Too few answers to read", above: "Above the 40% line", around: "Around the 40% line", below: "Below the 40% line" };
+var VS_REST = { above: "Clearly above the rest", below: "Clearly below the rest", same: "Not clearly different from the rest" };
 var SOURCES = {
   line: "Sean Ellis, \"When Should a Startup Start Charging?\", Startup Marketing Blog, 2009",
-  floor: "First Round Review, \"How Superhuman Built an Engine to Find Product/Market Fit\""
+  floor: "First Round Review, \"How Superhuman Built an Engine to Find Product/Market Fit\"",
+  difference: "R. G. Newcombe, Statistics in Medicine, 1998"
 };
 
 function inputError(message, hint) { var e = new Error(message); e.isInputError = true; if (hint) e.hint = hint; return e; }
@@ -159,6 +187,27 @@ function settleAt(p, z) {
   while (lo < hi) { var mid = Math.floor((lo + hi) / 2); if (clear(mid)) hi = mid; else lo = mid + 1; }
   return { answers: lo, beyond: null };
 }
+// The standard normal quantile (Acklam's rational approximation, relative error under 1.2e-9).
+function zFor(p) {
+  var a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716, 2.506628277459239];
+  var b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572];
+  var c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783];
+  var d = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
+  var q, r;
+  if (p < 0.02425) { q = Math.sqrt(-2 * Math.log(p)); return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
+  if (p > 1 - 0.02425) { q = Math.sqrt(-2 * Math.log(1 - p)); return -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
+  q = p - 0.5; r = q * q;
+  return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+}
+// The range on the difference between two shares: Newcombe's hybrid score interval (his method 10).
+function newcombe(k1, n1, k2, n2, z) {
+  var p1 = k1 / n1, p2 = k2 / n2, a = wilson(k1, n1, z), b = wilson(k2, n2, z), d = p1 - p2;
+  return { diff: d,
+    low: Math.max(-1, d - Math.sqrt((p1 - a.low) * (p1 - a.low) + (b.high - p2) * (b.high - p2))),
+    high: Math.min(1, d + Math.sqrt((a.high - p1) * (a.high - p1) + (p2 - b.low) * (p2 - b.low))) };
+}
+// A segment's key: its answer with case and spaces ignored.
+function segKey(v) { return String(v === undefined || v === null ? "" : v).replace(/\s+/g, " ").trim().toLowerCase(); }
 
 function wholeCount(v, at) {
   if (typeof v !== "number" || !isFinite(v)) throw inputError('"' + at + '" must be a number (got ' + shown(JSON.stringify(v), 40) + ").");
@@ -207,7 +256,7 @@ function normalise(cfg) {
   if (hasRows && hasCounts) throw inputError('Give "rows" or "counts", not both.');
   if (!hasRows && !hasCounts) throw inputError('Give the answers: "rows" (with "columns"), or "counts".', 'For example { "counts": { "very": 48, "somewhat": 61, "not": 27 } }.');
   if (hasCounts) {
-    ["columns", "fitColumn", "recentUse", "answers"].forEach(function (k) { if (cfg[k] !== undefined && cfg[k] !== null) throw inputError('"' + k + '" goes with "rows", not with "counts".'); });
+    ["columns", "fitColumn", "recentUse", "answers", "segments"].forEach(function (k) { if (cfg[k] !== undefined && cfg[k] !== null) throw inputError('"' + k + '" goes with "rows", not with "counts".'); });
     if (!isObj(cfg.counts)) throw inputError('"counts" must be an object of very, somewhat, not and none.');
     Object.keys(cfg.counts).forEach(function (k) { if (COUNT_FIELDS.indexOf(k) < 0) throw inputError('Unknown field "counts.' + k + '".', "Allowed: " + COUNT_FIELDS.join(", ") + "."); });
     ["very", "somewhat", "not"].forEach(function (k) { if (cfg.counts[k] === undefined || cfg.counts[k] === null) throw inputError('"counts.' + k + '" is missing.', "Give 0 if nobody chose it."); });
@@ -279,6 +328,22 @@ function normalise(cfg) {
     if (missing.length === Object.keys(keep).length) throw inputError('No answer in "' + shown(columns[uc], 40) + '" matches "recentUse.keep".', "Copy the answers as they appear in that column.");
     use.keepIndex = keep;
   }
+  // Segment columns.
+  var segs = [];
+  if (cfg.segments !== undefined && cfg.segments !== null) {
+    if (!Array.isArray(cfg.segments) || !cfg.segments.length) throw inputError('"segments" must list the columns to cut the score by, each by its number or header.', 'For example ["Which best describes your role?"].');
+    if (cfg.segments.length > MAX_SEGMENT_COLUMNS) throw inputError('"segments" lists ' + cfg.segments.length + " columns; this engine cuts by up to 5 at once.");
+    cfg.segments.forEach(function (v, i) {
+      var c = columnOf(v, columns, "segments[" + i + "]");
+      if (c === fit) throw inputError('"segments[' + i + ']" is the fit column itself.');
+      if (segs.some(function (s) { return s.column === c; })) throw inputError('"segments" lists "' + shown(columns[c], 40) + '" twice.');
+      var distinct = {}, nd = 0;
+      rows.forEach(function (r) { var k = segKey(r[c]); if (k && !distinct[k]) { distinct[k] = true; nd++; } });
+      if (!nd) throw inputError('"' + shown(columns[c], 40) + '" is blank in every row, so it has no segments to cut by.');
+      if (nd > MAX_SEGMENT_VALUES) throw inputError('"' + shown(columns[c], 40) + '" has ' + count(nd) + " different answers, more than the 50 a segment column can have.", "Group its answers into fewer segments first, or cut by another column.");
+      segs.push({ column: c, header: columns[c], groups: {}, order: 0 });
+    });
+  }
   // Count, row by row.
   var tally = { very: 0, somewhat: 0, not: 0, none: 0, blank: 0, notRecent: 0, rows: rows.length }, unknown = [];
   rows.forEach(function (r, i) {
@@ -287,19 +352,77 @@ function normalise(cfg) {
     if (k === "") { tally.blank++; return; }
     if (!k) { if (unknown.length < 3 && unknown.indexOf(shown(raw, 40)) < 0) unknown.push(shown(raw, 40)); if (tally.firstUnknown === undefined) tally.firstUnknown = i; return; }
     tally[k]++;
+    if (k !== "none") segs.forEach(function (s) {
+      var cell = r[s.column] === undefined ? "" : r[s.column], key = segKey(cell), g = s.groups[key];
+      if (!g) g = s.groups[key] = { name: key ? String(cell).replace(/\s+/g, " ").trim() : NO_ANSWER, blank: !key, very: 0, somewhat: 0, not: 0, order: s.order++ };
+      g[k]++;
+    });
   });
   if (unknown.length) throw inputError('The fit column, "' + shown(columns[fit], 50) + '", has answers this engine does not read: ' + unknown.map(function (u) { return '"' + u + '"'; }).join(", ") + " (first in rows[" + tally.firstUnknown + "]).",
     'Map each one in "answers" to "very", "somewhat", "not" or "none".');
   if (use) delete use.keepIndex;
-  n.source = "rows"; n.tally = tally; n.column = { index: fit, header: columns[fit], found: found }; n.recentUse = use;
+  n.source = "rows"; n.tally = tally; n.column = { index: fit, header: columns[fit], found: found }; n.recentUse = use; n.segments = segs;
   return n;
+}
+
+function levelOf(scored, w) { return scored < FLOOR ? "few" : w.low >= LINE ? "above" : w.high < LINE ? "below" : "around"; }
+function q(name, n) { return "\"" + shown(name, n || 60) + "\""; }
+function names(list) { return list.length < 2 ? list.join("") : list.slice(0, -1).join(", ") + " and " + list[list.length - 1]; }
+
+// Each segment column: every segment's share and range, each segment with 40 answers set against the rest.
+function bySegment(segs, t, scored, z, confidence) {
+  return segs.map(function (s) {
+    var groups = Object.keys(s.groups).map(function (k) { return s.groups[k]; });
+    groups.forEach(function (g) {
+      g.scored = g.very + g.somewhat + g.not; g.share = g.very / g.scored;
+      var w = wilson(g.very, g.scored, z); g.range = { low: w.low, high: w.high }; g.level = levelOf(g.scored, w); g.vsRest = null;
+    });
+    groups.sort(function (a, b) { return (a.blank - b.blank) || (b.scored - a.scored) || (a.order - b.order); });
+    var compared = groups.filter(function (g) { return !g.blank && g.scored >= FLOOR && scored - g.scored >= FLOOR; });
+    // Two segments that hold every scored answer between them are one comparison, seen from both sides.
+    var k = compared.length, tests = k === 2 && compared[0].scored + compared[1].scored === scored ? 1 : k;
+    var zc = tests > 1 ? zFor(1 - (1 - confidence / 100) / (2 * tests)) : z;
+    compared.forEach(function (g) {
+      var restVery = t.very - g.very, restScored = scored - g.scored, d = newcombe(g.very, g.scored, restVery, restScored, zc);
+      var v = d.low > 0 ? "above" : d.high < 0 ? "below" : "same";
+      g.vsRest = { verdict: v, label: VS_REST[v], restShare: restVery / restScored, restScored: restScored, diff: d.diff, low: d.low, high: d.high };
+    });
+    var readable = groups.filter(function (g) { return !g.blank && g.scored >= FLOOR; });
+    var best = null;
+    readable.forEach(function (g) { if (!best || g.share > best.share || (g.share === best.share && g.scored > best.scored)) best = g; });
+    var few = groups.filter(function (g) { return !g.blank && g.scored < FLOOR; }), blank = groups.filter(function (g) { return g.blank; })[0];
+    var where = {
+      above: compared.filter(function (g) { return g.vsRest.verdict === "above"; }),
+      below: compared.filter(function (g) { return g.vsRest.verdict === "below"; })
+    };
+    var text = "By \"" + shown(s.header, 60) + "\": ";
+    if (!best) text += "no segment has 40 answers yet, so none is read on its own.";
+    else {
+      text += q(best.name) + " is the strongest segment, at " + pct(best.share) + " (" + confidence + "% range " + pct(best.range.low) + " to " + pct(best.range.high) + "), " +
+        { above: "above", around: "around", below: "below" }[best.level] + " the 40% line";
+      if (best.vsRest) text += best.vsRest.verdict === "above" ? ", and clearly above the rest (" + pct(best.vsRest.restShare) + ")." : ", but not clearly above the rest (" + pct(best.vsRest.restShare) + ").";
+      else text += ".";
+      var alsoAbove = where.above.filter(function (g) { return g !== best; });
+      if (alsoAbove.length) text += " Also clearly above the rest: " + names(alsoAbove.map(function (g) { return q(g.name) + " (" + pct(g.share) + ")"; })) + ".";
+      if (where.below.length) text += " Clearly below the rest: " + names(where.below.map(function (g) { return q(g.name) + " (" + pct(g.share) + ")"; })) + ".";
+      if (k && !where.above.length && !where.below.length) text += " No segment stands clearly apart from the rest.";
+    }
+    if (few.length && best) text += " " + (few.length === 1 ? "1 segment has" : few.length + " segments have") + " fewer than 40 answers and " + (few.length === 1 ? "is" : "are") + " not read on " + (few.length === 1 ? "its" : "their") + " own.";
+    if (blank) text += " " + people(blank.scored, "person", "people") + " left it blank.";
+    return {
+      column: { index: s.column, header: s.header }, compared: k, tests: tests, z: zc,
+      groups: groups.map(function (g) { return { name: g.name, blank: g.blank, scored: g.scored, very: g.very, somewhat: g.somewhat, not: g.not, share: g.share, range: g.range, level: g.level, label: LEVELS[g.level], vsRest: g.vsRest }; }),
+      strongest: best ? best.name : null, text: text,
+      few: few.length
+    };
+  });
 }
 
 function run(cfg) {
   var n = normalise(cfg), t = n.tally, z = Z[n.confidence], scored = t.very + t.somewhat + t.not;
   if (!scored) throw inputError("No answers to score: nobody chose very, somewhat or not disappointed" + (t.none ? " (" + people(t.none, "person says", "people say") + " they no longer use it)" : "") + (t.notRecent ? ", once the people without recent use are left out" : "") + ".");
   var share = t.very / scored, w = wilson(t.very, scored, z);
-  var level = scored < FLOOR ? "few" : w.low >= LINE ? "above" : w.high < LINE ? "below" : "around";
+  var level = levelOf(scored, w);
   var settle = level === "around" ? settleAt(share, z) : null;
   var range = pct(w.low) + " to " + pct(w.high), head = pct(share) + " would be very disappointed (" + n.confidence + "% range " + range + "), from " + people(scored, "answer", "answers") + ".";
   var text;
@@ -325,17 +448,26 @@ function run(cfg) {
   if (n.source === "rows" && n.column.found !== "given") findings.push({ level: "note", id: "column-found", text: "The fit answers were read from \"" + shown(n.column.header, 60) + "\", found by its " + (n.column.found === "header" ? "header" : "answers") + "." });
   if (t.none && t.none >= scored) findings.push({ level: "warn", id: "most-no-longer-use", text: people(t.none, "person says", "people say") + " they no longer use the product, as many as or more than those scored. The score reads only the people who still use it." });
   if (share === 0) findings.push({ level: "warn", id: "nobody-very", text: "Nobody said they would be very disappointed." });
+  var segments = n.segments && n.segments.length ? bySegment(n.segments, t, scored, z, n.confidence) : null;
+  if (segments) segments.forEach(function (s) {
+    var few = s.groups.filter(function (g) { return !g.blank && g.scored < FLOOR; });
+    if (few.length) findings.push({ level: "note", id: "segments-few", text: "In \"" + shown(s.column.header, 60) + "\", " + (few.length === 1 ? "1 segment has" : few.length + " segments have") + " fewer than 40 answers: " + names(few.slice(0, 4).map(function (g) { return q(g.name, 30) + " (" + g.scored + ")"; })) + (few.length > 4 ? " and " + (few.length - 4) + " more" : "") + ". Merge small segments, or collect more answers, to read them." });
+    var readable = s.groups.filter(function (g) { return !g.blank && g.scored >= FLOOR; });
+    if (readable.length && !s.compared) findings.push({ level: "note", id: "segments-no-rest", text: "In \"" + shown(s.column.header, 60) + "\", no segment can be set against the rest, because the rest has fewer than 40 answers." });
+  });
   var notes = [
     "The 40% line is Sean Ellis's: fit is at least 40% of active users saying they would be very disappointed if they could no longer use the product (" + SOURCES.line + ").",
     "The floor of 40 answers follows Superhuman, which found about 40 respondents give a directionally correct result (" + SOURCES.floor + ").",
     "The range is a Wilson score interval at " + n.confidence + "%. AAJ's view: read the line against the range, not the share alone, and leave out people who no longer use the product."
   ];
+  if (segments) notes.push("AAJ's rule for segments: a segment is read on its own only from 40 answers, the same floor as the whole survey, and set against everyone else scored. The range on the difference is Newcombe's hybrid score interval (" + SOURCES.difference + "). When a column has several segments set against the rest, each range is widened (Bonferroni), so no segment stands out by chance.");
   return {
     product: n.product, confidence: n.confidence, z: z, source: n.source,
     column: n.column || null, recentUse: n.recentUse || null,
     counts: { very: t.very, somewhat: t.somewhat, not: t.not, none: t.none, blank: t.blank, notRecent: t.notRecent, rows: t.rows, scored: scored },
     share: share, range: w, somewhatShare: t.somewhat / scored, notShare: t.not / scored,
     verdict: { level: level, label: LEVELS[level], text: text },
+    segments: segments,
     settle: settle, line: LINE, floor: FLOOR,
     lines: lines, findings: findings, notes: notes,
     rules: { LINE: LINE, FLOOR: FLOOR, Z: Z }
@@ -344,12 +476,16 @@ function run(cfg) {
 
 // Example Co., a fictional company, with invented answers: 158 rows from a survey of its users.
 function demo() {
-  var columns = ["Submitted", "How would you feel if you could no longer use Example Co.?", "How often have you used Example Co. in the last two weeks?"];
-  var plan = [["Very disappointed", "Every day", 41], ["Very disappointed", "A few times a week", 11], ["Somewhat disappointed", "Every day", 27], ["Somewhat disappointed", "A few times a week", 34],
-    ["Not disappointed", "A few times a week", 15], ["Not disappointed", "Every day", 12], ["N/A, I no longer use Example Co.", "Not at all", 6], ["Somewhat disappointed", "Once", 7], ["Not disappointed", "Not at all", 3], ["", "Every day", 2]];
+  var columns = ["Submitted", "How would you feel if you could no longer use Example Co.?", "How often have you used Example Co. in the last two weeks?", "Which best describes your role?"];
+  var V = "Very disappointed", S = "Somewhat disappointed", N = "Not disappointed", D = "Every day", W = "A few times a week", F = "Founder or CEO", M = "Marketing", O = "Other";
+  var plan = [[V, D, F, 24], [V, W, F, 6], [V, D, M, 11], [V, W, M, 4], [V, D, O, 6], [V, W, O, 1],
+    [S, D, F, 8], [S, W, F, 6], [S, D, M, 10], [S, W, M, 15], [S, D, O, 9], [S, W, O, 13],
+    [N, D, F, 3], [N, W, F, 3], [N, D, M, 4], [N, W, M, 6], [N, D, O, 5], [N, W, O, 6],
+    ["N/A, I no longer use Example Co.", "Not at all", M, 3], ["N/A, I no longer use Example Co.", "Not at all", O, 3], [S, "Once", F, 2], [S, "Once", M, 3], [S, "Once", O, 2],
+    [N, "Not at all", O, 3], ["", D, F, 1], ["", D, M, 1]];
   var rows = [], day = 0;
-  plan.forEach(function (p) { for (var i = 0; i < p[2]; i++) { rows.push(["2026-12-" + String(1 + (day % 14)).replace(/^(\d)$/, "0$1"), p[0], p[1]]); day++; } });
-  return { product: "Example Co.", columns: columns, rows: rows, recentUse: { column: 2, keep: ["Every day", "A few times a week"] } };
+  plan.forEach(function (p) { for (var i = 0; i < p[3]; i++) { rows.push(["2026-12-" + String(1 + (day % 14)).replace(/^(\d)$/, "0$1"), p[0], p[1], p[2]]); day++; } });
+  return { product: "Example Co.", columns: columns, rows: rows, recentUse: { column: 2, keep: ["Every day", "A few times a week"] }, segments: ["Which best describes your role?"] };
 }
 var DEMO = demo();
 /* aaj:core:end */
@@ -362,6 +498,8 @@ function lines(text, indent) {
   if (cur) out.push(cur);
   return out.map(function (l) { return indent + l; });
 }
+function pad(s, n) { s = String(s); return s.length >= n ? s : s + new Array(n - s.length + 1).join(" "); }
+function padL(s, n) { s = String(s); return s.length >= n ? s : new Array(n - s.length + 1).join(" ") + s; }
 function wrap(text, indent) { return lines(text, indent + "  ").map(function (l, i) { return i === 0 ? indent + "- " + l.slice(indent.length + 2) : l; }); }
 
 function render(r) {
@@ -376,6 +514,16 @@ function render(r) {
   if (r.source === "rows") {
     out = out.concat(wrap("Fit column: \"" + r.column.header + "\"." + (r.recentUse ? " Recent use: \"" + r.recentUse.header + "\" is one of " + r.recentUse.keep.map(function (k) { return "\"" + k + "\""; }).join(", ") + "." : ""), "  "));
   }
+  if (r.segments) r.segments.forEach(function (s) {
+    out.push("");
+    out.push("By segment: " + shown(s.column.header, 60));
+    out.push("  " + pad("Segment", 24) + padL("Answers", 8) + padL("Very", 8) + "   " + pad(r.confidence + "% range", 17) + "Against the rest");
+    s.groups.forEach(function (g) {
+      var vs = g.blank ? "Not read" : g.vsRest ? { above: "Clearly above", below: "Clearly below", same: "Not clearly different" }[g.vsRest.verdict] + " (" + pct(g.vsRest.restShare) + ")" : g.scored < FLOOR ? "Too few to read" : "Rest too small to compare";
+      out.push("  " + pad(shown(g.name, 23), 24) + padL(count(g.scored), 8) + padL(pct(g.share), 8) + "   " + pad(pct(g.range.low) + " to " + pct(g.range.high), 17) + vs);
+    });
+    out = out.concat(lines(s.text, "  "));
+  });
   if (r.findings.length) {
     out.push("");
     out.push("Checks");
@@ -423,5 +571,5 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { run, render, normalise, demo, kindOf, norm, wilson, rangeAt, settleAt, pct, DEMO, LEVELS, KINDS, KIND_LABEL, SOURCES, Z,
-  FIELDS, COUNT_FIELDS, USE_FIELDS, LINE, FLOOR, MAX_ROWS, MAX_COLUMNS, MAX_CELL, MAX_COUNT, LABEL_MAX, SETTLE_MAX };
+module.exports = { run, render, normalise, demo, kindOf, norm, wilson, rangeAt, settleAt, zFor, newcombe, segKey, pct, DEMO, LEVELS, VS_REST, KINDS, KIND_LABEL, SOURCES, Z,
+  FIELDS, COUNT_FIELDS, USE_FIELDS, LINE, FLOOR, MAX_ROWS, MAX_COLUMNS, MAX_CELL, MAX_COUNT, LABEL_MAX, SETTLE_MAX, MAX_SEGMENT_COLUMNS, MAX_SEGMENT_VALUES, NO_ANSWER };
