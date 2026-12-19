@@ -19,11 +19,11 @@ metadata:
   card: >-
     Splits spend across channels to hit a CAC target, with diminishing returns
     modelled.
-  version: 1.7.1
+  version: 1.7.2
   sprint: unit-economics-retention
   topic: paid-media
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
-  inputs: Business model, monthly budget OR CAC target OR customer goal, LTV, and per channel either CPC / click-to-lead % / lead-to-customer % (cost-per-lead for directories) or a past period's spend, clicks, leads and customers, or weeks of spend and customers to fit the channel's own curve, with carryover from week to week when asked. Optional: a minimum, maximum or fixed spend per channel, an incrementality factor from a lift test, and a revenue plan's customers, months and cost, to check the plan against these channels
+  inputs: Business model, monthly budget OR CAC target OR customer goal, LTV, and per channel either CPC / click-to-lead % / lead-to-customer % (cost-per-lead for directories) or a past period's spend, clicks, leads and customers, or weeks of spend and customers to fit the channel's own curve, with carryover from week to week when asked. Optional inputs are a minimum, maximum or fixed spend per channel, an incrementality factor from a lift test, and a revenue plan's customers, months and cost, to check the plan against these channels
   outputs: A per-channel budget split with projected customers, CAC and ROAS per channel, blended CAC, LTV:CAC, ROAS, payback, weekly and daily pacing, a what-if range on costs, each fitted channel's curve with its R squared and whether its weeks show returns diminishing, its carryover rate and half-life when the weeks show one, the channels held at a spend limit and what the limits cost, and with a revenue plan whether its budget buys the customers it needs
   related_aaj:
     - https://aajconsult.com/tools/paid-media-budget-allocator
