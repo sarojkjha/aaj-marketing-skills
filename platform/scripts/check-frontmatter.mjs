@@ -6,9 +6,14 @@
  *
  * Why: on Oct 29, 2026 ai-referral-share shipped with difficulty "Beginner".
  * CI passed, and only the catalog sync failed ("skills_difficulty_check").
+ *
+ * It also reads every front matter with gray-matter, the reader the catalog sync uses.
+ * Why: from Dec 15, 2026 two "inputs:" lines held ": " inside a plain value, which
+ * YAML reads as a second key. CI passed and the sync to skills.aajconsult.com stopped.
  */
 import { readdirSync, readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
+import matter from "gray-matter";
 
 const ROOT = new URL("../../", import.meta.url).pathname;
 const schema = readFileSync(join(ROOT, "platform/supabase/schema.sql"), "utf8");
@@ -24,7 +29,11 @@ const dir = join(ROOT, "skills");
 for (const slug of readdirSync(dir).sort()) {
   const file = join(dir, slug, "SKILL.md");
   if (!existsSync(file)) continue;
-  const front = readFileSync(file, "utf8").split(/^---\s*$/m)[1] ?? "";
+  const text = readFileSync(file, "utf8");
+  const front = text.split(/^---\s*$/m)[1] ?? "";
+  try { matter(text); } catch (e) {
+    errors.push(`${slug}: front matter is not valid YAML, so the catalog sync stops: ${String(e.reason || e.message).split("\n")[0]}${e.mark ? ` (line ${e.mark.line + 1})` : ""}. Quote the value, or say it without ": ".`);
+  }
   for (const [field, values] of Object.entries(FIELDS)) {
     const m = front.match(new RegExp(`^\\s+${field}:\\s*(.+?)\\s*$`, "m"));
     if (!m) errors.push(`${slug}: missing metadata.${field}`);
@@ -41,4 +50,4 @@ for (const slug of readdirSync(dir).sort()) {
   }
 }
 if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
-console.log(`Front matter OK: phase and difficulty match the site schema, and every skill has a search description.`);
+console.log(`Front matter OK: it reads as YAML, phase and difficulty match the site schema, and every skill has a search description.`);

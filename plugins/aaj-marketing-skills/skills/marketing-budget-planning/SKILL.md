@@ -20,12 +20,12 @@ metadata:
   card: >-
     Sizes a marketing budget by stage, shows where each figure comes from, and
     splits it by function.
-  version: 1.5.0
+  version: 1.5.1
   sprint: unit-economics-retention
   topic: analytics-budget
   secondary_topics: [paid-media]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
-  inputs: Business model, company stage, the right base for that stage (quarterly burn, funding raised, or annual revenue), growth ambition, and for non-SaaS models who you sell to (B2B or B2C). Optional: the cost of a revenue plan and the months it runs, to check the budget against it; a phasing by quarter or month; and actual spend so far, as monthly totals or by line; up to 5 versions of the plan to compare
+  inputs: Business model, company stage, the right base for that stage (quarterly burn, funding raised, or annual revenue), growth ambition, and for non-SaaS models who you sell to (B2B or B2C). Optional inputs are the cost of a revenue plan and the months it runs, to check the budget against it; a phasing by quarter or month; and actual spend so far, as monthly totals or by line; up to 5 versions of the plan to compare
   outputs: A planned marketing budget (share of the base, per period and per month), where the figure comes from, published reference points, a split across functions, and with a plan's cost a verdict on whether the budget and its acquisition line can fund the plan; with phasing, the planned spend each month; with actuals, the variance by month and line, flags, and a reforecast to the end of the period; with versions, each one side by side with the plan and its change a month
   related_aaj:
     - https://aajconsult.com/tools/marketing-budget-calculator
