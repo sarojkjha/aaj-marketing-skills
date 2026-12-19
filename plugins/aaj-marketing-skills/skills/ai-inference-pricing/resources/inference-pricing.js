@@ -59,6 +59,13 @@
  *     "pricingModels": [ ... ]                // optional: see "Pricing models" below
  *   }
  *
+ * Cost to serve one unit, for the Pricing and AI Margin Lab (pricing-margin-lab): every result
+ * also gives "perUnit", one seat on a seat plan or one account on an account plan:
+ *   costToServe  = (inference + hosting + the free tier carried) / seats, at normal usage and at the spike
+ *   usageRevenue = overage billed / seats, at normal usage and at the spike
+ *   feeShare     = support + payment fees, as a share of revenue
+ * so that all-in margin at a price p = 1 - feeShare - costToServe / (p + usageRevenue).
+ *
  * Your accounts: the same prices and costs applied to each real paid account, one row per
  * account for one month, up to 5,000 rows:
  *
@@ -836,6 +843,12 @@ function build(cfg) {
   const breakEven = priceFor(n, normal, 0);
   const targetPrice = priceFor(n, normal, n.targetMargin);
   const usage = usageBreakEven(n, normal);
+  // ---- one seat (or one account), for the Pricing and AI Margin Lab: what it costs to serve and what usage it is billed
+  const r6 = (v) => Math.round(v * 1e6) / 1e6;
+  const per = n.plan.basis === 'seat' ? n.plan.users : 1, feeShare = n.other.supportPct + n.other.paymentPct;
+  const serve = (s) => r6((s.inference + n.other.hostingPerAccount + s.freeCarry) / per);
+  const perUnit = { basis: n.plan.basis, perAccount: per, price: n.plan.price, costToServe: serve(normal), usageRevenue: r6(normal.overage / per), feeShare: r6(feeShare), targetMargin: n.targetMargin,
+    spike: { multiplier: n.spike, costToServe: serve(spike), usageRevenue: r6(spike.overage / per) } };
 
   // ---- levers: fixed what-if moves, ranked by change in all-in margin per account
   const levers = [];
@@ -868,7 +881,7 @@ function build(cfg) {
     mode: 'model',
     plan: n.plan, targetMargin: n.targetMargin, spikeMultiplier: n.spike,
     models: n.models, normal, spike,
-    breakEven: { price: breakEven, targetPrice, usage },
+    breakEven: { price: breakEven, targetPrice, usage }, perUnit,
     verdict, levers: levers.slice(0, 3), allLevers: levers, findings, prices: ages,
     rules: { STALE_DAYS, DEFAULT_SPIKE, LEVER },
   };
@@ -998,6 +1011,9 @@ function render(r) {
   const u = b.usage;
   L.push(`  Account turns unprofitable: ${u.status === 'already' ? 'already, at any usage' : u.status === 'never' ? 'never: each extra task earns more than it costs' : 'at ' + times(u.multiplier) + ' normal usage (' + Math.round(u.tasksPerActiveUser) + ' tasks per active user a month)'}`);
   if (n.free) L.push(`  Free tier: ${money(n.free.monthlyCost)} a month, ${money(n.freeCarry)} per paid account`);
+  const pu = r.perUnit;
+  L.push(`  Cost to serve one ${per}: ${money(pu.costToServe)} a month at normal usage, ${money(pu.spike.costToServe)} at ${times(r.spikeMultiplier)} (inference, hosting${n.free ? ' and the free tier' : ''})`);
+  if (pu.usageRevenue > 0 || pu.spike.usageRevenue > 0) L.push(`  Usage billed to one ${per} beyond the plan: ${money(pu.usageRevenue)} at normal usage, ${money(pu.spike.usageRevenue)} at ${times(r.spikeMultiplier)}`);
   if (r.levers.length) {
     L.push('');
     L.push('Biggest levers (all-in margin per account, per month)');

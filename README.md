@@ -2,7 +2,7 @@
 
 [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/sarojkjha/aaj-marketing-skills)
 
-<!-- aaj:n skills -->86<!-- aaj:/n --> marketing skills for AI agents, and **<!-- aaj:n engines -->71<!-- aaj:/n --> of them run real engines**. Each engine is a dependency-free Node script. It takes your numbers and returns a number and a verdict: LTV:CAC and payback, pipeline coverage, A/B significance, budget splits, price ladders, NRR, market size, inference cost.
+<!-- aaj:n skills -->87<!-- aaj:/n --> marketing skills for AI agents, and **<!-- aaj:n engines -->72<!-- aaj:/n --> of them run real engines**. Each engine is a dependency-free Node script. It takes your numbers and returns a number and a verdict: LTV:CAC and payback, pipeline coverage, A/B significance, budget splits, price ladders, NRR, market size, inference cost.
 
 Most marketing skills are writing instructions. They help an agent draft a page, an email or a plan, so keep them. These add the arithmetic underneath. The agent that drafts your pricing page can check whether the price still covers inference cost. The agent that writes the board update can compute the forecast instead of estimating it. Same input, same output, and code you can read.
 
@@ -25,7 +25,7 @@ Built by [Saroj Jha](https://github.com/sarojkjha) / [AAJ](https://aajconsult.co
 - [What a runnable engine means](#what-a-runnable-engine-means)
 - [The catalog](#the-catalog)
 <!-- aaj:begin catalog-contents -->
-  - [Strategy & Positioning](#strategy-positioning): 16 skills, 11 engines
+  - [Strategy & Positioning](#strategy-positioning): 17 skills, 12 engines
   - [Research & Personas](#research-personas): 4 skills, 3 engines
   - [SEO, GEO & AEO](#seo-geo-aeo): 10 skills, 9 engines
   - [Content & Copy](#content-copy): 11 skills, 10 engines
@@ -114,8 +114,8 @@ codex plugin add aaj-marketing-skills@aaj
 
 ## Use it from an MCP client
 
-Instead of installing the skills into a project, you can expose all <!-- aaj:n skills -->86<!-- aaj:/n --> skills and
-all <!-- aaj:n engines -->71<!-- aaj:/n --> engines to any MCP client (Claude Desktop, Claude Code, Cursor, Windsurf)
+Instead of installing the skills into a project, you can expose all <!-- aaj:n skills -->87<!-- aaj:/n --> skills and
+all <!-- aaj:n engines -->72<!-- aaj:/n --> engines to any MCP client (Claude Desktop, Claude Code, Cursor, Windsurf)
 as five tools:
 
 | Tool | What it does |
@@ -189,7 +189,7 @@ Vendor MCP servers bring the data; the engines turn it into a verdict. Each reci
 
 ## What a runnable engine means
 
-Most agent skills are instructions. These are too, but <!-- aaj:n engines -->71<!-- aaj:/n --> of them also ship a dependency-free Node script that does the arithmetic and returns a judgement.
+Most agent skills are instructions. These are too, but <!-- aaj:n engines -->72<!-- aaj:/n --> of them also ship a dependency-free Node script that does the arithmetic and returns a judgement.
 
 | | Instruction-only skill | Skill with an engine |
 |---|---|---|
@@ -223,6 +223,7 @@ Every engine accepts `--demo` (a worked example, no config), `--help` (the input
 |  | [`messaging-framework`](skills/messaging-framework) | Structures the message hierarchy beneath the positioning. | Design |
 | **E** | [`positioning-statement`](skills/positioning-statement) | Produces a positioning statement pressure-tested against the competitive alternative. | Design |
 | **E** | [`pricing-and-packaging`](skills/pricing-and-packaging) | Models tiers with seats, usage and annual billing, compares pricing models and rolls a price increase through renewals. | Design |
+| **E** | [`pricing-margin-lab`](skills/pricing-margin-lab) | Puts buyers' price range and your AI cost floor on one line, finds the room between them, and says the first thing to fix. | Design |
 | **E** | [`pricing-page-teardown`](skills/pricing-page-teardown) | Scores a pricing page on 21 buyer checks, and says whether a price test can answer the question at your traffic. | Diagnose |
 |  | [`sales-led-vs-self-serve`](skills/sales-led-vs-self-serve) | Chooses self-serve, sales-led or a mix from the buyer and the unit economics, not from fashion. | Design |
 |  | [`value-proposition`](skills/value-proposition) | Sharpens the value proposition into something defensible. | Design |
@@ -407,6 +408,7 @@ Every runnable engine, and the command to try it:
 | `positioning-statement` | `node .agents/skills/positioning-statement/resources/positioning.js --demo` |
 | `pr-and-earned-media` | `node .agents/skills/pr-and-earned-media/resources/newsworthiness.js --demo` |
 | `pricing-and-packaging` | `node .agents/skills/pricing-and-packaging/resources/price-packaging.js --demo` |
+| `pricing-margin-lab` | `node .agents/skills/pricing-margin-lab/resources/pricing-margin-lab.js --demo` |
 | `pricing-page-teardown` | `node .agents/skills/pricing-page-teardown/resources/pricing-teardown.js --demo` |
 | `product-launch` | `node .agents/skills/product-launch/resources/launch.js --demo` |
 | `referral-program-design` | `node .agents/skills/referral-program-design/resources/referral-economics.js --demo` |
@@ -433,7 +435,7 @@ Every runnable engine, and the command to try it:
 Every skill is tagged to a phase, and the ordering is deliberate: the catalog refuses to let you execute before you have diagnosed.
 
 - **Diagnose** (<!-- aaj:n phase-diagnose -->26<!-- aaj:/n --> skills): find out what is actually broken before choosing a fix.
-- **Design** (<!-- aaj:n phase-design -->30<!-- aaj:/n --> skills): decide the approach, with the trade-offs stated.
+- **Design** (<!-- aaj:n phase-design -->31<!-- aaj:/n --> skills): decide the approach, with the trade-offs stated.
 - **Execute** (<!-- aaj:n phase-execute -->30<!-- aaj:/n --> skills): build and ship it.
 
 If you do not know where to start, `campaign-orchestrator` diagnoses which play applies and sequences the rest for you.

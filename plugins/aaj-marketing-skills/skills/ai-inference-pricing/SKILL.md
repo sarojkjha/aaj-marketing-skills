@@ -24,13 +24,13 @@ metadata:
   difficulty: Intermediate
   card: >-
     Checks that an AI plan's price still covers inference when usage spikes.
-  version: 1.3.0
+  version: 1.4.0
   sprint: unit-economics-retention
   topic: pricing-monetization
   secondary_topics: [analytics-budget]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
   inputs: Plan price and basis, task types with usage and tokens, the model prices the founder checked (with dates), routing, included usage and overage, free tier, other variable costs, and the founder's target margin; optionally a list of real paid accounts with seats and tasks a month, and up to six other pricing models to compare; for the free-tier limit, the free-to-paid conversion rate, months on free and the months of margin the founder allows the free tier.
-  outputs: Inference cost per task and per active user, all-in margin per paid account at normal and spike usage, break-even price and usage, free-tier cost per paid account, a healthy/thin/underwater verdict, and the top three margin levers; with accounts, the margin across them, how many lose money and on what, and what the heaviest tenth run and pay; with pricingModels, each model's revenue, margin and accounts losing money at normal and spike usage, who would pay more or less than today, and the prices that reach the target; and, with freeTierLimit, the most tasks per active free user a month, a check of the current cap, and the break-even conversion rate that cap needs.
+  outputs: Inference cost per task and per active user, all-in margin per paid account at normal and spike usage, break-even price and usage, free-tier cost per paid account, the cost to serve one seat or account (to carry into the Pricing and AI Margin Lab), a healthy/thin/underwater verdict, and the top three margin levers; with accounts, the margin across them, how many lose money and on what, and what the heaviest tenth run and pay; with pricingModels, each model's revenue, margin and accounts losing money at normal and spike usage, who would pay more or less than today, and the prices that reach the target; and, with freeTierLimit, the most tasks per active free user a month, a check of the current cap, and the break-even conversion rate that cap needs.
   related_aaj:
     - https://aajconsult.com/tools/ai-inference-cost-modeler
     - https://aajconsult.com/tools/free-tier-cost-limit-calculator
@@ -210,7 +210,7 @@ This skill bundles no price data, on purpose. Every model price comes from the u
 
 ## Related skills
 
-`pricing-and-packaging`, `unit-economics`, `pricing-page-teardown`, `willingness-to-pay` (the ceiling buyers set, beside the floor cost sets), `brand-product-context`
+`pricing-and-packaging`, `unit-economics`, `pricing-page-teardown`, `willingness-to-pay` (the ceiling buyers set, beside the floor cost sets), `pricing-margin-lab` (both on one line, with the room between them), `brand-product-context`
 
 ## Credits
 
