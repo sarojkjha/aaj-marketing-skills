@@ -9,8 +9,12 @@
  * range against Sean Ellis's 40% line. It says when there are too few answers to read,
  * and how many answers would settle a reading that sits on the line. Given segment columns,
  * it reads each segment the same way and names the segments that stand clearly above or
- * below everyone else. The free browser tool (aajconsult.com/tools/product-market-fit-scorer)
- * runs this same code.
+ * below everyone else. Given themes for the open answers, it finds the main benefit the very
+ * disappointed name and what holds back the somewhat disappointed who name it too. Given a
+ * date or wave column, or earlier surveys' counts, it tests each change over time for noise.
+ * It hands the strongest segment and the main benefit to the beachhead-segment-selection and
+ * positioning-statement skills. The free browser tool
+ * (aajconsult.com/tools/product-market-fit-scorer) runs this same code.
  *
  * It reads raw answers: one row per person, as a survey tool exports them (Google Forms,
  * Typeform, SurveyMonkey, Formbricks or any other). Or it reads the four counts.
@@ -48,6 +52,18 @@
  *     "segments": ["Which best describes your role?"],
  *                                             // optional: up to 5 columns to cut the score by, by
  *                                             // number or header; each with up to 50 different answers
+ *     "reasons": { "benefitColumn": "What is the main benefit you receive from Example Co.?",
+ *                  "benefitThemes": [{ "name": "Saves time", "words": ["time", "hour*", "fast*"] }],
+ *                  "improveColumn": "How can we improve Example Co. for you?",
+ *                  "improveThemes": [{ "name": "Mobile app", "words": ["mobile", "phone", "app"] }],
+ *                  "draft": false },
+ *                                             // optional, with rows: themes for the open answers,
+ *                                             // each a name and up to 30 words or phrases; "draft":
+ *                                             // true when an AI you ran drafted the themes
+ *     "waves": { "column": 0, "by": "month", "dates": "mdy" },
+ *                                             // optional, with rows: a date column read by "month" or
+ *                                             // "quarter", or a column of wave names read by "answer";
+ *                                             // "dates" ("mdy" or "dmy") only when the order is unclear
  *
  *     "counts": { "very": 48, "somewhat": 61, "not": 27, "none": 6 }
  *                                             // instead of rows: whole numbers; "none" is optional
@@ -61,10 +77,17 @@
  *   way. People with any other answer there are left out of the score and counted.
  *   A segment is one answer in a segment column, with case and spaces ignored. A blank answer
  *   there is its own group, "(no answer)", which is shown but never read as a segment.
+ *   A theme's words match whole words, case ignored, and a trailing * matches any ending
+ *   ("integrat*"). An answer counts for every theme whose words it uses. No AI reads the answers.
+ *   Dates read as 2026-12-01, 12/1/2026 (month first unless a value shows otherwise, or
+ *   "dates": "dmy"), Dec 1, 2026, or December 2026. A history label that is also a wave of this
+ *   survey is refused, so no survey is counted twice. Without "waves", this survey is the last
+ *   wave, named by history.current ("This survey" when left out).
  *
  * Limits
  *   Up to 50,000 rows and 200 columns. A cell is text of up to 2,000 characters or a number.
- *   Up to 5 segment columns, each with up to 50 different answers. Up to 24 waves, saved ones included.
+ *   Up to 5 segment columns, each with up to 50 different answers. Up to 12 themes a question,
+ *   each with up to 30 words of up to 60 characters. Up to 24 waves, saved ones included.
  *   Counts are whole numbers from 0 to 1,000,000,000. A label is one line of up to 80 characters.
  *
  * Method
@@ -93,6 +116,22 @@
  *                          Two segments that hold every scored answer are one comparison
  *     strongest            the segment with 40 answers and the highest share
  *
+ *   Why they would miss it, from the themes:
+ *     main benefit         the benefit theme the most very disappointed users name, with its
+ *                          share of those who answered and its Wilson range; clearly the main
+ *                          benefit when its range sits wholly above the next theme's
+ *     sharers              the somewhat disappointed whose benefit answer names the main benefit
+ *     holds them back      the improvement theme the most sharers name, with its share, range
+ *                          and up to 3 quotes
+ *
+ *   Over time, saved surveys first, then this survey's waves:
+ *     each wave            its share, its Wilson range and its reading, as above
+ *     each change          each wave with 40 answers against the wave before it: the difference
+ *                          with Newcombe's range. Wholly above 0 is "rose beyond noise", wholly
+ *                          below 0 "fell beyond noise", otherwise no clear change
+ *     several changes      with k changes, each range uses z for a two-sided level of
+ *                          (100 - confidence) / k percent (Bonferroni)
+ *
  * Rules and where they come from
  *   The 40% line is Sean Ellis's: he defines product/market fit as at least 40% of active
  *   users saying they would be "very disappointed" if they could no longer use the product.
@@ -100,12 +139,16 @@
  *   directionally correct result. Leaving out people who no longer use the product, and
  *   reading the line against the range rather than the share alone, are AAJ's choices. So are
  *   the segment rules: the same floor of 40 answers for a segment, the rest as the comparison,
- *   and the Bonferroni bar.
+ *   and the Bonferroni bar. Superhuman read the main benefit its very disappointed users named,
+ *   then what held back the somewhat disappointed who named it, and split its roadmap between
+ *   the two. Calling a theme clearly the main benefit only when its range clears the next one,
+ *   and testing each change over time with the same floor and bar, are AAJ's rules.
  *
  * What it leaves out, on purpose
  *   It does not collect answers: it reads an export. It does not choose who was asked, and a
  *   survey sent to fans reads high. It cuts by columns in the export, not by product usage
- *   data. The reasons people give and change over time are later steps of this skill.
+ *   data. It codes open answers only by your themes' words, so answers in other words stay
+ *   uncoded and are counted. It cannot check how a saved earlier survey was asked.
  *
  * Sources
  *   Sean Ellis, "When Should a Startup Start Charging?", Startup Marketing Blog, September 2, 2009
