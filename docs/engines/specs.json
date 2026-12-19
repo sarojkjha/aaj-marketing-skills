@@ -3083,12 +3083,12 @@
       "id": "product-market-fit",
       "slug": "product-market-fit",
       "title": "Product Market Fit",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "phase": "Diagnose",
       "category": "Research & Personas",
       "decision": "Does our product-market fit survey show fit: does the share who would be very disappointed clear Sean Ellis's 40% line, once its range is counted?",
-      "inputs": "The answers to \"How would you feel if you could no longer use the product?\", one row per person from any survey export (with an optional column for recent use, up to five segment columns and a map for your own wording), or the counts of very, somewhat and not disappointed; and the confidence level.",
-      "outputs": "The share who would be very disappointed with its Wilson range, the shares for somewhat and not disappointed, who was left out and why, a reading against Sean Ellis's 40% line (above, around, below, or too few answers to read), and how many answers would settle a reading that sits on the line. By segment, each segment's share and range, whether it stands clearly above or below the rest, and the strongest segment.",
+      "inputs": "The answers to \"How would you feel if you could no longer use the product?\", one row per person from any survey export (with an optional column for recent use, up to five segment columns, the benefit and improvement questions with your themes, a date or wave column, and a map for your own wording), or the counts of very, somewhat and not disappointed; and the confidence level.",
+      "outputs": "The share who would be very disappointed with its Wilson range, the shares for somewhat and not disappointed, who was left out and why, a reading against Sean Ellis's 40% line (above, around, below, or too few answers to read), and how many answers would settle a reading that sits on the line. By segment, each segment's share and range, whether it stands clearly above or below the rest, and the strongest segment. The main benefit the very disappointed name and what holds back the somewhat disappointed who share it, with quotes. The change between the last two survey waves, and the hand-offs to the beachhead and positioning skills.",
       "engine": "skills/product-market-fit/resources/pmf-score.js",
       "setup": {
         "install": "npx skills add sarojkjha/aaj-marketing-skills --skill product-market-fit",
@@ -3128,8 +3128,8 @@
       "limitations": [
         "It reads an export of answers and cannot fix who was asked. A survey sent to fans reads high, and one sent to every signup reads low.",
         "The 40% line is Sean Ellis's rule of thumb and the 40-answer floor is Superhuman's, not laws. The range reflects sampling only, not a biased sample.",
-        "It cuts by columns in the export, not by product usage data, and reads a segment only from 40 answers. The reasons people give and change over time are not read yet.",
-        "With several segments in one column, the Bonferroni bar is cautious: a real difference in a small segment can read as not clearly different."
+        "It cuts by columns in the export, not by product usage data, and reads a segment or a wave only from 40 answers. It codes open answers by your themes' words, so answers in other words stay uncoded.",
+        "With several segments in one column, the Bonferroni bar is cautious, and only the last two survey waves with 40 answers each are compared: a real change in a small group can read as no clear change."
       ],
       "review": "The founder confirms the survey went to people who use the product now, with the question and answers as Sean Ellis wrote them, before the result goes in a deck or a plan."
     },
