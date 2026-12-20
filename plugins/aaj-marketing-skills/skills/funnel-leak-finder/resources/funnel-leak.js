@@ -87,6 +87,14 @@
  *   fraction (40% is 0.4). It needs the revenue field, and turns revenue lost
  *   into profit lost as well.
  *
+ *   "fixes" (optional, any funnel): the fixes you found with other checks (a
+ *   page audit, a five-second test, the signup scorer), each under the step it
+ *   is for. Up to 60, each a line of up to 300 characters, with an optional
+ *   source of up to 60. "step" is the step's key: sessionsToLeads, or s1ToS2
+ *   for your own stages.
+ *     "fixes": [ { "step": "mqlsToSqls", "fix": "Reply to every demo request within one hour",
+ *                  "source": "Lead Handoff & SLA Checker" } ]
+ *
  *   Limits. A stage count is a whole number up to 1,000,000,000,000. The
  *   revenue field goes up to 1,000,000,000. "currency" is text ("$", "EUR"); a
  *   currency written in letters is printed with a space before the figure. A
@@ -148,6 +156,20 @@
  *   billions, two rates closer than about one part in a quadrillion are equal
  *   to the engine, and the stage is holding.
  *
+ * The leak report
+ *   Confirm a fix with a test: for each step below baseline, the people a
+ *   50/50 A/B test needs in each version to tell this period's rate from the
+ *   baseline rate, at 95% (two-sided) and 80% power, and that total against
+ *   the people who reached the step this period. Two-proportion sample size
+ *   without a continuity correction (Fleiss, Levin and Paik, Statistical
+ *   Methods for Rates and Proportions, 3rd edition, Wiley, 2003, chapter 4),
+ *   the same formula and inverse normal as AAJ's A/B Test Significance
+ *   Calculator. The 95% and 80% are AAJ's choices. A fix that wins back only
+ *   part of the shortfall needs a bigger test than the one printed.
+ *   The fixes, in one order: the steps that lost the most first, then every
+ *   other step in funnel order; within a step, the order given. A fix carries
+ *   what its step lost against the baseline, not what the fix will win back.
+ *
  * IS THE CHANGE REAL? (the noise check)
  *   Against a prior period: two-proportion z-test, pooled (NIST/SEMATECH
  *   e-Handbook of Statistical Methods, section 7.3.3). Against a target: one-
@@ -206,8 +228,18 @@ var MIN_COUNT = 5;   // NIST 7.2.4's condition for the normal approximation; AAJ
 var MAX_COUNT = 1e12, MAX_REVENUE = 1e9;
 var SOURCES = {
   twoProportion: { who: 'NIST/SEMATECH e-Handbook of Statistical Methods', title: '7.3.3. How can we determine whether two processes produce the same proportion of defectives?', url: 'https://www.itl.nist.gov/div898/handbook/prc/section3/prc33.htm' },
-  oneProportion: { who: 'NIST/SEMATECH e-Handbook of Statistical Methods', title: '7.2.4. Does the proportion of defectives meet requirements?', url: 'https://www.itl.nist.gov/div898/handbook/prc/section2/prc24.htm' }
+  oneProportion: { who: 'NIST/SEMATECH e-Handbook of Statistical Methods', title: '7.2.4. Does the proportion of defectives meet requirements?', url: 'https://www.itl.nist.gov/div898/handbook/prc/section2/prc24.htm' },
+  sampleSize: { who: 'Fleiss, Levin and Paik', title: 'Statistical Methods for Rates and Proportions, 3rd edition (Wiley, 2003), chapter 4: the sample size for comparing two proportions, without a continuity correction', url: null }
 };
+// The leak report (Dec 2026). A fix the reader found with another check (a page audit, a five-second
+// test, the signup scorer) is listed under the step it is for, in the order of what that step lost.
+// Up to 60 fixes, each one line of up to 300 characters, with a source of up to 60.
+var MAX_FIXES = 60, FIX_MAX = 300, SOURCE_MAX = 60;
+// Confirming a fix with a test: for each step below its baseline, the people a 50/50 A/B test needs in
+// each version to tell this period's rate from the baseline rate. 95% (two-sided) and 80% power are
+// AAJ's choices, and the defaults of AAJ's A/B Test Significance Calculator, whose formula and inverse
+// normal (Acklam's algorithm) this uses, so the two give the same size.
+var CONFIRM = { confidence: 0.95, power: 0.8 };
 
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 function transitionKey(a, b) { return a + 'To' + cap(b); }
@@ -226,7 +258,7 @@ function prepare(F, name) {
       if (F.optional.indexOf(F.stageKeys[tj]) < 0) break;
     }
   }
-  F.fields = ['period'].concat(F.stageKeys, [F.revenueField, 'margin', 'currency', 'prior', 'targets', 'targetSource', 'funnel']);
+  F.fields = ['period'].concat(F.stageKeys, [F.revenueField, 'margin', 'currency', 'prior', 'targets', 'targetSource', 'funnel', 'fixes']);
   F.priorFields = ['period'].concat(F.stageKeys);
   return F;
 }
@@ -239,7 +271,7 @@ FUNNEL_KEYS.forEach(function (name) { prepare(FUNNELS[name], name); });
 // an abbreviation (MQLs, QA). "one", optional, is the name of one of them ("demo request"), so a
 // printed 1 reads right; without it a 1 keeps the name as given.
 var CUSTOM = 'custom', MAX_CUSTOM = 8, NAME_MAX = 40, REV_CUSTOM = 'revenuePerOutcome';
-var CUSTOM_FIELDS = ['funnel', 'period', 'stages', REV_CUSTOM, 'margin', 'currency', 'prior', 'targets', 'targetSource'];
+var CUSTOM_FIELDS = ['funnel', 'period', 'stages', REV_CUSTOM, 'margin', 'currency', 'prior', 'targets', 'targetSource', 'fixes'];
 function unitOf(name) {
   var first = name.split(' ')[0];
   return /[A-Z].*[A-Z]/.test(first) ? name : name.charAt(0).toLowerCase() + name.slice(1);
@@ -283,7 +315,7 @@ function readCustom(cfg) {
     return { name: name, one: x.one == null ? null : clean(x.one, NAME_MAX) };
   });
   var F = customFunnel(stages);
-  ['period', REV_CUSTOM, 'margin', 'currency', 'targetSource'].forEach(function (k) { if (cfg[k] !== undefined) out[k] = cfg[k]; });
+  ['period', REV_CUSTOM, 'margin', 'currency', 'targetSource', 'fixes'].forEach(function (k) { if (cfg[k] !== undefined) out[k] = cfg[k]; });
   if (cfg.prior != null) {
     var p = cfg.prior;
     if (!p || typeof p !== 'object' || Array.isArray(p)) throw inputError('prior must be {"counts": [...]}, one count per stage, in the same order (got ' + show(p) + ').');
@@ -428,7 +460,26 @@ function normalise(cfg) {
     s.targets = t;
     s.targetSource = readLabel(cfg, 'targetSource', '');
   }
+  s.fixes = readFixes(cfg.fixes, s.stages, F);
   return s;
+}
+// The fixes for the leak report: [{ step, fix, source? }], each step one of the steps of the stages given.
+function readFixes(v, stages, F) {
+  if (v == null) return [];
+  var steps = [], names = {};
+  for (var i = 1; i < stages.length; i++) { var k = transitionKey(stages[i - 1].key, stages[i].key); steps.push(k); names[k] = stages[i - 1].label + ' to ' + stages[i].label; }
+  var eg = '{"step": "' + steps[0] + '", "fix": "Cut the form to three fields"}';
+  if (!Array.isArray(v)) throw inputError('"fixes" must be a list such as [' + eg + '] (got ' + show(v) + ').');
+  if (v.length > MAX_FIXES) throw inputError('"fixes" can hold up to ' + MAX_FIXES + ' fixes (got ' + v.length + ').', 'Keep the ones you would act on first.');
+  return v.map(function (x, n) {
+    var where = 'fixes[' + n + ']: ';
+    if (!x || typeof x !== 'object' || Array.isArray(x)) throw inputError(where + 'must be an object such as ' + eg + ' (got ' + show(x) + ').');
+    Object.keys(x).forEach(function (k) { if (['step', 'fix', 'source'].indexOf(k) < 0) throw inputError(where + 'unknown field "' + k + '".', 'Allowed: step, fix, source.'); });
+    if (typeof x.step !== 'string' || steps.indexOf(x.step) < 0) throw inputError(where + '"step" must be one of the steps of the stages you gave (got ' + show(x.step) + ').', 'Steps: ' + steps.map(function (k) { return F.custom ? k + ' (' + names[k] + ')' : k; }).join(', ') + '.');
+    if (typeof x.fix !== 'string' || !clean(x.fix, FIX_MAX)) throw inputError(where + '"fix" must be text, such as "Cut the form to three fields" (got ' + show(x.fix) + ').');
+    if (x.source != null && (typeof x.source !== 'string' || !clean(x.source, SOURCE_MAX))) throw inputError(where + '"source" must be text, such as "Signup Flow Friction Scorer" (got ' + show(x.source) + ').');
+    return { step: x.step, fix: clean(x.fix, FIX_MAX), source: x.source == null ? null : clean(x.source, SOURCE_MAX) };
+  });
 }
 
 // The noise check. Returns { test, z, verdict: 'clear' | 'may-be-noise', reason }.
@@ -502,6 +553,34 @@ function fmtMoney(v, cur) {
   return (v < 0 ? '-' : '') + sign + Math.round(a).toLocaleString('en-US');
 }
 
+// The inverse of the standard normal distribution (Acklam's algorithm), as in AAJ's A/B Test
+// Significance Calculator, so a test sized here is the size that calculator gives.
+function invNorm(p) {
+  var a = [-39.6968302866538, 220.946098424521, -275.928510446969, 138.357751867269, -30.6647980661472, 2.50662827745924];
+  var b = [-54.4760987982241, 161.585836858041, -155.698979859887, 66.8013118877197, -13.2806815528857];
+  var c = [-0.00778489400243029, -0.322396458041136, -2.40075827716184, -2.54973253934373, 4.37466414146497, 2.93816398269878];
+  var d = [0.00778469570904146, 0.32246712907004, 2.445134137143, 3.75440866190742];
+  var pl = 0.02425, q, r;
+  if (p < pl) { q = Math.sqrt(-2 * Math.log(p)); return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
+  if (p <= 1 - pl) { q = p - 0.5; r = q * q; return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1); }
+  q = Math.sqrt(-2 * Math.log(1 - p));
+  return -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+}
+// A 50/50 test to tell rate p1 (this period) from p2 (the baseline), p1 below p2: the people in each
+// version, two-proportion sample size without a continuity correction (Fleiss, Levin and Paik, ch. 4).
+function testSize(p1, p2) {
+  var zA = invNorm(1 - (1 - CONFIRM.confidence) / 2), zB = invNorm(CONFIRM.power), pbar = (p1 + p2) / 2;
+  var n = Math.pow(zA * Math.sqrt(2 * pbar * (1 - pbar)) + zB * Math.sqrt(p1 * (1 - p1) + p2 * (1 - p2)), 2) / Math.pow(p2 - p1, 2);
+  return isFinite(n) ? Math.ceil(n) : null;
+}
+// "8.1% of this period's 120,000 sessions", "2.3 times this period's 1,050 MQLs": a test's people
+// against the people who reached the step this period.
+function fmtShare(share) {
+  if (share < 0.0001) return 'under 0.01% of';
+  if (share <= 1) return fmtRate(share) + ' of';
+  if (share > 1000) return 'more than 1,000 times';
+  return shown(share, 1).text + ' times';
+}
 // How to read the one-point figures, in AAJ's view, with the two ends of this funnel as the example.
 function pointView(out) {
   var ts = out.transitions.filter(function (t) { return t.rate > 0 && t.point.lift !== null; });
@@ -520,7 +599,7 @@ function run(cfg) {
   var out = { inputs: s, funnel: F.key, funnelLabel: F.label, revenueField: F.revenueField, period: s.period, stages: st, outcome: { key: last.key, label: last.label, unit: UNITS[last.key], one: F.ones[last.key], count: last.count },
     baseline: s.prior ? 'prior' : s.targets ? 'targets' : null,
     baselineLabel: s.prior ? (s.prior.period || 'the prior period') : s.targets ? (s.targetSource ? 'your targets (' + s.targetSource + ')' : 'your targets') : null,
-    targetSource: s.targetSource, transitions: [], leak: null, firmLeak: null, volume: null, notes: [], view: [], sources: SOURCES,
+    targetSource: s.targetSource, transitions: [], leak: null, firmLeak: null, volume: null, notes: [], view: [], fixes: [], sources: SOURCES,
     rules: { Z_CRIT: Z_CRIT, MIN_COUNT: MIN_COUNT, MIN_STAGES: MIN_STAGES, MAX_COUNT: MAX_COUNT, MAX_REVENUE: MAX_REVENUE } };
 
   var rates = [];
@@ -530,7 +609,7 @@ function run(cfg) {
   for (i = 1; i < st.length; i++) {
     var a = st[i - 1], b = st[i], k = transitionKey(a.key, b.key), r = rates[i - 1];
     var t = { key: k, from: a.key, to: b.key, fromLabel: a.label, toLabel: b.label, fromCount: a.count, toCount: b.count, rate: r,
-      baselineRate: null, changePts: null, changeRel: null, status: 'no-baseline', lost: null, revenueLost: null, profitLost: null, noise: null, rank: null };
+      baselineRate: null, changePts: null, changeRel: null, status: 'no-baseline', lost: null, revenueLost: null, profitLost: null, noise: null, rank: null, confirm: null };
     if (s.prior) {
       var pa = s.prior.stages[i - 1].count, pb = s.prior.stages[i].count;
       t.baselineRate = pb / pa; t.baselineFrom = pa; t.baselineTo = pb;
@@ -589,6 +668,7 @@ function run(cfg) {
   if (!out.baseline) {
     out.verdict = { level: 'no-baseline', headline: 'No leak named', text: 'No leak can be named without a baseline. Raw drop-off cannot name one: each stage\'s rate has its own scale, and a 10% relative lift at any stage gives the same 10% more ' + UNITS[last.key] + '. Add last period\'s counts ("prior") or your target rates ("targets") to see which stage cost you ' + UNITS[last.key] + '.' };
     out.view.push(pointView(out));
+    out.fixes = orderFixes(out, s, F);
     return out;
   }
 
@@ -596,7 +676,11 @@ function run(cfg) {
   var leaking = judged.filter(function (t) { return t.status === 'leaking'; });
   // Rank by what each shortfall cost in the last stage; ties go to the earlier stage.
   leaking.sort(function (x, y) { return y.lost - x.lost || F.transitionKeys.indexOf(x.key) - F.transitionKeys.indexOf(y.key); });
-  leaking.forEach(function (t, n) { t.rank = n + 1; });
+  leaking.forEach(function (t, n) {
+    t.rank = n + 1;
+    var per = testSize(t.rate, t.baselineRate);
+    t.confirm = per === null ? null : { perVersion: per, total: per * 2, share: tidy(per * 2 / t.fromCount) || per * 2 / t.fromCount, confidence: CONFIRM.confidence, power: CONFIRM.power };
+  });
   var unit = UNITS[last.key];
   if (s.targets) {
     // A built-in funnel names a step by its key, as "targets" spells it; a funnel with your own stages, by its names.
@@ -646,7 +730,21 @@ function run(cfg) {
   out.view.push(s.prior
     ? 'The noise check uses 95% (two-sided) and needs at least ' + MIN_COUNT + ' conversions and ' + MIN_COUNT + ' non-conversions in each period; those cut-offs are AAJ\'s choice.'
     : 'The noise check uses 95% (two-sided) and needs the stage count times the target, and times one minus the target, to be at least ' + MIN_COUNT + ' (NIST 7.2.4); the 95% level is AAJ\'s choice.');
+  out.fixes = orderFixes(out, s, F);
   return out;
+}
+// The fixes in one order: steps that lost the most first (their rank), then every other step in funnel
+// order; within a step, the order they were given. Each fix carries its step's shortfall, which is what
+// the step lost against the baseline, not what the fix will win back.
+function orderFixes(out, s, F) {
+  var byKey = {};
+  out.transitions.forEach(function (t) { byKey[t.key] = t; });
+  var place = function (t) { return t.status === 'leaking' ? t.rank : 1000 + F.transitionKeys.indexOf(t.key); };
+  return s.fixes.map(function (f, i) { return { f: f, i: i, t: byKey[f.step] }; })
+    .sort(function (x, y) { return place(x.t) - place(y.t) || x.i - y.i; })
+    .map(function (x, n) {
+      return { rank: n + 1, step: x.f.step, fromLabel: x.t.fromLabel, toLabel: x.t.toLabel, status: x.t.status, lost: x.t.lost, stepRank: x.t.rank, fix: x.f.fix, source: x.f.source };
+    });
 }
 /* aaj:core:end */
 
@@ -655,7 +753,7 @@ function run(cfg) {
 // an agent that reads the CRM live. It turns { contacts, dates, priorDates } into the stage counts
 // the core takes, so run() and its checks are unchanged.
 const CONTACT_STAGES = STAGE_KEYS.filter((k) => k !== 'sessions');
-const CONTACT_FIELDS = ['contacts', 'dates', 'priorDates', 'sessions', 'priorSessions', 'period', 'revenuePerWin', 'margin', 'currency', 'targets', 'targetSource', 'funnel'];
+const CONTACT_FIELDS = ['contacts', 'dates', 'priorDates', 'sessions', 'priorSessions', 'period', 'revenuePerWin', 'margin', 'currency', 'targets', 'targetSource', 'funnel', 'fixes'];
 // Epoch milliseconds are read between 1973 and 2100. A smaller number is epoch seconds or a date written
 // as a number (20260703), and a larger one is microseconds; read as milliseconds each would be a wrong date.
 const EPOCH_MS_MIN = 1e11, EPOCH_MS_MAX = Date.UTC(2100, 0, 1);
@@ -735,7 +833,7 @@ function fromContacts(cfg) {
   const out = Object.assign({ period: cfg.period != null ? cfg.period : now.from + ' to ' + now.to }, cohort(now, 'now'));
   if (!inPeriod.now) throw inputError('No contact\'s first stage date falls in "dates" (' + now.from + ' to ' + now.to + ').', 'Read ' + people.length.toLocaleString('en-US') + ' contact' + (people.length === 1 ? '' : 's') + ' with stage dates, the first on ' + people.map((c) => keys.map((k) => c[k]).filter(Boolean).sort()[0]).sort()[0] + ' and the last on ' + people.map((c) => keys.map((k) => c[k]).filter(Boolean).sort()[0]).sort().pop() + '. Check the period, and that dates are YYYY-MM-DD or epoch milliseconds.');
   if (cfg.sessions != null) out.sessions = cfg.sessions;
-  ['revenuePerWin', 'margin', 'currency', 'targets', 'targetSource', 'funnel'].forEach((k) => { if (cfg[k] != null) out[k] = cfg[k]; });
+  ['revenuePerWin', 'margin', 'currency', 'targets', 'targetSource', 'funnel', 'fixes'].forEach((k) => { if (cfg[k] != null) out[k] = cfg[k]; });
   if (prior) {
     out.prior = Object.assign({ period: prior.from + ' to ' + prior.to }, cohort(prior, 'prior'));
     if (!inPeriod.prior) throw inputError('No contact\'s first stage date falls in "priorDates" (' + prior.from + ' to ' + prior.to + ').', 'Leave "priorDates" out to see this period\'s rates alone, or give target rates as the baseline.');
@@ -782,6 +880,27 @@ function render(r) {
   L.push('Result: ' + r.verdict.headline);
   L.push('  ' + r.verdict.text);
   if (r.notes.length) { L.push(''); L.push('Notes'); r.notes.forEach((n) => L.push('  - ' + n)); }
+  // The leak report: the test that would confirm a fix at each step below baseline, and the fixes in one order.
+  const tests = r.transitions.filter((t) => t.confirm).sort((a, b) => a.rank - b.rank);
+  if (tests.length) {
+    L.push(''); L.push('Confirm a fix with a test (a 50/50 split, 95% confidence two-sided, 80% power)');
+    tests.forEach((t) => {
+      const pair = fmtRates(t.rate, t.baselineRate), c = t.confirm, from = r.stages.filter((x) => x.key === t.from)[0];
+      // Past a trillion a version the size says only that the difference is too small to test.
+      L.push('  ' + (t.fromLabel + ' -> ' + t.toLabel).padEnd(nameW) + ' ' + pair.rate.padStart(7) + ' to ' + pair.base.padStart(7) + '  ' + (c.perVersion > MAX_COUNT
+        ? 'more than ' + fmtCount(MAX_COUNT) + ' per version: too small a difference for a test to confirm'
+        : fmtCount(c.perVersion) + ' per version, ' + fmtCount(c.total) + ' in all: ' + fmtShare(c.share) + ' this period\'s ' + fmtUnits(t.fromCount, { unit: from.unit, one: from.one })));
+    });
+    L.push('  Each size tells this period\'s rate from the baseline. A fix that wins back only part of the shortfall needs a bigger test.');
+  }
+  if (r.fixes.length) {
+    L.push(''); L.push(r.baseline ? 'Fixes, in order of what their step lost' : 'Fixes, in funnel order (no baseline, so nothing is ranked)');
+    r.fixes.forEach((f) => {
+      const tag = f.status === 'leaking' ? fmtUnits(f.lost, r.outcome) + ' lost, #' + f.stepRank : f.status === 'holding' ? 'holding' : f.status === 'below-no-effect' ? 'below baseline, 0 ' + unit + ' lost' : r.baseline ? 'no target' : 'no baseline';
+      L.push('  ' + f.rank + '. ' + f.fromLabel + ' -> ' + f.toLabel + ' (' + tag + '): ' + f.fix + (f.source ? ' [' + f.source + ']' : ''));
+    });
+    if (r.baseline) L.push('  A fix carries what its step lost, not what the fix will win back.');
+  }
   // What one more point is worth: not ranked, with the relative lift a point stands for beside it.
   L.push(''); L.push('What one more point is worth (this period\'s counts, every other step as it is)');
   r.transitions.forEach((t) => {
@@ -809,6 +928,11 @@ function render(r) {
     L.push('Noise check source');
     L.push('  ' + s.who + ', "' + s.title + '": ' + s.url);
   }
+  if (tests.length) {
+    L.push('');
+    L.push('Test size source');
+    L.push('  ' + r.sources.sampleSize.who + ', ' + r.sources.sampleSize.title + '. The same formula as the sizing tab of AAJ\'s A/B Test Significance Calculator.');
+  }
   return L.join('\n');
 }
 
@@ -817,6 +941,11 @@ function render(r) {
 const DEMO = {
   period: 'Q3 2026', sessions: 120000, leads: 3000, mqls: 1050, sqls: 252, opps: 126, wins: 28, revenuePerWin: 18000,
   prior: { period: 'Q2 2026', sessions: 110000, leads: 2860, mqls: 1001, sqls: 320, opps: 150, wins: 36 },
+  fixes: [
+    { step: 'sessionsToLeads', fix: 'Put the demo form on the pricing page, above the fold', source: 'Website Conversion Audit' },
+    { step: 'sessionsToLeads', fix: 'Say who the product is for in the first line of the home page', source: 'Five-Second Message Test' },
+    { step: 'mqlsToSqls', fix: 'Reply to every demo request within one working hour', source: 'Lead Handoff & SLA Checker' },
+  ],
 };
 
 function main() {
@@ -850,4 +979,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { run, render, normalise, fromContacts, customFunnel, MAX_CUSTOM, FUNNELS, SOURCES, fmtRate, fmtRates, fmtPts, fmtRel, fmtCount, fmtUnits, fmtZ, fmtMoney, fmtMoneyEach, MAX_COUNT, MAX_REVENUE };
+module.exports = { run, render, normalise, fromContacts, customFunnel, MAX_CUSTOM, FUNNELS, SOURCES, fmtRate, fmtRates, fmtPts, fmtRel, fmtCount, fmtUnits, fmtZ, fmtMoney, fmtMoneyEach, fmtShare, invNorm, testSize, CONFIRM, MAX_FIXES, FIX_MAX, SOURCE_MAX, MAX_COUNT, MAX_REVENUE };
