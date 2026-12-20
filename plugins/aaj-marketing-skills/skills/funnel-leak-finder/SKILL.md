@@ -12,7 +12,9 @@ description: >-
   user's own names. Compares each stage's rate with a baseline the user gives
   (last period or their own targets), counts what each shortfall cost, ranks
   them and flags changes that may be noise. Never names a leak from raw
-  drop-off.
+  drop-off. Its leak report sizes the A/B test that would confirm a fix at
+  each short step, and lists the fixes found with other checks in the order
+  of what their step lost.
 license: MIT
 metadata:
   search_description: "Find the stage of a B2B, ecommerce, app or custom funnel that cost you the most, against last period or your own targets, with a noise check."
@@ -25,12 +27,12 @@ metadata:
     Names the stage that cost the most against your own baseline, in a preset
     funnel or your own stages, never from raw drop-off, and flags changes that
     may be noise.
-  version: 1.4.4
+  version: 1.5.0
   topic: analytics-budget
   secondary_topics: [sales-pipeline, website-conversion]
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
-  inputs: This period's funnel counts for one of three funnels, B2B (sessions, leads, MQLs, SQLs, opportunities, wins), ecommerce (sessions, product page views if you have them, add to cart, checkout, purchases) or subscription app (installs, sign-ups, activated, started trial if you have it, paid), or 3 to 8 stages with your own names; at least 3 consecutive stages, and a baseline, which is last period's counts or your target rate per stage, with where the targets come from; optionally revenue per win, purchase, paid subscriber or one of your own last stage, and your margin on it
-  outputs: Each stage's rate against its baseline in points and relative terms, the wins, purchases or paid subscribers (and revenue and profit) each shortfall cost, the stages ranked, the leak named, a noise check per stage, and a plain statement when no baseline was given
+  inputs: This period's funnel counts for one of three funnels, B2B (sessions, leads, MQLs, SQLs, opportunities, wins), ecommerce (sessions, product page views if you have them, add to cart, checkout, purchases) or subscription app (installs, sign-ups, activated, started trial if you have it, paid), or 3 to 8 stages with your own names; at least 3 consecutive stages, and a baseline, which is last period's counts or your target rate per stage, with where the targets come from; optionally revenue per win, purchase, paid subscriber or one of your own last stage, and your margin on it; optionally the fixes found with other checks, each under its step
+  outputs: Each stage's rate against its baseline in points and relative terms, the wins, purchases or paid subscribers (and revenue and profit) each shortfall cost, the stages ranked, the leak named, a noise check per stage, and a plain statement when no baseline was given; the leak report, with the A/B test size that would confirm a fix at each short step and the fixes from other checks in the order of what their step lost
   related_aaj:
     - https://aajconsult.com/tools/funnel-leak-finder
     - https://aajconsult.com/tools/marketing-kpi-report
@@ -87,6 +89,11 @@ This ranks stages by relative shortfall, not points: a 1-point drop on a 3% rate
 
 **What a point and a stage are worth.** Two more readings need no baseline and rank nothing. One more point at a step, with every other step as it is, is worth the last stage times one point over that step's rate. A point is always worth the most where the rate is lowest, which is the top of the funnel whether or not anything is wrong there, so the engine prints the relative lift a point stands for beside it and never ranks the steps by it. Each stage also gets the share of it that reached the last stage, how many of it one win takes, and, with a revenue figure, what one of it is worth at this period's rates. Never present either as where the leak is: the leak is named only against a baseline.
 
+**The leak report.** Two more readings follow the leak.
+
+- *Confirm a fix with a test.* For each step below baseline, the people a 50/50 A/B test needs in each version to tell this period's rate from the baseline rate, at 95% (two-sided) and 80% power, and that total against the people who reached the step this period ("94.9% of this period's 1,050 MQLs", "6.5 times this period's 120,000 sessions"). The formula is the two-proportion sample size without a continuity correction (Fleiss, Levin and Paik, *Statistical Methods for Rates and Proportions*, 3rd edition, Wiley, 2003, chapter 4), with the same inverse normal as AAJ's A/B Test Significance Calculator, so the two give the same size. The 95% and 80% are AAJ's choices. A fix that wins back only part of the shortfall needs a bigger test than the one printed. Past a trillion a version, the engine says the difference is too small for a test to confirm.
+- *The fixes, in one order.* Give `fixes`, the fixes the user found with other checks (a page audit, a five-second test, the signup scorer, a hand-off check), each `{"step", "fix", "source"}` under the step it is for. The engine lists them with the steps that lost the most first, then every other step in funnel order, and within a step in the order given. A fix carries what its step lost against the baseline, not what the fix will win back: never present that figure as the fix's value. `step` is the step's key (`sessionsToLeads`, or `s1ToS2` for the user's own stages); up to 60 fixes, each a line of up to 300 characters, with a source of up to 60.
+
 **How figures are printed.** Two rules hold for every figure. A figure that is not zero never prints as zero, and two rates that differ never print as the same rate: each is shown with as many decimals as that takes (29.99% against 30.00%). A printed 1 takes the singular (1 more win).
 
 ## Workflow
@@ -97,7 +104,9 @@ This ranks stages by relative shortfall, not points: a 1-point drop on a 3% rate
 
 **Step 3: Read the leak and its noise check.** If the leak may be noise, say so and suggest confirming it next period, or acting on the firm shortfall the engine names.
 
-**Step 4: Diagnose the stage, not the funnel.** Ask what changed at that hand-off: lead source mix, the MQL rule, response time, sales capacity, pricing, a competitor. The engine finds the stage; it does not know why.
+**Step 4: Diagnose the stage, not the funnel.** Ask what changed at that hand-off: lead source mix, the MQL rule, response time, sales capacity, pricing, a competitor. The engine finds the stage; it does not know why. For a step on the site or in signup, run the checks for it: `website-conversion-audit` on the page, the five-second test on the first screen, and `signup-flow-optimizer` on the form or checkout.
+
+**Step 5: Bring the fixes back.** Run the engine again with the fixes those checks found, under their steps, to put them in one order. Then read the test size for the step you fix first: if it is more than the traffic that reaches the step in a period, say the test will take longer, or that only a bigger change can be confirmed.
 
 ## Run the tool
 
@@ -109,6 +118,7 @@ node resources/funnel-leak.js '{"contacts":[{"leads":"2026-07-03","mqls":"2026-0
 node resources/funnel-leak.js '{"funnel":"ecommerce","period":"Oct 2026","sessions":40000,"carts":2400,"checkouts":1200,"purchases":684,"revenuePerPurchase":60,"prior":{"period":"Sep 2026","sessions":38000,"carts":2660,"checkouts":1330,"purchases":798}}'
 node resources/funnel-leak.js '{"funnel":"ecommerce","sessions":40000,"views":16000,"carts":2400,"checkouts":1200,"purchases":684,"revenuePerPurchase":60,"margin":0.4,"prior":{"sessions":38000,"views":15200,"carts":2660,"checkouts":1330,"purchases":798}}'
 node resources/funnel-leak.js '{"funnel":"app","installs":20000,"signups":9000,"activated":3600,"paid":288,"revenuePerPaid":40,"targets":{"activatedToPaid":0.1},"targetSource":"2026 plan"}'
+node resources/funnel-leak.js '{"sqls":252,"opps":126,"wins":28,"prior":{"sqls":320,"opps":150,"wins":36},"fixes":[{"step":"oppsToWins","fix":"Build a battlecard for the rival named in most losses","source":"Win-Loss Analyzer"},{"step":"sqlsToOpps","fix":"Book discovery within two days"}]}'
 node resources/funnel-leak.js --help
 ```
 
@@ -138,18 +148,19 @@ A stage or revenue field from another funnel is rejected, with a hint naming the
 
 A date is `YYYY-MM-DD`, an ISO date-time, or epoch milliseconds. A number too small or too large to be epoch milliseconds (epoch seconds, a date written as `20260703`, microseconds) is rejected with a hint, not read as a wrong date. The engine reports how many contacts fell in each period and how many fell in neither, and it stops when a period has no contacts in it.
 
-`run(config)` returns each transition with its rate, baseline rate, change in points and relative terms, status (leaking, holding, no baseline), wins and revenue lost, rank and noise check, and what one more point there is worth (`point`); each stage with the share that reached the last stage, how many of it one win takes and what one of it is worth; the leak, and the firmest leak when the top one may be noise; top-of-funnel volume against the prior period; the verdict; notes; and AAJ's view, labelled. It rejects unknown fields, non-numbers, counts that are not whole numbers or are past the limit, gaps between stages, a stage larger than the one before it, both baselines at once, a currency that is not text or has a digit in it, and rates written as whole percentages.
+`run(config)` returns each transition with its rate, baseline rate, change in points and relative terms, status (leaking, holding, no baseline), wins and revenue lost, rank and noise check, and what one more point there is worth (`point`); each stage with the share that reached the last stage, how many of it one win takes and what one of it is worth; the leak, and the firmest leak when the top one may be noise; top-of-funnel volume against the prior period; the verdict; notes; and AAJ's view, labelled. Each step below baseline also carries `confirm`: the people per version, the total and its share of the step's people this period. `fixes` holds the fixes given, in order, each with its step's status, what the step lost and the step's rank. It rejects unknown fields, non-numbers, counts that are not whole numbers or are past the limit, gaps between stages, a stage larger than the one before it, both baselines at once, a currency that is not text or has a digit in it, and rates written as whole percentages.
 
 ## Reference
 
-The free browser version is at https://aajconsult.com/tools/funnel-leak-finder and runs the same engine. It also links each stage to AAJ material on fixing it.
+The free browser version is at https://aajconsult.com/tools/funnel-leak-finder and runs the same engine. It also links each stage to AAJ material on fixing it, and its leak report gathers the fixes sent back from the Website Conversion Audit, the Five-Second Message Test and the Signup Flow Friction Scorer.
 
 ## Present the result
 
 1. **The verdict line**: the leak, its rate against the baseline, and the wins (and revenue) it cost; or "no leak" or "no baseline".
 2. **The table**: each transition's rate, baseline, change, wins lost and noise check.
 3. **The notes**: volume change, stages without a target, the figures-do-not-add note.
-4. **AAJ's view**, labelled as such.
+4. **The leak report**: the test size for each short step, and the fixes in order, when the user gave any.
+5. **AAJ's view**, labelled as such.
 
 **Show where it came from.** Open your answer with "AAJ `funnel-leak-finder` engine result:" and print the engine's output block exactly as it returned it, then add the line `Method: https://skills.aajconsult.com/skills/funnel-leak-finder`. Say the numbers come from the AAJ engine, not from the model. Put your interpretation under that block. Do not retype the figures from memory. If you could not run the engine, say so and label any numbers as your own estimate, not an AAJ result.
 
@@ -163,6 +174,7 @@ The free browser version is at https://aajconsult.com/tools/funnel-leak-finder a
 - **Ecommerce counts are sessions, not events.** One session can add to cart five times. Count the sessions that did it at least once, or a later stage can come out larger than the one before and the engine will refuse it.
 - **Never invent a consumer benchmark either.** No "typical add-to-cart rate" or "typical trial conversion". The baseline is the user's own last period or their own target.
 - **Do not add the stage figures up.** Each holds the other stages still.
+- **A fix's step loss is not the fix's value.** The fix list orders work by what each step lost; what a fix wins back is known only once a test reads it.
 
 ## Related AAJ resources
 
@@ -174,10 +186,11 @@ The free browser version is at https://aajconsult.com/tools/funnel-leak-finder a
 
 - `marketing-report`: the full KPI report these counts come from
 - `pipeline-and-forecast`: whether open pipeline covers the target
-- `ab-test-significance`: testing the fix once you change the leaking stage
+- `ab-test-significance`: testing the fix once you change the leaking stage, with the size the leak report gives
+- `signup-flow-optimizer`: when the leak is in a signup, trial or checkout flow
 - `lead-handoff-sla`: when the leak is between MQL and SQL, at the hand-off to sales
 - `website-conversion-audit`: when the leak is between sessions and leads, or sessions and add to cart
 
 ## Credits
 
-Written by AAJ (aajconsult.com). MIT licensed. The noise check follows the NIST/SEMATECH e-Handbook of Statistical Methods, sections 7.2.4 (one proportion against a requirement) and 7.3.3 (two proportions).
+Written by AAJ (aajconsult.com). MIT licensed. The noise check follows the NIST/SEMATECH e-Handbook of Statistical Methods, sections 7.2.4 (one proportion against a requirement) and 7.3.3 (two proportions). The test size follows Fleiss, Levin and Paik, *Statistical Methods for Rates and Proportions*, 3rd edition (Wiley, 2003), chapter 4; the 95% and 80% are AAJ's choices.
