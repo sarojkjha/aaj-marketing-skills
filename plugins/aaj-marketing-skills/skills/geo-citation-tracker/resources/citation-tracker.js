@@ -379,6 +379,82 @@ function verdictFor(presence) {
   return 'DOMINANT';
 }
 
+/* ─────────────────────────────  the fix list  ───────────────────────────── */
+
+// Fixes another check hands back (the SEO and GEO Readiness Scorer, the Agent Buyability Check, or any
+// check an agent ran) join the fix list under one of its four steps. The steps run in AAJ's view of the
+// order of cost: let engines read the pages, mark them up, get listed on the sources engines cite, then
+// make the page the better source. Inside a step a quick win comes before a project, then the order given.
+const FIX_STEPS = ['read', 'markup', 'listed', 'better'];
+const FIX_EFFORTS = ['quick', 'project'];
+const MAX_FIXES = 60, FIX_MAX = 300, FIX_SOURCE_MAX = 60;
+const FIX_GENERIC = {
+  read: 'Check that an engine can fetch and read your key pages (seo-geo-aeo-audit).',
+  markup: 'Mark up your key pages with structured data that matches what each page shows (structured-data-for-ai-search).',
+  listed: 'Get listed on, or correct, the sources engines cite in your category.',
+  better: 'Make your page the better source for the answers in your category (geo-content-optimization).',
+};
+const cleanText = (v) => String(v).replace(/\s+/g, ' ').trim();
+
+// The fixes handed back, checked. Strict: a bad fix is refused by name, never guessed.
+function readFixes(v) {
+  if (v === undefined || v === null) return [];
+  if (!Array.isArray(v)) die(`fixes must be a list, each { "step", "fix", "source" } with "page" and "effort" optional (got ${shownShort(v)})`);
+  if (v.length > MAX_FIXES) die(`fixes lists ${v.length} fixes; at most ${MAX_FIXES}`);
+  return v.map((x, i) => {
+    const at = `fixes[${i + 1}]`;
+    if (!x || typeof x !== 'object' || Array.isArray(x)) die(`${at} must be an object { "step", "fix", "source" } (got ${shownShort(x)})`);
+    const extra = Object.keys(x).filter((k) => !['step', 'fix', 'source', 'page', 'effort'].includes(k));
+    if (extra.length) die(`${at} has an unrecognised field ${JSON.stringify(extra[0])}; expected step, fix, source, page, effort`);
+    if (!FIX_STEPS.includes(x.step)) die(`${at}.step must be one of ${FIX_STEPS.join(', ')} (got ${shownShort(x.step)})`);
+    if (typeof x.fix !== 'string' || !cleanText(x.fix)) die(`${at}.fix must be the fix, as text (got ${shownShort(x.fix)})`);
+    const fix = cleanText(x.fix);
+    if (fix.length > FIX_MAX) die(`${at}.fix must be ${FIX_MAX} characters or fewer (got ${fix.length})`);
+    if (typeof x.source !== 'string' || !cleanText(x.source)) die(`${at}.source must name the check the fix came from, as text (got ${shownShort(x.source)})`);
+    const source = cleanText(x.source);
+    if (source.length > FIX_SOURCE_MAX) die(`${at}.source must be ${FIX_SOURCE_MAX} characters or fewer (got ${source.length})`);
+    let page = null;
+    if (x.page !== undefined && x.page !== null && x.page !== '') {
+      const r = readSource(x.page);
+      if (!r) die(`${at}.page must be an address such as https://example.com/pricing, up to ${MAX_SOURCE_LEN} characters (got ${shownShort(x.page)})`);
+      page = r.page;
+    }
+    let effort = null;
+    if (x.effort !== undefined && x.effort !== null && x.effort !== '') {
+      if (!FIX_EFFORTS.includes(x.effort)) die(`${at}.effort must be quick or project (got ${shownShort(x.effort)})`);
+      effort = x.effort;
+    }
+    return { step: x.step, fix, source, page, effort, order: i };
+  });
+}
+
+// The fix list: AAJ's own steps from the sources, with the fixes handed back under each. A step shows
+// when the sources call for it or a fix was handed back for it. With neither, the list is empty.
+function fixPlan(src, brand, handed) {
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  const own = {};
+  if (src) {
+    if (src.uncited) {
+      own.read = 'Check that an engine can fetch and read the key pages no answer cites (seo-geo-aeo-audit).';
+      own.markup = 'Mark up those pages with structured data that matches what each page shows (structured-data-for-ai-search).';
+    }
+    const third = src.elsewhereTop.filter((d) => d.kind === 'other');
+    if (third.length) own.listed = `Get listed on, or correct, the sources engines cite when they name ${brand} but source others: ${third.map((d) => d.host).join(', ')}.`;
+    if (src.namedNotCited) own.better = `Make your page the better source for the ${plural(src.namedNotCited, 'answer that names', 'answers that name')} ${brand} without citing it (geo-content-optimization).`;
+  }
+  const rank = (e) => (e === 'quick' ? 0 : e === 'project' ? 1 : 2);
+  return FIX_STEPS.map((key) => {
+    const items = (handed || []).filter((f) => f.step === key).sort((a, b) => rank(a.effort) - rank(b.effort) || a.order - b.order);
+    if (!own[key] && !items.length) return null;
+    return { key, text: own[key] || FIX_GENERIC[key], items: items.map((f) => ({ fix: f.fix, source: f.source, page: f.page, effort: f.effort })) };
+  }).filter(Boolean);
+}
+
+// One handed-back fix as a line: where it came from, the page, quick win or project, then the fix.
+function fixLine(f) {
+  return `${f.source}${f.page ? ` on ${f.page}` : ''}${f.effort ? ` (${f.effort === 'quick' ? 'quick win' : 'project'})` : ''}: ${f.fix}`;
+}
+
 function readout(cfg) {
   if (cfg.brand !== undefined && cfg.brand !== null && typeof cfg.brand !== 'string') die(`brand must be text (got ${shown(cfg.brand)})`);
   if (cfg.runDate !== undefined && cfg.runDate !== null && typeof cfg.runDate !== 'string') die(`runDate must be text, such as "2026-10-20" (got ${shown(cfg.runDate)})`);
@@ -388,6 +464,7 @@ function readout(cfg) {
 
   const { alpha, power } = readAlphaPower(cfg);
   checkSites(cfg);
+  const handed = readFixes(cfg.fixes);
   const perEngine = {};
   let totalN = 0, totalMentioned = 0, totalCited = 0, totalVis = 0;
   const allCompetitors = {};
@@ -547,21 +624,17 @@ function readout(cfg) {
     out.push('  Position is holding. Keep the prompt set fixed and re-run on cadence.');
   }
 
-  // What to fix first, when the sources say where the gaps are. The order is AAJ's view of cost.
-  if (src) {
-    const steps = [];
-    if (src.uncited) {
-      steps.push('Check that an engine can fetch and read the key pages no answer cites (seo-geo-aeo-audit).');
-      steps.push('Mark up those pages with structured data that matches what each page shows (structured-data-for-ai-search).');
-    }
-    const third = src.elsewhereTop.filter((d) => d.kind === 'other');
-    if (third.length) steps.push(`Get listed on, or correct, the sources engines cite when they name ${brand} but source others: ${third.map((d) => d.host).join(', ')}.`);
-    if (src.namedNotCited) steps.push(`Make your page the better source for the ${plural(src.namedNotCited, 'answer that names', 'answers that name')} ${brand} without citing it (geo-content-optimization).`);
-    if (steps.length) {
-      out.push('');
-      out.push('Fix first, cheapest first (AAJ\'s view of the order)');
-      steps.forEach((x, i) => out.push(`  ${i + 1}. ${x}`));
-    }
+  // What to fix first: AAJ's own steps from the sources, with the fixes other checks handed back.
+  // The order is AAJ's view of cost.
+  const plan = fixPlan(src, brand, handed);
+  if (plan.length) {
+    out.push('');
+    out.push('Fix first, cheapest first (AAJ\'s view of the order)');
+    plan.forEach((st, i) => {
+      out.push(`  ${i + 1}. ${st.text}`);
+      st.items.forEach((f) => out.push(`     - ${fixLine(f)}`));
+    });
+    if (handed.length) out.push(`  ${handed.length === 1 ? '1 fix came' : `${handed.length} fixes came`} back from other checks, each under its step with the check named. The order is AAJ's view of cost, not a measured return.`);
   }
   return out.join('\n');
 }
@@ -706,7 +779,14 @@ Readout: score a completed run
     "prior": { "mentioned": 10, "cited": 4, "prompts": 40 },  // optional
     "domain": "example.com",                                 // optional: your site
     "rivalDomains": { "Rival A": "rival-a.com" },            // optional: rivals' sites
-    "pages": ["https://example.com/pricing"]                 // optional: your key pages, up to 50
+    "pages": ["https://example.com/pricing"],                // optional: your key pages, up to 50
+    "fixes": [                                               // optional: fixes other checks found, up to 60
+      { "step": "read",                                      // read | markup | listed | better
+        "fix": "Unblock the retrieval bots in robots.txt.",
+        "source": "SEO and GEO Readiness Scorer",            // the check it came from
+        "page": "https://example.com/pricing",               // optional: the page it is about
+        "effort": "quick" }                                  // optional: quick | project
+    ]
   }
   With "sources" logged, the readout lists the domains the answers cite, each with
   its share of those answers and a Wilson range; how many answers name the brand
@@ -714,6 +794,12 @@ Readout: score a completed run
   and what to fix first. An address is read by the URL rules browsers use: case,
   "www.", the port, query and fragment are ignored, and each domain or page counts
   once an answer.
+  With "fixes", each fix another check found joins the fix list under its step:
+  read (let engines fetch and read the page), markup (structured data), listed
+  (the sources engines cite) or better (make the page the better source). The
+  steps run in AAJ's view of the order of cost; inside a step a quick win comes
+  first, then a project, then the order given. A step with no gap in the sources
+  still shows when a fix was handed back for it.
 
 Trend: runs over time (2 to 60 runs, any order; sorted by date)
   {
@@ -837,6 +923,17 @@ const DEMO_SOURCES = {
   },
 };
 
+// The same run with the fixes two checks handed back for the page no answer cites. Fictional, like the run.
+const DEMO_FIXES = Object.assign({}, DEMO_SOURCES, {
+  fixes: [
+    { step: 'better', fix: 'Add a 40 to 60 word answer high on the page and an FAQ section.', source: 'SEO and GEO Readiness Scorer', page: 'https://exampleco.example/integrations', effort: 'project' },
+    { step: 'markup', fix: 'Give your key nodes stable @id values.', source: 'SEO and GEO Readiness Scorer', page: 'https://exampleco.example/integrations', effort: 'project' },
+    { step: 'read', fix: 'Unblock the remaining retrieval bots in robots.txt so live AI answers can fetch and cite this page.', source: 'SEO and GEO Readiness Scorer', page: 'https://exampleco.example/integrations', effort: 'quick' },
+    { step: 'markup', fix: 'Publish llms.txt listing your key pages, what each covers, and the canonical facts.', source: 'Agent Buyability Check' },
+    { step: 'better', fix: 'Publish prices as text, not images, with the unit and currency explicit.', source: 'Agent Buyability Check' },
+  ],
+});
+
 const DEMO_TREND = {
   brand: 'Brightlane',
   runs: [
@@ -863,6 +960,8 @@ function main() {
     console.log(trend(DEMO_TREND));
     console.log('\n\n▸ Demo 4: readout with sources, Example Co. (fictional)\n');
     console.log(readout(DEMO_SOURCES));
+    console.log('\n\n▸ Demo 5: the same run with the fixes two checks handed back\n');
+    console.log(readout(DEMO_FIXES));
     console.log('\n(Demo data. Replace with a real logged run.)');
     return;
   }
@@ -919,7 +1018,14 @@ function shapeRules() {
     ['pages', 'list'],
     ['pages[]', 'text'],
     ['rivalDomains', 'object'],
-    ['rivalDomains.*', 'text']
+    ['rivalDomains.*', 'text'],
+    ['fixes', 'list'],
+    ['fixes[]', 'object'],
+    ['fixes[].step', 'text'],
+    ['fixes[].fix', 'text'],
+    ['fixes[].source', 'text'],
+    ['fixes[].page', 'text'],
+    ['fixes[].effort', 'text']
   ];
 }
 function strictShapes(cfg, rules, fail) {
@@ -1019,4 +1125,5 @@ module.exports = {
   twoProportionTest, sampleSizePerArm, minDetectableEffect,
   normalCdf, normalQuantile,
   readSource, sourcesData, wilson, DEMO_SOURCES, MAX_SOURCES, MAX_PAGES, MAX_SOURCE_LEN, MAX_RIVAL_DOMAINS,
+  readFixes, fixPlan, fixLine, DEMO_FIXES, FIX_STEPS, FIX_EFFORTS, MAX_FIXES, FIX_MAX, FIX_SOURCE_MAX,
 };
