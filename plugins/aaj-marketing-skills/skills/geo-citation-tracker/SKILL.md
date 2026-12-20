@@ -20,7 +20,7 @@ metadata:
   card: >-
     Measures whether AI engines name and cite you, and refuses to report noise as
     movement.
-  version: 1.1.7
+  version: 1.2.0
   sprint: ai-visibility
   topic: ai-search
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
@@ -73,6 +73,12 @@ node .agents/skills/geo-citation-tracker/resources/citation-tracker.js readout '
 node .agents/skills/geo-citation-tracker/resources/citation-tracker.js --demo  # worked example, no arguments
 ```
 
+To see who the engines source instead of you, log each answer's `sources`: the addresses it cites, as full addresses or bare domains, up to 50 an answer, or `[]` when it cites nothing. Give `domain` (your site), `rivalDomains` (each rival's name and site) and `pages` (up to 50 of your key pages) too. The readout then lists the domains the answers cite, each with its share of those answers and a Wilson range; how many answers name you but cite other sources and not your site, and which sources those are; how many answers cite each key page, uncited pages first; and what to fix first, cheapest first. An address is read by the URL rules browsers use: case, `www.`, the port, the query and the fragment are ignored, and each domain or page counts once an answer.
+
+```bash
+node .agents/skills/geo-citation-tracker/resources/citation-tracker.js readout '{"brand":"Example Co.","domain":"exampleco.example","pages":["https://exampleco.example/pricing"],"engines":{"chatgpt":[{"mentioned":true,"rank":2,"cited":false,"competitors":["Rival A"],"sources":["https://reviews.example/best-tools","rival-a.example"]},{"mentioned":true,"rank":1,"cited":true,"competitors":[],"sources":["https://exampleco.example/pricing"]}]}}'
+```
+
 After two or more runs, run **trend mode** on each run's totals. It tests each change in presence against the run before it and the first run against the last. It shows share of voice per run, described but not tested, because the names in one answer are not independent of each other:
 
 ```bash
@@ -90,6 +96,8 @@ node .agents/skills/geo-citation-tracker/resources/citation-tracker.js trend '{"
 | **Visibility score** | Rank-weighted presence (first mention counts fully, fourth counts a quarter) | Position within the answer, not just inclusion |
 | **Share of voice** | Brand mentions ÷ all tracked brand mentions | Competitive standing on the same prompts |
 | **Framing** | Recommended / neutral / negative, where mentioned | What the engine says, not just whether it speaks |
+| **Sources** | Each domain the answers cite, as a share of the answers with sources logged, with a Wilson range; and the answers that name the brand but cite others | Third-party pages the engines trust: review sites, forums, rivals' pages |
+| **Key pages** | How many answers cite each of the brand's key pages | Whether the pages that should be the source are read at all |
 | **Trend** | Presence, citation and share of voice per run, each change in presence tested against noise | Whether the work is moving the number, run after run |
 
 The gap between presence and citation is usually the finding. High presence with near-zero citation means the engines are describing the brand from memory rather than reading its pages: a content-extractability problem that more publishing volume will not solve.
@@ -98,10 +106,10 @@ The gap between presence and citation is usually the finding. High presence with
 
 1. **Build the prompt set** from real buyer questions; freeze it.
 2. **Run design mode** and set expectations about what this set can and cannot detect.
-3. **Run every prompt on every engine**, logging: mentioned, rank among named brands, own domain cited as a source, framing, and which competitors appeared. The engine is strict about each logged answer: `rank` is a number or left out, `framing` is `recommended`, `neutral` or `negative`, and `competitors` is a list of names. Anything else is refused by name, not guessed.
+3. **Run every prompt on every engine**, logging: mentioned, rank among named brands, own domain cited as a source, framing, which competitors appeared, and, if you can, the addresses the answer cites. The engine is strict about each logged answer: `rank` is a number or left out, `framing` is `recommended`, `neutral` or `negative`, and `competitors` is a list of names, and each of `sources` must read as an address. Anything else is refused by name, not guessed.
 4. **Run readout mode** to score the run.
 5. **Report presence and citation separately.** Collapsing them into one "AI visibility" number destroys the only actionable distinction in the data.
-6. **Route the finding**: low citation to `geo-content-optimization`, near-zero presence to `seo-geo-aeo-audit`, unfavourable framing to `positioning-statement`.
+6. **Route the finding**: low citation to `geo-content-optimization`, near-zero presence to `seo-geo-aeo-audit`, unfavourable framing to `positioning-statement`. With sources logged, the readout's fix list puts these in AAJ's order of cost: key pages no answer cites go to `seo-geo-aeo-audit` and `structured-data-for-ai-search` first.
 7. **Re-run on the same set, on cadence.** Monthly is usually right; weekly generates noise faster than signal.
 8. **Run trend mode** once there are two or more runs, and report only the changes it marks as real.
 
@@ -130,8 +138,8 @@ Lead with the verdict and the presence/citation pair, then the per-engine table:
 
 ## Related skills
 
-`seo-geo-aeo-audit` (score readiness before tracking outcomes), `geo-content-optimization` (fix a low citation rate), `positioning-statement` (fix unfavourable framing), `marketing-report` (where these numbers go upward), `incrementality-and-mmm` (the same discipline about noise, applied to spend).
+`seo-geo-aeo-audit` (score readiness before tracking outcomes), `geo-content-optimization` (fix a low citation rate), `positioning-statement` (fix unfavourable framing), `structured-data-for-ai-search` (mark up the key pages no answer cites), `marketing-report` (where these numbers go upward), `incrementality-and-mmm` (the same discipline about noise, applied to spend).
 
 ## Credits
 
-Original AAJ skill. The presence/citation distinction and the noise-floor discipline are AAJ's own. Scoring weights for what drives citation are informed by Aggarwal et al., *"GEO: Generative Engine Optimization"* (Princeton/Georgia Tech/IIT Delhi, KDD 2024). The Agent Skills format and Corey Haines' `coreyhaines31/marketingskills` (MIT) were references for structure. See the repository README for the full reference list.
+Original AAJ skill. The presence/citation distinction and the noise-floor discipline are AAJ's own. The range on each source's share is the Wilson score interval (E. B. Wilson, "Probable Inference, the Law of Succession, and Statistical Inference", Journal of the American Statistical Association, 1927); the order of the fix list is AAJ's view of cost. Scoring weights for what drives citation are informed by Aggarwal et al., *"GEO: Generative Engine Optimization"* (Princeton/Georgia Tech/IIT Delhi, KDD 2024). The Agent Skills format and Corey Haines' `coreyhaines31/marketingskills` (MIT) were references for structure. See the repository README for the full reference list.
