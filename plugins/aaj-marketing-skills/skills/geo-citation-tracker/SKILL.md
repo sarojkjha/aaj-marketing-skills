@@ -20,12 +20,12 @@ metadata:
   card: >-
     Measures whether AI engines name and cite you, and refuses to report noise as
     movement.
-  version: 1.2.0
+  version: 1.3.0
   sprint: ai-visibility
   topic: ai-search
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
-  inputs: The brand, its category prompts, the engines to track, the competitors to track against, and, for a readout, the logged result of each prompt on each engine
-  outputs: A required prompt-set size, or a scored run giving presence rate, citation rate, rank-weighted visibility, share of voice, framing, and an explicit verdict on whether movement since the last run is real; or a trend across runs with each change tested
+  inputs: The brand, its category prompts, the engines to track, the competitors to track against, and, for a readout, the logged result of each prompt on each engine, with the fixes other checks found if there are any
+  outputs: A required prompt-set size, or a scored run giving presence rate, citation rate, rank-weighted visibility, share of voice, framing, an explicit verdict on whether movement since the last run is real, and one fix list in AAJ's order of cost with the fixes other checks found under each step; or a trend across runs with each change tested
   related_aaj:
     - https://aajconsult.com/tools/seo-geo-readiness-scorer
     - https://aajconsult.com/playbooks/geo-aeo-playbook
@@ -79,6 +79,12 @@ To see who the engines source instead of you, log each answer's `sources`: the a
 node .agents/skills/geo-citation-tracker/resources/citation-tracker.js readout '{"brand":"Example Co.","domain":"exampleco.example","pages":["https://exampleco.example/pricing"],"engines":{"chatgpt":[{"mentioned":true,"rank":2,"cited":false,"competitors":["Rival A"],"sources":["https://reviews.example/best-tools","rival-a.example"]},{"mentioned":true,"rank":1,"cited":true,"competitors":[],"sources":["https://exampleco.example/pricing"]}]}}'
 ```
 
+To put every fix in one list, pass `fixes`: what other checks found, up to 60, each `{ "step", "fix", "source" }` with `page` and `effort` optional. `step` is one of `read` (let engines fetch and read the page), `markup` (structured data), `listed` (the sources engines cite) or `better` (make the page the better source); `source` names the check; `effort` is `quick` or `project`. Each fix joins the fix list under its step, with the check and page named. The steps run in AAJ's view of the order of cost, and inside a step a quick win comes first, then a project, then the order given. A step with no gap in the sources still shows when a fix came back for it. On aajconsult.com, the SEO and GEO Readiness Scorer and the Agent Buyability Check hand their fixes back this way.
+
+```bash
+node .agents/skills/geo-citation-tracker/resources/citation-tracker.js readout '{"brand":"Example Co.","engines":{"chatgpt":[{"mentioned":true,"rank":1,"cited":false,"competitors":[]}]},"fixes":[{"step":"read","fix":"Unblock the retrieval bots in robots.txt.","source":"SEO and GEO Readiness Scorer","page":"https://exampleco.example/pricing","effort":"quick"},{"step":"better","fix":"Publish prices as text, not images.","source":"Agent Buyability Check"}]}'
+```
+
 After two or more runs, run **trend mode** on each run's totals. It tests each change in presence against the run before it and the first run against the last. It shows share of voice per run, described but not tested, because the names in one answer are not independent of each other:
 
 ```bash
@@ -109,7 +115,7 @@ The gap between presence and citation is usually the finding. High presence with
 3. **Run every prompt on every engine**, logging: mentioned, rank among named brands, own domain cited as a source, framing, which competitors appeared, and, if you can, the addresses the answer cites. The engine is strict about each logged answer: `rank` is a number or left out, `framing` is `recommended`, `neutral` or `negative`, and `competitors` is a list of names, and each of `sources` must read as an address. Anything else is refused by name, not guessed.
 4. **Run readout mode** to score the run.
 5. **Report presence and citation separately.** Collapsing them into one "AI visibility" number destroys the only actionable distinction in the data.
-6. **Route the finding**: low citation to `geo-content-optimization`, near-zero presence to `seo-geo-aeo-audit`, unfavourable framing to `positioning-statement`. With sources logged, the readout's fix list puts these in AAJ's order of cost: key pages no answer cites go to `seo-geo-aeo-audit` and `structured-data-for-ai-search` first.
+6. **Route the finding**: low citation to `geo-content-optimization`, near-zero presence to `seo-geo-aeo-audit`, unfavourable framing to `positioning-statement`. With sources logged, the readout's fix list puts these in AAJ's order of cost: key pages no answer cites go to `seo-geo-aeo-audit` and `structured-data-for-ai-search` first. Run those checks on the uncited pages and pass what they find as `fixes`, so the run ends in one list.
 7. **Re-run on the same set, on cadence.** Monthly is usually right; weekly generates noise faster than signal.
 8. **Run trend mode** once there are two or more runs, and report only the changes it marks as real.
 
@@ -125,6 +131,7 @@ Lead with the verdict and the presence/citation pair, then the per-engine table:
 
 - **Never change the prompt set between runs.** Adding prompts changes the measurement, and every historical comparison silently breaks. If the set must change, restart the baseline and say so.
 - **Don't report movement inside the noise floor.** The engine flags it; don't override it because the direction is favourable.
+- **Don't read the fix list as a forecast.** Its order is AAJ's view of cost. A fix another check handed back carries that check's word, not a measured return.
 - **Don't average the engines together as the headline.** ChatGPT and AI Overviews behave differently enough that the mean describes neither.
 - **Brand-name prompts don't count.** An engine naming a brand when asked about that brand measures nothing. Track category and problem prompts.
 - **Log the run date and the model version if visible.** Engine updates move these numbers independently of anything the brand did: an unexplained jump is usually a model release.
