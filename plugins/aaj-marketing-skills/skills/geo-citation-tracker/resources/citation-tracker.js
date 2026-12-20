@@ -207,6 +207,103 @@ function design(cfg) {
   return out.join('\n');
 }
 
+/* ─────────────────────────────  sources  ───────────────────────────── */
+
+// The addresses an answer cites. Logged by hand or read from the answer: each one an address such as
+// https://example.com/page or a bare domain such as example.com.
+const MAX_SOURCES = 50;      // addresses one answer may list
+const MAX_SOURCE_LEN = 500;  // characters in one address
+const MAX_PAGES = 50;        // key pages of the brand's own site
+const MAX_RIVAL_DOMAINS = 50;
+const HOST_RE = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/;
+
+// An address as the engine reads it, by the WHATWG URL rules every browser uses: case ignored,
+// the scheme, "www.", any port, query and fragment dropped, and trailing slashes trimmed.
+// Returns { host, page }, page being host + path, or null when it is not an address on the web.
+function readSource(s) {
+  if (typeof s !== 'string') return null;
+  let t = s.trim().toLowerCase();
+  if (!t || t.length > MAX_SOURCE_LEN || /\s/.test(t)) return null;
+  if (!/^[a-z][a-z0-9+.-]*:\/\//.test(t)) t = 'http://' + t;
+  let u;
+  try { u = new URL(t); } catch (e) { return null; }
+  if (u.protocol !== 'http:' && u.protocol !== 'https:') return null;
+  const host = u.hostname.replace(/\.$/, '').replace(/^www\./, '');
+  if (host.length > 253 || !HOST_RE.test(host)) return null;
+  const path = u.pathname.replace(/\/+$/, '');
+  return { host, page: host + path };
+}
+
+// The Wilson score interval on x of n at the given z.
+function wilson(x, n, z) {
+  if (!(n > 0)) return { low: 0, high: 1 };
+  const p = x / n, z2 = z * z, d = 1 + z2 / n;
+  const c = (p + z2 / (2 * n)) / d;
+  const h = (z * Math.sqrt(p * (1 - p) / n + z2 / (4 * n * n))) / d;
+  return { low: Math.max(0, c - h), high: Math.min(1, c + h) };
+}
+
+// Most cited first, then by name, as plain text sorts, so the page and the engine agree.
+const byCount = (a, b) => b.count - a.count || (a.host < b.host ? -1 : a.host > b.host ? 1 : 0);
+
+// The sources tally of a run. Only answers with a "sources" list are read; an empty list is an answer
+// that cites nothing. Each domain and each page counts once an answer.
+function sourcesData(enginesIn, o) {
+  o = o || {};
+  const alpha = o.alpha === undefined ? 0.05 : o.alpha;
+  const z = normalQuantile(1 - alpha / 2);
+  const own = o.domain ? readSource(o.domain).host : null;
+  const rivals = Object.keys(o.rivalDomains || {}).map((name) => ({ name, host: readSource(o.rivalDomains[name]).host }));
+  const under = (h, d) => h === d || h.endsWith('.' + d);
+  const kindOf = (h) => {
+    if (own && under(h, own)) return { kind: 'yours' };
+    const r = rivals.find((x) => under(h, x.host));
+    return r ? { kind: 'rival', rival: r.name } : { kind: 'other' };
+  };
+  const hostCount = new Map(), pageCount = new Map(), elsewhereHosts = new Map();
+  let answers = 0, named = 0, namedNotCited = 0, elsewhere = 0, ownButNotCited = 0;
+  for (const name of Object.keys(enginesIn)) {
+    for (const r of enginesIn[name]) {
+      if (!Array.isArray(r.sources)) continue;
+      answers++;
+      const read = r.sources.map(readSource);
+      const hosts = [...new Set(read.map((x) => x.host))];
+      const pages = [...new Set(read.map((x) => x.page))];
+      hosts.forEach((h) => hostCount.set(h, (hostCount.get(h) || 0) + 1));
+      pages.forEach((pg) => pageCount.set(pg, (pageCount.get(pg) || 0) + 1));
+      const hasOwn = own ? hosts.some((h) => under(h, own)) : false;
+      if (hasOwn && !r.cited) ownButNotCited++;
+      if (r.mentioned) {
+        named++;
+        if (!r.cited) {
+          namedNotCited++;
+          if (!hasOwn && hosts.length) {
+            elsewhere++;
+            hosts.forEach((h) => elsewhereHosts.set(h, (elsewhereHosts.get(h) || 0) + 1));
+          }
+        }
+      }
+    }
+  }
+  const domains = [...hostCount].map(([host, count]) => Object.assign({ host, count }, kindOf(host))).sort(byCount);
+  domains.forEach((d) => { d.share = d.count / answers; const w = wilson(d.count, answers, z); d.low = w.low; d.high = w.high; });
+  const elsewhereTop = [...elsewhereHosts].map(([host, count]) => Object.assign({ host, count }, kindOf(host))).sort(byCount).slice(0, 3);
+  const seen = new Set(), keyPages = [];
+  (o.pages || []).forEach((given, i) => {
+    const pg = readSource(given).page;
+    if (seen.has(pg)) return;
+    seen.add(pg);
+    keyPages.push({ page: pg, given, count: pageCount.get(pg) || 0, order: i });
+  });
+  keyPages.sort((a, b) => a.count - b.count || a.order - b.order);
+  keyPages.forEach((k) => { delete k.order; });
+  return { answers, named, namedNotCited, elsewhere, ownButNotCited, own, domains, elsewhereTop,
+    pages: keyPages, uncited: keyPages.filter((k) => k.count === 0).length, z, alpha };
+}
+
+// A value as a refusal shows it, cut short when it is long.
+const shownShort = (v) => { const t = shown(v); return t.length > 80 ? t.slice(0, 60) + '…' : t; };
+
 /* ─────────────────────────────  readout mode  ───────────────────────────── */
 
 // One answer's row, checked before it is scored. Strict: a value of the wrong kind is refused,
@@ -220,6 +317,30 @@ function checkRow(r, at) {
   if (r.competitors !== undefined && r.competitors !== null) {
     if (!Array.isArray(r.competitors)) die(`${at}.competitors must be a list of names, such as ["Rival A", "Rival B"] (got ${shown(r.competitors)})`);
     r.competitors.forEach((c, i) => { if (typeof c !== 'string' || !c.trim()) die(`${at}.competitors[${i}] must be a name (got ${shown(c)})`); });
+  }
+  if (r.sources !== undefined && r.sources !== null) {
+    if (!Array.isArray(r.sources)) die(`${at}.sources must be a list of the addresses the answer cites, such as ["https://example.com/page", "example.org"] (got ${shownShort(r.sources)})`);
+    if (r.sources.length > MAX_SOURCES) die(`${at}.sources lists ${r.sources.length} addresses; an answer may list at most ${MAX_SOURCES}`);
+    r.sources.forEach((x, i) => { if (!readSource(x)) die(`${at}.sources[${i}] must be an address such as https://example.com/page or a domain such as example.com, up to ${MAX_SOURCE_LEN} characters (got ${shownShort(x)})`); });
+  }
+}
+
+// The brand's own domain, its rivals' domains and its key pages, checked before a readout uses them.
+function checkSites(cfg) {
+  if (cfg.domain !== undefined && cfg.domain !== null && !readSource(cfg.domain)) die(`domain must be your site's domain, such as example.com (got ${shownShort(cfg.domain)})`);
+  if (cfg.rivalDomains !== undefined && cfg.rivalDomains !== null) {
+    if (typeof cfg.rivalDomains !== 'object' || Array.isArray(cfg.rivalDomains)) die(`rivalDomains must map each rival's name to its domain, such as { "Rival A": "rival-a.com" } (got ${shownShort(cfg.rivalDomains)})`);
+    const names = Object.keys(cfg.rivalDomains);
+    if (names.length > MAX_RIVAL_DOMAINS) die(`rivalDomains names ${names.length} rivals; at most ${MAX_RIVAL_DOMAINS}`);
+    names.forEach((k) => {
+      if (!k.trim()) die('rivalDomains has a rival with no name');
+      if (!readSource(cfg.rivalDomains[k])) die(`rivalDomains["${k}"] must be a domain, such as rival-a.com (got ${shownShort(cfg.rivalDomains[k])})`);
+    });
+  }
+  if (cfg.pages !== undefined && cfg.pages !== null) {
+    if (!Array.isArray(cfg.pages)) die(`pages must be a list of your key pages, such as ["https://example.com/pricing"] (got ${shownShort(cfg.pages)})`);
+    if (cfg.pages.length > MAX_PAGES) die(`pages lists ${cfg.pages.length} pages; at most ${MAX_PAGES}`);
+    cfg.pages.forEach((x, i) => { if (!readSource(x)) die(`pages[${i + 1}] must be an address such as https://example.com/pricing, up to ${MAX_SOURCE_LEN} characters (got ${shownShort(x)})`); });
   }
 }
 
@@ -266,6 +387,7 @@ function readout(cfg) {
   if (!enginesIn || typeof enginesIn !== 'object' || Array.isArray(enginesIn)) die('readout needs an "engines" object mapping engine name → array of prompt results');
 
   const { alpha, power } = readAlphaPower(cfg);
+  checkSites(cfg);
   const perEngine = {};
   let totalN = 0, totalMentioned = 0, totalCited = 0, totalVis = 0;
   const allCompetitors = {};
@@ -360,6 +482,48 @@ function readout(cfg) {
   }
   out.push('');
 
+  // Sources, when the run logs the addresses each answer cites
+  const logged = Object.values(enginesIn).some((rows) => rows.some((r) => Array.isArray(r.sources)));
+  const src = logged ? sourcesData(enginesIn, { domain: cfg.domain, rivalDomains: cfg.rivalDomains, pages: cfg.pages, alpha }) : null;
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  if (src) {
+    const conf = `${+((1 - alpha) * 100).toFixed(1)}%`;
+    out.push(`Sources cited, in the ${plural(src.answers, 'answer', 'answers')} with sources logged`);
+    if (!src.domains.length) {
+      out.push('  None of these answers cites a source.');
+    } else {
+      out.push(`  ${pad('domain', 30)}${padL('answers', 8)}${padL('share', 8)}   ${pad(conf + ' range', 18)}kind`);
+      for (const d of src.domains.slice(0, 10)) {
+        const kind = d.kind === 'rival' ? `rival: ${d.rival}` : d.kind;
+        out.push(`  ${pad(d.host, 30)}${padL(d.count, 8)}${padL(pct(d.share), 8)}   ${pad(`${pct(d.low)} to ${pct(d.high)}`, 18)}${kind}`);
+      }
+      if (src.domains.length > 10) out.push(`  and ${plural(src.domains.length - 10, 'more domain', 'more domains')}.`);
+    }
+    const site = src.own || 'your site';
+    if (!src.named) out.push(`  None of these answers names ${brand}.`);
+    else if (!src.elsewhere) out.push(`  No answer that names ${brand} cites other sources without ${site}.`);
+    else {
+      const top = src.elsewhereTop.map((d) => `${d.host} (${d.count})`).join(', ');
+      out.push(`  ${src.elsewhere} of the ${src.named === 1 ? `1 answer that names ${brand}` : `${src.named} answers that name ${brand}`} ${src.elsewhere === 1 ? 'cites' : 'cite'} other sources and not ${site}.${top ? ` Most cited there: ${top}.` : ''}`);
+    }
+    if (src.ownButNotCited) out.push(`  ${plural(src.ownButNotCited, 'answer lists', 'answers list')} ${src.own} among ${src.ownButNotCited === 1 ? 'its sources but is' : 'their sources but are'} logged as not cited. Check ${src.ownButNotCited === 1 ? 'that row' : 'those rows'}.`);
+    out.push('');
+    if (src.pages.length) {
+      out.push('Your key pages, by answers that cite them');
+      for (const k of src.pages) out.push(`  ${pad(k.page, 44)}${padL(k.count, 6)}`);
+      const all = src.uncited === src.pages.length;
+      out.push(!src.uncited ? '  Every key page is cited at least once.'
+        : `  ${all ? (src.pages.length === 1 ? 'No answer cites your key page. Check it first' : `No answer cites any of your ${src.pages.length} key pages. Check them first`)
+          : `No answer cites ${src.uncited} of your ${src.pages.length} key pages. Check ${src.uncited === 1 ? 'that one' : 'those'} first`}: an engine cannot source a page it cannot read.`);
+      out.push('');
+    }
+  } else if (Array.isArray(cfg.pages) && cfg.pages.length) {
+    out.push('Your key pages');
+    out.push('  No answer has its sources logged, so the engine cannot say which pages are cited.');
+    out.push('  Log each answer\'s "sources" to see them.');
+    out.push('');
+  }
+
   // Diagnosis
   out.push('What this means');
   if (presence < 0.10) {
@@ -381,6 +545,23 @@ function readout(cfg) {
     out.push('  → Look at which specific prompts they win and what those source pages do.');
   } else {
     out.push('  Position is holding. Keep the prompt set fixed and re-run on cadence.');
+  }
+
+  // What to fix first, when the sources say where the gaps are. The order is AAJ's view of cost.
+  if (src) {
+    const steps = [];
+    if (src.uncited) {
+      steps.push('Check that an engine can fetch and read the key pages no answer cites (seo-geo-aeo-audit).');
+      steps.push('Mark up those pages with structured data that matches what each page shows (structured-data-for-ai-search).');
+    }
+    const third = src.elsewhereTop.filter((d) => d.kind === 'other');
+    if (third.length) steps.push(`Get listed on, or correct, the sources engines cite when they name ${brand} but source others: ${third.map((d) => d.host).join(', ')}.`);
+    if (src.namedNotCited) steps.push(`Make your page the better source for the ${plural(src.namedNotCited, 'answer that names', 'answers that name')} ${brand} without citing it (geo-content-optimization).`);
+    if (steps.length) {
+      out.push('');
+      out.push('Fix first, cheapest first (AAJ\'s view of the order)');
+      steps.forEach((x, i) => out.push(`  ${i + 1}. ${x}`));
+    }
   }
   return out.join('\n');
 }
@@ -515,12 +696,24 @@ Readout: score a completed run
           "rank": 2,               // order among named brands (1 = first)
           "cited": true,           // brand's OWN domain linked as a source
           "framing": "recommended",// recommended | neutral | negative
-          "competitors": ["Rival A", "Rival B"] }
+          "competitors": ["Rival A", "Rival B"],
+          "sources": ["https://reviews.example/best-x", "example.com/pricing"] }
+                                   // optional: the addresses the answer cites, up to 50;
+                                   // [] for an answer that cites nothing
       ],
       "perplexity": [ ... ]
     },
-    "prior": { "mentioned": 10, "cited": 4, "prompts": 40 }   // optional
+    "prior": { "mentioned": 10, "cited": 4, "prompts": 40 },  // optional
+    "domain": "example.com",                                 // optional: your site
+    "rivalDomains": { "Rival A": "rival-a.com" },            // optional: rivals' sites
+    "pages": ["https://example.com/pricing"]                 // optional: your key pages, up to 50
   }
+  With "sources" logged, the readout lists the domains the answers cite, each with
+  its share of those answers and a Wilson range; how many answers name the brand
+  but cite other sources and not its site; how many answers cite each key page;
+  and what to fix first. An address is read by the URL rules browsers use: case,
+  "www.", the port, query and fragment are ignored, and each domain or page counts
+  once an answer.
 
 Trend: runs over time (2 to 60 runs, any order; sorted by date)
   {
@@ -605,6 +798,45 @@ const DEMO_READOUT = {
   prior: { mentioned: 11, cited: 2, prompts: 40 },
 };
 
+// Example Co. is fictional, and so are its rivals and every address below (".example" is reserved).
+const SRC = { rev: 'https://reviews.example/best-onboarding-tools', forum: 'https://forum.example/t/onboarding', news: 'https://news.example/2026/onboarding', own: 'https://exampleco.example/compare/rival-a', ownPricing: 'https://exampleco.example/pricing', rivalA: 'https://rival-a.example/', rivalB: 'https://rival-b.example/features' };
+function demoSrc(mentioned, rank, cited, framing, competitors, sources) {
+  return { mentioned, rank, cited, framing, competitors, sources };
+}
+const DEMO_SOURCES = {
+  brand: 'Example Co.',
+  runDate: '2026-12-01',
+  domain: 'exampleco.example',
+  rivalDomains: { 'Rival A': 'rival-a.example', 'Rival B': 'rival-b.example' },
+  pages: ['https://exampleco.example/pricing', 'https://exampleco.example/compare/rival-a', 'https://exampleco.example/integrations'],
+  engines: {
+    chatgpt: [
+      demoSrc(true, 2, false, 'recommended', ['Rival A'], [SRC.rev, SRC.rivalA]),
+      demoSrc(true, 1, true, 'recommended', ['Rival B'], [SRC.own, SRC.rev]),
+      demoSrc(false, 0, false, null, ['Rival A', 'Rival B'], [SRC.rev, SRC.forum]),
+      demoSrc(true, 3, false, 'neutral', ['Rival A', 'Rival B'], [SRC.forum, SRC.rivalB]),
+      demoSrc(false, 0, false, null, ['Rival A'], [SRC.rivalA]),
+      demoSrc(true, 2, false, 'neutral', ['Rival B'], [SRC.rev]),
+      demoSrc(false, 0, false, null, ['Rival B'], []),
+      demoSrc(true, 1, true, 'recommended', [], [SRC.own]),
+      demoSrc(false, 0, false, null, ['Rival A', 'Rival B'], [SRC.news, SRC.rev]),
+      demoSrc(true, 2, false, 'neutral', ['Rival A'], [SRC.forum]),
+    ],
+    perplexity: [
+      demoSrc(true, 1, true, 'recommended', ['Rival A'], [SRC.own, SRC.forum]),
+      demoSrc(false, 0, false, null, ['Rival A', 'Rival B'], [SRC.rev, SRC.rivalA]),
+      demoSrc(true, 2, false, 'neutral', ['Rival B'], [SRC.rev, SRC.news]),
+      demoSrc(false, 0, false, null, ['Rival B'], [SRC.rivalB]),
+      demoSrc(true, 3, false, 'negative', ['Rival A', 'Rival B'], [SRC.forum, SRC.rev]),
+      demoSrc(false, 0, false, null, ['Rival A'], [SRC.rev]),
+      demoSrc(true, 1, false, 'recommended', [], [SRC.news]),
+      demoSrc(false, 0, false, null, ['Rival A', 'Rival B'], [SRC.forum]),
+      demoSrc(true, 2, true, 'neutral', ['Rival A'], [SRC.ownPricing, SRC.rev]),
+      demoSrc(false, 0, false, null, ['Rival B'], [SRC.rev, SRC.rivalB]),
+    ],
+  },
+};
+
 const DEMO_TREND = {
   brand: 'Brightlane',
   runs: [
@@ -629,6 +861,8 @@ function main() {
     console.log(readout(DEMO_READOUT));
     console.log('\n\n▸ Demo 3: trend mode\n');
     console.log(trend(DEMO_TREND));
+    console.log('\n\n▸ Demo 4: readout with sources, Example Co. (fictional)\n');
+    console.log(readout(DEMO_SOURCES));
     console.log('\n(Demo data. Replace with a real logged run.)');
     return;
   }
@@ -680,7 +914,12 @@ function main() {
 // from 1 in a refusal; "*" is each key of an object. An engine that reports its own errors passes fail.
 function shapeRules() {
   return [
-    ['cadence', 'text']
+    ['cadence', 'text'],
+    ['domain', 'text'],
+    ['pages', 'list'],
+    ['pages[]', 'text'],
+    ['rivalDomains', 'object'],
+    ['rivalDomains.*', 'text']
   ];
 }
 function strictShapes(cfg, rules, fail) {
@@ -779,4 +1018,5 @@ module.exports = {
   design, readout, trend, trendData, checkRuns, isIsoDate, MAX_RUNS, scoreEngine, verdictFor,
   twoProportionTest, sampleSizePerArm, minDetectableEffect,
   normalCdf, normalQuantile,
+  readSource, sourcesData, wilson, DEMO_SOURCES, MAX_SOURCES, MAX_PAGES, MAX_SOURCE_LEN, MAX_RIVAL_DOMAINS,
 };
