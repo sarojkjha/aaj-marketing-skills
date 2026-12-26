@@ -49,7 +49,7 @@ One page per engine: the decision it supports, its inputs and output, setup, whe
 | [Marketing Budget Planning](marketing-budget-planning.md) | Design | How much should we spend on marketing in total at our stage, and how should it split across functions? |
 | [Marketing Leadership Model](marketing-leadership-model.md) | Diagnose | Should we hire a head of marketing, retain a fractional leader, or use an agency, on our own numbers? |
 | [Marketing Maturity Assessment](marketing-maturity-assessment.md) | Diagnose | Which parts of our marketing system are the weak links to fix first for our stage? |
-| [Marketing Report](marketing-report.md) | Execute | How did marketing perform this period against target and the prior period, and where is the funnel leaking? |
+| [Marketing Report](marketing-report.md) | Execute | How did marketing perform this period against target and the prior period, where is the funnel leaking, and which channels should we trust, test or cut? |
 | [Objection Handling](objection-handling.md) | Design | Is this competitor battlecard honest, sourced and complete enough for reps to use in live deals? |
 | [Paid Media Budget Allocation](paid-media-budget-allocation.md) | Design | How should we split our paid budget across channels to get the most customers under our CAC ceiling? |
 | [Paid Search Account Audit](paid-search-account-audit.md) | Diagnose | Where is our paid search account wasting spend, and which campaign should get more budget? |
