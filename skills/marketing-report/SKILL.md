@@ -6,9 +6,10 @@ description: >-
   spend, and pipeline numbers into metrics and a narrative leadership can act on.
   Also use when the user mentions marketing reporting, KPI dashboard, board deck,
   marketing metrics, funnel conversion, CAC or ROI reporting, attribution
-  narrative, or "what do I show the board / how is marketing performing."
-  Produces a full-funnel KPI snapshot (stage conversion, CAC, efficiency,
-  attainment) with period-over-period deltas and a decision-focused narrative.
+  narrative, "what do I show the board / how is marketing performing," or which
+  channels to keep, test or cut. Produces a full-funnel KPI snapshot (stage
+  conversion, CAC, efficiency, attainment) with period-over-period deltas, a
+  channel scorecard, and a decision-focused narrative.
 license: MIT
 metadata:
   search_description: "Build a board-ready marketing report: stage conversion, CAC, efficiency and attainment with period-over-period deltas, and a narrative leadership can act on."
@@ -19,17 +20,17 @@ metadata:
   difficulty: Intermediate
   card: >-
     Turns funnel, spend and pipeline numbers into a board-ready narrative.
-  version: 1.0.7
+  version: 1.1.0
   sprint: unit-economics-retention
   topic: analytics-budget
   agents: [Claude Code, Cursor, OpenAI Codex, Windsurf, Cline]
-  inputs: One period of spend, funnel volumes (any subset of sessions, leads, MQLs, SQLs, opps and wins), new revenue, pipeline created, and target; plus the prior period for deltas
-  outputs: A full-funnel KPI snapshot (stage conversion, CAC, cost per lead, new-revenue-to-spend, pipeline-to-spend, target attainment), period-over-period deltas, and a board-ready narrative structure
+  inputs: One period of spend, funnel volumes (any subset of sessions, leads, MQLs, SQLs, opps and wins), new revenue, pipeline created, and target; plus the prior period for deltas, and each channel's spend and readings for the scorecard
+  outputs: A full-funnel KPI snapshot (stage conversion, CAC, cost per lead, new-revenue-to-spend, pipeline-to-spend, target attainment), period-over-period deltas, a channel scorecard that says which channels to trust, test or cut, and a board-ready narrative structure
   related_aaj:
     - https://aajconsult.com/tools/marketing-kpi-report
     - https://aajconsult.com/resources/marketing-kpi-board-report
     - https://aajconsult.com/tools/pipeline-forecast-calculator
-  related: [unit-economics, pipeline-and-forecast, paid-media-budget-allocation, revenue-to-pipeline, funnel-leak-finder]
+  related: [unit-economics, incrementality-and-mmm, pipeline-and-forecast, paid-media-budget-allocation, revenue-to-pipeline, funnel-leak-finder]
   tags: [marketing-report, kpi-dashboard, reporting, board-deck, funnel, cac, attribution, metrics]
 ---
 
@@ -49,6 +50,7 @@ The user needs a board deck, a monthly or quarterly marketing review, a KPI dash
    - **Funnel volumes** in order: sessions, leads, MQLs, SQLs, opportunities, wins (any subset you track).
    - **New revenue** (bookings / ARR / revenue won), **pipeline created**, and the **target** for the period.
    - The **prior period's** figures, to compute deltas: the trend usually matters more than the level.
+3. **For the channel scorecard, gather what each channel has:** its spend, the customers analytics credits to it, how many "how did you hear about us" answers name it, and any holdout or geo test. Also the most one new customer may cost (from `unit-economics`). A channel needs only a name and its spend; more readings give a firmer verdict.
 
 ## The math
 
@@ -63,6 +65,15 @@ Target attainment  = new revenue / target
 Delta vs prior     = (current − prior) / |prior|          (per metric)
 ```
 
+For the channel scorecard, each reading is a cost per customer with a range, set against the most a customer may cost:
+
+```
+Analytics       = channel spend / customers analytics credits to it     (90% exact Poisson range on the count)
+Customers say   = channel spend / (wins × share of answers naming it)   (90% Wilson range on the share)
+Test            = test spend / extra customers the test found           (the test's own interval)
+Pays its way at = channel spend / most a customer may cost              (customers who would not have come anyway)
+```
+
 ## Run the engine
 
 > Paths assume you installed with `npx skills add`. From a clone of this repo, use `skills/marketing-report/resources/…` instead.
@@ -73,7 +84,32 @@ node .agents/skills/marketing-report/resources/marketing-report.js '{"period":"M
 node .agents/skills/marketing-report/resources/marketing-report.js --help
 ```
 
+```bash
+# with the channel scorecard
+node .agents/skills/marketing-report/resources/marketing-report.js '{"period":"Q2 2026","spend":120000,"wins":34,"maxCac":4500,"answers":30,"channels":[{"name":"LinkedIn ads","spend":20000,"credited":4,"named":6,"test":{"incremental":9,"low":5,"high":13,"spend":20000}},{"name":"Podcast sponsorship","spend":12000,"credited":1,"named":9,"audience":{"people":60000,"days":90,"leads":1200,"maxCostPerLead":60}},{"name":"SEO content","spend":15000,"credited":10,"named":8}]}'
+```
+
 It prints the KPI snapshot, the funnel with stage rates, deltas vs prior, a few flags, and a JSON block. Metrics compute only where inputs allow, so partial data still produces a useful report.
+
+## Read the channel scorecard
+
+Analytics, customers' own answers and lift tests rarely agree on a channel. The scorecard sets them side by side and gives one verdict each. The rules are AAJ's view, not an industry standard:
+
+| What the readings say | Verdict |
+|---|---|
+| A test costs less than your line across its whole interval | **Trust it** |
+| A test costs more across its whole interval | **Cut it** |
+| A test's interval crosses the line | **Test it again**, with how much bigger the next one must be |
+| No test; analytics and customers both cost less across their ranges | **Trust it for now**, until a test says otherwise |
+| No test; both cost more across their ranges | **Cut it** |
+| No test; they differ, either is unclear, or there is only one | **Test it**, with the lift that pays and the size of the holdout |
+
+- **A test outranks the rest.** Analytics and answers both count customers who would have come anyway; a holdout or geo test does not. Run one with `incrementality-and-mmm`, then give its extra customers, its interval and what it spent.
+- **One reading never decides,** however good it looks.
+- **Act in the order printed:** cuts first, then tests by spend at stake, then what to keep.
+- **Know what the ranges cover.** They cover small counts. They do not cover customers who would have come anyway, answers people misremember, or missing tracking.
+- **It takes your credit as given.** It does not split one customer's credit across the steps they took, and it does not fit a marketing mix model.
+- **Mind the lag.** With a long sales cycle, set a channel's spend against the wins it could have produced in the period, or a new channel looks worse than it is.
 
 ## Build the report
 
@@ -104,7 +140,7 @@ A one-screen snapshot (the KPI table + funnel), then three to five bullets: what
 
 - **Don't compare stage rates across orders of magnitude.** Use per-stage trends.
 - **New-revenue-to-spend ≠ ROI.** Mind the sales-cycle lag before judging a period.
-- **Blended vs channel.** Blended CAC/efficiency flatters paid; for channel decisions use channel-level numbers, and say which you used.
+- **Blended vs channel.** Blended CAC/efficiency flatters paid; for channel decisions use the channel scorecard, and say which you used.
 - **Attribution humility.** Report what you can defend; don't over-claim credit a model can't support.
 - **One metric per decision.** Kill vanity metrics: if a number won't change an action, cut it from the deck.
 - **Same basis across periods.** Consistent definitions and windows, or the deltas lie.
@@ -113,10 +149,12 @@ A one-screen snapshot (the KPI table + funnel), then three to five bullets: what
 
 - Pipeline forecast: https://aajconsult.com/tools/pipeline-forecast-calculator
 - Unit economics: https://aajconsult.com/tools/unit-economics-calculator
+- Customers' own answers, counted by channel: https://aajconsult.com/tools/self-reported-attribution-coder
+- Plan and read a holdout or geo test: https://aajconsult.com/tools/holdout-test-planner
 
 ## Related skills
 
-`unit-economics` (the CAC and LTV this report tracks), `pipeline-and-forecast` (the pipeline and coverage feeding it), `paid-media-budget-allocation` (where the efficiency read drives reallocation), `revenue-to-pipeline` (next period's plan, from this period's stage rates), `funnel-leak-finder` (which stage cost the wins, against last period or your targets).
+`unit-economics` (the CAC and LTV this report tracks, and the most a customer may cost), `incrementality-and-mmm` (the test that settles a channel), `pipeline-and-forecast` (the pipeline and coverage feeding it), `paid-media-budget-allocation` (where the efficiency read drives reallocation), `revenue-to-pipeline` (next period's plan, from this period's stage rates), `funnel-leak-finder` (which stage cost the wins, against last period or your targets).
 
 ## Credits
 

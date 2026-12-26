@@ -1,10 +1,10 @@
 {
-  "decision": "How did marketing perform this period against target and the prior period, and where is the funnel leaking?",
+  "decision": "How did marketing perform this period against target and the prior period, where is the funnel leaking, and which channels should we trust, test or cut?",
   "limitations": [
-    "CAC is total spend over total wins, a blended figure that flatters paid channels. Use channel-level numbers for channel decisions and say which you used.",
-    "Every ratio uses same-period numbers. New revenue : spend is an efficiency read, not ROI; with a long sales cycle, this period's wins came from earlier spend and leads.",
-    "Unknown fields (\"MQLs\" for \"mqls\"), non-numbers and a stage larger than the one before it stop the run. A stage you leave out is skipped and the stage rate is computed across the gap.",
-    "Deltas assume the prior period used the same definitions and windows. The engine cannot check that."
+    "CAC is total spend over total wins, a blended figure that flatters paid channels. Use the channel scorecard for channel decisions and say which you used.",
+    "Every ratio uses same-period numbers, and deltas assume both periods used the same definitions. New revenue : spend is not ROI; with a long sales cycle, wins came from earlier spend, and a new channel looks worse than it is.",
+    "The scorecard's verdicts are AAJ's rule. Its 90% ranges cover small counts, not customers who would have come anyway; only a test does. It takes the credit your analytics assigns and does not split a journey or fit a mix model.",
+    "Unknown fields (\"MQLs\" for \"mqls\"), non-numbers and a stage larger than the one before it stop the run. A stage you leave out is skipped and the stage rate is computed across the gap."
   ],
   "review": "The marketing lead or RevOps owner confirms the stage definitions and spend basis match the prior period, and states whether CAC is blended or by channel, before the report goes to the board."
 }
