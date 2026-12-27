@@ -78,8 +78,24 @@ ok(/No engines matched/.test(none) && /Categories:/.test(none) && /Strategy & Po
 
 const g = await worker.fetch(new Request("https://mcp.example/mcp"));
 ok(g.status === 405, "GET /mcp -> 405");
+// An MCP client asking for a server-to-client stream still gets 405 (Streamable HTTP).
+const sse = await worker.fetch(new Request("https://mcp.example/mcp", { headers: { accept: "text/event-stream" } }));
+ok(sse.status === 405 && sse.headers.get("allow") === "POST, OPTIONS", "GET /mcp asking for a stream -> 405 with Allow");
+const both = await worker.fetch(new Request("https://mcp.example/mcp", { headers: { accept: "text/html, text/event-stream" } }));
+ok(both.status === 405, "GET /mcp accepting HTML and a stream -> 405 (it is an MCP client)");
+// A browser or Googlebot gets the info page, noindex, instead of a 4xx (Search Console,
+// Dec 24 2026: "Blocked due to other 4xx issue" on https://mcp.aajconsult.com/mcp).
+const googlebotAccept = "text/html,application/xhtml+xml,application/signed-exchange;v=b3,application/xml;q=0.9,*/*;q=0.8";
+const crawl = await worker.fetch(new Request("https://mcp.example/mcp", { headers: { accept: googlebotAccept, "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" } }));
+const crawlHtml = await crawl.text();
+ok(crawl.status === 200 && /text\/html/.test(crawl.headers.get("content-type")), `GET /mcp from a crawler -> 200 HTML (got ${crawl.status})`);
+ok(crawl.headers.get("x-robots-tag") === "noindex" && /<meta name="robots" content="noindex">/.test(crawlHtml), "GET /mcp from a crawler is noindex (header and meta)");
+ok(/mcp\.example\/mcp/.test(crawlHtml), "GET /mcp from a browser shows the connector URL");
+const head = await worker.fetch(new Request("https://mcp.example/mcp", { method: "HEAD", headers: { accept: "text/html" } }));
+ok(head.status === 200 && (await head.text()) === "", "HEAD /mcp from a browser -> 200, no body");
 const home = await worker.fetch(new Request("https://mcp.example/"));
 ok(home.status === 200 && /mcp\.example\/mcp/.test(await home.text()), "info page");
+ok(home.headers.get("x-robots-tag") === "noindex", "info page is noindex in the header too");
 const big = await post("x".repeat(300 * 1024));
 ok(big.status === 413, "body cap");
 let last;
