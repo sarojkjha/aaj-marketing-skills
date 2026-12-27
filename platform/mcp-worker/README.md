@@ -16,8 +16,9 @@ This is the same five tools as the local server in `platform/mcp/`, served at on
 - **Transport.** MCP Streamable HTTP, stateless:
   - `POST /mcp` returns JSON.
   - Notifications return 202.
-  - `GET /mcp` returns 405.
-  - `/` is a short info page.
+  - `GET /mcp` asking for a stream (`Accept: text/event-stream`) returns 405: the server opens no server-to-client stream.
+  - `GET /mcp` from a browser or a search crawler (`Accept: text/html`) returns the info page, marked `noindex`, so Search Console doesn't report the endpoint as a 4xx error.
+  - `/` is the same short info page, also `noindex`.
   - `/health` returns counts and the build stamp.
   - `/version` returns the build stamp: the git commit the bundle was built from (`-dirty` if the working tree had uncommitted changes), the build time, the skill and engine counts, and the engine hash.
 - **Limits.**

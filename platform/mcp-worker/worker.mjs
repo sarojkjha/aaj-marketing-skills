@@ -7,8 +7,10 @@
  * or ChatGPT instead of cloning the repo.
  *
  * Transport: MCP "Streamable HTTP", stateless. POST /mcp with a JSON-RPC message
- * (or a batch) returns application/json; notifications return 202. GET /mcp
- * returns 405 (no server-initiated stream).  No accounts, no storage: engines are
+ * (or a batch) returns application/json; notifications return 202. A GET /mcp
+ * that asks for a stream (Accept: text/event-stream) returns 405 (no
+ * server-initiated stream); a GET from a browser or a search crawler (Accept:
+ * text/html) gets the info page, marked noindex.  No accounts, no storage: engines are
  * deterministic and make no network calls, and the server keeps no copy of what a
  * client sends. Cloudflare's per-request logs are off (wrangler.jsonc); only error
  * lines, which carry no inputs, reach Workers Logs.
@@ -125,6 +127,9 @@ const CORS = {
   "access-control-expose-headers": "mcp-session-id",
   "access-control-max-age": "86400",
 };
+// The info page is for people, not search results: noindex in the header as well as
+// in the page, so a crawler that skips the HTML still sees it.
+const HTML_HEADERS = { "content-type": "text/html; charset=utf-8", "x-robots-tag": "noindex", ...CORS };
 const json = (body, status = 200, extra = {}) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...CORS, ...extra } });
 
@@ -161,7 +166,7 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
 
     if (url.pathname === "/" || url.pathname === "") {
-      return new Response(infoPage(url.origin), { headers: { "content-type": "text/html; charset=utf-8", ...CORS } });
+      return new Response(infoPage(url.origin), { headers: HTML_HEADERS });
     }
     // The published counts (platform/lib/counts.mjs), the same object as counts.json
     // in the repo. Any page can read it instead of typing a number.
@@ -180,8 +185,18 @@ export default {
     }
     if (url.pathname !== "/mcp") return json({ error: "Not found. The MCP endpoint is /mcp; counts are at /counts.json; the build stamp is at /version." }, 404);
 
-    if (request.method === "GET") {
-      return new Response("This server does not open a server-to-client stream. POST JSON-RPC messages to /mcp.", { status: 405, headers: { allow: "POST, OPTIONS", ...CORS } });
+    if (request.method === "GET" || request.method === "HEAD") {
+      // An MCP client asks for a server-to-client stream with Accept: text/event-stream,
+      // and this server offers none, so it gets 405, as the Streamable HTTP spec allows.
+      // A browser or a search crawler asks for text/html: it gets the info page, marked
+      // noindex. Googlebot reported the old 405 here as "Blocked due to other 4xx issue"
+      // in Search Console (Dec 24, 2026).
+      const accept = request.headers.get("accept") || "";
+      const body = (text) => (request.method === "HEAD" ? null : text);
+      if (/text\/html/i.test(accept) && !/text\/event-stream/i.test(accept)) {
+        return new Response(body(infoPage(url.origin)), { headers: HTML_HEADERS });
+      }
+      return new Response(body("This server does not open a server-to-client stream. POST JSON-RPC messages to /mcp."), { status: 405, headers: { allow: "POST, OPTIONS", ...CORS } });
     }
     if (request.method === "DELETE") return new Response(null, { status: 405, headers: { allow: "POST, OPTIONS", ...CORS } });
     if (request.method !== "POST") return json({ error: "Method not allowed" }, 405, { allow: "POST, OPTIONS" });
